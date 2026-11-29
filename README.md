@@ -12,7 +12,7 @@ Run `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `pytho
 - `content/posts/YYYY-MM-DD-slug.json`: one post per file. Fields: slug (lowercase kebab-case, unique), title, description, date (YYYY-MM-DD IST), category, sections (array of at least 3 objects with heading, paragraphs array, optional code string), sources (nonempty array of title and HTTPS url). See first post for example.
 - Build regenerates homepage, project and blog indexes, individual case studies and articles, sitemap, robots, RSS, canonical and social metadata, structured data and 404. No runtime JS, external fonts, tracking, or third-party API needed.
 - Publish only useful, source-verified articles; disclose AI assistance, do not fabricate firsthand experience, benchmark results, confidential client details or source links. Do not duplicate existing topics. If new post fails quality checks, skip publication.
-- Resume PDF is not linked until its current contents can be verified; prior assets are preserved in Git.
+- The résumé page and links are disabled until an up-to-date résumé is supplied and verified. The old PDF is retained in Git history and is not included in the deployed build.
 
 ## SEO after deploy
 
@@ -20,4 +20,4 @@ Verify production URLs and HTTP status; submit https://arunrathore.netlify.app/s
 
 ## V2.1
 
-Dedicated about, resume, contact and service pages; expanded project case studies, category archives, paginated blog (12 posts/page), per-page filters, theme switch, printable resume, breadcrumb navigation and JSON-LD, WebSite schema and generated PNG social card. Blog posts continue to use the same JSON format; optionally add `modified` (actual YYYY-MM-DD revision date). Search filters currently displayed archive cards; category links navigate the full topic archive. Single-post category pages are excluded from the sitemap and noindexed until a second post exists. Verify Netlify build, browser accessibility and Search Console separately. No claims of client results or unverified credentials.
+Dedicated about, contact and service pages; expanded project case studies, category archives, paginated blog (12 posts/page), per-page filters, theme switch, breadcrumb navigation and JSON-LD, WebSite schema and generated PNG social card. Blog posts continue to use the same JSON format; optionally add `modified` (actual YYYY-MM-DD revision date). Search filters currently displayed archive cards; category links navigate the full topic archive. Single-post category pages are excluded from the sitemap and noindexed until a second post exists. Verify Netlify build, browser accessibility and Search Console separately. No claims of client results or unverified credentials.
