@@ -1,0 +1,123 @@
+[
+  {
+    "slug": "ai-cv-ranking",
+    "title": "AI-powered CV ranking",
+    "category": "Recruitment AI",
+    "summary": "A structured approach to matching CVs against job descriptions.",
+    "stack": "Python · LLMs · RAG · Pydantic · Embeddings",
+    "problem": "Recruiters need to evaluate many candidates against consistent job requirements.",
+    "contribution": "I developed document retrieval and structured scoring workflows, combining semantic matching with fuzzy matching and a second validation pass to check unsupported skill claims.",
+    "approach": "CV extraction → evidence retrieval → structured scoring → validation → ranking. Human review remains essential for hiring decisions.",
+    "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM"
+  },
+  {
+    "slug": "voice-ai-agents",
+    "title": "Voice AI for CRM",
+    "category": "Conversational AI",
+    "summary": "Lead qualification and follow-up conversations connected to CRM workflows.",
+    "stack": "AssemblyAI · JavaScript · Python · APIs",
+    "problem": "Sales conversations span calls, email and messaging; fragmented context makes follow-up difficult.",
+    "contribution": "As part of a CRM development team, I worked on voice-agent workflows for lead generation and follow-ups, connecting conversations to business processes.",
+    "approach": "Speech processing → conversation state → response generation → workflow handoff. Account for latency, consent, transcription errors and human escalation.",
+    "url": ""
+  },
+  {
+    "slug": "multi-agent-learning",
+    "title": "Role-based multi-agent assistant",
+    "category": "Agent orchestration",
+    "summary": "Dedicated workflows for students, teachers and parents.",
+    "stack": "LangGraph · LangChain · LLMs · Python",
+    "problem": "A learning assistant must distinguish role-specific needs and access boundaries.",
+    "contribution": "I designed separate role-based graphs with distinct agents and conversational context for students, teachers and parents.",
+    "approach": "Role selection → graph entry point → role-specific agent → response. Per-user state and authorization must be isolated.",
+    "url": ""
+  },
+  {
+    "slug": "crm-automation",
+    "title": "CRM and workflow automation",
+    "category": "Business automation",
+    "summary": "Integrations that connect messages, leads and follow-up actions.",
+    "stack": "n8n · APIs · Python · CRM",
+    "problem": "Manual lead handling across communication channels creates gaps in follow-up.",
+    "contribution": "I worked on workflows connecting form submissions, communication systems and CRM records, including buyer and seller routing.",
+    "approach": "Event intake → validation → routing → CRM update → follow-up. Use deduplication and explicit approval for consequential actions.",
+    "url": ""
+  },
+  {
+    "slug": "eyewear-classification",
+    "title": "Eyewear attribute classification",
+    "category": "Computer vision",
+    "summary": "Image classification for frame shape, material, lens tint and other eyewear attributes.",
+    "stack": "PyTorch · OpenCV · Transformers · Python",
+    "problem": "Product catalog images need consistent attributes for search and filtering.",
+    "contribution": "I worked on image collection, dataset cleanup, attribute taxonomy, model training and evaluation, including frame and lens attributes.",
+    "approach": "Collect and validate images → label → train → evaluate → inspect low-confidence cases. Dataset coverage and duplicate control matter.",
+    "url": ""
+  },
+  {
+    "slug": "hr-data-migration",
+    "title": "Recruitment data migration",
+    "category": "Data engineering",
+    "summary": "Mapping and transferring recruitment records across HR platforms.",
+    "stack": "Python · SQL Server · REST APIs · Docker",
+    "problem": "Migrating interconnected candidate, company and job records requires consistent identifiers and recoverable processing.",
+    "contribution": "I developed migration routines for record mapping, duplicate detection, attachment handling and resumable progress tracking.",
+    "approach": "Extract → normalize → map identifiers → migrate dependencies → reconcile. Preserve audit records and validate duplicates.",
+    "url": ""
+  },
+  {
+    "slug": "automated-presentations",
+    "title": "Automated recruitment reports",
+    "category": "Document automation",
+    "summary": "Generating structured presentations from recruitment assessment data.",
+    "stack": "Python · PowerPoint automation · Charts · LLMs",
+    "problem": "Preparing repeated assessment presentations manually is time-consuming and inconsistent.",
+    "contribution": "I worked on template-driven slide generation, candidate grouping, charts, and slide ordering.",
+    "approach": "Structured data → template mapping → chart generation → slide assembly → validation. Keep client data confidential.",
+    "url": ""
+  },
+  {
+    "slug": "realtime-lms",
+    "title": "Real-time learning platform chat",
+    "category": "Backend engineering",
+    "summary": "Messaging features for a learning management system.",
+    "stack": "Django · DRF · Channels · Redis",
+    "problem": "Learning platforms need responsive communication between participants.",
+    "contribution": "I worked on real-time chat functionality using Django Channels and Redis alongside REST APIs.",
+    "approach": "Authenticated WebSocket connections → message handling → persistence → delivery. Authorization and reconnect handling are important.",
+    "url": ""
+  },
+  {
+    "slug": "pdf-proof",
+    "title": "PDF-Proof",
+    "category": "Independent project",
+    "summary": "Document verification and evidence-focused PDF analysis.",
+    "stack": "PDF processing · Python · AI",
+    "problem": "Complex documents need reliable validation rather than unsupported summaries.",
+    "contribution": "I am developing a document-focused project to make PDF content easier to inspect and verify across varied inputs.",
+    "approach": "Evaluate diverse document layouts, evidence locations and edge cases before making reliability claims.",
+    "url": ""
+  },
+  {
+    "slug": "heatops",
+    "title": "HeatOps",
+    "category": "Independent project",
+    "summary": "A responsive interface project with device-specific usability considerations.",
+    "stack": "Web development · Responsive UI",
+    "problem": "Fixed-width interfaces can fail to adapt to different device sizes.",
+    "contribution": "I am working on improving the application's responsive layout and interaction patterns.",
+    "approach": "Test across desktop and mobile viewport sizes, then validate navigation and content accessibility.",
+    "url": ""
+  },
+  {
+    "slug": "supergpt",
+    "title": "Unified AI system (SuperGPT)",
+    "category": "Independent concept",
+    "summary": "Exploration of unified agent workflows and secure AI system architecture.",
+    "stack": "Agentic AI · System design · Application security",
+    "problem": "AI tools need consistent orchestration, trust boundaries and controlled integrations.",
+    "contribution": "I am exploring a unified AI architecture with attention to agent coordination and application security.",
+    "approach": "Define identity, authorization, tool boundaries and observability before implementation. This is a design direction, not a claim of a finished product.",
+    "url": ""
+  }
+]

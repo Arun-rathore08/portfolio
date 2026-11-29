@@ -1,23 +1,14 @@
 {
-  "name": "frontend",
-  "version": "1.0.0",
+  "name": "arun-rathore-portfolio",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "nuxt",
-    "build": "nuxt build",
-    "start": "nuxt start",
-    "generate": "nuxt generate"
+    "build": "node build.cjs",
+    "generate": "node build.cjs",
+    "test": "node build.cjs",
+    "dev": "node build.cjs"
   },
-  "dependencies": {
-    "@nuxtjs/axios": "^5.13.6",
-    "core-js": "^3.25.3",
-    "nuxt": "^2.15.8",
-    "vue": "^2.7.10",
-    "vue-server-renderer": "^2.7.10",
-    "vue-template-compiler": "^2.7.10"
-  },
-  "devDependencies": {
-    "@nuxtjs/tailwindcss": "^6.12.1",
-    "postcss": "^8.4.17"
+  "engines": {
+    "node": ">=18"
   }
 }
