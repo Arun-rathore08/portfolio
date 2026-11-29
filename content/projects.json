@@ -72,6 +72,31 @@
     ]
   },
   {
+    "slug": "supergpt",
+    "title": "SuperGPT — Natural-language data querying",
+    "category": "Generative AI & data",
+    "summary": "LLM-powered conversational analytics across databases and data files, developed April–July 2025.",
+    "stack": "Python · FastAPI · LangChain · Gemini · PostgreSQL · MongoDB · Pandas · Plotly",
+    "problem": "Users need to explore structured datasets without manually writing queries or analysis scripts.",
+    "contribution": "My LinkedIn project describes a conversational application that translates natural-language questions into Python code and produces text, tabular data or charts. It supports PostgreSQL, MongoDB, CSV and Parquet inputs, session history and result downloads.",
+    "approach": "A user question is interpreted with dataset context, translated into an analysis operation, executed and returned in an appropriate output format.",
+    "url": "",
+    "decisions": [
+      "Separate data-source adapters from question interpretation.",
+      "Validate generated operations and use restricted execution boundaries before running untrusted code.",
+      "Maintain session isolation and avoid exposing sensitive source data."
+    ],
+    "limitations": "The public project description establishes functionality, not audited security, benchmark accuracy or production scale. Code-execution isolation and authorization are important engineering considerations.",
+    "flow": [
+      "Question",
+      "Dataset context",
+      "Generate analysis",
+      "Execute",
+      "Text, table or chart"
+    ],
+    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/"
+  },
+  {
     "slug": "crm-automation",
     "title": "CRM and workflow automation",
     "category": "Business automation",
@@ -238,7 +263,32 @@
     ]
   },
   {
-    "slug": "supergpt",
+    "slug": "shuledirect",
+    "title": "ShuleDirect — AI-powered learning platform",
+    "category": "Education AI",
+    "summary": "Backend development for an e-learning platform with AI-assisted assessments and learning support, August–September 2025.",
+    "stack": "Python · Django REST Framework · Docker · REST APIs · AI integration",
+    "problem": "An educational platform must support learning activities and progress tracking for multiple types of users.",
+    "contribution": "My LinkedIn profile describes backend services for students, teachers and parents, personalized quiz generation, a learning chatbot, progress analytics and community features. I also worked with Docker packaging and API testing.",
+    "approach": "Organize backend APIs around learning resources, assessment workflows and user roles, integrating AI features where they can support learning.",
+    "decisions": [
+      "Keep assessment generation separate from authoritative grading.",
+      "Validate student-specific access and generated quiz content.",
+      "Test API contracts and user-role boundaries."
+    ],
+    "limitations": "No learner outcome measurements or audited scale are published. The engineering considerations are not claims of completed security audits.",
+    "flow": [
+      "User role",
+      "Backend APIs",
+      "Learning context",
+      "AI assistance",
+      "Assessment and progress"
+    ],
+    "url": "",
+    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/"
+  },
+  {
+    "slug": "unified-ai-system",
     "title": "Unified AI system — architecture exploration",
     "category": "Independent concept",
     "summary": "Exploration of agent orchestration and application security; a design-stage concept.",
@@ -252,7 +302,7 @@
       "Maintain explicit trust boundaries and auditability.",
       "Design workflows before making implementation claims."
     ],
-    "limitations": "This is a concept, not a completed product. The name SuperGPT has been used inconsistently in earlier planning; this page describes only the unified-system exploration.",
+    "limitations": "This is a design-stage exploration, not a completed product. No production implementation or deployment is claimed.",
     "flow": [
       "Identity",
       "Policy checks",
