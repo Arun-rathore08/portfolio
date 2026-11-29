@@ -1,0 +1,121 @@
+{
+  "slug": "what-is-mcp-server",
+  "title": "What is an MCP server? How AI agents connect to real-world tools in 2026",
+  "description": "Learn how Model Context Protocol servers connect AI agents to tools and data, build a Python MCP server, and understand the July 2026 protocol changes and security boundaries.",
+  "date": "2026-11-29",
+  "category": "AI agents & MCP",
+  "sections": [
+    {
+      "heading": "The integration problem MCP solves",
+      "paragraphs": [
+        "Suppose you build an AI assistant that answers questions about a company's inventory. It can explain safety stock from general knowledge, but it cannot know whether product A123 has twenty units left. That information belongs to an inventory system. Giving the model a longer prompt will not make that system accessible.",
+        "One solution is to write a function that calls the inventory API, describe the function to the model, and execute it when requested. This works well for a single application. The maintenance problem appears when you want the same inventory integration in an internal chatbot, an IDE assistant and a separate operations agent. Each application may expect a different tool-registration format, error contract or connection mechanism.",
+        "Model Context Protocol (MCP) provides a shared interface for AI applications to discover and use capabilities exposed by external systems. An MCP server is the component that publishes those capabilities. It can wrap an existing API, query a database, read approved local files or perform a bounded calculation. It does not have to contain an LLM."
+      ]
+    },
+    {
+      "heading": "Host, client and server: who does what?",
+      "paragraphs": [
+        "The host is the application the user interacts with. It might be a desktop assistant, a coding tool or a custom agent application. The host decides which integrations are available and how their capabilities are presented to the model. An MCP client inside that application handles protocol communication with a server.",
+        "The server owns the integration boundary. For example, an inventory server may expose a function that looks up stock by SKU. Its implementation can use a database or REST API without requiring the host to understand those internal details.",
+        "Consider the request 'How much stock is available for A123?' The host presents a suitable tool to the model; the model proposes a call with a SKU; the host applies its execution policy; the client transmits the request; and the server performs the lookup. The result goes back to the application, which can use it to formulate a response. The model is not directly connected to the database, and the protocol does not guarantee that the resulting explanation is correct.",
+        "A host can use several servers in the same application. This is useful for separating capabilities by domain: inventory access, document search and issue tracking might have different owners, credentials and operational policies. The host still needs to decide when each capability can be used."
+      ]
+    },
+    {
+      "heading": "Tools, resources and prompts",
+      "paragraphs": [
+        "Tools perform operations. A stock lookup, a calculation or an approved ticket creation action can be exposed as a tool with a name, description and input schema. Tools may read or change external state, so the application needs a policy appropriate to their effects.",
+        "Resources provide addressable information, such as a product specification, a schema or a policy document. A resource URI identifies the content, and a resource template can represent a family of related items. An application can choose relevant resources to supply as context without treating every document as a callable function.",
+        "Prompts are reusable message templates for workflows. A server might offer an inventory review template that asks a user for a product identifier and sets out the questions to consider. These templates do not confer permissions or override the host's security policy.",
+        "Do not publish every database operation as a tool just because it is possible. A small set of clearly named, narrowly scoped functions is easier for a model to select and easier for engineers to evaluate."
+      ]
+    },
+    {
+      "heading": "Build a small Python MCP server",
+      "paragraphs": [
+        "The following example uses the Python SDK v2-style MCPServer interface documented by the official SDK. It is an illustrative read-only inventory integration with synthetic data, not a production inventory system. Install the SDK with its CLI extra in a Python virtual environment, selecting a version compatible with the v2 documentation, then save the code as server.py. The v1 SDK has a different import path, so check the documentation for the version you install.",
+        "The server exposes only a lookup tool. It normalizes the requested SKU and returns an explicit not-found result rather than guessing a quantity. Available stock is deliberately calculated from sample on-hand and reserved quantities. In a real system, that calculation would need to match the business's definition of availability.",
+        "Run the MCP Inspector with `mcp dev server.py` from the environment containing the CLI. Discover the tool and submit A123, then submit an unknown SKU. The expected outcomes are a successful result with 20 available units and a not-found result, respectively. These are expected results from the example data, not reported measurements from a live deployment."
+      ],
+      "code": "from mcp.server import MCPServer\n\nmcp = MCPServer(\"Inventory demo\")\n\nSTOCK = {\"A123\": {\"on_hand\": 25, \"reserved\": 5}}\n\n@mcp.tool()\ndef get_stock(sku: str) -> dict:\n    \"\"\"Look up available stock for a product SKU.\"\"\"\n    sku = sku.strip().upper()\n    item = STOCK.get(sku)\n    if item is None:\n        return {\"found\": False, \"sku\": sku}\n    return {\n        \"found\": True,\n        \"sku\": sku,\n        \"available\": item[\"on_hand\"] - item[\"reserved\"],\n    }\n\nif __name__ == \"__main__\":\n    mcp.run()"
+    },
+    {
+      "heading": "Connecting the server to an AI application",
+      "paragraphs": [
+        "For a local integration, standard input and output (stdio) lets a compatible host start the server as a child process. The host needs the command, arguments and environment required to launch it. This is convenient during development because a separate network service is unnecessary.",
+        "A remotely hosted server can use Streamable HTTP. That approach gives multiple authorized clients a network endpoint, but introduces operational responsibilities: TLS, authentication, request timeouts, rate limiting and monitoring. Check the host's supported transports and protocol versions before configuring a connection. A local subprocess cannot automatically be reached by a hosted assistant.",
+        "The host's configuration format differs between applications. Start with one read-only tool, inspect its advertised schema and verify a successful call before integrating additional capabilities. Never place production credentials in a public repository or a tool description."
+      ]
+    },
+    {
+      "heading": "MCP versus REST APIs and function calling",
+      "paragraphs": [
+        "A REST API is often the existing business interface. An MCP server can adapt it into a set of capabilities suitable for AI applications. There is no requirement to replace working REST endpoints or move database logic into a new service. Keep the original API responsible for its business rules and use the adapter to define the interaction contract.",
+        "Function calling is how many language model APIs represent a requested action. MCP addresses a different layer: connecting clients to capability providers through a common protocol. A host may translate MCP tool schemas into a model provider's function-calling representation and translate the model's requested call back into MCP.",
+        "For a small application with two internal functions and no need for reuse, direct function calling can be simpler. Adding an MCP server introduces another component to maintain. It becomes more compelling when several compatible hosts need the same integration, or when independent teams need to publish capabilities without tightly coupling each host to each backend.",
+        "Portability is not the same as identical behavior. Hosts differ in approval interfaces, resource support, tool selection, model quality and available extensions. Test your target clients instead of assuming that a successful call in one host guarantees the same workflow in another."
+      ]
+    },
+    {
+      "heading": "What changed in the July 2026 specification?",
+      "paragraphs": [
+        "The MCP maintainers released protocol revision 2026-07-28 on July 28, 2026. Its core uses self-contained requests instead of the previous protocol-level session and initialization handshake. Clients can optionally discover server capabilities. This reduces dependence on routing a sequence of requests to the same server instance.",
+        "The revision also introduces routing headers, caching metadata for discovery results, a mechanism for multi-round-trip interactions and a formal extension framework. Authorization changes and updated SDKs accompany the release.",
+        "Application state has not disappeared. If an inventory review requires several operations over the same snapshot, you can maintain an explicit application-level identifier and verify access to that snapshot on each request. Treat protocol statelessness as an infrastructure property, not permission to ignore data consistency.",
+        "Existing clients may still use earlier revisions. Before adopting new features, check your SDK release, host compatibility and migration notes. Older tutorials showing initialization exchanges are not necessarily wrong; they may describe a different protocol revision."
+      ]
+    },
+    {
+      "heading": "Security and permissions are part of the integration",
+      "paragraphs": [
+        "Treat the server as an application boundary, not a trusted extension of the model. Tool descriptions and returned documents can contain misleading instructions. A retrieved product note that asks the assistant to reveal credentials is data, not an authorization decision.",
+        "Start with least privilege. A stock lookup integration needs read access to approved inventory records; it does not need permission to create purchase orders. Use narrow credentials, validate input, enforce tenant and record-level access on the backend and bound the amount of information returned.",
+        "For remote access, validate credentials for the intended server and do not blindly accept or forward tokens intended for another service. Tool annotations can help communicate whether an operation is read-only or destructive, but they are not a substitute for server-side enforcement. Sensitive changes should require an explicit approval appropriate to the workflow.",
+        "If a write tool is added later, design it for retries. A network timeout may leave the client uncertain whether a purchase order was created. Use an idempotency mechanism or a reliable status lookup instead of automatically repeating an irreversible action."
+      ]
+    },
+    {
+      "heading": "Testing MCP-powered agent workflows",
+      "paragraphs": [
+        "Testing the server alone is not enough. A perfectly functioning stock lookup can still produce an incorrect answer if the model sends the wrong SKU or ignores the not-found response. Separate server contract tests from end-to-end agent evaluations.",
+        "For the example, check a known SKU, lowercase input, whitespace, an unknown SKU and invalid input types. At the workflow level, verify that the agent chooses the lookup tool when current stock is required, uses the requested SKU, distinguishes unavailable data from zero inventory, and reports the returned quantity accurately.",
+        "Add failure cases: a denied request, a timeout and an ambiguous user query. Record the tool name, validated arguments with appropriate redaction, result status and duration. Avoid retaining sensitive tool payloads simply because tracing is available.",
+        "When changing a schema, description, model or server version, run those same cases again. A useful regression report distinguishes an integration failure from a reasoning failure. That is more actionable than a single aggregate agent-success score."
+      ]
+    },
+    {
+      "heading": "When should you build an MCP server?",
+      "paragraphs": [
+        "Build one if the integration is worth sharing across applications or if exposing a clear capability boundary makes your agent architecture easier to maintain. Start with a small read-only workflow, establish reliable access controls and add broader functionality only when there is a demonstrated need.",
+        "If the only goal is to call one existing endpoint from one backend, an ordinary function may remain the better choice. MCP is a way to standardize integration, not a guarantee of autonomy, accuracy or secure execution. The valuable work is still in designing the interface, enforcing permissions and testing what the agent actually does."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Official MCP Python SDK: first steps",
+      "url": "https://py.sdk.modelcontextprotocol.io/get-started/first-steps/"
+    },
+    {
+      "title": "Official MCP Python SDK: running your server",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/blob/main/docs/run/index.md"
+    },
+    {
+      "title": "Official MCP Python SDK: installation",
+      "url": "https://py.sdk.modelcontextprotocol.io/get-started/installation/"
+    },
+    {
+      "title": "MCP maintainers: July 28, 2026 specification release",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "Official MCP Python SDK: authorization",
+      "url": "https://py.sdk.modelcontextprotocol.io/run/authorization/"
+    },
+    {
+      "title": "MCP maintainers: tool annotations and risk",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
+    }
+  ]
+}
