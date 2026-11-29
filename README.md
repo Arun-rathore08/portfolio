@@ -17,3 +17,7 @@ Run `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `pytho
 ## SEO after deploy
 
 Verify production URLs and HTTP status; submit https://arunrathore.netlify.app/sitemap.xml in Google Search Console after verifying ownership. Check mobile performance and indexed pages, not assumed SEO scores.
+
+## V2.1
+
+Dedicated about, resume, contact and service pages; expanded project case studies, category archives, paginated blog (12 posts/page), per-page filters, theme switch, printable resume, breadcrumb navigation and JSON-LD, WebSite schema and generated PNG social card. Blog posts continue to use the same JSON format; optionally add `modified` (actual YYYY-MM-DD revision date). Search filters currently displayed archive cards; category links navigate the full topic archive. Single-post category pages are excluded from the sitemap and noindexed until a second post exists. Verify Netlify build, browser accessibility and Search Console separately. No claims of client results or unverified credentials.

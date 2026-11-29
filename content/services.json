@@ -1,0 +1,73 @@
+[
+  {
+    "slug": "ai-agent-development",
+    "title": "AI agent development",
+    "description": "Role-aware AI agents and structured agent workflows using LangGraph, Python and tool integrations.",
+    "deliverables": [
+      "Define agent responsibilities, state and tool contracts.",
+      "Build orchestration with validation and permission boundaries.",
+      "Evaluate task completion, failure modes and human escalation."
+    ],
+    "projects": [
+      "multi-agent-learning",
+      "crm-automation"
+    ]
+  },
+  {
+    "slug": "rag-application-development",
+    "title": "RAG application development",
+    "description": "Retrieval-augmented generation applications for knowledge assistants, document search and evidence-based evaluation.",
+    "deliverables": [
+      "Plan document ingestion, chunking and retrieval.",
+      "Implement evidence-linked structured responses and evaluation sets.",
+      "Measure retrieval quality, grounding and failure behavior."
+    ],
+    "projects": [
+      "ai-cv-ranking",
+      "pdf-proof"
+    ]
+  },
+  {
+    "slug": "voice-ai-development",
+    "title": "Voice AI development",
+    "description": "Conversational voice agents for lead qualification, follow-ups and CRM-integrated workflows.",
+    "deliverables": [
+      "Define call flows and conversation state.",
+      "Integrate streaming speech services and business APIs.",
+      "Test latency, interruption handling, consent and escalation."
+    ],
+    "projects": [
+      "voice-ai-agents",
+      "crm-automation"
+    ]
+  },
+  {
+    "slug": "ai-workflow-automation",
+    "title": "AI workflow automation",
+    "description": "Event-driven AI and API integrations for repetitive business processes and reliable follow-up.",
+    "deliverables": [
+      "Map events, inputs, approvals and downstream systems.",
+      "Build validation, deduplication and retry-aware routing.",
+      "Add operational monitoring and exception handling."
+    ],
+    "projects": [
+      "crm-automation",
+      "hr-data-migration",
+      "automated-presentations"
+    ]
+  },
+  {
+    "slug": "python-backend-development",
+    "title": "Python backend & API development",
+    "description": "Backend services, REST APIs, real-time communication and data processing with Python, Django and FastAPI.",
+    "deliverables": [
+      "Design API contracts and data models.",
+      "Implement authentication, integration and asynchronous workflows.",
+      "Test error handling, access boundaries and maintainability."
+    ],
+    "projects": [
+      "realtime-lms",
+      "hr-data-migration"
+    ]
+  }
+]

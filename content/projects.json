@@ -5,10 +5,23 @@
     "category": "Recruitment AI",
     "summary": "A structured approach to matching CVs against job descriptions.",
     "stack": "Python · LLMs · RAG · Pydantic · Embeddings",
-    "problem": "Recruiters need to evaluate many candidates against consistent job requirements.",
-    "contribution": "I developed document retrieval and structured scoring workflows, combining semantic matching with fuzzy matching and a second validation pass to check unsupported skill claims.",
-    "approach": "CV extraction → evidence retrieval → structured scoring → validation → ranking. Human review remains essential for hiring decisions.",
-    "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM"
+    "problem": "Recruitment teams need a consistent way to compare a candidate's experience against a job description. Resumes vary in structure and terminology, and simple keyword matching can miss relevant experience or confuse mentions of a technology with demonstrated competence. The system is intended to assist shortlisting, not replace recruiter judgment.",
+    "contribution": "I worked on the CV ranking engine for recruitment workflows, including semantic document chunking, retrieval of relevant CV passages, fuzzy matching and structured LLM outputs. I experimented with embedding-based evidence matching and a separate validation pass to flag unsupported skills. The output uses a defined schema so downstream ranking logic can consume it consistently.",
+    "approach": "Extract CV text, identify job requirements, retrieve candidate evidence, score with a structured output schema, then validate evidence and rank. Separating extraction, retrieval and scoring makes errors easier to investigate. A match score alone is not evidence of capability; the recruiter needs the underlying passage and the ability to override the result.",
+    "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM",
+    "decisions": [
+      "Use semantic retrieval to handle paraphrased experience and fuzzy matching for spelling or naming variations.",
+      "Validate output fields against retrieved evidence rather than treating valid JSON as factual correctness.",
+      "Keep candidate evaluations isolated to avoid carrying evidence from one CV into the next."
+    ],
+    "limitations": "No independently verified ranking accuracy or production latency is published here. Candidate data, client documents and proprietary scoring details are excluded. Fairness, role-specific calibration and recruiter review remain essential.",
+    "flow": [
+      "CVs + job description",
+      "Extract and chunk",
+      "Retrieve evidence",
+      "Structured scoring",
+      "Validate and rank"
+    ]
   },
   {
     "slug": "voice-ai-agents",
@@ -16,10 +29,23 @@
     "category": "Conversational AI",
     "summary": "Lead qualification and follow-up conversations connected to CRM workflows.",
     "stack": "AssemblyAI · JavaScript · Python · APIs",
-    "problem": "Sales conversations span calls, email and messaging; fragmented context makes follow-up difficult.",
-    "contribution": "As part of a CRM development team, I worked on voice-agent workflows for lead generation and follow-ups, connecting conversations to business processes.",
-    "approach": "Speech processing → conversation state → response generation → workflow handoff. Account for latency, consent, transcription errors and human escalation.",
-    "url": ""
+    "problem": "A CRM must keep lead qualification and follow-up conversations connected to the correct customer record. Voice interactions introduce streaming latency, transcription errors and interruptions that are not present in a standard text form.",
+    "contribution": "As part of a CRM development team, I worked on AI voice conversations for lead generation and follow-ups. The work connected streaming speech interaction with conversational context and business workflows. I also investigated audio-frame delivery and response handling while integrating AssemblyAI.",
+    "approach": "Capture speech, stream audio to the speech service, manage conversational context, generate the next response and connect the outcome to the appropriate CRM workflow. Treat voice interaction as a stateful process rather than a sequence of unrelated requests.",
+    "url": "",
+    "decisions": [
+      "Separate audio transport, speech interpretation and response orchestration so failures can be diagnosed.",
+      "Maintain conversation and customer identifiers across events to avoid mixing leads.",
+      "Design for human escalation, consent and graceful interruption handling."
+    ],
+    "limitations": "The diagram describes the engineering approach, not a disclosure of proprietary implementation. No measured call conversion, latency or deployment scale is claimed.",
+    "flow": [
+      "Audio stream",
+      "Speech processing",
+      "Conversation state",
+      "Response",
+      "CRM follow-up"
+    ]
   },
   {
     "slug": "multi-agent-learning",
@@ -27,10 +53,23 @@
     "category": "Agent orchestration",
     "summary": "Dedicated workflows for students, teachers and parents.",
     "stack": "LangGraph · LangChain · LLMs · Python",
-    "problem": "A learning assistant must distinguish role-specific needs and access boundaries.",
-    "contribution": "I designed separate role-based graphs with distinct agents and conversational context for students, teachers and parents.",
-    "approach": "Role selection → graph entry point → role-specific agent → response. Per-user state and authorization must be isolated.",
-    "url": ""
+    "problem": "Students, teachers and parents need different answers from a learning assistant. A single undifferentiated prompt can mix responsibilities, provide irrelevant context and make access boundaries difficult to maintain.",
+    "contribution": "I designed role-based LangGraph workflows with separate student, teacher and parent agents and role-specific conversational context. Each role has a dedicated graph entry point. I worked on matching the inputs supplied to each role's prompt with its memory and relevant learning context.",
+    "approach": "Use the authenticated application role to select the appropriate graph rather than guessing it from user text. Compile the graph and invoke the appropriate node with role-specific inputs. Isolate state by user and session; enforce authorization in backend data access rather than relying on a prompt.",
+    "url": "",
+    "decisions": [
+      "Route by trusted application role, not keyword matching.",
+      "Keep role-specific prompts and graph definitions separate to make responsibilities explicit.",
+      "Treat concurrency and memory isolation as application-level requirements."
+    ],
+    "limitations": "This describes the implemented design direction. A production authorization, concurrency and privacy audit is not claimed.",
+    "flow": [
+      "Authenticated role",
+      "Graph selection",
+      "Role-specific agent",
+      "Relevant context",
+      "Response"
+    ]
   },
   {
     "slug": "crm-automation",
@@ -38,10 +77,23 @@
     "category": "Business automation",
     "summary": "Integrations that connect messages, leads and follow-up actions.",
     "stack": "n8n · APIs · Python · CRM",
-    "problem": "Manual lead handling across communication channels creates gaps in follow-up.",
-    "contribution": "I worked on workflows connecting form submissions, communication systems and CRM records, including buyer and seller routing.",
-    "approach": "Event intake → validation → routing → CRM update → follow-up. Use deduplication and explicit approval for consequential actions.",
-    "url": ""
+    "problem": "Sales and property enquiries arrive through multiple forms and messaging channels. Manual routing creates repetitive work and makes it harder to track whether a lead has been received, qualified or followed up.",
+    "contribution": "I worked on CRM workflow integrations, buyer and seller lead routing, event-based automation and third-party communications. The work includes integrating form submissions with the relevant CRM group and designing first-response workflows.",
+    "approach": "Validate event payloads, normalize fields, identify the appropriate pipeline, update CRM records and trigger permitted follow-ups. Keep test and live workflows distinct, and make retry behavior safe before enabling automatic responses.",
+    "url": "",
+    "decisions": [
+      "Separate buyer and seller routing rules.",
+      "Use stable identifiers and deduplication to prevent duplicate records or repeated actions.",
+      "Track delivery and failures; keep consequential actions under appropriate approval."
+    ],
+    "limitations": "Client data, internal URLs and production metrics are not published. Automation availability depends on the specific enabled integration.",
+    "flow": [
+      "Form or event",
+      "Normalize",
+      "Route",
+      "CRM record",
+      "Follow-up"
+    ]
   },
   {
     "slug": "eyewear-classification",
@@ -49,10 +101,23 @@
     "category": "Computer vision",
     "summary": "Image classification for frame shape, material, lens tint and other eyewear attributes.",
     "stack": "PyTorch · OpenCV · Transformers · Python",
-    "problem": "Product catalog images need consistent attributes for search and filtering.",
-    "contribution": "I worked on image collection, dataset cleanup, attribute taxonomy, model training and evaluation, including frame and lens attributes.",
-    "approach": "Collect and validate images → label → train → evaluate → inspect low-confidence cases. Dataset coverage and duplicate control matter.",
-    "url": ""
+    "problem": "An eyewear catalog needs consistent labels for frame shapes, materials, lens colors, rim types and other attributes. Manual tagging is repetitive and inconsistent across image sources; inconsistent labels can also reduce model quality.",
+    "contribution": "I worked on collecting eyewear product images, cleaning datasets, defining attribute categories, training classifiers and evaluating results. The pipeline involved handling multiple image formats, missing files, duplicates and attribute-specific model evaluation.",
+    "approach": "Collect catalog images, validate decoding, deduplicate samples, define attribute taxonomies, train classifiers and evaluate each attribute on held-out images. Review low-confidence predictions and ambiguous labels rather than relying solely on overall accuracy.",
+    "url": "",
+    "decisions": [
+      "Use attribute-specific label definitions to avoid conflating shape, material and tint.",
+      "Detect invalid images and duplicates before constructing data splits.",
+      "Inspect class-level performance to identify underrepresented categories."
+    ],
+    "limitations": "Evaluation metrics depend on the specific dataset and model version. No generalized accuracy claim is made.",
+    "flow": [
+      "Catalog images",
+      "Clean and label",
+      "Train",
+      "Evaluate",
+      "Review predictions"
+    ]
   },
   {
     "slug": "hr-data-migration",
@@ -60,10 +125,23 @@
     "category": "Data engineering",
     "summary": "Mapping and transferring recruitment records across HR platforms.",
     "stack": "Python · SQL Server · REST APIs · Docker",
-    "problem": "Migrating interconnected candidate, company and job records requires consistent identifiers and recoverable processing.",
-    "contribution": "I developed migration routines for record mapping, duplicate detection, attachment handling and resumable progress tracking.",
-    "approach": "Extract → normalize → map identifiers → migrate dependencies → reconcile. Preserve audit records and validate duplicates.",
-    "url": ""
+    "problem": "Recruitment platforms contain linked companies, contacts, candidates, jobs, notes and attachments. A migration must preserve relationships even when source and destination identifiers differ or records already exist.",
+    "contribution": "I developed Python migration routines using SQL Server data and destination REST APIs, with persisted identifier mappings, duplicate handling and attachment migration. I worked on retry behavior, progress tracking and handling unexpected API responses.",
+    "approach": "Extract source records, normalize fields, map original IDs to destination IDs, process dependencies in order and reconcile results. Persist progress after successful operations so interrupted migration runs can resume.",
+    "url": "",
+    "decisions": [
+      "Use persistent source-to-destination mappings to preserve relationships.",
+      "Avoid blindly retrying operations that may have succeeded remotely.",
+      "Record failures and reconcile missing attachments or unsupported fields separately."
+    ],
+    "limitations": "This case study does not disclose candidate data, credentials, client-specific mappings or audited migration totals.",
+    "flow": [
+      "SQL extraction",
+      "Normalize",
+      "Map IDs",
+      "API migration",
+      "Reconcile"
+    ]
   },
   {
     "slug": "automated-presentations",
@@ -72,9 +150,22 @@
     "summary": "Generating structured presentations from recruitment assessment data.",
     "stack": "Python · PowerPoint automation · Charts · LLMs",
     "problem": "Preparing repeated assessment presentations manually is time-consuming and inconsistent.",
-    "contribution": "I worked on template-driven slide generation, candidate grouping, charts, and slide ordering.",
-    "approach": "Structured data → template mapping → chart generation → slide assembly → validation. Keep client data confidential.",
-    "url": ""
+    "contribution": "I worked on Python-based PowerPoint generation for recruitment assessment reports. The workflow selects template slides, groups candidates into tiers, generates charts and assembles a final presentation from structured inputs. I addressed slide ordering, duplicated ending slides and chart layout issues.",
+    "approach": "Map structured candidate data to predefined slide templates, paginate groups based on layout capacity, produce charts and validate the generated deck. Template rules and chart values should be separated from narrative generation.",
+    "url": "",
+    "decisions": [
+      "Keep slide templates separate from candidate data.",
+      "Validate ordering and pagination before producing the final file.",
+      "Compute charts from structured inputs instead of letting a language model invent data."
+    ],
+    "limitations": "Client templates and candidate records are confidential; no fabricated productivity metrics are included.",
+    "flow": [
+      "Assessment data",
+      "Template rules",
+      "Group and chart",
+      "Assemble deck",
+      "Validate"
+    ]
   },
   {
     "slug": "realtime-lms",
@@ -83,41 +174,91 @@
     "summary": "Messaging features for a learning management system.",
     "stack": "Django · DRF · Channels · Redis",
     "problem": "Learning platforms need responsive communication between participants.",
-    "contribution": "I worked on real-time chat functionality using Django Channels and Redis alongside REST APIs.",
-    "approach": "Authenticated WebSocket connections → message handling → persistence → delivery. Authorization and reconnect handling are important.",
-    "url": ""
+    "contribution": "I worked on real-time chat for a learning management system, using Django Channels and Redis alongside Django REST Framework. The implementation connected WebSocket-based communication with the platform's backend workflows.",
+    "approach": "Use authenticated WebSocket connections to deliver messages and REST endpoints for ordinary backend operations. Route events through the channel layer and maintain message state independently from socket connections.",
+    "url": "",
+    "decisions": [
+      "Separate persistent application data from ephemeral connection state.",
+      "Validate room membership and permissions on the server.",
+      "Account for reconnects, duplicate delivery and failed connections."
+    ],
+    "limitations": "No concurrent-user load test or uptime claim is included.",
+    "flow": [
+      "Authenticated client",
+      "WebSocket",
+      "Channel layer",
+      "Message handling",
+      "Delivery"
+    ]
   },
   {
     "slug": "pdf-proof",
     "title": "PDF-Proof",
     "category": "Independent project",
-    "summary": "Document verification and evidence-focused PDF analysis.",
-    "stack": "PDF processing · Python · AI",
-    "problem": "Complex documents need reliable validation rather than unsupported summaries.",
-    "contribution": "I am developing a document-focused project to make PDF content easier to inspect and verify across varied inputs.",
-    "approach": "Evaluate diverse document layouts, evidence locations and edge cases before making reliability claims.",
-    "url": ""
+    "summary": "An early Python CLI for local PDF privacy and accessibility inspection with explicit coverage reporting.",
+    "stack": "Python · PDFium · CLI · JSON/HTML reports",
+    "problem": "PDFs can contain text or metadata that remains extractable even when its visible appearance suggests otherwise. Accessibility checks also require understanding document structure and reading order, not just checking that text exists.",
+    "contribution": "PDF-Proof is an independent early-stage project. Its public repository documents a CLI that inventories PDFs, checks selected native text and metadata sources, and produces offline JSON and HTML reports. Synthetic fixtures investigate covered text extraction, structure and coordinate transforms.",
+    "approach": "Inspect files locally, process each document separately with bounded resources, report findings and explicit coverage, then allow a human to review the output. The documented preview supports exact and normalized term matching for selected sources and deliberately reports incomplete coverage.",
+    "url": "https://github.com/08arunrathore-debug/pdf-proof",
+    "decisions": [
+      "Report partial or failed inspection rather than imply that an unchecked source is safe.",
+      "Use synthetic fixtures and document-local finding locations.",
+      "Avoid placing matched sensitive term values in reports."
+    ],
+    "limitations": "The public README explicitly states that the tool is not a complete release checker. OCR/image-text coverage, general reading-order comparison and other checks remain incomplete; no PDF/UA conformance or security sandbox is claimed.",
+    "flow": [
+      "Local PDF",
+      "Bounded inspection",
+      "Selected checks",
+      "Coverage report",
+      "Human review"
+    ]
   },
   {
     "slug": "heatops",
     "title": "HeatOps",
     "category": "Independent project",
-    "summary": "A responsive interface project with device-specific usability considerations.",
+    "summary": "Independent work on a responsive application interface and device-specific usability.",
     "stack": "Web development · Responsive UI",
-    "problem": "Fixed-width interfaces can fail to adapt to different device sizes.",
-    "contribution": "I am working on improving the application's responsive layout and interaction patterns.",
-    "approach": "Test across desktop and mobile viewport sizes, then validate navigation and content accessibility.",
-    "url": ""
+    "problem": "Interfaces with fixed dimensions can remain constrained when browser windows expand, making the experience awkward on desktop and mobile.",
+    "contribution": "I have been refining the responsive interface and examining layout behavior across devices, including the issue of a fixed-size desktop layout.",
+    "approach": "Review container widths, grid behavior and breakpoints, then test navigation and content at different viewport sizes. Keep the interface usable on narrow displays without limiting the desktop layout unnecessarily.",
+    "url": "",
+    "decisions": [
+      "Use flexible layout constraints rather than fixed viewport-independent widths.",
+      "Evaluate device layouts separately."
+    ],
+    "limitations": "The repository is not linked here; implementation details and product claims are limited to publicly appropriate information shared previously.",
+    "flow": [
+      "Device review",
+      "Layout constraints",
+      "Responsive design",
+      "Viewport testing"
+    ]
   },
   {
     "slug": "supergpt",
-    "title": "Unified AI system (SuperGPT)",
+    "title": "Unified AI system — architecture exploration",
     "category": "Independent concept",
-    "summary": "Exploration of unified agent workflows and secure AI system architecture.",
+    "summary": "Exploration of agent orchestration and application security; a design-stage concept.",
     "stack": "Agentic AI · System design · Application security",
-    "problem": "AI tools need consistent orchestration, trust boundaries and controlled integrations.",
-    "contribution": "I am exploring a unified AI architecture with attention to agent coordination and application security.",
-    "approach": "Define identity, authorization, tool boundaries and observability before implementation. This is a design direction, not a claim of a finished product.",
-    "url": ""
+    "problem": "A unified AI system needs to coordinate tools and agent workflows while retaining clear authorization boundaries. Combining multiple services without defined trust rules can create inconsistent access and hard-to-debug failures.",
+    "contribution": "I have been exploring the architecture of a unified AI system with agentic workflows, enterprise integration and application security considerations.",
+    "approach": "Define a threat model, establish trusted identities and permissions, specify tool contracts, and design observable orchestration before implementation. Evaluate the consequences of each tool call and restrict access by default.",
+    "url": "",
+    "decisions": [
+      "Distinguish agent reasoning from authorization enforcement.",
+      "Maintain explicit trust boundaries and auditability.",
+      "Design workflows before making implementation claims."
+    ],
+    "limitations": "This is a concept, not a completed product. The name SuperGPT has been used inconsistently in earlier planning; this page describes only the unified-system exploration.",
+    "flow": [
+      "Identity",
+      "Policy checks",
+      "Agent orchestration",
+      "Tool execution",
+      "Audit"
+    ]
   }
 ]
