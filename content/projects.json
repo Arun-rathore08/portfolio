@@ -21,7 +21,8 @@
       "Retrieve evidence",
       "Structured scoring",
       "Validate and rank"
-    ]
+    ],
+    "outcome": "Structured scoring with evidence retrieval and separate validation"
   },
   {
     "slug": "voice-ai-agents",
@@ -45,7 +46,8 @@
       "Conversation state",
       "Response",
       "CRM follow-up"
-    ]
+    ],
+    "outcome": "Lead qualification and follow-up workflows"
   },
   {
     "slug": "multi-agent-learning",
@@ -69,7 +71,8 @@
       "Role-specific agent",
       "Relevant context",
       "Response"
-    ]
+    ],
+    "outcome": "3 role-specific agents"
   },
   {
     "slug": "supergpt",
@@ -94,7 +97,8 @@
       "Execute",
       "Text, table or chart"
     ],
-    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/"
+    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
+    "outcome": "4 input types and 3 output formats"
   },
   {
     "slug": "crm-automation",
@@ -118,13 +122,14 @@
       "Route",
       "CRM record",
       "Follow-up"
-    ]
+    ],
+    "outcome": "2 lead-routing paths"
   },
   {
     "slug": "eyewear-classification",
     "title": "Eyewear attribute classification",
     "category": "Computer vision",
-    "summary": "Image classification for frame shape, material, lens tint and other eyewear attributes.",
+    "summary": "Computer vision for eyewear rim style, frame shape, gender, material, frame type and lens attributes.",
     "stack": "PyTorch · OpenCV · Transformers · Python",
     "problem": "An eyewear catalog needs consistent labels for frame shapes, materials, lens colors, rim types and other attributes. Manual tagging is repetitive and inconsistent across image sources; inconsistent labels can also reduce model quality.",
     "contribution": "I worked on collecting eyewear product images, cleaning datasets, defining attribute categories, training classifiers and evaluating results. The pipeline involved handling multiple image formats, missing files, duplicates and attribute-specific model evaluation.",
@@ -135,13 +140,36 @@
       "Detect invalid images and duplicates before constructing data splits.",
       "Inspect class-level performance to identify underrepresented categories."
     ],
-    "limitations": "Evaluation metrics depend on the specific dataset and model version. No generalized accuracy claim is made.",
+    "limitations": "Accuracy figures are project-reported evaluation results supplied by Arun Rathore. Test dataset sizes, evaluation splits and model versions for these latest figures are not specified. They are not independently audited or production-wide guarantees.",
     "flow": [
       "Catalog images",
       "Clean and label",
       "Train",
       "Evaluate",
       "Review predictions"
+    ],
+    "outcome": "Above 95% for rim style and frame shape",
+    "metrics": [
+      {
+        "label": "Rim style identification",
+        "value": "Above 95%"
+      },
+      {
+        "label": "Frame shape identification",
+        "value": "Above 95%"
+      },
+      {
+        "label": "Gender classification",
+        "value": "92%"
+      },
+      {
+        "label": "Material identification",
+        "value": "89%"
+      },
+      {
+        "label": "Frame type identification",
+        "value": "86%"
+      }
     ]
   },
   {
@@ -166,7 +194,8 @@
       "Map IDs",
       "API migration",
       "Reconcile"
-    ]
+    ],
+    "outcome": "Resumable migration with persistent ID mappings"
   },
   {
     "slug": "automated-presentations",
@@ -190,7 +219,8 @@
       "Group and chart",
       "Assemble deck",
       "Validate"
-    ]
+    ],
+    "outcome": "Template-driven candidate grouping and chart assembly"
   },
   {
     "slug": "realtime-lms",
@@ -214,7 +244,8 @@
       "Channel layer",
       "Message handling",
       "Delivery"
-    ]
+    ],
+    "outcome": "Redis-backed WebSocket messaging"
   },
   {
     "slug": "pdf-proof",
@@ -238,7 +269,8 @@
       "Selected checks",
       "Coverage report",
       "Human review"
-    ]
+    ],
+    "outcome": "2 offline report formats: JSON and HTML"
   },
   {
     "slug": "heatops",
@@ -260,7 +292,8 @@
       "Layout constraints",
       "Responsive design",
       "Viewport testing"
-    ]
+    ],
+    "outcome": "Responsive interface development"
   },
   {
     "slug": "shuledirect",
@@ -285,7 +318,8 @@
       "Assessment and progress"
     ],
     "url": "",
-    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/"
+    "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
+    "outcome": "3 user roles: student, teacher and parent"
   },
   {
     "slug": "unified-ai-system",
@@ -309,6 +343,7 @@
       "Agent orchestration",
       "Tool execution",
       "Audit"
-    ]
+    ],
+    "outcome": "Design-stage architecture exploration"
   }
 ]
