@@ -43,15 +43,15 @@
   ],
   "sources": [
     {
-      "title": "Microsoft Learn — RAG evaluators",
+      "title": "Microsoft Learn: RAG evaluators",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators?view=foundry"
     },
     {
-      "title": "Azure Architecture Center — Information retrieval",
+      "title": "Azure Architecture Center: Information retrieval",
       "url": "https://learn.microsoft.com/en-us/Azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
     },
     {
-      "title": "Microsoft Learn — Retrieval-augmented generation and indexes",
+      "title": "Microsoft Learn: Retrieval-augmented generation and indexes",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
   ]

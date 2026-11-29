@@ -84,7 +84,7 @@
   },
   {
     "slug": "supergpt",
-    "title": "SuperGPT — Natural-language data querying",
+    "title": "SuperGPT: Natural-language data querying",
     "category": "Generative AI & data",
     "summary": "LLM-powered conversational analytics across databases and data files, developed April–July 2025.",
     "stack": "Python · FastAPI · LangChain · Gemini · PostgreSQL · MongoDB · Pandas · Plotly",
@@ -305,7 +305,7 @@
   },
   {
     "slug": "shuledirect",
-    "title": "ShuleDirect — AI-powered learning platform",
+    "title": "ShuleDirect: AI-powered learning platform",
     "category": "Education AI",
     "summary": "Backend development for an e-learning platform with AI-assisted assessments and learning support, August–September 2025.",
     "stack": "Python · Django REST Framework · Docker · REST APIs · AI integration",
@@ -331,7 +331,7 @@
   },
   {
     "slug": "unified-ai-system",
-    "title": "Unified AI system — architecture exploration",
+    "title": "Unified AI system: architecture exploration",
     "category": "Independent concept",
     "summary": "Exploration of agent orchestration and application security; a design-stage concept.",
     "stack": "Agentic AI · System design · Application security",
