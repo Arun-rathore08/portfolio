@@ -1,8 +1,8 @@
 [
   {
     "slug": "ai-agent-development",
-    "title": "AI agent development",
-    "description": "Role-aware AI agents and structured agent workflows using LangGraph, Python and tool integrations.",
+    "title": "AI Agent Development",
+    "description": "Develop AI agents for your business workflows with clear responsibilities, tool contracts, permission boundaries and evaluation. Define the right orchestration approach before implementation.",
     "deliverables": [
       "Define agent responsibilities, state and tool contracts.",
       "Build orchestration with validation and permission boundaries.",
@@ -11,12 +11,16 @@
     "projects": [
       "multi-agent-learning",
       "crm-automation"
-    ]
+    ],
+    "heading": "AI Agent Development",
+    "summary": "Build role-aware AI agents and structured workflows with Python, LangGraph and tool integrations.",
+    "seoTitle": "Custom AI Agent Development Services",
+    "seoDescription": "Custom AI agent development with Python, LangGraph, tool integration, workflow orchestration and task evaluation."
   },
   {
     "slug": "rag-application-development",
-    "title": "RAG application development",
-    "description": "Retrieval-augmented generation applications for knowledge assistants, document search and evidence-based evaluation.",
+    "title": "RAG Application Development",
+    "description": "Develop retrieval-augmented generation applications that connect language models to relevant documents and knowledge. Plan ingestion, retrieval, evidence-linked responses and evaluation around your use case.",
     "deliverables": [
       "Plan document ingestion, chunking and retrieval.",
       "Implement evidence-linked structured responses and evaluation sets.",
@@ -25,12 +29,16 @@
     "projects": [
       "ai-cv-ranking",
       "pdf-proof"
-    ]
+    ],
+    "heading": "RAG Application Development",
+    "summary": "Build knowledge assistants and evidence-linked document search using RAG.",
+    "seoTitle": "RAG Development & Knowledge Assistant Services",
+    "seoDescription": "RAG application development for document search, knowledge assistants, retrieval pipelines, evidence-linked responses and evaluation."
   },
   {
     "slug": "voice-ai-development",
-    "title": "Voice AI development",
-    "description": "Real-time AI calling agents for lead generation, call information extraction, follow-up scheduling and automated subsequent calls.",
+    "title": "Voice AI Development",
+    "description": "Develop conversational voice agents for lead generation, structured call information extraction and follow-up scheduling. Integrate speech services and CRM workflows, with appropriate consent and escalation safeguards.",
     "deliverables": [
       "Design lead generation calls and real-time conversation flows.",
       "Integrate speech services, CRM fields and structured information extraction.",
@@ -40,12 +48,16 @@
     "projects": [
       "voice-ai-agents",
       "crm-automation"
-    ]
+    ],
+    "heading": "Voice AI Development",
+    "summary": "Real-time conversational AI calling and follow-up integration.",
+    "seoTitle": "AI Voice Agent Development Services",
+    "seoDescription": "AI voice agent development for real-time calls, lead generation, CRM integration, conversation extraction and automated follow-up workflows."
   },
   {
     "slug": "ai-workflow-automation",
-    "title": "AI workflow automation",
-    "description": "Event-driven AI and API integrations for repetitive business processes and reliable follow-up.",
+    "title": "AI Workflow Automation",
+    "description": "Automate repetitive business processes with event-driven workflows, AI integrations and APIs. Design routing, validation, approvals and retry handling to fit the business process.",
     "deliverables": [
       "Map events, inputs, approvals and downstream systems.",
       "Build validation, deduplication and retry-aware routing.",
@@ -55,12 +67,16 @@
       "crm-automation",
       "hr-data-migration",
       "automated-presentations"
-    ]
+    ],
+    "heading": "AI Workflow Automation",
+    "summary": "Integrate business systems and automate repetitive workflows using AI and APIs.",
+    "seoTitle": "AI Workflow Automation & API Integration Services",
+    "seoDescription": "AI workflow automation for business processes, CRM integrations, event routing, validation, deduplication and reliable follow-ups."
   },
   {
     "slug": "python-backend-development",
-    "title": "Python backend & API development",
-    "description": "Backend services, REST APIs, real-time communication and data processing with Python, Django and FastAPI.",
+    "title": "Python Backend & API Development",
+    "description": "Build Python backend services with Django and FastAPI, including REST APIs, asynchronous workflows, real-time communication and data integrations. Define reliable contracts and access boundaries from the start.",
     "deliverables": [
       "Design API contracts and data models.",
       "Implement authentication, integration and asynchronous workflows.",
@@ -69,6 +85,10 @@
     "projects": [
       "realtime-lms",
       "hr-data-migration"
-    ]
+    ],
+    "heading": "Python Backend & API Development",
+    "summary": "Develop backend APIs, real-time services and data processing systems.",
+    "seoTitle": "Python Backend & API Development Services",
+    "seoDescription": "Python backend development with Django, FastAPI, REST APIs, authentication, real-time communication and data processing."
   }
 ]

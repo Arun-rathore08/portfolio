@@ -1,9 +1,9 @@
 [
   {
     "slug": "ai-cv-ranking",
-    "title": "AI-powered CV ranking",
+    "title": "AI-Powered CV Ranking & Recruitment Intelligence",
     "category": "Recruitment AI",
-    "summary": "A structured approach to matching CVs against job descriptions.",
+    "summary": "AI CV scoring with retrieval, semantic matching and structured LLM outputs.",
     "stack": "Python · LLMs · RAG · Pydantic · Embeddings",
     "problem": "Recruitment teams need a consistent way to compare a candidate's experience against a job description. Resumes vary in structure and terminology, and simple keyword matching can miss relevant experience or confuse mentions of a technology with demonstrated competence. The system is intended to assist shortlisting, not replace recruiter judgment.",
     "contribution": "I worked on the CV ranking engine for recruitment workflows, including semantic document chunking, retrieval of relevant CV passages, fuzzy matching and structured LLM outputs. I experimented with embedding-based evidence matching and a separate validation pass to flag unsupported skills. The output uses a defined schema so downstream ranking logic can consume it consistently.",
@@ -22,13 +22,17 @@
       "Structured scoring",
       "Validate and rank"
     ],
-    "outcome": "Structured scoring with evidence retrieval and separate validation"
+    "outcome": "Structured scoring with evidence retrieval and separate validation",
+    "heading": "AI-Powered CV Ranking & Recruitment Intelligence",
+    "description": "A recruitment system that evaluates candidate resumes against job descriptions using RAG, semantic search, embeddings and structured LLM outputs. A separate validation stage checks supporting evidence before ranking.",
+    "seoTitle": "AI CV Ranking with RAG and LLMs",
+    "seoDescription": "Explore an AI resume ranking system using Python, RAG, embeddings, semantic matching and structured LLM outputs with evidence validation."
   },
   {
     "slug": "voice-ai-agents",
-    "title": "Real-time AI voice agent for calling and lead generation",
+    "title": "Real-Time AI Voice Agent for Lead Generation",
     "category": "Conversational AI",
-    "summary": "AI-powered calls with real-time conversations, lead qualification, call information extraction and automated follow-up calls.",
+    "summary": "Conversational AI for phone calls, lead qualification and automated follow-ups.",
     "stack": "AssemblyAI · JavaScript · Python · APIs",
     "problem": "Lead generation and follow-up calls require responsive natural conversations, accurate capture of information and a reliable handoff to the next business action. Manual note-taking and disconnected follow-up workflows can cause missed opportunities.",
     "contribution": "I developed voice-agent workflows for AI calling and lead generation as part of a CRM development team. The agent handles real-time conversations, extracts relevant lead information from calls, sets up subsequent follow-ups and supports automated next calls based on conversation outcomes.",
@@ -55,13 +59,17 @@
         "label": "Reported conversational response delay",
         "value": "~1–2 sec or less"
       }
-    ]
+    ],
+    "heading": "Real-Time AI Voice Agent for Lead Generation",
+    "description": "A real-time conversational AI workflow for lead generation calls, extracting structured information from conversations and scheduling subsequent automated calls through a CRM.",
+    "seoTitle": "Real-Time AI Voice Agent for Lead Generation",
+    "seoDescription": "Explore real-time AI calling, lead qualification, conversation data extraction and automated follow-up workflows using AssemblyAI and APIs."
   },
   {
     "slug": "multi-agent-learning",
-    "title": "Role-based multi-agent assistant",
+    "title": "Multi-Agent AI Learning Assistant with LangGraph",
     "category": "Agent orchestration",
-    "summary": "Dedicated workflows for students, teachers and parents.",
+    "summary": "Role-based AI agents for students, teachers and parents.",
     "stack": "LangGraph · LangChain · LLMs · Python",
     "problem": "Students, teachers and parents need different answers from a learning assistant. A single undifferentiated prompt can mix responsibilities, provide irrelevant context and make access boundaries difficult to maintain.",
     "contribution": "I designed role-based LangGraph workflows with separate student, teacher and parent agents and role-specific conversational context. Each role has a dedicated graph entry point. I worked on matching the inputs supplied to each role's prompt with its memory and relevant learning context.",
@@ -80,13 +88,17 @@
       "Relevant context",
       "Response"
     ],
-    "outcome": "3 role-specific agents"
+    "outcome": "3 role-specific agents",
+    "heading": "Multi-Agent AI Learning Assistant with LangGraph",
+    "description": "A role-based multi-agent system built with Python, LangGraph and LangChain, with dedicated agent workflows and conversational context for students, teachers and parents.",
+    "seoTitle": "Multi-Agent AI System with LangGraph",
+    "seoDescription": "Explore role-based AI agent orchestration in Python with LangGraph, LangChain, role-specific conversational context and separate graph entry points."
   },
   {
     "slug": "supergpt",
-    "title": "SuperGPT: Natural-language data querying",
+    "title": "SuperGPT: AI-Powered Data Analytics",
     "category": "Generative AI & data",
-    "summary": "LLM-powered conversational analytics across databases and data files, developed April–July 2025.",
+    "summary": "Conversational data analysis across databases and data files.",
     "stack": "Python · FastAPI · LangChain · Gemini · PostgreSQL · MongoDB · Pandas · Plotly",
     "problem": "Users need to explore structured datasets without manually writing queries or analysis scripts.",
     "contribution": "My LinkedIn project describes a conversational application that translates natural-language questions into Python code and produces text, tabular data or charts. It supports PostgreSQL, MongoDB, CSV and Parquet inputs, session history and result downloads.",
@@ -106,13 +118,17 @@
       "Text, table or chart"
     ],
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
-    "outcome": "4 input types and 3 output formats"
+    "outcome": "4 input types and 3 output formats",
+    "heading": "SuperGPT: AI-Powered Data Analytics",
+    "description": "An LLM-powered data analysis application that translates natural-language questions into Python analysis operations and returns text, tables or charts from supported databases and data files.",
+    "seoTitle": "SuperGPT: AI Data Analytics with Python",
+    "seoDescription": "Explore natural-language data analysis with Python, FastAPI, Pandas and LLMs across PostgreSQL, MongoDB, CSV and Parquet inputs."
   },
   {
     "slug": "crm-automation",
-    "title": "CRM and workflow automation",
+    "title": "CRM & AI Workflow Automation",
     "category": "Business automation",
-    "summary": "Integrations that connect messages, leads and follow-up actions.",
+    "summary": "Event-driven CRM integrations for lead routing and follow-up workflows.",
     "stack": "n8n · APIs · Python · CRM",
     "problem": "Sales and property enquiries arrive through multiple forms and messaging channels. Manual routing creates repetitive work and makes it harder to track whether a lead has been received, qualified or followed up.",
     "contribution": "I worked on CRM workflow integrations, buyer and seller lead routing, event-based automation and third-party communications. The work includes integrating form submissions with the relevant CRM group and designing first-response workflows.",
@@ -131,13 +147,17 @@
       "CRM record",
       "Follow-up"
     ],
-    "outcome": "2 lead-routing paths"
+    "outcome": "2 lead-routing paths",
+    "heading": "CRM & AI Workflow Automation",
+    "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
+    "seoTitle": "CRM Workflow Automation with n8n and APIs",
+    "seoDescription": "Explore CRM lead routing, form integrations and first-response workflow design using n8n, Python and APIs."
   },
   {
     "slug": "eyewear-classification",
-    "title": "Eyewear attribute classification",
+    "title": "AI-Powered Eyewear Classification",
     "category": "Computer vision",
-    "summary": "Computer vision for eyewear rim style, frame shape, gender, material, frame type and lens attributes.",
+    "summary": "Computer vision models for eyewear frame and lens attributes.",
     "stack": "PyTorch · OpenCV · Transformers · Python",
     "problem": "An eyewear catalog needs consistent labels for frame shapes, materials, lens colors, rim types and other attributes. Manual tagging is repetitive and inconsistent across image sources; inconsistent labels can also reduce model quality.",
     "contribution": "I worked on collecting eyewear product images, cleaning datasets, defining attribute categories, training classifiers and evaluating results. The pipeline involved handling multiple image formats, missing files, duplicates and attribute-specific model evaluation.",
@@ -178,13 +198,17 @@
         "label": "Frame type identification",
         "value": "86%"
       }
-    ]
+    ],
+    "heading": "AI-Powered Eyewear Classification",
+    "description": "A computer vision pipeline for classifying eyewear rim style, frame shape, gender, materials, frame types and lens attributes using collected product images and attribute-specific evaluation.",
+    "seoTitle": "Eyewear Image Classification with PyTorch",
+    "seoDescription": "Explore a computer vision pipeline for eyewear classification using Python, PyTorch, OpenCV, dataset cleaning and model evaluation."
   },
   {
     "slug": "hr-data-migration",
-    "title": "Recruitment data migration",
+    "title": "Automated Recruitment Data Migration",
     "category": "Data engineering",
-    "summary": "Mapping and transferring recruitment records across HR platforms.",
+    "summary": "Resumable recruitment platform migration with Python and REST APIs.",
     "stack": "Python · SQL Server · REST APIs · Docker",
     "problem": "Recruitment platforms contain linked companies, contacts, candidates, jobs, notes and attachments. A migration must preserve relationships even when source and destination identifiers differ or records already exist.",
     "contribution": "I developed Python migration routines using SQL Server data and destination REST APIs, with persisted identifier mappings, duplicate handling and attachment migration. I worked on retry behavior, progress tracking and handling unexpected API responses.",
@@ -203,13 +227,17 @@
       "API migration",
       "Reconcile"
     ],
-    "outcome": "Resumable migration with persistent ID mappings"
+    "outcome": "Resumable migration with persistent ID mappings",
+    "heading": "Automated Recruitment Data Migration",
+    "description": "A Python-based migration workflow for transferring linked recruitment records from SQL Server into a destination HR platform, preserving identifier relationships and tracking progress, duplicates and attachments.",
+    "seoTitle": "Recruitment Data Migration with Python and SQL",
+    "seoDescription": "Explore recruitment data migration using Python, SQL Server and REST APIs, with persistent ID mappings, duplicate handling and resumable workflows."
   },
   {
     "slug": "automated-presentations",
-    "title": "Automated recruitment reports",
+    "title": "Recruitment Reporting & PowerPoint Automation",
     "category": "Document automation",
-    "summary": "Generating structured presentations from recruitment assessment data.",
+    "summary": "Template-driven recruitment presentations generated from structured assessment data.",
     "stack": "Python · PowerPoint automation · Charts · LLMs",
     "problem": "Preparing repeated assessment presentations manually is time-consuming and inconsistent.",
     "contribution": "I worked on Python-based PowerPoint generation for recruitment assessment reports. The workflow selects template slides, groups candidates into tiers, generates charts and assembles a final presentation from structured inputs. I addressed slide ordering, duplicated ending slides and chart layout issues.",
@@ -228,13 +256,17 @@
       "Assemble deck",
       "Validate"
     ],
-    "outcome": "Template-driven candidate grouping and chart assembly"
+    "outcome": "Template-driven candidate grouping and chart assembly",
+    "heading": "Recruitment Reporting & PowerPoint Automation",
+    "description": "A Python-based PowerPoint automation workflow for recruitment assessment reporting, candidate tier grouping, pagination, chart generation and template-driven slide assembly.",
+    "seoTitle": "PowerPoint Report Automation with Python",
+    "seoDescription": "Explore automated PowerPoint reporting with Python, structured recruitment data, candidate grouping, charts and presentation templates."
   },
   {
     "slug": "realtime-lms",
-    "title": "Real-time learning platform chat",
+    "title": "Real-Time LMS Chat with Django & Redis",
     "category": "Backend engineering",
-    "summary": "Messaging features for a learning management system.",
+    "summary": "WebSocket messaging for a learning management platform.",
     "stack": "Django · DRF · Channels · Redis",
     "problem": "Learning platforms need responsive communication between participants.",
     "contribution": "I worked on real-time chat for a learning management system, using Django Channels and Redis alongside Django REST Framework. The implementation connected WebSocket-based communication with the platform's backend workflows.",
@@ -253,13 +285,17 @@
       "Message handling",
       "Delivery"
     ],
-    "outcome": "Redis-backed WebSocket messaging"
+    "outcome": "Redis-backed WebSocket messaging",
+    "heading": "Real-Time LMS Chat with Django & Redis",
+    "description": "A real-time messaging system built with Django Channels, Redis, WebSockets and Django REST Framework to support communication within a learning management platform.",
+    "seoTitle": "Real-Time Django Chat with Channels and Redis",
+    "seoDescription": "Explore real-time LMS messaging using Python, Django Channels, Redis, WebSockets and Django REST Framework."
   },
   {
     "slug": "pdf-proof",
-    "title": "PDF-Proof",
+    "title": "PDF Proof: PDF Privacy & Accessibility Inspection",
     "category": "Independent project",
-    "summary": "An early Python CLI for local PDF privacy and accessibility inspection with explicit coverage reporting.",
+    "summary": "Local PDF inspection preview with offline reports and explicit coverage limits.",
     "stack": "Python · PDFium · CLI · JSON/HTML reports",
     "problem": "PDFs can contain text or metadata that remains extractable even when its visible appearance suggests otherwise. Accessibility checks also require understanding document structure and reading order, not just checking that text exists.",
     "contribution": "PDF-Proof is an independent early-stage project. Its public repository documents a CLI that inventories PDFs, checks selected native text and metadata sources, and produces offline JSON and HTML reports. Synthetic fixtures investigate covered text extraction, structure and coordinate transforms.",
@@ -278,13 +314,17 @@
       "Coverage report",
       "Human review"
     ],
-    "outcome": "2 offline report formats: JSON and HTML"
+    "outcome": "2 offline report formats: JSON and HTML",
+    "heading": "PDF Proof: PDF Privacy & Accessibility Inspection",
+    "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
+    "seoTitle": "PDF Proof: Local PDF Privacy Checker",
+    "seoDescription": "Explore an early local PDF privacy and accessibility inspection tool with Python, selected text and metadata checks, and offline JSON and HTML reports."
   },
   {
     "slug": "heatops",
-    "title": "HeatOps",
+    "title": "HeatOps: Responsive Application Development",
     "category": "Independent project",
-    "summary": "Independent work on a responsive application interface and device-specific usability.",
+    "summary": "Responsive interface development across desktop and mobile viewports.",
     "stack": "Web development · Responsive UI",
     "problem": "Interfaces with fixed dimensions can remain constrained when browser windows expand, making the experience awkward on desktop and mobile.",
     "contribution": "I have been refining the responsive interface and examining layout behavior across devices, including the issue of a fixed-size desktop layout.",
@@ -301,13 +341,17 @@
       "Responsive design",
       "Viewport testing"
     ],
-    "outcome": "Responsive interface development"
+    "outcome": "Responsive interface development",
+    "heading": "HeatOps: Responsive Application Development",
+    "description": "Independent work refining a web application interface across screen sizes, addressing constrained desktop layouts and examining responsive navigation and content behavior.",
+    "seoTitle": "HeatOps: Responsive Web Application UI",
+    "seoDescription": "Explore responsive web interface development, adaptive layouts and device-specific usability work for the HeatOps project."
   },
   {
     "slug": "shuledirect",
-    "title": "ShuleDirect: AI-powered learning platform",
+    "title": "ShuleDirect: AI-Powered E-Learning Platform",
     "category": "Education AI",
-    "summary": "Backend development for an e-learning platform with AI-assisted assessments and learning support, August–September 2025.",
+    "summary": "Backend services for learning, assessment and AI-assisted educational features.",
     "stack": "Python · Django REST Framework · Docker · REST APIs · AI integration",
     "problem": "An educational platform must support learning activities and progress tracking for multiple types of users.",
     "contribution": "My LinkedIn profile describes backend services for students, teachers and parents, personalized quiz generation, a learning chatbot, progress analytics and community features. I also worked with Docker packaging and API testing.",
@@ -327,13 +371,17 @@
     ],
     "url": "",
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
-    "outcome": "3 user roles: student, teacher and parent"
+    "outcome": "3 user roles: student, teacher and parent",
+    "heading": "ShuleDirect: AI-Powered E-Learning Platform",
+    "description": "Backend development for an e-learning platform supporting students, teachers and parents, including AI-assisted quiz generation, chatbot features and learning progress workflows.",
+    "seoTitle": "ShuleDirect: AI E-Learning Backend",
+    "seoDescription": "Explore Python and Django REST Framework backend development for an e-learning platform with AI-assisted assessments and learning support."
   },
   {
     "slug": "unified-ai-system",
-    "title": "Unified AI system: architecture exploration",
+    "title": "Unified AI System: Agent Orchestration & Security",
     "category": "Independent concept",
-    "summary": "Exploration of agent orchestration and application security; a design-stage concept.",
+    "summary": "Design-stage exploration of unified agent workflows and application security.",
     "stack": "Agentic AI · System design · Application security",
     "problem": "A unified AI system needs to coordinate tools and agent workflows while retaining clear authorization boundaries. Combining multiple services without defined trust rules can create inconsistent access and hard-to-debug failures.",
     "contribution": "I have been exploring the architecture of a unified AI system with agentic workflows, enterprise integration and application security considerations.",
@@ -352,6 +400,10 @@
       "Tool execution",
       "Audit"
     ],
-    "outcome": "Design-stage architecture exploration"
+    "outcome": "Design-stage architecture exploration",
+    "heading": "Unified AI System: Agent Orchestration & Security",
+    "description": "An architecture-stage concept exploring agent orchestration, enterprise tool integration and application security, with explicit authorization boundaries and observable workflows. It is not a completed platform.",
+    "seoTitle": "Unified AI System: Secure Agent Architecture",
+    "seoDescription": "Explore a design-stage unified AI architecture for agent orchestration, enterprise integrations, authorization boundaries and application security."
   }
 ]
