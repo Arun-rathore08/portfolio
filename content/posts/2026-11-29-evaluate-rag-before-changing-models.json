@@ -1,43 +1,48 @@
 {
   "slug": "evaluate-rag-before-changing-models",
   "title": "How to evaluate a RAG pipeline before changing the LLM",
-  "description": "A practical framework for separating retrieval failures from generation failures in retrieval-augmented generation systems.",
+  "description": "Debug a RAG pipeline by checking retrieved passages, testing the LLM with known evidence, and measuring retrieval quality before switching models.",
   "date": "2026-11-29",
   "category": "RAG & LLM engineering",
   "sections": [
     {
-      "heading": "Start with the evidence, not the model",
+      "heading": "What did the model actually receive?",
       "paragraphs": [
-        "A retrieval-augmented generation (RAG) pipeline has two distinct jobs: find useful evidence and use it to answer a question. A fluent but incorrect answer could be caused by either stage. Before changing models, inspect the exact passages the model received. If those passages do not contain the answer, prompt tuning alone cannot reliably fix the missing evidence.",
-        "Consider a hypothetical CV matching system. A job description requires PostgreSQL and Python. A CV says the candidate built a Django service backed by PostgreSQL, but the retrieved chunks contain only the candidate’s education. The scoring model may incorrectly mark PostgreSQL as missing. The first problem is retrieval, not necessarily model reasoning."
+        "Imagine a CV screening system that marks PostgreSQL as a missing skill. You open the candidate's CV and find a line describing a Django application backed by PostgreSQL. The model missed something that was clearly there. Is the LLM at fault?",
+        "Before blaming the model, check the retrieved text. If the only chunks sent to the LLM cover the candidate's education, it never saw the PostgreSQL experience. Switching to a more expensive model might change the answer, but it will not reliably recover information that was left out of the prompt.",
+        "This is the first thing worth checking in a retrieval-augmented generation (RAG) application: did the retrieval stage find the evidence needed to answer the question?"
       ]
     },
     {
-      "heading": "Build a small evaluation set",
+      "heading": "Test retrieval with questions you can actually score",
       "paragraphs": [
-        "Create a set of representative questions and label the expected evidence for each. Include straightforward queries, paraphrases, multi-document questions, and questions that cannot be answered from the corpus. Keep a held-out set for final comparison so you do not optimize only for familiar examples.",
-        "Track whether relevant evidence is present in the top k results. For a query with one known relevant passage, success at k is simply whether that passage appears. With multiple relevant passages, recall at k is the number of retrieved relevant passages divided by the total labeled relevant passages. These measures are useful but depend on the completeness of the labels."
+        "For a CV ranking application, start with a small group of resumes you can review manually. Write questions against them and record the passages that support the expected answer. Include a direct skill match, a paraphrased description of experience, a requirement that needs evidence from multiple passages, and a skill that the candidate never mentions.",
+        "Suppose three passages contain relevant evidence for a job requirement. Your search returns five chunks, but only two of the relevant passages are among them. Recall@5 is 2/3, or about 67%. That result gives you something specific to investigate. It does not tell you whether the final answer was correct.",
+        "For questions with just one known relevant passage, a simple hit@k measurement may be enough. For questions with no supporting passage, test abstention separately. Keep some labeled examples out of the tuning process, and remember that recall is only as reliable as the evidence labels you created."
       ]
     },
     {
-      "heading": "Evaluate generation separately",
+      "heading": "Run the same question twice",
       "paragraphs": [
-        "Run the same questions with manually selected evidence, then with the pipeline's retrieved evidence. Compare correctness, evidence support, and whether the response properly abstains when evidence is missing. If the model succeeds with the manually selected passages but fails with retrieval results, work on the retrieval pipeline first.",
-        "If retrieval is adequate but the answer still introduces unsupported claims, tighten the output contract. For example, require each scored skill to include an evidence identifier or an explicit unverified status. Validate that identifiers refer to passages that were actually retrieved. A valid JSON response is not proof that its claims are correct."
+        "First, send the question to the LLM along with the correct passages you selected manually. Then run it through the normal retrieval pipeline. Keep the model, prompt and other generation settings the same so the evidence is the main difference.",
+        "If the model identifies PostgreSQL with the manually selected passage but misses it with the retrieved chunks, inspect chunking, search and filtering. If both versions fail despite having the right evidence, the prompt, output schema or model may need attention.",
+        "There is another failure worth checking in a ranking system: the LLM returns a valid JSON object but lists a skill that the candidate never claimed. Require an evidence ID for each supported skill, and check that the ID actually belongs to a retrieved passage. Then check whether the passage supports the claim. An ID alone does not establish that a skill is present. If the evidence is insufficient, the output should allow an unverified status rather than inventing a match."
       ]
     },
     {
-      "heading": "Change one variable at a time",
+      "heading": "Which retrieval settings should you change?",
       "paragraphs": [
-        "Start with a baseline. Compare chunk sizes, document metadata filters, hybrid keyword and vector search, and reranking separately. Track retrieval quality, answer quality, latency and cost per request. A larger context window or a stronger model is not automatically the best trade-off.",
-        "For instance, hybrid search may help with exact technology names while semantic search may help with paraphrased experience. The best configuration depends on the documents and queries, so verify the change on your evaluation set rather than assuming improvement."
+        "Save the current evaluation results before making changes. If job requirements include exact names such as PostgreSQL or FastAPI, keyword search is worth testing alongside vector search. If a resume describes the same experience without using the exact terminology, embeddings may help find the relevant passage.",
+        "Try changing one setting at a time. A smaller chunk might separate a technology name from the sentence describing how it was used. A larger chunk might add irrelevant material. Metadata filters can also silently exclude relevant documents, so check those before adding a reranker or increasing the context size.",
+        "For each change, record retrieval recall, answer correctness, support for claims, response time and cost per request. Compare the results on the same test questions. A retrieval improvement that substantially increases latency may not be suitable for every application."
       ]
     },
     {
-      "heading": "A practical release checklist",
+      "heading": "Keep the checks when you deploy",
       "paragraphs": [
-        "Before shipping, check that the system can retrieve known evidence, answer faithfully, abstain when information is unavailable, and respect document access boundaries. Log retrieval identifiers and model outputs in a privacy-conscious way so failures can be diagnosed. Re-run regression tests whenever the index, embedding model, chunking logic or prompt changes.",
-        "The goal is not to make every answer sound confident. It is to make failures observable and evidence-based answers dependable."
+        "Once you have a useful evaluation set, keep it as a regression test. Re-run it after changes to the embedding model, index, chunking or prompts. Include cases where the answer should be unknown and cases where a user must not retrieve documents they do not have permission to access.",
+        "For a CV screening system, useful debugging information includes which passages were retrieved, which evidence IDs the LLM returned, and why a skill was marked unverified. Avoid logging raw resumes or other personal information unnecessarily. The ranking should remain an aid for human review, not an automatic hiring decision.",
+        "The next time a RAG answer is wrong, open the retrieved passages before opening the model configuration. That small check can tell you where to spend your debugging time."
       ]
     }
   ],

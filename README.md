@@ -25,3 +25,7 @@ Dedicated about, contact and service pages; expanded project case studies, categ
 ## Editorial style
 
 Use natural, clear prose. Do not use em dashes (U+2014) in published content, including titles, metadata, headings, body copy and source labels. Prefer complete sentences, commas, colons or ordinary hyphens where appropriate. The static renderer rejects content containing this character. Verify articles before committing so daily publishing cannot break the production build.
+
+## Blog voice and editing
+
+Write for engineers who want to solve a specific problem. Start with a concrete scenario or question, explain the technical trade-offs in plain language, and use small worked examples when useful. Avoid generic introductions, repetitive summaries, stock phrases, inflated claims and unnecessary jargon. Vary sentence length naturally. Do not invent first-person experiences, benchmarks, client results or source material. Clearly identify illustrative examples and preserve the site's AI-assisted editorial disclosure. Before publishing, read the full article for clarity, verify factual claims and references, and check the editorial punctuation rule.
