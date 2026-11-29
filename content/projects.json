@@ -26,28 +26,36 @@
   },
   {
     "slug": "voice-ai-agents",
-    "title": "Voice AI for CRM",
+    "title": "Real-time AI voice agent for calling and lead generation",
     "category": "Conversational AI",
-    "summary": "Lead qualification and follow-up conversations connected to CRM workflows.",
+    "summary": "AI-powered calls with real-time conversations, lead qualification, call information extraction and automated follow-up calls.",
     "stack": "AssemblyAI · JavaScript · Python · APIs",
-    "problem": "A CRM must keep lead qualification and follow-up conversations connected to the correct customer record. Voice interactions introduce streaming latency, transcription errors and interruptions that are not present in a standard text form.",
-    "contribution": "As part of a CRM development team, I worked on AI voice conversations for lead generation and follow-ups. The work connected streaming speech interaction with conversational context and business workflows. I also investigated audio-frame delivery and response handling while integrating AssemblyAI.",
-    "approach": "Capture speech, stream audio to the speech service, manage conversational context, generate the next response and connect the outcome to the appropriate CRM workflow. Treat voice interaction as a stateful process rather than a sequence of unrelated requests.",
+    "problem": "Lead generation and follow-up calls require responsive natural conversations, accurate capture of information and a reliable handoff to the next business action. Manual note-taking and disconnected follow-up workflows can cause missed opportunities.",
+    "contribution": "I developed voice-agent workflows for AI calling and lead generation as part of a CRM development team. The agent handles real-time conversations, extracts relevant lead information from calls, sets up subsequent follow-ups and supports automated next calls based on conversation outcomes.",
+    "approach": "Stream speech and conversational responses, maintain the lead and call context, extract structured information from the conversation, validate the resulting fields, determine the next follow-up, and hand the scheduled action to the CRM calling workflow. Separate call execution from follow-up scheduling and handle failed calls and interruptions.",
     "url": "",
     "decisions": [
-      "Separate audio transport, speech interpretation and response orchestration so failures can be diagnosed.",
-      "Maintain conversation and customer identifiers across events to avoid mixing leads.",
-      "Design for human escalation, consent and graceful interruption handling."
+      "Maintain the correct lead and conversation context across calls.",
+      "Extract relevant information into structured CRM fields, with validation before updating records.",
+      "Use conversation outcomes to set up follow-up actions and automated subsequent calls.",
+      "Respect consent, opt-outs, calling rules, human escalation and retry limits."
     ],
-    "limitations": "The diagram describes the engineering approach, not a disclosure of proprietary implementation. No measured call conversion, latency or deployment scale is claimed.",
+    "limitations": "The conversational response delay is project-reported by the developer. Measurement conditions, percentile latency and extraction accuracy have not been independently verified. No numeric lead conversion or extraction accuracy claim is made.",
     "flow": [
-      "Audio stream",
-      "Speech processing",
-      "Conversation state",
-      "Response",
-      "CRM follow-up"
+      "AI call",
+      "Real-time conversation",
+      "Extract lead information",
+      "Update CRM context",
+      "Set follow-up",
+      "Automated next call"
     ],
-    "outcome": "Lead qualification and follow-up workflows"
+    "outcome": "Real-time conversation with reported response delay of around 1–2 seconds or less",
+    "metrics": [
+      {
+        "label": "Reported conversational response delay",
+        "value": "~1–2 sec or less"
+      }
+    ]
   },
   {
     "slug": "multi-agent-learning",

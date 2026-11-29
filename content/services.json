@@ -30,11 +30,12 @@
   {
     "slug": "voice-ai-development",
     "title": "Voice AI development",
-    "description": "Conversational voice agents for lead qualification, follow-ups and CRM-integrated workflows.",
+    "description": "Real-time AI calling agents for lead generation, call information extraction, follow-up scheduling and automated subsequent calls.",
     "deliverables": [
-      "Define call flows and conversation state.",
-      "Integrate streaming speech services and business APIs.",
-      "Test latency, interruption handling, consent and escalation."
+      "Design lead generation calls and real-time conversation flows.",
+      "Integrate speech services, CRM fields and structured information extraction.",
+      "Build follow-up scheduling and subsequent calling workflows with consent and retry safeguards.",
+      "Evaluate response delay, extraction quality, escalation and interruption handling."
     ],
     "projects": [
       "voice-ai-agents",
