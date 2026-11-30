@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",HOST="arunrathore.netlify.app",KEY="portfolio-analytics-consent-v1",TTL=180*86400000;
+const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",HOST="arunrathore.netlify.app",KEY="portfolio-analytics-consent-v2",TTL=180*86400000;
 const banner=document.getElementById("analytics-consent"),settings=[...document.querySelectorAll("[data-privacy-settings]")];
 if(!banner)return;
 const production=location.protocol==="https:"&&location.hostname===HOST;
@@ -8,8 +8,8 @@ const denied={analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denie
 let active=false,loaded=false,choice=null,returnFocus=null,readTimer=null;
 const readChoice=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&["granted","denied"].includes(v.choice)&&Number.isFinite(v.expires)&&v.expires>Date.now())return v.choice}catch{}return null};
 const saveChoice=value=>{try{localStorage.setItem(KEY,JSON.stringify({choice:value,expires:Date.now()+TTL}))}catch{}};
-const clearCookies=()=>{try{for(const item of document.cookie.split(";")){const key=item.trim().split("=")[0];if(!/^_ga(?:_|$)/.test(key))continue;for(const domain of ["","; Domain="+HOST,"; Domain=."+HOST])document.cookie=key+"=; Max-Age=0; Path=/"+domain+"; SameSite=Lax; Secure"}}catch{}};
-const disable=()=>{active=false;window["ga-disable-"+ID]=true;if(loaded&&typeof window.gtag==="function")window.gtag("consent","update",denied);if(readTimer!==null){clearInterval(readTimer);readTimer=null}clearCookies()};
+const clearCookies=()=>{try{for(const item of document.cookie.split(";")){const key=item.trim().split("=")[0];if(!/^(?:_ga(?:_|$)|_clck$|_clsk$)/.test(key))continue;for(const domain of ["","; Domain="+HOST,"; Domain=."+HOST])document.cookie=key+"=; Max-Age=0; Path=/"+domain+"; SameSite=Lax; Secure"}}catch{}};
+const disable=()=>{active=false;window["ga-disable-"+ID]=true;if(loaded&&typeof window.gtag==="function")window.gtag("consent","update",denied);if(loaded&&typeof window.clarity==="function"){try{window.clarity("consentv2",{analytics_Storage:"denied",ad_Storage:"denied"})}catch{}}if(readTimer!==null){clearInterval(readTimer);readTimer=null}clearCookies()};
 const canonical=document.querySelector('link[rel="canonical"]');
 const pageLocation=(()=>{try{const u=new URL(canonical?.href||"");return u.origin==="https://"+HOST?u.origin+u.pathname:"https://"+HOST+"/"}catch{return "https://"+HOST+"/"}})();
 const pageReferrer=()=>{try{const u=new URL(document.referrer);return /^https?:$/.test(u.protocol)?u.origin+"/":""}catch{return ""}};
@@ -36,6 +36,7 @@ function start(){
  window.dataLayer.push({page_location:pageLocation,page_referrer:pageReferrer(),content_type:kind,content_slug:slug||null,contact_method:null});
  window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
  window.dataLayer.push({event:"analytics_consent_granted"});
+ window.dataLayer.push({event:"clarity_consent_granted"});
  const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtm.js?id="+CONTAINER;script.referrerPolicy="strict-origin";document.head.appendChild(script);
  if(kind==="project")event("project_view",{content_slug:slug,content_type:kind});
  if(kind==="service")event("service_view",{content_slug:slug,content_type:kind});
@@ -62,6 +63,7 @@ document.addEventListener("click",ev=>{
  }catch{}
 },true);
 window.addEventListener("storage",ev=>{if(ev.key!==KEY&&ev.key!==null)return;const next=readChoice();if(next===choice)return;choice=next;if(next==="granted"){hide();start()}else{const wasLoaded=loaded;disable();if(wasLoaded)location.reload();else if(next===null)show();else hide()}});
+try{localStorage.removeItem("portfolio-analytics-consent-v1")}catch{}
 choice=readChoice();
 if(choice==="granted")start();else{disable();if(choice===null)show()}
 })();
