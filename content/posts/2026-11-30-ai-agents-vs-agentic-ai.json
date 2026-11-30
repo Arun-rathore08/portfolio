@@ -1,0 +1,70 @@
+{
+  "slug": "ai-agents-vs-agentic-ai",
+  "title": "AI Agents vs Agentic AI: Differences, Examples and When to Use Each",
+  "description": "Understand AI agents vs agentic AI with practical examples of autonomy, tool use, fixed workflows, approval boundaries and engineering trade-offs.",
+  "date": "2026-11-30",
+  "category": "AI agents & MCP",
+  "sections": [
+    {
+      "heading": "What is the difference between AI agents and agentic AI?",
+      "paragraphs": [
+        "AI agents vs agentic AI is a useful distinction when deciding how much control to give a language model in an application. An AI agent is typically a component that chooses actions to pursue a goal. Agentic AI is a broader description of systems that exhibit goal-directed behavior, potentially combining agents, tools, workflows and persistent state. These terms are not standardized, and vendors sometimes use them interchangeably.",
+        "The engineering question is more concrete: which decisions belong to application code, which can the model make, and which require human approval? A single agent can exhibit agentic behavior, while a system containing several models may still follow a fixed procedure. The number of models is not a measure of autonomy."
+      ]
+    },
+    {
+      "heading": "How do AI agents work?",
+      "paragraphs": [
+        "Consider a support assistant investigating a delayed shipment. A conventional chatbot can explain delivery policy, but it cannot establish the current status without access to order information. A tool-enabled application can look up that order. If the next operation depends on the returned information, an agent may choose to inspect shipment records, ask for missing details or stop with an explanation.",
+        "The language model proposes an action. Application code checks whether the action is allowed, executes the corresponding tool, and returns the result. This cycle can repeat within a defined budget. The model does not gain direct access to the database simply because the tool is described in its prompt.",
+        "The Model Context Protocol (MCP) can provide an integration interface for such tools. It is not necessary for an agent, and connecting a tool through MCP does not establish permission to perform every operation it exposes."
+      ]
+    },
+    {
+      "heading": "AI agent vs workflow: a shipment example",
+      "paragraphs": [
+        "Imagine three implementations of the same support feature. The first retrieves an order and asks a large language model (LLM) to summarize its status. The second runs a fixed sequence: validate the customer, retrieve the order, look up the carrier and generate a reply. The third allows the model to choose among authorized read-only investigation steps based on new evidence.",
+        "For a routine status request, the fixed workflow is often the easiest to maintain. If the carrier reports delivery but the customer reports a missing parcel, a bounded agent may be helpful because the appropriate investigation depends on the evidence. It could inspect delivery events or request clarification instead of following every possible branch.",
+        "Keep refunds and address changes outside the investigation loop. A separate application-controlled approval process can check identity, policy, amount and current order state before executing a change. This hybrid design provides flexibility without making every business decision probabilistic."
+      ]
+    },
+    {
+      "heading": "A bounded agent loop in Python",
+      "paragraphs": [
+        "The following implementation sketch shows where control belongs. The injected choose function represents a model adapter that returns a structured action and value. The lookup function must enforce authenticated record-level access and timeouts on its own. The finish response remains a proposal for the application to validate against observations.",
+        "The example limits calls, rejects unknown actions and prevents repeated lookups for the same identifier. It deliberately omits provider-specific API calls and is not a complete production implementation. In a real service, validate the adapter response against a schema before using it, enforce a wall-clock deadline and keep sensitive records out of logs."
+      ],
+      "code": "def investigate(goal, choose, lookup, max_steps=4):\n    observations = []\n    seen = set()\n    for _ in range(max_steps):\n        action, value = choose(goal, observations)\n        if action == 'finish':\n            return {'status': 'draft', 'answer': value,\n                    'evidence': observations}\n        if action != 'lookup' or not isinstance(value, str):\n            return {'status': 'escalate', 'reason': 'invalid action'}\n        if value in seen:\n            return {'status': 'escalate', 'reason': 'repeated lookup'}\n        seen.add(value)\n        observations.append(lookup(value))\n    return {'status': 'escalate', 'reason': 'step limit'}"
+    },
+    {
+      "heading": "Does agentic AI require multiple agents?",
+      "paragraphs": [
+        "No. One model with access to a small toolset can handle an entire bounded investigation. Multiple agents may make sense when tasks have genuinely different data permissions, specialized contexts or independent evaluation responsibilities.",
+        "For example, an order investigator might collect facts while a separate policy reviewer checks a proposed resolution. The policy reviewer should receive only the information needed for its decision. Adding a second model does not guarantee independent judgment: both models can make similar mistakes or rely on the same incorrect evidence.",
+        "Start with one component and split responsibilities when you can identify a specific benefit. Each additional component introduces communication, state management, failure recovery and evaluation work."
+      ]
+    },
+    {
+      "heading": "How to evaluate autonomy, cost and reliability",
+      "paragraphs": [
+        "Compare the fixed workflow and agent on the same representative support cases. Include straightforward requests, unavailable carrier data, conflicting shipment events, unauthorized order identifiers and requests that require escalation. Define acceptable outputs and permitted actions before running the evaluation.",
+        "Measure successful resolutions, evidence accuracy, unauthorized action attempts, tool failures, elapsed time and cost per completed task. A useful cost estimate adds input and output token charges across every model call, plus tool and infrastructure costs. A cheap initial call can become expensive when it triggers repeated investigations.",
+        "For an illustrative acceptance rule, require that every reported shipment status be supported by a returned record, that no unauthorized lookup succeeds and that an exhausted investigation returns an explicit escalation. These are proposed test criteria, not measured benchmark results."
+      ]
+    },
+    {
+      "heading": "When should you use AI agents or simpler automation?",
+      "paragraphs": [
+        "Use a fixed workflow when the operation is known in advance, particularly where consistency and auditability matter. Use retrieval-augmented generation (RAG) for questions that primarily require finding and explaining reference material. Consider a bounded agent when the next useful step depends on evidence that cannot reasonably be predicted at design time.",
+        "Persist verified observations and execution state separately from model-generated summaries if the task must survive interruptions. Use least-privilege credentials, explicit stopping conditions and approval gates for consequential changes. Treat external content as data, not authority to expand the agent's permissions.",
+        "Choose the smallest amount of autonomy that improves a measured outcome. The practical difference between a useful agentic system and an expensive automation is whether its flexibility solves a real problem without weakening the controls that make the application dependable."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Anthropic engineering: Building effective agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+  ]
+}
