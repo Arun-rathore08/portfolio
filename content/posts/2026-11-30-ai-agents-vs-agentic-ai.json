@@ -1,70 +1,91 @@
 {
   "slug": "ai-agents-vs-agentic-ai",
-  "title": "AI Agents vs Agentic AI: Differences, Examples and When to Use Each",
-  "description": "Understand AI agents vs agentic AI with practical examples of autonomy, tool use, fixed workflows, approval boundaries and engineering trade-offs.",
+  "title": "AI Agents vs Agentic AI: Key Differences, Examples and Use Cases",
+  "description": "Learn the difference between AI agents and agentic AI, with simple examples, a Python demonstration, benefits, risks and practical use cases.",
   "date": "2026-11-30",
   "category": "AI agents & MCP",
   "sections": [
     {
-      "heading": "What is the difference between AI agents and agentic AI?",
+      "heading": "AI Agents vs Agentic AI: What Is the Difference?",
       "paragraphs": [
-        "AI agents vs agentic AI is a useful distinction when deciding how much control to give a language model in an application. An AI agent is typically a component that chooses actions to pursue a goal. Agentic AI is a broader description of systems that exhibit goal-directed behavior, potentially combining agents, tools, workflows and persistent state. These terms are not standardized, and vendors sometimes use them interchangeably.",
-        "The engineering question is more concrete: which decisions belong to application code, which can the model make, and which require human approval? A single agent can exhibit agentic behavior, while a system containing several models may still follow a fixed procedure. The number of models is not a measure of autonomy."
+        "Imagine asking an AI assistant to find out why your parcel is late. A basic chatbot might explain the delivery policy. An AI agent could check your order, look up the shipment and decide whether it needs more information. A larger agentic AI system could coordinate the investigation with other tools or agents and prepare the next steps for a support team.",
+        "An AI agent is a system that makes decisions and takes actions toward a goal within defined limits. Agentic AI describes AI systems that can pursue goals by choosing actions, using tools and adapting to new information with some independence.",
+        "The terms overlap. There is no universally accepted rule that agentic AI must contain multiple agents or that an individual AI agent cannot plan. In practice, the important difference is how much decision-making the software delegates to AI."
       ]
     },
     {
-      "heading": "How do AI agents work?",
+      "heading": "What Is an AI Agent and How Does It Work?",
       "paragraphs": [
-        "Consider a support assistant investigating a delayed shipment. A conventional chatbot can explain delivery policy, but it cannot establish the current status without access to order information. A tool-enabled application can look up that order. If the next operation depends on the returned information, an agent may choose to inspect shipment records, ask for missing details or stop with an explanation.",
-        "The language model proposes an action. Application code checks whether the action is allowed, executes the corresponding tool, and returns the result. This cycle can repeat within a defined budget. The model does not gain direct access to the database simply because the tool is described in its prompt.",
-        "The Model Context Protocol (MCP) can provide an integration interface for such tools. It is not necessary for an agent, and connecting a tool through MCP does not establish permission to perform every operation it exposes."
+        "An AI agent usually combines a model, tools and an execution loop. The model interprets the task and selects an action. Tools let it retrieve information or perform permitted operations. The execution loop passes the results back to the model so it can decide what to do next.",
+        "For example, a customer support agent could check an order status, inspect delivery updates and ask the customer for missing details. Application code validates each proposed action before executing it. The agent stops when it has enough information, reaches a limit or needs human assistance.",
+        "A large language model (LLM) can help interpret natural language and select tools. The Model Context Protocol (MCP) is one way to connect AI applications to those tools. Neither an LLM nor MCP automatically grants access to private data or permission to make changes."
       ]
     },
     {
-      "heading": "AI agent vs workflow: a shipment example",
+      "heading": "AI Agents vs Agentic AI: Key Differences at a Glance",
       "paragraphs": [
-        "Imagine three implementations of the same support feature. The first retrieves an order and asks a large language model (LLM) to summarize its status. The second runs a fixed sequence: validate the customer, retrieve the order, look up the carrier and generate a reply. The third allows the model to choose among authorized read-only investigation steps based on new evidence.",
-        "For a routine status request, the fixed workflow is often the easiest to maintain. If the carrier reports delivery but the customer reports a missing parcel, a bounded agent may be helpful because the appropriate investigation depends on the evidence. It could inspect delivery events or request clarification instead of following every possible branch.",
-        "Keep refunds and address changes outside the investigation loop. A separate application-controlled approval process can check identity, policy, amount and current order state before executing a change. This hybrid design provides flexibility without making every business decision probabilistic."
+        "Scope: an AI agent is a component or system that performs tasks toward a goal. Agentic AI is a broader term for an approach to designing systems with goal-directed behavior.",
+        "Autonomy: both can make decisions independently within their permitted scope. The amount of autonomy depends on the implementation, not the label.",
+        "Architecture: an individual agent may use several tools. An agentic system may contain one agent, multiple agents or a combination of agents and ordinary workflows.",
+        "Example: a support agent investigates a shipment. An agentic support system may also coordinate policy review, prepare a resolution and request human approval. These are illustrative designs, not strict definitions."
       ]
     },
     {
-      "heading": "A bounded agent loop in Python",
+      "heading": "AI Agents vs Traditional Automation: A Real-World Example",
       "paragraphs": [
-        "The following implementation sketch shows where control belongs. The injected choose function represents a model adapter that returns a structured action and value. The lookup function must enforce authenticated record-level access and timeouts on its own. The finish response remains a proposal for the application to validate against observations.",
-        "The example limits calls, rejects unknown actions and prevents repeated lookups for the same identifier. It deliberately omits provider-specific API calls and is not a complete production implementation. In a real service, validate the adapter response against a schema before using it, enforce a wall-clock deadline and keep sensitive records out of logs."
+        "Suppose an online retailer wants to answer questions about delayed orders. Traditional automation follows a predefined sequence: check the customer, retrieve the order, look up the carrier and display the result. This is a good choice when the steps are predictable.",
+        "If delivery records disagree or information is missing, an AI agent can choose which permitted lookup to perform next. It might check another shipment record or ask the customer a question. This flexibility is useful when the correct next step depends on the information already collected.",
+        "Refunds and address changes are different from reading shipment information. The application should check identity, business rules and approval requirements before making those changes. Combining ordinary automation with AI can be more reliable than giving the agent control over everything."
+      ]
+    },
+    {
+      "heading": "Simple Python Example: How an AI Agent Loop Works",
+      "paragraphs": [
+        "This runnable demonstration uses sample shipment data and a rule-based decision function to show the control loop behind an agent. It does not call an AI model or require an API key. Save it as agent_demo.py and run it with Python 3.",
+        "The decision function selects the next lookup based on the information available. The loop rejects unknown actions, prevents repeated lookups and limits the number of steps. The expected output for the sample is a draft reporting that the parcel is in transit. In a real AI agent, a model could replace the decision function, while the application retains these controls.",
+        "This demonstration is not a production support system. Real integrations need authenticated data access, validated model outputs, time limits, error handling and checks that the final answer matches the retrieved evidence."
       ],
-      "code": "def investigate(goal, choose, lookup, max_steps=4):\n    observations = []\n    seen = set()\n    for _ in range(max_steps):\n        action, value = choose(goal, observations)\n        if action == 'finish':\n            return {'status': 'draft', 'answer': value,\n                    'evidence': observations}\n        if action != 'lookup' or not isinstance(value, str):\n            return {'status': 'escalate', 'reason': 'invalid action'}\n        if value in seen:\n            return {'status': 'escalate', 'reason': 'repeated lookup'}\n        seen.add(value)\n        observations.append(lookup(value))\n    return {'status': 'escalate', 'reason': 'step limit'}"
+      "code": "DATA = {\"order\": {\"tracking\": \"T123\"},\n        \"T123\": {\"status\": \"In transit\"}}\n\ndef choose(observations):\n    if \"order\" not in observations:\n        return \"lookup\", \"order\"\n    tracking = observations[\"order\"][\"tracking\"]\n    if tracking not in observations:\n        return \"lookup\", tracking\n    return \"finish\", observations[tracking][\"status\"]\n\ndef investigate(max_steps=4):\n    observations = {}\n    for _ in range(max_steps):\n        action, value = choose(observations)\n        if action == \"finish\":\n            return {\"status\": \"draft\", \"answer\": value}\n        if (action != \"lookup\" or value not in DATA\n                or value in observations):\n            return {\"status\": \"escalate\"}\n        observations[value] = DATA[value]\n    return {\"status\": \"escalate\"}\n\nprint(investigate())"
     },
     {
-      "heading": "Does agentic AI require multiple agents?",
+      "heading": "Benefits, Risks and Limitations of Agentic AI",
       "paragraphs": [
-        "No. One model with access to a small toolset can handle an entire bounded investigation. Multiple agents may make sense when tasks have genuinely different data permissions, specialized contexts or independent evaluation responsibilities.",
-        "For example, an order investigator might collect facts while a separate policy reviewer checks a proposed resolution. The policy reviewer should receive only the information needed for its decision. Adding a second model does not guarantee independent judgment: both models can make similar mistakes or rely on the same incorrect evidence.",
-        "Start with one component and split responsibilities when you can identify a specific benefit. Each additional component introduces communication, state management, failure recovery and evaluation work."
+        "The main benefit is flexibility. Agents can handle tasks where inputs vary, information is incomplete or several tools may be needed. Useful applications include customer support, software development, document research and internal data analysis.",
+        "The trade-off is that each extra decision or tool call can introduce errors, delays and costs. An agent can misunderstand a request, select the wrong tool or repeat an unsuccessful action. More agents do not automatically improve reliability.",
+        "Test the system on normal requests, missing records, conflicting information and unauthorized requests. Measure correct answers, tool failures, response time and cost per completed task. Set limits on tool calls and time, and require human approval for important changes. These are suggested evaluation criteria, not reported benchmark results."
       ]
     },
     {
-      "heading": "How to evaluate autonomy, cost and reliability",
+      "heading": "When Should You Use AI Agents or Agentic AI?",
       "paragraphs": [
-        "Compare the fixed workflow and agent on the same representative support cases. Include straightforward requests, unavailable carrier data, conflicting shipment events, unauthorized order identifiers and requests that require escalation. Define acceptable outputs and permitted actions before running the evaluation.",
-        "Measure successful resolutions, evidence accuracy, unauthorized action attempts, tool failures, elapsed time and cost per completed task. A useful cost estimate adds input and output token charges across every model call, plus tool and infrastructure costs. A cheap initial call can become expensive when it triggers repeated investigations.",
-        "For an illustrative acceptance rule, require that every reported shipment status be supported by a returned record, that no unauthorized lookup succeeds and that an exhausted investigation returns an explicit escalation. These are proposed test criteria, not measured benchmark results."
+        "Choose ordinary automation for predictable tasks such as scheduled reports or standard form processing. Use retrieval-augmented generation (RAG) when the main task is finding relevant documents and explaining their contents. Consider an AI agent when the next step depends on evidence that cannot easily be predicted in advance.",
+        "Start with a single agent and a small set of tools. Add more agents only when separate responsibilities, access permissions or review steps provide a clear benefit. Store verified results and task progress separately from AI-generated summaries so interrupted work can be recovered.",
+        "For developers and businesses, the goal is not maximum independence. It is finding the simplest system that solves the problem reliably, at an acceptable cost and with appropriate control over sensitive actions."
       ]
     },
     {
-      "heading": "When should you use AI agents or simpler automation?",
+      "heading": "Frequently Asked Questions About AI Agents and Agentic AI",
       "paragraphs": [
-        "Use a fixed workflow when the operation is known in advance, particularly where consistency and auditability matter. Use retrieval-augmented generation (RAG) for questions that primarily require finding and explaining reference material. Consider a bounded agent when the next useful step depends on evidence that cannot reasonably be predicted at design time.",
-        "Persist verified observations and execution state separately from model-generated summaries if the task must survive interruptions. Use least-privilege credentials, explicit stopping conditions and approval gates for consequential changes. Treat external content as data, not authority to expand the agent's permissions.",
-        "Choose the smallest amount of autonomy that improves a measured outcome. The practical difference between a useful agentic system and an expensive automation is whether its flexibility solves a real problem without weakening the controls that make the application dependable."
+        "Is agentic AI the same as generative AI? Generative AI creates content such as text, images or code. Agentic AI focuses on choosing and carrying out actions toward a goal. An agentic system can use generative AI as part of its decision-making.",
+        "Does agentic AI require multiple agents? No. A single agent can plan and use tools. Multiple agents are an optional architecture, not a requirement.",
+        "What is the difference between an AI chatbot and an AI agent? A basic chatbot responds to messages. An agent can also choose and execute permitted actions, such as looking up an order. Some modern chatbots include agent capabilities, so the categories can overlap.",
+        "Can you build AI agents using Python? Yes. Python can connect models, tools, application logic and evaluation systems. Frameworks can help manage orchestration, but simple tasks may only need a small control loop."
       ]
     }
   ],
   "sources": [
     {
-      "title": "Anthropic engineering: Building effective agents",
+      "title": "Anthropic: Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "title": "OpenAI: A practical guide to building agents",
+      "url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/"
+    },
+    {
+      "title": "OpenAI developer learning track: Building agents",
+      "url": "https://developers.openai.com/tracks/building-agents"
     }
-  ]
+  ],
+  "modified": "2026-11-30"
 }
