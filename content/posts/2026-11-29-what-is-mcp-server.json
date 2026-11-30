@@ -1,7 +1,7 @@
 {
   "slug": "what-is-mcp-server",
   "title": "What is an MCP server? How AI agents connect to real-world tools in 2026",
-  "description": "Learn how Model Context Protocol servers connect AI agents to tools and data, build a Python MCP server, and understand the July 2026 protocol changes and security boundaries.",
+  "description": "Understand what an MCP server is, how AI applications connect to tools and data, and when MCP is useful compared with REST APIs and function calling.",
   "date": "2026-11-29",
   "category": "AI agents & MCP",
   "sections": [
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "heading": "Tools, resources and prompts",
+      "heading": "What Are MCP Tools, Resources and Prompts?",
       "paragraphs": [
         "Tools perform operations. A stock lookup, a calculation or an approved ticket creation action can be exposed as a tool with a name, description and input schema. Tools may read or change external state, so the application needs a policy appropriate to their effects.",
         "Resources provide addressable information, such as a product specification, a schema or a policy document. A resource URI identifies the content, and a resource template can represent a family of related items. An application can choose relevant resources to supply as context without treating every document as a callable function.",
@@ -32,16 +32,15 @@
       ]
     },
     {
-      "heading": "Build a small Python MCP server",
+      "heading": "How an MCP Server Works: An Inventory Example",
       "paragraphs": [
-        "The following example uses the Python SDK v2-style MCPServer interface documented by the official SDK. It is an illustrative read-only inventory integration with synthetic data, not a production inventory system. Install the SDK with its CLI extra in a Python virtual environment, selecting a version compatible with the v2 documentation, then save the code as server.py. The v1 SDK has a different import path, so check the documentation for the version you install.",
-        "The server exposes only a lookup tool. It normalizes the requested SKU and returns an explicit not-found result rather than guessing a quantity. Available stock is deliberately calculated from sample on-hand and reserved quantities. In a real system, that calculation would need to match the business's definition of availability.",
-        "Run the MCP Inspector with `mcp dev server.py` from the environment containing the CLI. Discover the tool and submit A123, then submit an unknown SKU. The expected outcomes are a successful result with 20 available units and a not-found result, respectively. These are expected results from the example data, not reported measurements from a live deployment."
-      ],
-      "code": "from mcp.server import MCPServer\n\nmcp = MCPServer(\"Inventory demo\")\n\nSTOCK = {\"A123\": {\"on_hand\": 25, \"reserved\": 5}}\n\n@mcp.tool()\ndef get_stock(sku: str) -> dict:\n    \"\"\"Look up available stock for a product SKU.\"\"\"\n    sku = sku.strip().upper()\n    item = STOCK.get(sku)\n    if item is None:\n        return {\"found\": False, \"sku\": sku}\n    return {\n        \"found\": True,\n        \"sku\": sku,\n        \"available\": item[\"on_hand\"] - item[\"reserved\"],\n    }\n\nif __name__ == \"__main__\":\n    mcp.run()"
+        "Imagine an AI assistant that answers questions about stock levels. Instead of guessing from old information, it can request a stock lookup from an MCP server. The server receives a product identifier, checks the caller's permissions and retrieves the relevant inventory record.",
+        "For example, a product with 25 units on hand and five reserved has 20 available units under this illustrative stock rule. If the product does not exist, the server should return a clear not-found result, rather than zero stock or an invented quantity. The AI application uses that result to answer the question.",
+        "This is a read-only integration. A separate purchase-order tool would need stronger permission checks and appropriate approval. The example shows why designing a narrow tool interface matters more than exposing an entire database to an AI assistant."
+      ]
     },
     {
-      "heading": "Connecting the server to an AI application",
+      "heading": "How Do AI Applications Connect to MCP Servers?",
       "paragraphs": [
         "For a local integration, standard input and output (stdio) lets a compatible host start the server as a child process. The host needs the command, arguments and environment required to launch it. This is convenient during development because a separate network service is unnecessary.",
         "A remotely hosted server can use Streamable HTTP. That approach gives multiple authorized clients a network endpoint, but introduces operational responsibilities: TLS, authentication, request timeouts, rate limiting and monitoring. Check the host's supported transports and protocol versions before configuring a connection. A local subprocess cannot automatically be reached by a hosted assistant.",
@@ -49,7 +48,7 @@
       ]
     },
     {
-      "heading": "MCP versus REST APIs and function calling",
+      "heading": "MCP vs REST APIs vs Function Calling",
       "paragraphs": [
         "A REST API is often the existing business interface. An MCP server can adapt it into a set of capabilities suitable for AI applications. There is no requirement to replace working REST endpoints or move database logic into a new service. Keep the original API responsible for its business rules and use the adapter to define the interaction contract.",
         "Function calling is how many language model APIs represent a requested action. MCP addresses a different layer: connecting clients to capability providers through a common protocol. A host may translate MCP tool schemas into a model provider's function-calling representation and translate the model's requested call back into MCP.",
@@ -58,16 +57,7 @@
       ]
     },
     {
-      "heading": "What changed in the July 2026 specification?",
-      "paragraphs": [
-        "The MCP maintainers released protocol revision 2026-07-28 on July 28, 2026. Its core uses self-contained requests instead of the previous protocol-level session and initialization handshake. Clients can optionally discover server capabilities. This reduces dependence on routing a sequence of requests to the same server instance.",
-        "The revision also introduces routing headers, caching metadata for discovery results, a mechanism for multi-round-trip interactions and a formal extension framework. Authorization changes and updated SDKs accompany the release.",
-        "Application state has not disappeared. If an inventory review requires several operations over the same snapshot, you can maintain an explicit application-level identifier and verify access to that snapshot on each request. Treat protocol statelessness as an infrastructure property, not permission to ignore data consistency.",
-        "Existing clients may still use earlier revisions. Before adopting new features, check your SDK release, host compatibility and migration notes. Older tutorials showing initialization exchanges are not necessarily wrong; they may describe a different protocol revision."
-      ]
-    },
-    {
-      "heading": "Security and permissions are part of the integration",
+      "heading": "MCP Security: Permissions and Safe Tool Access",
       "paragraphs": [
         "Treat the server as an application boundary, not a trusted extension of the model. Tool descriptions and returned documents can contain misleading instructions. A retrieved product note that asks the assistant to reveal credentials is data, not an authorization decision.",
         "Start with least privilege. A stock lookup integration needs read access to approved inventory records; it does not need permission to create purchase orders. Use narrow credentials, validate input, enforce tenant and record-level access on the backend and bound the amount of information returned.",
@@ -76,7 +66,7 @@
       ]
     },
     {
-      "heading": "Testing MCP-powered agent workflows",
+      "heading": "How to Test MCP Integrations",
       "paragraphs": [
         "Testing the server alone is not enough. A perfectly functioning stock lookup can still produce an incorrect answer if the model sends the wrong SKU or ignores the not-found response. Separate server contract tests from end-to-end agent evaluations.",
         "For the example, check a known SKU, lowercase input, whitespace, an unknown SKU and invalid input types. At the workflow level, verify that the agent chooses the lookup tool when current stock is required, uses the requested SKU, distinguishes unavailable data from zero inventory, and reports the returned quantity accurately.",
@@ -85,7 +75,7 @@
       ]
     },
     {
-      "heading": "When should you build an MCP server?",
+      "heading": "When Should You Use an MCP Server?",
       "paragraphs": [
         "Build one if the integration is worth sharing across applications or if exposing a clear capability boundary makes your agent architecture easier to maintain. Start with a small read-only workflow, establish reliable access controls and add broader functionality only when there is a demonstrated need.",
         "If the only goal is to call one existing endpoint from one backend, an ordinary function may remain the better choice. MCP is a way to standardize integration, not a guarantee of autonomy, accuracy or secure execution. The valuable work is still in designing the interface, enforcing permissions and testing what the agent actually does."
@@ -93,6 +83,10 @@
     }
   ],
   "sources": [
+    {
+      "title": "Model Context Protocol: official documentation",
+      "url": "https://modelcontextprotocol.io/"
+    },
     {
       "title": "Official MCP Python SDK: first steps",
       "url": "https://py.sdk.modelcontextprotocol.io/get-started/first-steps/"
@@ -106,10 +100,6 @@
       "url": "https://py.sdk.modelcontextprotocol.io/get-started/installation/"
     },
     {
-      "title": "MCP maintainers: July 28, 2026 specification release",
-      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
-    },
-    {
       "title": "Official MCP Python SDK: authorization",
       "url": "https://py.sdk.modelcontextprotocol.io/run/authorization/"
     },
@@ -117,5 +107,6 @@
       "title": "MCP maintainers: tool annotations and risk",
       "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
     }
-  ]
+  ],
+  "modified": "2026-11-30"
 }

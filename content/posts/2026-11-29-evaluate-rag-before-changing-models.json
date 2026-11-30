@@ -1,28 +1,28 @@
 {
   "slug": "evaluate-rag-before-changing-models",
-  "title": "How to evaluate a RAG pipeline before changing the LLM",
-  "description": "Debug a RAG pipeline by checking retrieved passages, testing the LLM with known evidence, and measuring retrieval quality before switching models.",
+  "title": "How to Evaluate a RAG Pipeline Before Changing the LLM",
+  "description": "Learn how to evaluate a retrieval-augmented generation (RAG) pipeline, diagnose missing evidence and measure retrieval quality before switching language models.",
   "date": "2026-11-29",
   "category": "RAG & LLM engineering",
   "sections": [
     {
-      "heading": "What did the model actually receive?",
+      "heading": "Why Does a RAG Pipeline Give Incorrect Answers?",
       "paragraphs": [
         "Imagine a CV screening system that marks PostgreSQL as a missing skill. You open the candidate's CV and find a line describing a Django application backed by PostgreSQL. The model missed something that was clearly there. Is the LLM at fault?",
-        "Before blaming the model, check the retrieved text. If the only chunks sent to the LLM cover the candidate's education, it never saw the PostgreSQL experience. Switching to a more expensive model might change the answer, but it will not reliably recover information that was left out of the prompt.",
+        "Before blaming the model, check the retrieved text. If the only text passages sent to the language model (LLM) cover the candidate's education, it never saw the PostgreSQL experience. Switching to a more expensive model might change the answer, but it will not reliably recover information that was left out of the prompt.",
         "This is the first thing worth checking in a retrieval-augmented generation (RAG) application: did the retrieval stage find the evidence needed to answer the question?"
       ]
     },
     {
-      "heading": "Test retrieval with questions you can actually score",
+      "heading": "How to Measure RAG Retrieval Quality",
       "paragraphs": [
         "For a CV ranking application, start with a small group of resumes you can review manually. Write questions against them and record the passages that support the expected answer. Include a direct skill match, a paraphrased description of experience, a requirement that needs evidence from multiple passages, and a skill that the candidate never mentions.",
         "Suppose three passages contain relevant evidence for a job requirement. Your search returns five chunks, but only two of the relevant passages are among them. Recall@5 is 2/3, or about 67%. That result gives you something specific to investigate. It does not tell you whether the final answer was correct.",
-        "For questions with just one known relevant passage, a simple hit@k measurement may be enough. For questions with no supporting passage, test abstention separately. Keep some labeled examples out of the tuning process, and remember that recall is only as reliable as the evidence labels you created."
+        "For questions with just one known relevant passage, you can measure how often at least one relevant passage appears among the top results (hit@k). For questions with no supporting passage, test whether the system correctly says that there is insufficient evidence. Keep some labeled examples out of the tuning process, and remember that recall is only as reliable as the evidence labels you created."
       ]
     },
     {
-      "heading": "Run the same question twice",
+      "heading": "How to Separate Retrieval Errors From LLM Errors",
       "paragraphs": [
         "First, send the question to the LLM along with the correct passages you selected manually. Then run it through the normal retrieval pipeline. Keep the model, prompt and other generation settings the same so the evidence is the main difference.",
         "If the model identifies PostgreSQL with the manually selected passage but misses it with the retrieved chunks, inspect chunking, search and filtering. If both versions fail despite having the right evidence, the prompt, output schema or model may need attention.",
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "heading": "Which retrieval settings should you change?",
+      "heading": "How to Improve RAG Retrieval",
       "paragraphs": [
         "Save the current evaluation results before making changes. If job requirements include exact names such as PostgreSQL or FastAPI, keyword search is worth testing alongside vector search. If a resume describes the same experience without using the exact terminology, embeddings may help find the relevant passage.",
         "Try changing one setting at a time. A smaller chunk might separate a technology name from the sentence describing how it was used. A larger chunk might add irrelevant material. Metadata filters can also silently exclude relevant documents, so check those before adding a reranker or increasing the context size.",
@@ -38,11 +38,18 @@
       ]
     },
     {
-      "heading": "Keep the checks when you deploy",
+      "heading": "How to Test RAG Pipelines Before Deployment",
       "paragraphs": [
         "Once you have a useful evaluation set, keep it as a regression test. Re-run it after changes to the embedding model, index, chunking or prompts. Include cases where the answer should be unknown and cases where a user must not retrieve documents they do not have permission to access.",
         "For a CV screening system, useful debugging information includes which passages were retrieved, which evidence IDs the LLM returned, and why a skill was marked unverified. Avoid logging raw resumes or other personal information unnecessarily. The ranking should remain an aid for human review, not an automatic hiring decision.",
         "The next time a RAG answer is wrong, open the retrieved passages before opening the model configuration. That small check can tell you where to spend your debugging time."
+      ]
+    },
+    {
+      "heading": "What Should You Check Before Switching Models?",
+      "paragraphs": [
+        "Start with the evidence returned by search. Check whether the relevant text was indexed, retrieved and included in the prompt. Then compare the same question with manually selected evidence. This helps isolate whether search or generation is responsible for the error.",
+        "A more capable model may help when the correct evidence is already available but the answer is still wrong. It is not a substitute for reliable retrieval, access controls or an evaluation set."
       ]
     }
   ],
@@ -59,5 +66,6 @@
       "title": "Microsoft Learn: Retrieval-augmented generation and indexes",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
-  ]
+  ],
+  "modified": "2026-11-30"
 }

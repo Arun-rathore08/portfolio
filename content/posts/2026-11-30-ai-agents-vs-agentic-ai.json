@@ -1,7 +1,7 @@
 {
   "slug": "ai-agents-vs-agentic-ai",
   "title": "AI Agents vs Agentic AI: Key Differences, Examples and Use Cases",
-  "description": "Learn the difference between AI agents and agentic AI, with simple examples, a Python demonstration, benefits, risks and practical use cases.",
+  "description": "Learn the difference between AI agents and agentic AI, with practical examples, benefits, risks and real-world use cases.",
   "date": "2026-11-30",
   "category": "AI agents & MCP",
   "sections": [
@@ -39,13 +39,12 @@
       ]
     },
     {
-      "heading": "Simple Python Example: How an AI Agent Loop Works",
+      "heading": "How an AI Agent Makes Decisions: A Practical Workflow",
       "paragraphs": [
-        "This runnable demonstration uses sample shipment data and a rule-based decision function to show the control loop behind an agent. It does not call an AI model or require an API key. Save it as agent_demo.py and run it with Python 3.",
-        "The decision function selects the next lookup based on the information available. The loop rejects unknown actions, prevents repeated lookups and limits the number of steps. The expected output for the sample is a draft reporting that the parcel is in transit. In a real AI agent, a model could replace the decision function, while the application retains these controls.",
-        "This demonstration is not a production support system. Real integrations need authenticated data access, validated model outputs, time limits, error handling and checks that the final answer matches the retrieved evidence."
-      ],
-      "code": "DATA = {\"order\": {\"tracking\": \"T123\"},\n        \"T123\": {\"status\": \"In transit\"}}\n\ndef choose(observations):\n    if \"order\" not in observations:\n        return \"lookup\", \"order\"\n    tracking = observations[\"order\"][\"tracking\"]\n    if tracking not in observations:\n        return \"lookup\", tracking\n    return \"finish\", observations[tracking][\"status\"]\n\ndef investigate(max_steps=4):\n    observations = {}\n    for _ in range(max_steps):\n        action, value = choose(observations)\n        if action == \"finish\":\n            return {\"status\": \"draft\", \"answer\": value}\n        if (action != \"lookup\" or value not in DATA\n                or value in observations):\n            return {\"status\": \"escalate\"}\n        observations[value] = DATA[value]\n    return {\"status\": \"escalate\"}\n\nprint(investigate())"
+        "An agent starts with a goal, such as finding out why a shipment is late. It checks the order, reads the tracking record and decides whether more information is needed. If the available evidence answers the question, it prepares a response. If records conflict, it can make another permitted lookup or ask for clarification.",
+        "A reliable system also has stopping rules. It should not keep querying the same records indefinitely or make up a delivery date. When it cannot find enough evidence, it should tell the user what is missing or pass the case to a support specialist.",
+        "The important engineering distinction is that ordinary software controls permissions, time limits and consequential actions. The AI chooses among allowed investigation steps; it does not get unrestricted access to business systems."
+      ]
     },
     {
       "heading": "Benefits, Risks and Limitations of Agentic AI",
@@ -69,7 +68,7 @@
         "Is agentic AI the same as generative AI? Generative AI creates content such as text, images or code. Agentic AI focuses on choosing and carrying out actions toward a goal. An agentic system can use generative AI as part of its decision-making.",
         "Does agentic AI require multiple agents? No. A single agent can plan and use tools. Multiple agents are an optional architecture, not a requirement.",
         "What is the difference between an AI chatbot and an AI agent? A basic chatbot responds to messages. An agent can also choose and execute permitted actions, such as looking up an order. Some modern chatbots include agent capabilities, so the categories can overlap.",
-        "Can you build AI agents using Python? Yes. Python can connect models, tools, application logic and evaluation systems. Frameworks can help manage orchestration, but simple tasks may only need a small control loop."
+        "Can a business use agentic AI without replacing its existing software? Yes. An agent can work with approved tools and existing APIs while ordinary software continues to enforce permissions and business rules."
       ]
     }
   ],
