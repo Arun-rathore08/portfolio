@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const ID="G-PSCKNXMB4E",HOST="arunrathore.netlify.app",KEY="portfolio-analytics-consent-v1",TTL=180*86400000;
+const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",HOST="arunrathore.netlify.app",KEY="portfolio-analytics-consent-v1",TTL=180*86400000;
 const banner=document.getElementById("analytics-consent"),settings=[...document.querySelectorAll("[data-privacy-settings]")];
 if(!banner)return;
 const production=location.protocol==="https:"&&location.hostname===HOST;
@@ -9,12 +9,13 @@ let active=false,loaded=false,choice=null,returnFocus=null,readTimer=null;
 const readChoice=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&["granted","denied"].includes(v.choice)&&Number.isFinite(v.expires)&&v.expires>Date.now())return v.choice}catch{}return null};
 const saveChoice=value=>{try{localStorage.setItem(KEY,JSON.stringify({choice:value,expires:Date.now()+TTL}))}catch{}};
 const clearCookies=()=>{try{for(const item of document.cookie.split(";")){const key=item.trim().split("=")[0];if(!/^_ga(?:_|$)/.test(key))continue;for(const domain of ["","; Domain="+HOST,"; Domain=."+HOST])document.cookie=key+"=; Max-Age=0; Path=/"+domain+"; SameSite=Lax; Secure"}}catch{}};
-const disable=()=>{active=false;window["ga-disable-"+ID]=true;if(readTimer!==null){clearInterval(readTimer);readTimer=null}clearCookies()};
+const disable=()=>{active=false;window["ga-disable-"+ID]=true;if(loaded&&typeof window.gtag==="function")window.gtag("consent","update",denied);if(readTimer!==null){clearInterval(readTimer);readTimer=null}clearCookies()};
 const canonical=document.querySelector('link[rel="canonical"]');
-const pageLocation=canonical&&canonical.href.startsWith("https://"+HOST+"/")?canonical.href:"https://"+HOST+"/";
+const pageLocation=(()=>{try{const u=new URL(canonical?.href||"");return u.origin==="https://"+HOST?u.origin+u.pathname:"https://"+HOST+"/"}catch{return "https://"+HOST+"/"}})();
 const pageReferrer=()=>{try{const u=new URL(document.referrer);return /^https?:$/.test(u.protocol)?u.origin+"/":""}catch{return ""}};
 const kind=document.body.dataset.analyticsKind||"page",slug=document.body.dataset.analyticsSlug||"";
-const event=(name,params={})=>{if(!active||!production||typeof window.gtag!=="function")return;window.gtag("event",name,{...params,send_to:ID,page_location:pageLocation,page_referrer:pageReferrer(),page_title:document.title})};
+const allowedEvents=new Set(["project_view","service_view","github_click","linkedin_click","contact_click","blog_read"]);
+const event=(name,params={})=>{if(!active||!production||!allowedEvents.has(name)||!Array.isArray(window.dataLayer))return;window.dataLayer.push({event:name,content_type:params.content_type||kind,content_slug:params.content_slug||null,contact_method:params.contact_method||null,page_location:pageLocation,page_referrer:pageReferrer()})};
 function observeReading(){
  const article=document.querySelector("main article.reading");if(!article)return;
  let seconds=0,farthest=0,last=Date.now();
@@ -25,15 +26,17 @@ function observeReading(){
  document.addEventListener("visibilitychange",()=>{last=Date.now()});readTimer=setInterval(sample,1000);sample()
 }
 function start(){
- if(active||!production||loaded)return;
+ if(active||!production||loaded||choice!=="granted")return;
  active=true;loaded=true;window["ga-disable-"+ID]=false;
  window.dataLayer=window.dataLayer||[];
  window.gtag=function(){window.dataLayer.push(arguments)};
+ // The first-party banner establishes consent before loading the container.
  window.gtag("consent","default",denied);
  window.gtag("consent","update",{...denied,analytics_storage:"granted"});
- window.gtag("js",new Date());
- window.gtag("config",ID,{send_page_view:true,page_location:pageLocation,page_referrer:pageReferrer(),page_title:document.title,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:90*86400,cookie_update:false,cookie_flags:"SameSite=Lax;Secure"});
- const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtag/js?id="+ID;script.referrerPolicy="strict-origin";document.head.appendChild(script);
+ window.dataLayer.push({page_location:pageLocation,page_referrer:pageReferrer(),content_type:kind,content_slug:slug||null,contact_method:null});
+ window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
+ window.dataLayer.push({event:"analytics_consent_granted"});
+ const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtm.js?id="+CONTAINER;script.referrerPolicy="strict-origin";document.head.appendChild(script);
  if(kind==="project")event("project_view",{content_slug:slug,content_type:kind});
  if(kind==="service")event("service_view",{content_slug:slug,content_type:kind});
  if(kind==="blog")observeReading()
