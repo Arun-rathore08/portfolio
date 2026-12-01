@@ -11,7 +11,7 @@ const attempts=Number(process.env.RELEASE_ATTEMPTS||1);
 assert.ok(Number.isInteger(attempts)&&attempts>=1&&attempts<=12);
 const headers={"User-Agent":"Portfolio-Release-Verification/1.0","Accept-Encoding":"gzip, br"};
 const request=path=>fetch(origin+path,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(20000),headers});
-const get=async path=>{const r=await request(path);assert.equal(r.status,200,path+" HTTP status");return r};
+const get=async path=>{const r=await request(path);assert.equal(r.status,200,path+" HTTP status: "+r.status);return r};
 const report={expected,checkedAt:new Date().toISOString(),result:"failed",pages:[],assets:[],redirects:[]};
 const noindex=r=>assert.ok(/noindex/i.test(r.headers.get("x-robots-tag")||""),"Missing noindex response header");
 const noStore=r=>assert.ok(/no-store/i.test(r.headers.get("cache-control")||""),"Missing no-store");
@@ -88,7 +88,11 @@ try{
   const html=await(await get(path)).text();assert.ok(output[file]?.includes('name="robots" content="noindex')&&html.includes('name="robots" content="noindex'),"Noindex mismatch "+path);assert.equal(canon(html),origin+path);
  }
  const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
- const contact=await get("/api/contact");noindex(contact);noStore(contact);assert.match(contact.headers.get("content-type")||"",/application\/json/i);const readiness=await contact.json();assert.equal(typeof readiness.ready,"boolean");report.contactConfigurationReady=readiness.ready;
+ report.staticChecksPassed=true;report.indexablePages=urls.length;
+ const contact=await request("/api/contact");report.contactHttpStatus=contact.status;
+ report.contactContentType=contact.headers.get("content-type")||"not reported";
+ assert.equal(contact.status,200,"Contact readiness HTTP status: "+contact.status);
+ noindex(contact);noStore(contact);assert.match(report.contactContentType,/application\/json/i);const readiness=await contact.json();assert.equal(typeof readiness.ready,"boolean");report.contactConfigurationReady=readiness.ready;assert.equal(readiness.ready,true,"Contact configuration is not ready");
  const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
  assert.equal((await fetchMarker()).commit,expected,"Deployment changed during verification");
  report.indexablePages=urls.length;report.result="pass";

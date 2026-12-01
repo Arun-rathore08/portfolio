@@ -21,3 +21,9 @@ https://playwright.dev/docs/browsers
 https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing
 https://developers.google.com/search/docs/appearance/core-web-vitals
 https://developers.google.com/search/docs/crawling-indexing/links-crawlable
+
+## Observed Phase 14 results, 1 Dec 2026
+
+- Browser matrix succeeded for Chromium, Firefox and WebKit: https://github.com/Arun-rathore08/portfolio/actions/runs/46632325925 . All three production builds succeeded; the configured suite covers 294 responsive checks and 84 axe scans. Visual inspection of artifacts and real-device tests are separate.
+- External review: https://github.com/Arun-rathore08/portfolio/actions/runs/46632325912 . 81 unique links, 70 reachable, 11 unverified (nine GitHub revision-pinned references responded 503, Federal Court of Australia responded 403, LinkedIn responded 999). All nine GitHub files were subsequently fetched at the exact referenced revisions using repository access; this confirms file existence, not anonymous reachability. No 404/410 link findings; no references removed.
+- Live release verification: https://github.com/Arun-rathore08/portfolio/actions/runs/46632326074 . Initial deployment marker was abf4f00; the run advanced past the exact 8458b1d match, sitemap, indexable pages, assets, redirects and 404 checks to the contact API, where the expected HTTP 200 assertion failed. The earlier log omitted the actual HTTP status. Do not claim end-to-end production success. Improve diagnostics to record the HTTP status/content type and require true configuration readiness without logging any body or sending a submission. Investigate Netlify function routing, deployment/bundle logs and configured environment if failure repeats. A GET readiness response does not test Apps Script storage or notifications. Recheck after each new deployment.
