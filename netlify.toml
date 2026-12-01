@@ -1,8 +1,9 @@
 [build]
-  command = "npm test"
+  command = "python3 scripts/prepare-images.py && REQUIRE_PROFILE_OPTIMIZATION=1 npm test"
   publish = "dist"
 [build.environment]
   NODE_VERSION = "22"
+  PYTHON_VERSION = "3.12"
 
 [[plugins]]
   package = "./plugins/netlify-plugin-indexnow"

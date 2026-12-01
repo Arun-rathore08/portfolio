@@ -5,7 +5,7 @@ import {readFile,stat} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import {chromium} from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".png":"image/png",".ico":"image/x-icon"};
+const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".webp":"image/webp",".png":"image/png",".ico":"image/x-icon"};
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://127.0.0.1");
@@ -36,6 +36,7 @@ try{
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
     assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
+    if(path==="/"){const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
     if([390,1440].includes(width)){
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
      assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;

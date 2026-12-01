@@ -6,3 +6,5 @@ dist/
 !.env.example
 
 .indexnow-state.json
+.generated-profile/
+.profile-build-*/

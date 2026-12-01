@@ -116,4 +116,17 @@ const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
 assert.ok(Number.isFinite(Date.parse(release.builtAt)),"Invalid deployment timestamp");
+for(const h of [home,about]){
+ assert.ok(h.includes('src="/arun-rathore-ai-engineer.jpeg"')&&h.includes('alt="Arun Rathore, AI engineer"'),"Stable portrait fallback missing");
+ assert.equal(h.includes('type="image/webp" srcset='),Boolean(release.profileImage?.optimized),"Portrait markup mismatch");
+}
+if(process.env.REQUIRE_PROFILE_OPTIMIZATION==="1")assert.ok(release.profileImage?.optimized,"Production portrait optimization missing");
+if(release.profileImage?.optimized){
+ for(const [name,size] of Object.entries(release.profileImage.variants)){
+  assert.ok(/^[a-z0-9.-]+$/.test(name)&&size>0&&size<=150000&&size<release.profileImage.originalBytes,"Invalid portrait asset "+name);
+  assert.equal(fs.statSync(path.join(root,name)).size,size,"Portrait file size "+name);
+  assert.ok(home.includes("/"+name)&&about.includes("/"+name),"Portrait variant not referenced "+name);
+ }
+ assert.equal(Object.keys(release.profileImage.variants).length,4,"Portrait variant coverage");
+}
 console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),maximumCrawlDepth:Math.max(...[...included].map(url=>depth.get(url.slice(origin.length)))),result:"pass"},null,2));
