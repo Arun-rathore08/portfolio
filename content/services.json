@@ -11,7 +11,7 @@
     ],
     "projects": [
       "multi-agent-learning",
-      "crm-automation"
+      "unified-ai-system"
     ],
     "heading": "Custom AI Agent Development",
     "summary": "Build role-aware AI agents and structured workflows with Python, LangGraph and tool integrations.",
@@ -71,8 +71,8 @@
       ]
     ],
     "articles": [
-      "ai-agents-vs-agentic-ai",
-      "what-is-mcp-server"
+      "what-is-mcp-server",
+      "ai-agents-vs-agentic-ai"
     ],
     "modified": "2026-12-01"
   },
@@ -87,8 +87,7 @@
       "Evaluation dataset, baseline results and documentation for updates."
     ],
     "projects": [
-      "ai-cv-ranking",
-      "pdf-proof"
+      "ai-cv-ranking"
     ],
     "heading": "RAG Application Development & Knowledge Assistants",
     "summary": "Build knowledge assistants and evidence-linked document search using RAG.",
@@ -149,7 +148,7 @@
     ],
     "articles": [
       "evaluate-rag-before-changing-models",
-      "how-to-redact-a-pdf-permanently"
+      "run-local-llm-without-gpu"
     ],
     "modified": "2026-12-01"
   },
@@ -300,8 +299,7 @@
       ]
     ],
     "articles": [
-      "ai-agents-vs-agentic-ai",
-      "what-is-mcp-server"
+      "ai-agents-vs-agentic-ai"
     ],
     "modified": "2026-12-01"
   },
@@ -317,7 +315,9 @@
     ],
     "projects": [
       "realtime-lms",
-      "hr-data-migration"
+      "hr-data-migration",
+      "shuledirect",
+      "contact-form-api"
     ],
     "heading": "Python Backend & API Development",
     "summary": "Develop backend APIs, real-time services and data processing systems.",
@@ -377,8 +377,7 @@
       ]
     ],
     "articles": [
-      "what-is-mcp-server",
-      "how-to-redact-a-pdf-permanently"
+      "run-local-llm-without-gpu"
     ],
     "modified": "2026-12-01"
   }

@@ -98,3 +98,7 @@ Run `npm test` for the site build and automated source/output audit. See [SEO op
 ## Contact enquiry form
 
 See [contact form setup](docs/contact-form-setup.md) for private spreadsheet integration, server-side settings, activation and confirmed-submission analytics. The new contact project is independent of the existing analytics script. The production build includes contact validation tests.
+
+## Topic clusters and contextual links
+
+`content/seo-topics.json` records project and article topical relationships. Existing curated article mappings take priority; a new article may optionally specify `projects` as an array of existing project slugs (empty array intentionally suppresses project recommendations). If absent, distinctive technical-term matching provides a limited fallback. `services` remains an optional array of existing service slugs. Do not add unrelated links or create keyword-variant pages. See `docs/seo-url-map.md` and `docs/seo-operating-plan.md`. The SEO audit checks homepage crawl reachability and link integrity.

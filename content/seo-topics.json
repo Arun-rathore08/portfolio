@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "clusters": [
+    {
+      "id": "agents-mcp",
+      "title": "AI agents, LangGraph and MCP",
+      "intro": "Agent orchestration, tool contracts, shared context and evaluation of agent behavior.",
+      "projects": [
+        "multi-agent-learning",
+        "unified-ai-system",
+        "agent-workflow-qa"
+      ],
+      "articles": [
+        "what-is-mcp-server",
+        "ai-agents-vs-agentic-ai"
+      ],
+      "service": "ai-agent-development",
+      "hub": true
+    },
+    {
+      "id": "rag",
+      "title": "RAG and semantic retrieval",
+      "intro": "Evidence-based retrieval, structured model responses and evaluation of retrieval quality.",
+      "projects": [
+        "ai-cv-ranking"
+      ],
+      "articles": [
+        "evaluate-rag-before-changing-models"
+      ],
+      "service": "rag-application-development",
+      "hub": true
+    },
+    {
+      "id": "llm-apps",
+      "title": "LLM applications and local inference",
+      "intro": "Natural-language interfaces, model integration and the trade-offs of running models locally.",
+      "projects": [
+        "supergpt",
+        "django-openai-chatbot"
+      ],
+      "articles": [
+        "run-local-llm-without-gpu"
+      ],
+      "hub": true
+    },
+    {
+      "id": "voice-crm",
+      "title": "AI voice agents and CRM integration",
+      "intro": "Conversational workflows, lead qualification and follow-up routing.",
+      "projects": [
+        "voice-ai-agents",
+        "crm-automation"
+      ],
+      "articles": [],
+      "service": "voice-ai-development",
+      "hub": true
+    },
+    {
+      "id": "automation",
+      "title": "n8n and Python workflow automation",
+      "intro": "Business-event routing, data migration and structured report generation.",
+      "projects": [
+        "crm-automation",
+        "hr-data-migration",
+        "automated-presentations"
+      ],
+      "articles": [],
+      "service": "ai-workflow-automation",
+      "hub": true
+    },
+    {
+      "id": "backend",
+      "title": "Python backend development and APIs",
+      "intro": "Django, FastAPI, WebSockets, data integration and database-backed applications.",
+      "projects": [
+        "realtime-lms",
+        "shuledirect",
+        "hr-data-migration",
+        "contact-form-api",
+        "user-task-assignment",
+        "django-todo",
+        "django-openai-chatbot",
+        "supergpt"
+      ],
+      "articles": [],
+      "service": "python-backend-development",
+      "hub": true
+    },
+    {
+      "id": "document-privacy",
+      "title": "PDF privacy and document engineering",
+      "intro": "Native text extraction, redaction verification, scope-aware inspection and accessibility checks.",
+      "projects": [
+        "pdf-proof"
+      ],
+      "articles": [
+        "how-to-redact-a-pdf-permanently"
+      ],
+      "hub": true
+    },
+    {
+      "id": "vision",
+      "title": "Computer vision with OpenCV and PyTorch",
+      "intro": "Image classification, hand tracking and camera-driven interfaces.",
+      "projects": [
+        "eyewear-classification",
+        "hand-gesture-control",
+        "virtual-signature"
+      ],
+      "articles": [],
+      "hub": true
+    },
+    {
+      "id": "data-analysis",
+      "title": "Data science and forecasting",
+      "intro": "Demand forecasting, analytical applications and research data workflows.",
+      "projects": [
+        "stockzero",
+        "supergpt",
+        "deep-finance-research"
+      ],
+      "articles": [],
+      "hub": true
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend and responsive web development",
+      "intro": "Historical web interface experiments and responsive design.",
+      "projects": [
+        "heatops",
+        "netflix-homepage-clone",
+        "javascript-todo",
+        "frontend-car-team-pages",
+        "weather-site",
+        "fast-food-web",
+        "early-personal-website"
+      ],
+      "articles": []
+    },
+    {
+      "id": "research",
+      "title": "Financial data research",
+      "intro": "Read-only market data and early research application experiments.",
+      "projects": [
+        "deep-finance-research",
+        "polygon-quote-research"
+      ],
+      "articles": []
+    },
+    {
+      "id": "learning",
+      "title": "Earlier programming and mobile development",
+      "intro": "Historical Python and Android learning projects.",
+      "projects": [
+        "python-internship-exercises",
+        "python-quiz-android"
+      ],
+      "articles": []
+    }
+  ],
+  "articleProjects": {
+    "evaluate-rag-before-changing-models": [
+      "ai-cv-ranking"
+    ],
+    "what-is-mcp-server": [
+      "unified-ai-system"
+    ],
+    "ai-agents-vs-agentic-ai": [
+      "multi-agent-learning",
+      "unified-ai-system",
+      "voice-ai-agents"
+    ],
+    "how-to-redact-a-pdf-permanently": [
+      "pdf-proof"
+    ],
+    "run-local-llm-without-gpu": []
+  },
+  "articleRelated": {
+    "evaluate-rag-before-changing-models": [
+      "run-local-llm-without-gpu"
+    ],
+    "run-local-llm-without-gpu": [
+      "evaluate-rag-before-changing-models"
+    ],
+    "what-is-mcp-server": [
+      "ai-agents-vs-agentic-ai"
+    ],
+    "ai-agents-vs-agentic-ai": [
+      "what-is-mcp-server"
+    ],
+    "how-to-redact-a-pdf-permanently": []
+  }
+}

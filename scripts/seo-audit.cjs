@@ -77,8 +77,25 @@ for(const p of projectRecords){
   if(v.steps?.length)assert.ok(h.includes('class="evidence-steps"'),"Missing source-informed workflow "+route);
   if(v.table)assert.ok(v.table.rows.every(row=>row.length===v.table.columns.length)&&h.includes('class="evidence-table"'),"Evidence table mismatch "+route);
 }
+// Crawl the generated HTML from the homepage, not just individual inbound counts.
+const depth=new Map([["/",0]]),queue=["/"];
+while(queue.length){const route=queue.shift(),h=pages.get(route)||"";for(const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/g)){const target=m[1];if(pages.has(target)&&!depth.has(target)){depth.set(target,depth.get(route)+1);queue.push(target);}}}
+for(const url of included)assert.ok(depth.has(url.slice(origin.length)),"Indexable page unreachable from homepage "+url);
+const seoTopics=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","seo-topics.json"),"utf8"));
+const blogRecords=fs.readdirSync(path.join(__dirname,"..","content","posts")).filter(f=>f.endsWith(".json")).map(f=>JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","posts",f),"utf8")));
+const articleRoutes=blogRecords.map(p=>"/blog/"+p.slug+"/");
+assert.ok(pages.get("/blog/").includes('class="related topic-hub"'),"Missing topic hub");
+for(const p of blogRecords){
+  const route="/blog/"+p.slug+"/",h=pages.get(route);
+  assert.ok(h&&included.has(origin+route),"Article missing or not indexable "+route);
+  const expected=p.projects??seoTopics.articleProjects[p.slug];
+  if(expected)for(const id of expected.slice(0,3))assert.ok(h.includes('href="/projects/'+id+'/"'),"Missing curated article project link "+route+" "+id);
+}
+for(const p of projectRecords)assert.ok(included.has(origin+"/projects/"+p.slug+"/"),"Project not indexable "+p.slug);
+const servicesRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","services.json"),"utf8"));
+for(const s of servicesRecords){const h=pages.get("/services/"+s.slug+"/");for(const id of s.projects)assert.ok(h.includes('href="/projects/'+id+'/"'),"Missing service case study "+s.slug+" "+id);}
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
 assert.ok(Number.isFinite(Date.parse(release.builtAt)),"Invalid deployment timestamp");
-console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),result:"pass"},null,2));
+console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),maximumCrawlDepth:Math.max(...[...included].map(url=>depth.get(url.slice(origin.length)))),result:"pass"},null,2));

@@ -1,0 +1,57 @@
+# SEO URL and search-intent map
+
+Reviewed 2026-12-01. Candidate queries describe target intent, not proven high search volume or current rankings. Evidence and limitations: seo-operating-plan.md, project-search-intent.md and the SEO Keywords tracker. Use stable canonical URLs; avoid creating overlapping pages for synonyms. Noindex pages and pagination are not independent keyword targets.
+
+| Canonical path | Primary query / intent | Role |
+| --- | --- | --- |
+| / | Arun Rathore AI Engineer | Career |
+| /about/ | AI engineer in India, Arun Rathore | Career |
+| /projects/ | AI and Python engineering projects | Collection |
+| /services/ | AI development services | Commercial hub |
+| /blog/ | AI and Python engineering blog | Editorial hub |
+| /contact/ | Contact Arun Rathore AI engineer Indore | Contact |
+| /services/ai-agent-development/ | AI agent development services | Commercial |
+| /services/rag-application-development/ | RAG development services | Commercial |
+| /services/voice-ai-development/ | AI voice agent development services | Commercial |
+| /services/ai-workflow-automation/ | AI workflow automation services | Commercial |
+| /services/python-backend-development/ | Python backend development services | Commercial |
+| /projects/ai-cv-ranking/ | AI resume screening system with RAG | Implementation case study |
+| /projects/voice-ai-agents/ | AI voice agent for lead generation | Implementation case study |
+| /projects/multi-agent-learning/ | LangGraph multi-agent system | Implementation case study |
+| /projects/supergpt/ | AI data analysis with Python | Implementation case study |
+| /projects/crm-automation/ | n8n CRM workflow automation | Implementation case study |
+| /projects/eyewear-classification/ | eyewear image classification with PyTorch | Implementation case study |
+| /projects/hr-data-migration/ | Python SQL Server REST API data migration | Implementation case study |
+| /projects/automated-presentations/ | Python PowerPoint report automation | Implementation case study |
+| /projects/realtime-lms/ | Django Channels Redis WebSocket chat | Implementation case study |
+| /projects/pdf-proof/ | PDF privacy checker | Implementation case study |
+| /projects/heatops/ | responsive web application design | Implementation case study |
+| /projects/shuledirect/ | AI e-learning platform Django backend | Implementation case study |
+| /projects/unified-ai-system/ | MCP shared context platform | Implementation case study |
+| /projects/stockzero/ | inventory demand forecasting Python | Implementation case study |
+| /projects/agent-workflow-qa/ | AI agent workflow testing project | Implementation case study |
+| /projects/deep-finance-research/ | AI financial research assistant | Implementation case study |
+| /projects/polygon-quote-research/ | Polygon DEX price comparison Python Rust | Implementation case study |
+| /projects/virtual-signature/ | OpenCV MediaPipe virtual signature | Implementation case study |
+| /projects/hand-gesture-control/ | hand gesture recognition using OpenCV and MediaPipe | Implementation case study |
+| /projects/contact-form-api/ | Django REST Framework contact form API | Implementation case study |
+| /projects/user-task-assignment/ | Django user task assignment project | Implementation case study |
+| /projects/django-openai-chatbot/ | Django OpenAI chatbot Python | Implementation case study |
+| /projects/netflix-homepage-clone/ | Netflix homepage clone HTML CSS JavaScript | Implementation case study |
+| /projects/javascript-todo/ | JavaScript to do list app | Implementation case study |
+| /projects/frontend-car-team-pages/ | HTML CSS landing page design project | Implementation case study |
+| /projects/python-internship-exercises/ | Python projects for beginners | Implementation case study |
+| /projects/weather-site/ | JavaScript weather app OpenWeatherMap | Implementation case study |
+| /projects/django-todo/ | Django to do app with user authentication | Implementation case study |
+| /projects/python-quiz-android/ | Android quiz app Java | Implementation case study |
+| /projects/fast-food-web/ | food website HTML CSS JavaScript | Implementation case study |
+| /projects/early-personal-website/ | personal portfolio website HTML CSS | Implementation case study |
+| /blog/evaluate-rag-before-changing-models/ | RAG pipeline evaluation | Informational |
+| /blog/what-is-mcp-server/ | MCP server | Informational |
+| /blog/ai-agents-vs-agentic-ai/ | AI agents vs agentic AI | Informational |
+| /blog/how-to-redact-a-pdf-permanently/ | how to redact a PDF permanently | Informational |
+| /blog/run-local-llm-without-gpu/ | local LLM without GPU | Informational |
+
+## Publishing rules
+
+Use existing service associations and optional article projects only when directly relevant. Do not claim an unfinished project proves production capability. New article queries should satisfy a distinct technical question. Avoid duplicate titles or near-duplicate articles. Check actual Search Console query and landing-page data when available; overlapping keywords alone do not prove cannibalization. Keep category archive indexing policy unchanged.
