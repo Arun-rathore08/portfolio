@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const source=fs.readFileSync(path.join(__dirname,"../site/analytics.js"),"utf8"),enhance=fs.readFileSync(path.join(__dirname,"../site/enhance.js"),"utf8");
-const host="arunrathore.netlify.app",origin="https://"+host,key="portfolio-analytics-consent-v2";
+const origin=require("../config/site.json").origin,host=new URL(origin).hostname,key="portfolio-analytics-consent-v2";
 function harness({route="/projects/ai-cv-ranking/",kind="project",slug="ai-cv-ranking",choice=null,production=true,expired=false}={}){
  class Target{
   constructor(dataset={}){this.dataset=dataset;this.handlers={};this.hidden=true;this.style={setProperty(){}};}
@@ -17,7 +17,7 @@ function harness({route="/projects/ai-cv-ranking/",kind="project",slug="ai-cv-ra
  const store=new Map();if(choice)store.set(key,JSON.stringify({choice,expires:Date.now()+(expired?-1:86400000)}));
  const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  const root=new Target(),doc=new Target(),scripts=[];
- Object.assign(doc,{getElementById:id=>id==="analytics-consent"?banner:id==="main"?main:null,querySelectorAll:()=>[settings],querySelector:q=>q.includes("canonical")?{href:origin+route}:null,documentElement:root,body:{dataset:{analyticsKind:kind,analyticsSlug:slug}},referrer:"https://example.test/path?private=synthetic",cookie:"",activeElement:main,head:{appendChild:s=>scripts.push(s)},createElement:()=>({}),visibilityState:"visible"});
+ Object.assign(doc,{getElementById:id=>id==="analytics-consent"?banner:id==="main"?main:null,querySelectorAll:()=>[settings],querySelector:q=>q.includes("canonical")?{href:origin+route}:null,documentElement:root,body:{dataset:{siteOrigin:origin,analyticsKind:kind,analyticsSlug:slug}},referrer:"https://example.test/path?private=synthetic",cookie:"",activeElement:main,head:{appendChild:s=>scripts.push(s)},createElement:()=>({}),visibilityState:"visible"});
  const location={protocol:production?"https:":"http:",hostname:production?host:"localhost",pathname:route,origin:production?origin:"http://localhost",href:(production?origin:"http://localhost")+route+"?private=synthetic",reload(){location.reloaded=true}};
  const window=new Target();Object.assign(window,{scrollBy(){},innerHeight:800});
  vm.runInNewContext(source,{document:doc,window,location,localStorage,URL,Date,JSON,HTMLElement:Target,Element:Target,setInterval:()=>1,clearInterval:()=>{},ResizeObserver:class{observe(){}}});

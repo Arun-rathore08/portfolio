@@ -5,11 +5,12 @@
   "scripts": {
     "build": "node build.cjs",
     "generate": "node build.cjs",
-    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs && node scripts/analytics-test.cjs",
+    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs && node scripts/analytics-test.cjs && node scripts/contact-apps-script-test.cjs && node scripts/security-test.cjs",
     "dev": "node build.cjs",
     "test:browser": "node scripts/browser-test.mjs",
     "test:analytics": "node scripts/analytics-test.cjs",
-    "verify:live": "node scripts/verify-live.mjs"
+    "verify:live": "node scripts/verify-live.mjs",
+    "test:contact": "node scripts/contact-test.mjs && node scripts/contact-apps-script-test.cjs"
   },
   "engines": {
     "node": ">=18"

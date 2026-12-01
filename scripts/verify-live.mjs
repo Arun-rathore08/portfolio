@@ -1,6 +1,7 @@
 // Read-only production smoke check. Never POST, never load analytics.
 import assert from "node:assert/strict";
-const origin="https://arunrathore.netlify.app";
+import {createRequire} from "node:module";
+const origin=createRequire(import.meta.url)("../config/site.json").origin;
 const expected=process.env.EXPECTED_COMMIT||process.argv[2]||"";
 if(!/^[a-f0-9]{40}$/.test(expected))throw Error("Set EXPECTED_COMMIT to the exact current GitHub main SHA.");
 const get=async path=>{
@@ -18,7 +19,7 @@ const routeList=["/","/projects/","/about/","/services/","/services/ai-agent-dev
 assert.ok(urls.every(u=>u.startsWith(origin+"/")));
 const checked=[];
 for(const path of routeList){
- const html=await(await get(path)).text();
+ const response=await get(path);assert.ok(response.headers.get("permissions-policy")?.includes("camera=()"),"Permissions Policy missing "+path);assert.ok(response.headers.get("content-security-policy-report-only")?.includes("object-src 'none'"),"Report-only CSP missing "+path);const html=await response.text();
  assert.ok(urls.includes(origin+path),"Missing sitemap route "+path);
  assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'),"Canonical mismatch "+path);
  assert.equal((html.match(/<h1>/g)||[]).length,1,"H1 "+path);

@@ -1,16 +1,17 @@
 'use strict';
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
-const root=path.join(__dirname,"..","dist"),origin="https://arunrathore.netlify.app";
+const root=path.join(__dirname,"..","dist"),origin=require("../config/site.json").origin;
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)]);
 const files=walk(root).filter(f=>f.endsWith("index.html"));
 const pages=new Map(files.map(f=>{const rel=path.relative(root,f).split(path.sep).join("/");return [rel==="index.html"?"/":"/"+rel.replace(/index\.html$/,""),fs.readFileSync(f,"utf8")]}));
 const sitemap=fs.readFileSync(path.join(root,"sitemap.xml"),"utf8"),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert.equal(new Set(urls).size,urls.length,"Duplicate sitemap URL");
 for(const url of urls){assert.ok(url.startsWith(origin+"/")&&pages.has(url.slice(origin.length)),"Missing sitemap page "+url);}
+const headers=fs.readFileSync(path.join(root,"_headers"),"utf8");assert.ok(headers.includes("Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()"),"Missing permissions policy");assert.ok(headers.includes("Content-Security-Policy-Report-Only:")&&headers.includes("object-src 'none'")&&headers.includes("form-action 'self'")&&!headers.includes("\n  Content-Security-Policy:"),"Candidate CSP must remain report-only");assert.ok(!headers.includes("report-uri")&&!headers.includes("report-to"),"Unexpected CSP report collector");
 const included=new Set(urls),titles=new Set(),descriptions=new Set(),inbound=new Map([...pages.keys()].map(x=>[x,new Set()]));
 for(const [route,h] of pages){
   const title=h.match(/<title>([^<]+)<\/title>/)?.[1],desc=h.match(/<meta name="description" content="([^"]+)"/)?.[1],canonical=h.match(/<link rel="canonical" href="([^"]+)"/)?.[1],robots=h.match(/<meta name="robots" content="([^"]+)"/)?.[1];
-  assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.equal(canonical,origin+route,"Canonical "+route);assert.equal(h.match(/<meta property="og:url" content="([^"]+)"/)?.[1],canonical,"Open Graph URL "+route);assert.equal(h.match(/<meta property="og:description" content="([^"]+)"/)?.[1],desc,"Open Graph description "+route);assert.equal(h.match(/<meta property="og:title" content="([^"]+)"/)?.[1],title,"Open Graph title "+route);
+  assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.ok(h.includes('data-site-origin="'+origin+'"'),"Configured origin mismatch "+route);assert.equal(canonical,origin+route,"Canonical "+route);assert.equal(h.match(/<meta property="og:url" content="([^"]+)"/)?.[1],canonical,"Open Graph URL "+route);assert.equal(h.match(/<meta property="og:description" content="([^"]+)"/)?.[1],desc,"Open Graph description "+route);assert.equal(h.match(/<meta property="og:title" content="([^"]+)"/)?.[1],title,"Open Graph title "+route);
   assert.equal((h.match(/<h1>/g)||[]).length,1,"H1 "+route);assert.ok(!titles.has(title),"Duplicate title "+route);titles.add(title);
   assert.ok(!descriptions.has(desc),"Duplicate description "+route);descriptions.add(desc);
   assert.equal(included.has(canonical),!robots.includes("noindex"),"Sitemap/robots mismatch "+route);

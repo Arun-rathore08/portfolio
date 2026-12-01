@@ -24,11 +24,27 @@ function cleanContact_(data){
  const keys=["requestId","fullName","email","reason","message","website"];
  if(keys.some(k=>typeof data[k]!=="string"))return null;
  const p={};keys.forEach(k=>p[k]=data[k].trim());
- if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.requestId)||p.fullName.length<2||p.fullName.length>120||p.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)||!CONTACT_REASONS.includes(p.reason)||p.message.length<10||p.message.length>3000||p.website)return null;
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.requestId)||p.fullName.length<2||p.fullName.length>120||p.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)||!CONTACT_REASONS.includes(p.reason)||p.message.length<10||p.message.length>3000||p.website||/[\u0000-\u001f\u007f]/.test(p.fullName)||/[\u0000-\u001f\u007f]/.test(p.email)||/\u0000/.test(p.message))return null;
  return p;
 }
 // Escape potentially executable spreadsheet formulas, including leading whitespace/control characters.
 function safeContactCell_(s){return /^[\s\u0000-\u001f]*[=+\-@]/.test(s)?"'"+s:s}
+// Optional owner notification. No sender address, message, name or request identifier in the email.
+function notifyContact_(props){
+ try{
+  const recipient=(props.getProperty("CONTACT_NOTIFICATION_EMAIL")||"").trim();
+  if(!recipient)return;
+  if(recipient.length>254||! /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient)){console.warn("Contact notification: invalid recipient configuration");return}
+  if(MailApp.getRemainingDailyQuota()<1){console.warn("Contact notification: mail quota unavailable");return}
+  MailApp.sendEmail({to:recipient,subject:"New portfolio enquiry saved",body:"A new enquiry has been saved in your private Portfolio Contact Enquiries spreadsheet. Open the spreadsheet to review the message and respond."});
+ }catch{console.warn("Contact notification: send failed; saved enquiry retained")}
+}
+// Run manually after setting CONTACT_NOTIFICATION_EMAIL to authorize MailApp without sending a message.
+function checkContactNotificationSetup(){
+ const recipient=(PropertiesService.getScriptProperties().getProperty("CONTACT_NOTIFICATION_EMAIL")||"").trim();
+ if(!recipient||recipient.length>254||! /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient))throw Error("Set one valid CONTACT_NOTIFICATION_EMAIL in Script Properties.");
+ console.log("Notification recipient configured; remaining email recipient quota: "+MailApp.getRemainingDailyQuota());
+}
 function doGet(){return contactReply_({ok:false})}
 function doPost(e){
  const props=PropertiesService.getScriptProperties(),expected=props.getProperty("CONTACT_SHARED_SECRET");
@@ -48,6 +64,9 @@ function doPost(e){
   props.setProperty("CONTACT_DAILY_COUNT",day+":"+(count+1));
   const row=[now.toISOString(),p.requestId,p.fullName,p.email,p.reason,p.message,"New"].map(safeContactCell_);
   sh.getRange(last+1,1,1,row.length).setNumberFormat("@").setValues([row]);SpreadsheetApp.flush();
-  return contactReply_({ok:true,requestId:p.requestId,duplicate:false});
  }catch{return contactReply_({ok:false,code:"storage"})}finally{lock.releaseLock()}
+ // Only the request that successfully inserted the row reaches this point.
+ // Notification is deliberately best-effort and never retried on duplicate submissions.
+ notifyContact_(props);
+ return contactReply_({ok:true,requestId:p.requestId,duplicate:false});
 }

@@ -1,9 +1,9 @@
 (()=>{
 "use strict";
-const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",HOST="arunrathore.netlify.app",KEY="portfolio-analytics-consent-v2",TTL=180*86400000;
+const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",SITE_ORIGIN=document.body.dataset.siteOrigin||"",HOST=SITE_ORIGIN.replace(/^https:\/\//,""),KEY="portfolio-analytics-consent-v2",TTL=180*86400000;
 const banner=document.getElementById("analytics-consent"),settings=[...document.querySelectorAll("[data-privacy-settings]")];
 if(!banner)return;
-const production=location.protocol==="https:"&&location.hostname===HOST;
+const production=/^https:\/\/[a-z0-9.-]+$/.test(SITE_ORIGIN)&&location.origin===SITE_ORIGIN;
 const denied={analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
 let active=false,loaded=false,choice=null,returnFocus=null,readTimer=null;
 const readChoice=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&["granted","denied"].includes(v.choice)&&Number.isFinite(v.expires)&&v.expires>Date.now())return v.choice}catch{}return null};
