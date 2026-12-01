@@ -67,3 +67,7 @@ https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recraw
 https://developers.google.com/search/docs/essentials/technical
 https://developers.google.com/speed/docs/insights/v5/about
 https://web.dev/articles/vitals
+
+## Phase 18 fresh lab results
+
+Workflow 46650054715 measured the exact e8b0832 release: 12 completed, zero execution errors, six mobile review flags (performance 88, CLS 0.2372); desktop performance 98, CLS 0.084. LCP mobile 754–963 ms, desktop 244–304 ms. All SEO/accessibility scores 100. Phase 19 targets the shared delayed privacy panel; new measurements needed. Three-browser workflow 46650054703 and live verification 46650054660 passed.

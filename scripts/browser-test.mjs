@@ -141,10 +141,32 @@ try{
   }finally{await c.close();}
  }
  assert.equal(conversionChecks,2);
+ // Verify source-linked visual assets at mobile and desktop widths.
+ const evidenceCtx=await browser.newContext({viewport:{width:390,height:900}});
+ await evidenceCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+ const evidencePage=await evidenceCtx.newPage();
+ for(const width of [390,1440]){
+  await evidencePage.setViewportSize({width,height:900});
+  for(const slug of ["pdf-proof","stockzero","unified-ai-system"]){
+   await evidencePage.goto(origin+"/projects/"+slug+"/");const img=evidencePage.locator(".project-evidence-visual img");
+   await img.scrollIntoViewIfNeeded();await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-evidence-visual img");return el.complete&&el.naturalWidth>0});
+   assert.ok(await img.getAttribute("alt"));assert.ok(await img.evaluate(el=>el.getBoundingClientRect().width<=document.documentElement.clientWidth));
+   assert.ok(await evidencePage.locator(".project-evidence-visual figcaption a").count());
+  }
+ }
+ await evidenceCtx.close();
  // Capture actual public-site test renders, not fabricated project screenshots.
  const screenshotDir=process.env.BROWSER_SCREENSHOTS;
  if(screenshotDir){
   await mkdir(screenshotDir,{recursive:true});
+  // Render the exact, reviewed repository HTML report offline. Capture only a synthetic fixture.
+  if(engine==="chromium"){
+   const capture=await browser.newContext({viewport:{width:1200,height:900},javaScriptEnabled:false});
+   await capture.route("**/*",r=>r.abort());
+   const report=await capture.newPage();await report.setContent(await readFile("fixtures/evidence/pdf-proof-sample-native-text.html","utf8"));
+   assert.equal(await report.locator("h1").textContent(),"PDF Proof report");
+   await report.screenshot({path:screenshotDir+"/pdf-proof-original-report.png",fullPage:true,animations:"disabled"});await capture.close();
+  }
   for(const width of [390,1440]){
    const snapshot=await browser.newContext({viewport:{width,height:900},colorScheme:"light"});
    await snapshot.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());

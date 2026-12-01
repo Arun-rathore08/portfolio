@@ -35,6 +35,7 @@ for(const p of projectRecords){
   if(p.metrics?.length)assert.ok(p.metricsNote,"Metrics require evaluation context "+route);
   if(p.cardMetric)assert.ok(p.metrics?.length&&p.metricsNote,"Card metric requires contextual results "+route);
 }
+const visuals=require("../content/evidence-visuals.json");for(const [slug,v] of Object.entries(visuals)){const page=pages.get("/projects/"+slug+"/");assert.ok(page&&page.includes('src="/evidence/'+v.file+'"')&&page.includes('width="'+v.width+'" height="'+v.height+'"')&&page.includes('loading="lazy"')&&page.includes(v.source),"Evidence image and source "+slug);const file=path.join(root,"evidence",v.file),svg=fs.readFileSync(file,"utf8");assert.ok(fs.statSync(file).size<30000&&svg.includes('viewBox="0 0 '+v.width+' '+v.height+'"')&&!/<script|<foreignObject|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg),"Evidence asset must be small and self-contained "+slug);}
 const catalogue=pages.get("/projects/");
 assert.ok(catalogue&&catalogue.includes('data-filter-grid class="project-catalogue"'),"Project catalogue missing");
 assert.equal((catalogue.match(/data-project-group>/g)||[]).length,4,"Project groups missing");

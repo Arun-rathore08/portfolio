@@ -41,7 +41,7 @@ try{
  assert.deepEqual([...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),[...output["sitemap.xml"].matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),"Sitemap lastmod");
  assert.equal((feed.match(/<item>/g)||[]).length,posts.length,"RSS item count");
  for(const p of posts)assert.ok(feed.includes(origin+"/blog/"+p.slug+"/"),"Missing RSS article "+p.slug);
- const allAssets=new Set(),social=new Set(),titles=new Set(),descriptions=new Set();
+ const allAssets=new Set(),social=new Set(),visualAssets=new Set(),titles=new Set(),descriptions=new Set();
  const pageErrors=await pool(urls,async url=>{
   const path=new URL(url).pathname,file=path==="/"? "index.html":path.slice(1)+"index.html",source=output[file];
   assert.ok(source,"Missing expected page");
@@ -63,6 +63,7 @@ try{
   assert.match(r.headers.get("permissions-policy")||"",/camera=\(\)/);
   assert.match(r.headers.get("content-security-policy-report-only")||"",/object-src 'none'/);
   for(const m of html.matchAll(/(?:href|src)="(\/(?:styles|enhance|analytics)\.[a-f0-9]{12}\.(?:css|js))"/g))allAssets.add(m[1]);
+  for(const m of source.matchAll(/src="(\/evidence\/[a-z0-9-]+\.svg)"/g)){assert.ok(html.includes(m[0]),"Missing project visual "+m[1]);visualAssets.add(m[1]);}
   const image=attr(html,/<meta property="og:image" content="([^"]+)"/);assert.ok(image?.startsWith(origin+"/"));social.add(image.slice(origin.length));
   report.pages.push({path,status:r.status,encoding:r.headers.get("content-encoding")||"not reported",cache:r.headers.get("cache-control")||"not reported"});
  });
@@ -70,13 +71,14 @@ try{
  assert.equal(allAssets.size,3,"Versioned stylesheet and script coverage");
  const imageNames=Object.keys(marker.profileImage?.variants||{});
  assert.ok(marker.profileImage?.optimized&&imageNames.length===4,"Optimized portrait coverage");
- const assets=[...allAssets,...social,...imageNames.map(x=>"/"+x),"/favicon.ico","/ar-icon.svg","/ar-icon-96.png","/apple-touch-icon.png"];
+ const assets=[...allAssets,...social,...visualAssets,...imageNames.map(x=>"/"+x),"/favicon.ico","/ar-icon.svg","/ar-icon-96.png","/apple-touch-icon.png"];
  report.assetErrors=await pool([...new Set(assets)],async path=>{
   const r=await get(path),bytes=(await r.arrayBuffer()).byteLength;assert.ok(bytes>0,"Empty asset");
   const type=r.headers.get("content-type")||"",cache=r.headers.get("cache-control")||"";
   if(allAssets.has(path)){assert.match(cache,/immutable/i);assert.match(cache,/max-age=31536000/);assert.match(type,path.endsWith(".css")?/text\/css/i:/javascript/i);}
   else assert.match(type,/image\//i);
   if(imageNames.includes(path.slice(1))){assert.equal(bytes,marker.profileImage.variants[path.slice(1)]);assert.ok(bytes<=150000&&bytes<marker.profileImage.originalBytes);}
+  if(visualAssets.has(path)){assert.match(type,/image\/svg\+xml/i);assert.ok(bytes<30000,"Evidence image size budget");}
   report.assets.push({path,bytes,type,cache,encoding:r.headers.get("content-encoding")||"not reported"});
  });assert.equal(report.assetErrors.length,0,JSON.stringify(report.assetErrors));
  for(const line of output["_redirects"].trim().split("\n")){

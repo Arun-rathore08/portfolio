@@ -1,0 +1,29 @@
+{
+  "pdf-proof": {
+    "file": "pdf-proof-native-text-inspection.svg",
+    "width": 960,
+    "height": 570,
+    "alt": "PDF Proof inspection coverage: native text completed; object fields, OCR, overlay assessment and accessibility skipped. Zero findings in the selected scope.",
+    "caption": "Report coverage from the repository's synthetic approved PDF fixture. A pass applies only to native-text inspection; skipped stages remain unverified.",
+    "source": "https://github.com/08arunrathore-debug/pdf-proof/blob/06836f180e4d35ee4089c96614297c854e451fc7/docs/sample-native-text.json",
+    "sourceLabel": "Original JSON report"
+  },
+  "stockzero": {
+    "file": "stockzero-inventory-forecast-backtest.svg",
+    "width": 960,
+    "height": 630,
+    "alt": "Simulated GBP costs for plain average, cost-aware average and TabICL across three 2011 retail holdouts. TabICL costs more than the cost-aware baseline in August.",
+    "caption": "Recorded UCI Online Retail II holdout comparison, simulated costs in GBP. August shows TabICL underperforming the cost-aware baseline. These are not actual business savings.",
+    "source": "https://github.com/08arunrathore-debug/stockzero/blob/8f5b258ab32a1f59fa24a3d0c9131fb3f7863b17/VALIDATION.md",
+    "sourceLabel": "Original validation report"
+  },
+  "unified-ai-system": {
+    "file": "mcp-context-packet-contract.svg",
+    "width": 960,
+    "height": 540,
+    "alt": "ContextPacket required fields grouped into identity, source, content integrity, and revision and visibility. Version one requires null previous version; later versions require a positive integer.",
+    "caption": "Required fields from the public ContextPacket JSON Schema, grouped for readability. This is a contract visualization, not a deployed system or screenshot.",
+    "source": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/6936c279df75ae05a74b3b07f69c1c91879a8cdc/contracts/context-packet.schema.json",
+    "sourceLabel": "Original JSON Schema"
+  }
+}
