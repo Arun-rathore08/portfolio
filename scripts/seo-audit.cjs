@@ -103,6 +103,15 @@ for(const s of servicesRecords){
 const contact=pages.get("/contact/");
 assert.ok(contact.includes('id="portfolio-contact-form"')&&contact.includes('method="post" action="/api/contact"')&&contact.includes('id="contact-message-hint"'),"Contact form integration or guidance missing");
 for(const h of pages.values())for(const m of h.matchAll(/href="(\/[^"#?]*?)#(service-brief|portfolio-contact-form)"/g)){assert.ok(pages.get(m[1])?.includes('id="'+m[2]+'"'),"Broken service enquiry anchor "+m[0]);}
+for(const [route,h] of pages){
+  assert.ok(h.includes('<main id="main" class="wrap" tabindex="-1">')&&h.includes('href="#main"'),"Missing accessible skip target "+route);
+  assert.ok(h.includes('id="analytics-consent" role="region" aria-labelledby="analytics-consent-title"'),"Consent region label "+route);
+  for(const img of h.matchAll(/<img\b[^>]*>/g)){
+    assert.ok(/\balt="[^"]*"/.test(img[0]),"Missing image alt "+route);
+    assert.ok(/\bwidth="\d+"/.test(img[0])&&/\bheight="\d+"/.test(img[0]),"Missing intrinsic image size "+route);
+  }
+}
+assert.ok(pages.get("/contact/").includes('class="contact-trap" hidden aria-hidden="true"'),"Honeypot exposed");
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");

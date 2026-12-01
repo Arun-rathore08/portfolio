@@ -42,8 +42,14 @@ function start(){
  if(kind==="service")event("service_view",{content_slug:slug,content_type:kind});
  if(kind==="blog")observeReading()
 }
-function show(trigger){returnFocus=trigger||null;banner.hidden=false;if(trigger)banner.querySelector('button').focus()}
-function hide(){banner.hidden=true;if(returnFocus){returnFocus.focus();returnFocus=null}}
+const updateConsentSpace=()=>{document.documentElement.style.setProperty("--consent-space",banner.hidden?"0px":Math.ceil(banner.getBoundingClientRect().height+24)+"px");};
+const keepFocusVisible=target=>{if(banner.hidden||!(target instanceof HTMLElement)||banner.contains(target))return;const rect=target.getBoundingClientRect(),panel=banner.getBoundingClientRect();if(rect.bottom>panel.top&&rect.top<panel.bottom&&rect.right>panel.left&&rect.left<panel.right)window.scrollBy(0,Math.max(0,rect.bottom-panel.top+12));};
+if(typeof ResizeObserver==="function")new ResizeObserver(updateConsentSpace).observe(banner);
+window.addEventListener("resize",updateConsentSpace);
+document.addEventListener("focusin",ev=>keepFocusVisible(ev.target));
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!banner.hidden){ev.preventDefault();if(choice===null)choose("denied");else hide();}});
+function show(trigger){returnFocus=trigger||null;banner.hidden=false;updateConsentSpace();if(trigger)banner.querySelector('button').focus();else keepFocusVisible(document.activeElement)}
+function hide(){const inside=banner.contains(document.activeElement);banner.hidden=true;updateConsentSpace();if(returnFocus){returnFocus.focus();returnFocus=null}else if(inside)document.getElementById("main")?.focus({preventScroll:true})}
 function choose(value){
  choice=value;saveChoice(value);hide();
  if(value==="granted"){start();return}
