@@ -2,85 +2,318 @@
   {
     "slug": "ai-agent-development",
     "title": "AI Agent Development",
-    "description": "Develop AI agents for your business workflows with clear responsibilities, tool contracts, permission boundaries and evaluation. Define the right orchestration approach before implementation.",
+    "description": "I develop custom AI agents that connect language models to business tools, APIs and knowledge sources. Whether you need a task-specific assistant or a role-based multi-agent system, the design starts with a clear workflow, defined permissions and measurable outcomes rather than unrestricted autonomy.",
     "deliverables": [
-      "Define agent responsibilities, state and tool contracts.",
-      "Build orchestration with validation and permission boundaries.",
-      "Evaluate task completion, failure modes and human escalation."
+      "Workflow and agent architecture with state transitions and tool contracts.",
+      "Python-based orchestration and agreed API integrations.",
+      "Structured output validation, permission checks and escalation paths.",
+      "Representative evaluation cases, operational logs and handover documentation."
     ],
     "projects": [
       "multi-agent-learning",
       "crm-automation"
     ],
-    "heading": "AI Agent Development",
+    "heading": "Custom AI Agent Development",
     "summary": "Build role-aware AI agents and structured workflows with Python, LangGraph and tool integrations.",
     "seoTitle": "Custom AI Agent Development Services",
-    "seoDescription": "Custom AI agent development with Python, LangGraph, tool integration, workflow orchestration and task evaluation."
+    "seoDescription": "Custom AI agent development with Python, LangGraph, tool integration, workflow orchestration and task evaluation.",
+    "stack": "Python, LangGraph, LangChain, OpenAI or Azure OpenAI, REST APIs, PostgreSQL and Redis where appropriate.",
+    "useCases": [
+      [
+        "Business task assistants",
+        "Turn requests into structured actions, such as classifying support enquiries, looking up records or preparing a response for approval."
+      ],
+      [
+        "Multi-agent workflows",
+        "Separate responsibilities across specialist agents, such as a planner, a retrieval agent and a reviewer, when independent roles make the process easier to maintain."
+      ],
+      [
+        "Tool-connected AI",
+        "Connect agents to approved APIs, document stores or CRM functions with explicit input validation and permissions."
+      ]
+    ],
+    "process": [
+      [
+        "Define the workflow",
+        "Map inputs, required outputs, tools, ownership, sensitive operations and the decisions that should stay with a person."
+      ],
+      [
+        "Design orchestration and memory",
+        "Select a deterministic workflow, a single agent or a LangGraph multi-agent architecture according to the task. Keep conversation state separate from trusted records and isolate user contexts."
+      ],
+      [
+        "Build and test integrations",
+        "Use structured output schemas, constrained tool contracts, retry limits and approval steps. Handle unavailable tools and invalid model responses without silently repeating side effects."
+      ],
+      [
+        "Evaluate before release",
+        "Exercise representative requests, unexpected inputs, tool failures and unauthorized actions. Track task completion, latency, cost and the rate of human escalation."
+      ]
+    ],
+    "evaluation": "Agree on a representative set of tasks and expected outcomes before implementation. Evaluate successful completion, correct tool selection, grounding where retrieval is used, access control, recovery after failures and per-task resource use. An agent is not a good fit if a deterministic workflow handles the same task more reliably or cheaply.",
+    "requirements": "A sample business process, typical requests, available systems or API documentation, the actions an agent may take, and an owner who can define success and review exceptional cases.",
+    "faqs": [
+      [
+        "Do I need a multi-agent system?",
+        "Not necessarily. A single agent or a deterministic workflow is often simpler. Multiple agents are useful when tasks have genuinely different roles, permissions or responsibilities."
+      ],
+      [
+        "Can an agent update records in my CRM?",
+        "Yes, if the CRM provides suitable APIs and permissions. Record changes should have explicit validation, audit logs and approval steps where the business requires them."
+      ],
+      [
+        "How do you prevent infinite loops and unexpected actions?",
+        "Limit steps and retries, define stop conditions and validate tool inputs. Sensitive actions should be gated by application-level authorization rather than trusting the model alone."
+      ],
+      [
+        "Can I use my existing model provider?",
+        "The choice depends on model capabilities, data requirements, latency and budget. Existing OpenAI or Azure OpenAI integrations can be assessed alongside other suitable providers."
+      ]
+    ],
+    "articles": [
+      "ai-agents-vs-agentic-ai",
+      "what-is-mcp-server"
+    ],
+    "modified": "2026-12-01"
   },
   {
     "slug": "rag-application-development",
     "title": "RAG Application Development",
-    "description": "Develop retrieval-augmented generation applications that connect language models to relevant documents and knowledge. Plan ingestion, retrieval, evidence-linked responses and evaluation around your use case.",
+    "description": "I develop retrieval-augmented generation (RAG) applications that help people find information in their own documents and internal knowledge. Instead of relying on a language model's general knowledge, a retrieval pipeline selects relevant evidence before the model produces an answer. The goal is useful, traceable responses with clear handling of missing or conflicting information.",
     "deliverables": [
-      "Plan document ingestion, chunking and retrieval.",
-      "Implement evidence-linked structured responses and evaluation sets.",
-      "Measure retrieval quality, grounding and failure behavior."
+      "Document ingestion and indexing pipeline for agreed formats.",
+      "Retrieval and answer-generation API or assistant with source references.",
+      "Metadata and access filtering appropriate to the data.",
+      "Evaluation dataset, baseline results and documentation for updates."
     ],
     "projects": [
       "ai-cv-ranking",
       "pdf-proof"
     ],
-    "heading": "RAG Application Development",
+    "heading": "RAG Application Development & Knowledge Assistants",
     "summary": "Build knowledge assistants and evidence-linked document search using RAG.",
     "seoTitle": "RAG Development & Knowledge Assistant Services",
-    "seoDescription": "RAG application development for document search, knowledge assistants, retrieval pipelines, evidence-linked responses and evaluation."
+    "seoDescription": "RAG application development for document search, knowledge assistants, retrieval pipelines, evidence-linked responses and evaluation.",
+    "stack": "Python, LangChain, PostgreSQL with pgvector, embeddings, OpenAI or Azure OpenAI, Django REST Framework or FastAPI.",
+    "useCases": [
+      [
+        "Internal knowledge assistants",
+        "Search policies, manuals and product documentation and return answers with references to the relevant passages."
+      ],
+      [
+        "Document review and recruitment",
+        "Extract and compare evidence from documents such as CVs or requirements without treating inferred details as verified facts."
+      ],
+      [
+        "Semantic search",
+        "Find relevant information even when the query and document use different wording, with metadata filters and access control where needed."
+      ]
+    ],
+    "process": [
+      [
+        "Inspect the source documents",
+        "Identify formats, languages, access restrictions, duplicate content, update frequency and extraction quality. Scans and complex layouts may need separate extraction or OCR."
+      ],
+      [
+        "Build ingestion and retrieval",
+        "Choose chunking, metadata, embedding models and a vector store. Compare semantic retrieval, keyword search or hybrid approaches against representative questions."
+      ],
+      [
+        "Generate evidence-linked answers",
+        "Pass selected passages to the model with explicit instructions to cite supporting evidence and acknowledge insufficient information. Validate structured outputs when another system consumes them."
+      ],
+      [
+        "Evaluate and improve",
+        "Separate retrieval failures from generation failures. Compare recall at a chosen retrieval depth, evidence relevance, answer faithfulness and response latency before tuning the model or retrieval settings."
+      ]
+    ],
+    "evaluation": "Test questions with known answers, missing answers, conflicting passages and restricted documents. Measure whether relevant evidence is retrieved, whether the answer follows it and whether citations resolve to the right source. RAG reduces some unsupported answers but does not eliminate hallucinations or guarantee factual accuracy.",
+    "requirements": "A sample document collection, example queries and expected answers, document access policies, update cadence and the preferred hosting or model environment.",
+    "faqs": [
+      [
+        "Can RAG work with PDFs and company documents?",
+        "Yes, provided the text can be extracted reliably. Scanned PDFs, tables and unusual layouts require separate testing and may need OCR or specialized parsing."
+      ],
+      [
+        "Do I need a dedicated vector database?",
+        "Not always. PostgreSQL with pgvector can be appropriate when you already use PostgreSQL. The choice depends on retrieval volume, filtering needs, latency and operational constraints."
+      ],
+      [
+        "How do you improve accuracy?",
+        "Start by measuring retrieval quality and checking evidence coverage. Then adjust chunking, search filters, ranking and generation instructions based on observed failures."
+      ],
+      [
+        "Can private documents stay within our environment?",
+        "That depends on deployment and model choices. Data access, storage, retention and the information sent to providers should be agreed before implementation."
+      ]
+    ],
+    "articles": [
+      "evaluate-rag-before-changing-models",
+      "how-to-redact-a-pdf-permanently"
+    ],
+    "modified": "2026-12-01"
   },
   {
     "slug": "voice-ai-development",
     "title": "Voice AI Development",
-    "description": "Develop conversational voice agents for lead generation, structured call information extraction and follow-up scheduling. Integrate speech services and CRM workflows, with appropriate consent and escalation safeguards.",
+    "description": "I develop conversational AI voice agents for lead qualification, customer enquiries and follow-up workflows. The service connects speech recognition, language-model logic and speech output with CRM systems so conversations can produce useful structured information and next actions. The design takes response delay, interruptions, call consent and human escalation into account.",
     "deliverables": [
-      "Design lead generation calls and real-time conversation flows.",
-      "Integrate speech services, CRM fields and structured information extraction.",
-      "Build follow-up scheduling and subsequent calling workflows with consent and retry safeguards.",
-      "Evaluate response delay, extraction quality, escalation and interruption handling."
+      "Conversation design and a voice-agent prototype for agreed call scenarios.",
+      "Streaming speech and model integration with interruption handling.",
+      "Structured call outcomes and CRM or follow-up integration.",
+      "Test scenarios, latency measurements and operational safeguards."
     ],
     "projects": [
       "voice-ai-agents",
       "crm-automation"
     ],
-    "heading": "Voice AI Development",
+    "heading": "AI Voice Agent Development",
     "summary": "Real-time conversational AI calling and follow-up integration.",
     "seoTitle": "AI Voice Agent Development Services",
-    "seoDescription": "AI voice agent development for real-time calls, lead generation, CRM integration, conversation extraction and automated follow-up workflows."
+    "seoDescription": "AI voice agent development for real-time calls, lead generation, CRM integration, conversation extraction and automated follow-up workflows.",
+    "stack": "Python or JavaScript, AssemblyAI or suitable speech services, WebSockets, model APIs, REST webhooks and CRM integrations.",
+    "useCases": [
+      [
+        "Lead qualification",
+        "Ask relevant questions, extract agreed lead fields, record outcomes and route qualified leads to the appropriate team."
+      ],
+      [
+        "Follow-up calls",
+        "Use approved call outcomes to schedule callbacks, respect contact preferences and update the CRM without creating duplicate tasks."
+      ],
+      [
+        "Customer enquiry handling",
+        "Answer common questions within a defined knowledge scope, recognize unsupported requests and transfer or flag cases for a human."
+      ]
+    ],
+    "process": [
+      [
+        "Design conversation flows",
+        "Define opening disclosure, permitted questions, qualification rules, escalation paths and contact restrictions. Agree on how to handle silence, objections and uncertain answers."
+      ],
+      [
+        "Build the audio pipeline",
+        "Integrate streaming transcription, model responses and speech output. Manage turn detection, interruptions and audio streaming rather than waiting for complete recordings."
+      ],
+      [
+        "Connect CRM and scheduling",
+        "Validate extracted fields, associate the correct lead or contact, and make follow-up actions idempotent. Record call outcomes without retaining unnecessary personal data."
+      ],
+      [
+        "Test in realistic conditions",
+        "Evaluate speech recognition, turn-taking, response latency, extraction accuracy, background noise and recovery from provider interruptions."
+      ]
+    ],
+    "evaluation": "Measure end-to-end latency from the end of a caller's turn to audible response, as well as median and slow-case performance. Check whether required lead fields are accurate, when the system escalates and how it handles noisy audio. Response time depends on the speech, model, network and telephony providers; it is not a fixed guarantee.",
+    "requirements": "Call purpose, intended audience, sample conversations, CRM field definitions, telephony or speech provider details, contact permissions and rules for storage and escalation.",
+    "faqs": [
+      [
+        "Can a voice agent generate leads and schedule follow-ups?",
+        "Yes, when the qualification rules, consent requirements and CRM integrations are defined. Follow-up scheduling should respect contact preferences and prevent duplicate calls."
+      ],
+      [
+        "Can you build a low-latency voice agent?",
+        "Streaming audio and incremental processing can reduce delay. Actual latency must be measured in the intended environment because providers, network conditions and turn detection affect response times."
+      ],
+      [
+        "Can it work with our existing CRM?",
+        "If supported APIs or webhooks are available, the agent can write validated call outcomes and schedule actions within the permissions you approve."
+      ],
+      [
+        "What happens when the AI cannot answer?",
+        "The workflow should acknowledge uncertainty, offer a suitable human escalation or record an exception instead of inventing information or making unauthorized commitments."
+      ]
+    ],
+    "articles": [],
+    "modified": "2026-12-01"
   },
   {
     "slug": "ai-workflow-automation",
     "title": "AI Workflow Automation",
-    "description": "Automate repetitive business processes with event-driven workflows, AI integrations and APIs. Design routing, validation, approvals and retry handling to fit the business process.",
+    "description": "I build AI-enabled workflow automation that connects business applications, reduces repetitive manual tasks and keeps information moving between systems. The approach combines deterministic rules, APIs and AI only where it adds value, such as classifying enquiries, extracting structured data or drafting a response for review.",
     "deliverables": [
-      "Map events, inputs, approvals and downstream systems.",
-      "Build validation, deduplication and retry-aware routing.",
-      "Add operational monitoring and exception handling."
+      "Workflow map and integration design with triggers and expected outputs.",
+      "n8n workflows or Python automation components as appropriate.",
+      "Validation, retries, deduplication and failure reporting.",
+      "Test scenarios and operational instructions for maintaining the integration."
     ],
     "projects": [
       "crm-automation",
       "hr-data-migration",
       "automated-presentations"
     ],
-    "heading": "AI Workflow Automation",
+    "heading": "AI Workflow Automation & CRM Integration",
     "summary": "Integrate business systems and automate repetitive workflows using AI and APIs.",
     "seoTitle": "AI Workflow Automation & API Integration Services",
-    "seoDescription": "AI workflow automation for business processes, CRM integrations, event routing, validation, deduplication and reliable follow-ups."
+    "seoDescription": "AI workflow automation for business processes, CRM integrations, event routing, validation, deduplication and reliable follow-ups.",
+    "stack": "n8n, Python, FastAPI, Django, REST APIs, webhooks, PostgreSQL, Redis and third-party CRM or communications integrations.",
+    "useCases": [
+      [
+        "Lead routing and first responses",
+        "Capture enquiries from approved forms or communication channels, validate required fields and route records to the appropriate CRM group."
+      ],
+      [
+        "Document and reporting automation",
+        "Convert structured business inputs into repeatable reports or presentation files, with validation and clear handling of missing information."
+      ],
+      [
+        "Cross-system integrations",
+        "Synchronize approved data between systems using webhooks, scheduled jobs or API connectors, with persisted identifiers and duplicate checks."
+      ]
+    ],
+    "process": [
+      [
+        "Map the existing process",
+        "Identify triggers, input sources, manual decisions, expected outputs and exceptions. Determine whether rules alone can solve the problem."
+      ],
+      [
+        "Choose the workflow architecture",
+        "Use n8n for suitable integration-heavy workflows and Python services for complex validation, data processing or custom business logic."
+      ],
+      [
+        "Implement safe execution",
+        "Validate incoming payloads, store necessary state, make retries idempotent and apply approval steps before sensitive or external actions."
+      ],
+      [
+        "Monitor and refine",
+        "Test duplicate events, invalid records, rate limits and service outages. Provide logs and visible failure states so operators can recover without losing work."
+      ]
+    ],
+    "evaluation": "Measure successful processing, duplicate and missed events, error recovery and handling time against a baseline. For AI classification or extraction, compare outputs with reviewed examples. Operational improvements depend on actual input quality and the systems being connected.",
+    "requirements": "Examples of the current manual process, sample input data, integration documentation, business rules, approval requirements and known exception cases.",
+    "faqs": [
+      [
+        "When should I choose n8n instead of Python?",
+        "n8n is often convenient for standard integrations and visual workflows. Python is useful for complex transformations, custom algorithms or reusable services. They can also be combined."
+      ],
+      [
+        "Can you automate a CRM lead process?",
+        "Yes, when the lead sources, routing rules, API access and required follow-up actions are available. The automation should be tested with sample records before enabling live actions."
+      ],
+      [
+        "What happens when a third-party API fails?",
+        "Use bounded retries, error reporting and persisted progress where needed. Operations that change records should be protected against duplicate execution."
+      ],
+      [
+        "Does every automation need an LLM?",
+        "No. Rules and standard integrations are often more predictable and economical. Use AI for tasks that genuinely require language understanding or flexible extraction."
+      ]
+    ],
+    "articles": [
+      "ai-agents-vs-agentic-ai",
+      "what-is-mcp-server"
+    ],
+    "modified": "2026-12-01"
   },
   {
     "slug": "python-backend-development",
     "title": "Python Backend & API Development",
-    "description": "Build Python backend services with Django and FastAPI, including REST APIs, asynchronous workflows, real-time communication and data integrations. Define reliable contracts and access boundaries from the start.",
+    "description": "I develop Python backend applications and APIs for AI products, data integrations and real-time software. Using Django, Django REST Framework or FastAPI, the work focuses on clear API contracts, reliable data handling, authentication and maintainable application logic so the backend can evolve with the product.",
     "deliverables": [
-      "Design API contracts and data models.",
-      "Implement authentication, integration and asynchronous workflows.",
-      "Test error handling, access boundaries and maintainability."
+      "Backend architecture, data model and agreed API endpoints.",
+      "Authentication and authorization logic with input validation.",
+      "Database, third-party or real-time integrations as scoped.",
+      "Automated tests, API documentation and deployment configuration where agreed."
     ],
     "projects": [
       "realtime-lms",
@@ -89,6 +322,64 @@
     "heading": "Python Backend & API Development",
     "summary": "Develop backend APIs, real-time services and data processing systems.",
     "seoTitle": "Python Backend & API Development Services",
-    "seoDescription": "Python backend development with Django, FastAPI, REST APIs, authentication, real-time communication and data processing."
+    "seoDescription": "Python backend development with Django, FastAPI, REST APIs, authentication, real-time communication and data processing.",
+    "stack": "Python, Django, Django REST Framework, FastAPI, PostgreSQL, MongoDB, SQL Server, Redis, Django Channels, Docker and REST or WebSocket APIs.",
+    "useCases": [
+      [
+        "Backend APIs for AI applications",
+        "Expose model, retrieval or data-processing functionality through documented endpoints with request validation, authentication and error handling."
+      ],
+      [
+        "Real-time applications",
+        "Build event-driven services and WebSocket communication for use cases such as chat or live status updates, with appropriate user and connection isolation."
+      ],
+      [
+        "Data migration and processing",
+        "Move and transform records between databases and APIs, preserve identifier mappings, handle duplicates and track progress through long-running jobs."
+      ]
+    ],
+    "process": [
+      [
+        "Define the data and API contracts",
+        "Identify entities, relationships, endpoints, access rules and expected workloads. Choose a framework according to the domain and existing infrastructure."
+      ],
+      [
+        "Implement application services",
+        "Separate business logic, persistence and integration layers. Validate requests, define predictable errors and add background jobs where long-running tasks should not block requests."
+      ],
+      [
+        "Integrate data and real-time features",
+        "Use database constraints, transactions, pagination and WebSocket or asynchronous workflows where appropriate. Keep credentials out of code and enforce access checks on the server."
+      ],
+      [
+        "Test and prepare handover",
+        "Cover core logic, API contracts, authorization, integration failures and realistic workloads. Document configuration and deployment requirements."
+      ]
+    ],
+    "evaluation": "Use representative API requests and failure scenarios to evaluate correctness, access control, response times and recovery. Benchmark against the expected workload instead of promising a throughput figure without measurement. Deployment and ongoing maintenance depend on the agreed infrastructure and ownership model.",
+    "requirements": "Product requirements, data model or sample records, existing API documentation, user roles, expected workload and deployment constraints.",
+    "faqs": [
+      [
+        "Should I choose Django or FastAPI?",
+        "Django is useful when you need a full application framework with database models and built-in admin capabilities. FastAPI is suitable for API-focused services and typed request contracts. Existing code and requirements matter more than framework popularity."
+      ],
+      [
+        "Can you integrate an AI model into an existing backend?",
+        "Yes, if the interface, security constraints and workload are defined. Model calls can be isolated in a service with validation, error handling and timeout policies."
+      ],
+      [
+        "Can you build real-time chat or event updates?",
+        "Yes, WebSockets and frameworks such as Django Channels can support these workflows. Connection state, authentication and scaling need to be designed for the expected use."
+      ],
+      [
+        "Do you handle data migrations?",
+        "Python-based migration jobs can use identifier mappings, validation and progress tracking to transfer records between supported databases and APIs. Attachment handling and reconciliation require separate checks."
+      ]
+    ],
+    "articles": [
+      "what-is-mcp-server",
+      "how-to-redact-a-pdf-permanently"
+    ],
+    "modified": "2026-12-01"
   }
 ]
