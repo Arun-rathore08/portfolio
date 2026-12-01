@@ -117,16 +117,22 @@ try{
    await p.goto(productionOrigin+"/contact/?private=synthetic",{waitUntil:"load"});
    await p.waitForFunction(()=>!document.querySelector(".contact-send").disabled);
    const fill=async()=>{await p.locator("#contact-name").fill("Synthetic Person");await p.locator("#contact-email").fill("synthetic@example.test");await p.locator("#contact-message").fill("Synthetic private conversion test.");};
-   const send=()=>p.getByRole("button",{name:"Send message"}).click();
+   // Wait for the matching POST and completed UI state, not the previous success message.
+   const send=async(expectedStatus,state)=>{
+    const responsePromise=p.waitForResponse(r=>r.url()===productionOrigin+"/api/contact"&&r.request().method()==="POST");
+    await p.getByRole("button",{name:"Send message"}).click();
+    const response=await responsePromise;assert.equal(response.status(),expectedStatus);
+    await p.waitForFunction(state=>{const button=document.querySelector(".contact-send"),status=document.querySelector(".contact-status");return !button.disabled&&status.dataset.state===state;},state);
+   };
    const inspect=()=>p.evaluate(()=>({saved:window.syntheticSavedEvents,events:(window.dataLayer||[]).filter(e=>e.event==="contact_submit"),layer:JSON.stringify(window.dataLayer||[])}));
-   await fill();await send();await p.locator(".contact-status[data-state=error]").waitFor();
+   await fill();await send(503,"error");
    let state=await inspect();assert.equal(state.saved,0);assert.equal(state.events.length,0);
-   await send();await p.locator(".contact-status[data-state=success]").waitFor();
+   await send(200,"success");
    assert.equal(payloads[0].requestId,payloads[1].requestId,"Retry must reuse ID");
    state=await inspect();assert.equal(state.saved,0,"Duplicate success must not emit save event");assert.equal(state.events.length,0);
-   await fill();await send();await p.locator(".contact-status[data-state=success]").waitFor();
+   await fill();await send(200,"success");
    assert.equal(payloads.length,3);assert.notEqual(payloads[2].requestId,payloads[1].requestId,"New submission needs new ID");
-   state=await inspect();assert.equal(state.saved,1);assert.equal(state.events.length,choice==="granted"?1:0);
+   state=await inspect();assert.equal(state.saved,1,"Exactly one newly saved submission after completion ("+choice+")");assert.equal(state.events.length,choice==="granted"?1:0,"Consent-dependent conversion count ("+choice+")");
    if(choice==="granted"){assert.equal(gtmRequests,1);assert.equal(state.events[0].contact_method,"form");assert.equal(state.events[0].page_location,productionOrigin+"/contact/");}
    else assert.equal(gtmRequests,0);
    for(const value of ["Synthetic Person","synthetic@example.test","Synthetic private conversion test.","private=synthetic",...payloads.map(x=>x.requestId)])assert.ok(!state.layer.includes(value),"Private input must never enter dataLayer");

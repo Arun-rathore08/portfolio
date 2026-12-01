@@ -1,0 +1,69 @@
+# Indexing and performance review — 2026-12-01
+
+## Verified release versus historical search-engine observations
+
+Live release 5a043505c55350fa496e4cb9b96c3494c1b52f9c passed 49 sitemap URL checks, all canonical, metadata, robots, response headers, assets and IndexNow checks. Contact readiness 200, true. This proves technical crawl eligibility, not inclusion in a search index.
+
+Reporting workbook snapshots:
+- Google URL Inspection sync 02:39 UTC (08:09 IST): 30 inspected, 14 submitted and indexed, 9 unknown, 7 discovered currently not indexed. The 14 indexed results reported matching declared and Google canonical URLs. Inspection results refer to earlier content; inspect again after the latest release has been crawled.
+- 19 current sitemap URLs have no inspection observation in that snapshot. Do not classify them as not indexed.
+- Google sitemap last downloaded Nov 30 14:34 UTC: 30 submitted URLs, no warnings or errors; Bing sitemap last crawled Nov 29 09:32 UTC: 25 URLs, Success. These are older processed sitemap counts, not current indexed URL counts. Current sitemap contains 49.
+- Search Queries and Search Pages: header-only export at 03:09 UTC. No actual impression/click/position claims or CTR conclusions.
+
+## Priority inspection queue
+
+Reinspect commercially important services and core evidence pages first, after confirming the exact live release. Use current URL Inspection results to replace these historical categories, not repeated indexing requests.
+
+| Priority | URL path | Latest available observation |
+| --- | --- | --- |
+| 1 | /services/rag-application-development/ | Discovered, not indexed |
+| 1 | /services/python-backend-development/ | Discovered, not indexed |
+| 1 | /projects/ai-cv-ranking/ | Unknown to Google |
+| 1 | /projects/voice-ai-agents/ | Unknown to Google |
+| 1 | /projects/crm-automation/ | Unknown to Google |
+| 1 | /projects/supergpt/ | Discovered, not indexed |
+| 1 | /projects/pdf-proof/ | Discovered, not indexed |
+| 1 | /projects/unified-ai-system/ | Unknown to Google |
+| 1 | /projects/stockzero/ | Not inspected in snapshot |
+| 1 | /blog/run-local-llm-without-gpu/ | Not inspected in snapshot |
+| 2 | /blog/ai-agents-vs-agentic-ai/ | Discovered, not indexed |
+| 2 | /blog/how-to-redact-a-pdf-permanently/ | Discovered, not indexed |
+| 2 | /blog/category/ai-agents-mcp/ | Unknown to Google |
+| 2 | /projects/heatops/ | Discovered, not indexed |
+| 2 | /projects/hr-data-migration/ | Unknown to Google |
+| 2 | /projects/automated-presentations/ | Unknown to Google |
+| 2 | /projects/realtime-lms/ | Unknown to Google |
+| 2 | /projects/shuledirect/ | Unknown to Google |
+| 2 | /projects/agent-workflow-qa/ | Not inspected in snapshot |
+| 2 | /projects/deep-finance-research/ | Not inspected in snapshot |
+| 2 | /projects/polygon-quote-research/ | Not inspected in snapshot |
+| 3 | /projects/virtual-signature/ | Not inspected in snapshot |
+| 3 | /projects/contact-form-api/ | Not inspected in snapshot |
+| 3 | /projects/hand-gesture-control/ | Not inspected in snapshot |
+| 3 | /projects/django-openai-chatbot/ | Not inspected in snapshot |
+| 3 | /projects/user-task-assignment/ | Not inspected in snapshot |
+| 3 | /projects/netflix-homepage-clone/ | Not inspected in snapshot |
+| 3 | /projects/frontend-car-team-pages/ | Not inspected in snapshot |
+| 3 | /projects/javascript-todo/ | Not inspected in snapshot |
+| 3 | /projects/python-internship-exercises/ | Not inspected in snapshot |
+| 3 | /projects/weather-site/ | Not inspected in snapshot |
+| 3 | /projects/python-quiz-android/ | Not inspected in snapshot |
+| 3 | /projects/django-todo/ | Not inspected in snapshot |
+| 3 | /projects/fast-food-web/ | Not inspected in snapshot |
+| 3 | /projects/early-personal-website/ | Not inspected in snapshot |
+
+Review current sitemap processing in Google Search Console and Bing Webmaster Tools using the existing sitemap URL; do not submit duplicates or use Google's Indexing API for ordinary portfolio URLs. Request indexing selectively for genuinely updated high-priority pages after live eligibility checks; wait for fresh inspection observations and evaluate source relevance, internal links and unique value if a page remains excluded. Existing sitemap and IndexNow delivery already verified; no changes solely to force crawler activity. Do not remove early projects solely based on word count or incomplete indexing data. Search Console/Bing admin access is not provided through the current connectors.
+
+## Performance
+
+Historical PageSpeed sample: Dec 1 03:13–03:14 UTC, four URLs in both mobile/desktop. 99–100 performance, 100 accessibility and SEO, LCP 217–766 ms, CLS 0–0.023, TBT 0 ms. No URL-level field INP. Earlier than the current deployment; not a current field CWV assessment.
+
+Run the new Live performance baseline workflow for the exact deployed commit. It collects twelve fresh Lighthouse lab runs (six routes × two devices), records LCP, CLS, TBT, FCP, scores and review flags, saves full JSON artifacts, verifies the release before and after, and uses no paid API, real enquiries or analytics consent. The default navigation is a new visitor without consent; real-user metrics and consented third-party performance require separate assessment. Scores vary by test conditions; repeat comparable runs before changing code. Do not claim PSI or CrUX results from this Lighthouse workflow. Use the existing private PageSpeed reporting integration for a separate current PSI/field-data refresh. Review flags are not a ranking guarantee.
+
+## Sources
+
+https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview
+https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+https://developers.google.com/search/docs/essentials/technical
+https://developers.google.com/speed/docs/insights/v5/about
+https://web.dev/articles/vitals

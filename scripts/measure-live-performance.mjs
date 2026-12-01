@@ -1,0 +1,52 @@
+// Live Lighthouse lab baseline. No real-user tracking, submissions, or paid API.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {mkdir,readFile,writeFile} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import {resolve} from "node:path";
+import {setTimeout as delay} from "node:timers/promises";
+const require=createRequire(import.meta.url),origin=require("../config/site.json").origin;
+const expected=process.env.EXPECTED_COMMIT||process.argv[2]||"";
+assert.match(expected,/^[a-f0-9]{40}$/,"Exact expected release SHA required");
+const dir=resolve(process.env.PERFORMANCE_REPORT_DIR||"performance-evidence");await mkdir(dir,{recursive:true});
+const binary=process.env.LIGHTHOUSE_BIN||"lighthouse";
+const paths=["/","/projects/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
+const report={expected,startedAt:new Date().toISOString(),result:"failed",method:"Lighthouse fresh navigation, one run per page/device; no consent interaction or field CWV claim",rows:[],errors:[]};
+const marker=async()=>{const r=await fetch(origin+"/deployment.json",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200);return r.json()};
+try{
+ let verified=false;
+ for(let i=0;i<12;i++){
+  try{const m=await marker();report.observedCommit=m.commit;if(m.commit===expected){verified=true;break}}catch(e){console.log("Marker check: "+e.message)}
+  if(i<11)await delay(30000);
+ }
+ assert.ok(verified,"Live deployment did not match expected commit");
+ for(const path of paths){
+  for(const device of ["mobile","desktop"]){
+   const name=(path==="/"?"home":path.replace(/^\/|\/$/g,"").replaceAll("/","-"))+"-"+device;
+   const file=resolve(dir,name+".json");
+   try{
+    const args=[origin+path,"--only-categories=performance,accessibility,seo","--output=json","--output-path="+file,"--quiet","--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage"];
+    if(device==="desktop")args.push("--preset=desktop");
+    const child=spawnSync(binary,args,{encoding:"utf8",timeout:180000,maxBuffer:2*1024*1024,env:process.env});
+    assert.equal(child.status,0,"Lighthouse execution failed: "+String(child.error?.message||child.stderr||"").slice(-1000));
+    const lhr=JSON.parse(await readFile(file,"utf8"));
+    assert.ok(!lhr.runtimeError,"Lighthouse runtime error");assert.equal(lhr.finalDisplayedUrl||lhr.finalUrl,origin+path,"Unexpected final URL");
+    const score=id=>{const v=lhr.categories[id]?.score;assert.ok(Number.isFinite(v),"Missing "+id+" score");return Math.round(v*100)};
+    const metric=id=>{const v=lhr.audits[id]?.numericValue;assert.ok(Number.isFinite(v),"Missing "+id);return v};
+    const row={path,device,lighthouseVersion:lhr.lighthouseVersion,measuredAt:lhr.fetchTime,performance:score("performance"),accessibility:score("accessibility"),seo:score("seo"),lcpMs:Math.round(metric("largest-contentful-paint")),cls:Number(metric("cumulative-layout-shift").toFixed(4)),tbtMs:Math.round(metric("total-blocking-time")),fcpMs:Math.round(metric("first-contentful-paint"))};
+    row.review=row.performance<90||row.seo<90||row.accessibility<90||row.lcpMs>2500||row.cls>0.1||row.tbtMs>200;
+    report.rows.push(row);console.log(JSON.stringify(row));
+   }catch(e){const error={path,device,message:String(e.message||e)};report.errors.push(error);console.error(JSON.stringify(error));}
+  }
+ }
+ assert.equal((await marker()).commit,expected,"Deployment changed during performance run");
+ assert.equal(report.errors.length,0,"Some lab runs failed");
+ assert.equal(report.rows.length,paths.length*2);
+ report.result=report.rows.some(r=>r.review)?"review":"pass";
+}catch(e){report.error=String(e.message||e);console.error(report.error);process.exitCode=1;}
+finally{
+ report.finishedAt=new Date().toISOString();
+ await writeFile(resolve(dir,"summary.json"),JSON.stringify(report,null,2)+"\n");
+ console.log(JSON.stringify({result:report.result,completed:report.rows.length,errors:report.errors.length,review:report.rows.filter(r=>r.review).map(r=>[r.path,r.device])}));
+}
+// Review thresholds are lab investigation flags, not a ranking or field-vitals pass.

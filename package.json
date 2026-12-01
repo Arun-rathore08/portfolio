@@ -12,7 +12,8 @@
     "verify:live": "node scripts/verify-live.mjs",
     "test:contact": "node scripts/contact-test.mjs && node scripts/contact-apps-script-test.cjs",
     "test:architecture": "node scripts/architecture-test.cjs",
-    "verify:links": "node scripts/check-external-links.mjs"
+    "verify:links": "node scripts/check-external-links.mjs",
+    "verify:performance": "node scripts/measure-live-performance.mjs"
   },
   "engines": {
     "node": ">=18"

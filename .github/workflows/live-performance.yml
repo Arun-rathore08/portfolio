@@ -1,0 +1,38 @@
+name: Live performance baseline
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/measure-live-performance.mjs
+      - .github/workflows/live-performance.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-performance-main
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-lighthouse" --no-audit --no-fund lighthouse@13.6.0
+      - name: Measure verified live release
+        run: npm run verify:performance
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          LIGHTHOUSE_BIN: ${{ runner.temp }}/portfolio-lighthouse/node_modules/.bin/lighthouse
+          PERFORMANCE_REPORT_DIR: performance-evidence
+      - name: Upload measured reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-performance-evidence
+          path: performance-evidence/
+          if-no-files-found: warn
+          retention-days: 14
