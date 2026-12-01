@@ -1,0 +1,102 @@
+{
+  "slug": "run-local-llm-without-gpu",
+  "title": "How to Run a Local LLM Without a Dedicated GPU",
+  "description": "Run a local LLM on a CPU-only computer with Ollama. Learn which model sizes to try, how RAM and quantization affect speed, and how to test local inference.",
+  "date": "2026-12-01",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "Can you run an LLM on a CPU-only laptop?",
+      "paragraphs": [
+        "Yes. You can run a large language model (LLM) on a computer without a dedicated graphics card. A small quantized model and a compatible inference runtime can generate text using your CPU and system memory. The important question is not whether the model starts, but whether its answers are useful and fast enough for your task.",
+        "Consider a laptop with 8 GB of RAM. A small model may be sufficient for extracting a few fields from short text, classifying a support ticket or drafting a brief response. Trying to use a much larger model to analyze an entire codebase can leave the operating system short of memory and make the machine difficult to use.",
+        "This guide focuses on inference, which means using an already trained model. Training or fine-tuning a large model is a different workload. You do not need to train a model to experiment with local AI."
+      ]
+    },
+    {
+      "heading": "Choose a local LLM that fits your available RAM",
+      "paragraphs": [
+        "Start by checking available memory, not just the amount installed. Your operating system, browser, development tools and other applications already occupy part of it. A model needs memory for its weights, temporary computation and the key-value cache used during generation. The downloaded file size is not the total runtime requirement.",
+        "As a conservative starting point, try a model around 0.6 to 1.7 billion parameters on an 8 GB machine. With 16 GB, consider a 4 billion parameter model before experimenting with 7 to 8 billion parameters. With 32 GB, larger models become more practical to explore, but a CPU can still be too slow for long interactive answers. These are starting suggestions, not hardware guarantees.",
+        "The Ollama Qwen3 library lists example packaged sizes of approximately 523 MB for the 0.6B model, 1.4 GB for 1.7B, 2.5 GB for 4B and 5.2 GB for 8B. These are listed download sizes checked on December 1, 2026; different tags and quantizations can have different sizes. Leave enough disk space and runtime memory instead of selecting a model whose file size nearly equals your available RAM."
+      ]
+    },
+    {
+      "heading": "Why quantization matters more than parameter count alone",
+      "paragraphs": [
+        "Model parameters are numerical weights. Quantization represents those weights with fewer bits, reducing storage and often reducing the memory needed during inference. A rough calculation for four billion weights at four bits each gives two billion bytes before additional metadata, tensors and runtime overhead. The actual model package may be larger.",
+        "A quantized model can be an attractive choice on CPU hardware because fetching weights from memory is a substantial part of the generation workload. More aggressive quantization can reduce answer quality, however, and speed depends on the implementation and processor. Do not assume that every four-bit model is equally accurate or faster than every eight-bit model.",
+        "The llama.cpp project supports GGUF model files and multiple quantization formats. If you use a standalone GGUF runtime, check the model architecture, quantization and license before downloading. With Ollama, a specific model tag lets you begin without manually choosing a compatible file format."
+      ]
+    },
+    {
+      "heading": "How to run a local model with Ollama",
+      "paragraphs": [
+        "Install Ollama from its official download page for Windows, macOS or Linux. Open the application and select a local model from its model library. A small model such as qwen3:1.7b is a sensible first experiment. The initial download requires an internet connection; subsequent inference can use the downloaded weights locally.",
+        "For a terminal-based setup, the Qwen3 model page documents the command ollama run qwen3:1.7b. Enter a short prompt, such as asking the model to classify a fictional customer message into billing, technical support or general enquiry. Keep the first test small enough to assess whether the response is correct.",
+        "While the model is loaded, open a second terminal and use ollama ps. The processor column distinguishes CPU, GPU and mixed placement. On a machine with integrated graphics, a runtime may use acceleration if supported; a dedicated GPU is not required. A 100% CPU result confirms that the loaded model is using system memory rather than GPU memory.",
+        "These steps follow the official documentation. The model has not been benchmarked on a particular laptop for this article, and operating-system settings or future runtime versions may change the interface."
+      ]
+    },
+    {
+      "heading": "Keep context short and avoid memory bottlenecks",
+      "paragraphs": [
+        "A context window is the token budget for the information a model can consider during a request. It includes the conversation and supplied text. A model advertised with a very large maximum context does not need to use that maximum for every request.",
+        "Begin with a context setting around 2,048 or 4,096 tokens for short tasks. Increase it only if your workload requires more information and your memory measurements justify it. Ollama documents configuration through its app or runtime settings. Longer context can increase memory use and the time spent processing the input before the answer begins.",
+        "If the computer becomes unresponsive, check for high memory pressure and disk paging. Close unnecessary applications, shorten the input, reduce concurrency or choose a smaller model. Running several requests simultaneously can use substantially more memory than a single short conversation. Avoid treating swap space as a substitute for sufficient RAM."
+      ]
+    },
+    {
+      "heading": "Measure speed and usefulness before choosing a larger model",
+      "paragraphs": [
+        "Use the same small collection of prompts for each candidate. Include normal inputs, ambiguous inputs and cases where the answer should be unknown. For example, give the model ten fictional support messages with expected categories and compare its output with those labels.",
+        "Record available RAM before loading, memory while generating, time until the first visible token, total response time and whether the answer meets the expected format. Separate the first request after loading a model from later requests when it is already warm. When comparing generation speed, keep the output length, input text and settings consistent.",
+        "A model that produces the correct category in a short response can be more useful than a larger one that writes a lengthy explanation. For a document assistant, measure retrieval quality and whether answers are supported by the supplied text, not just generation speed. The existing RAG evaluation guide on this portfolio discusses how to separate retrieval errors from generation errors.",
+        "Do not choose a model from a universal tokens-per-second table alone. Processor architecture, memory bandwidth, thread settings, context size and thermal limits can change the result."
+      ]
+    },
+    {
+      "heading": "When local inference makes sense and when it does not",
+      "paragraphs": [
+        "CPU-based inference is useful for learning, experimenting with offline workflows, developing small prototypes, classifying short text and testing integration logic without paying for every hosted inference request. It can also help with a retrieval-augmented generation (RAG) prototype where a search component selects a small amount of relevant evidence for the model.",
+        "Local inference is not automatically private. Ollama also offers cloud models, and connected tools or applications may transmit prompts elsewhere. Select a downloaded local model, disable cloud features if you require local-only operation, and review the official FAQ. Test with non-sensitive data while disconnected from the network after downloading. Keep the model endpoint bound to your own computer unless you have a deliberate authentication and network-security design.",
+        "For long reasoning chains, large coding tasks, concurrent production requests or strict response-time requirements, a hosted model or GPU-backed server may be a better engineering choice. Consider output quality, electricity, hardware and maintenance costs as well as API charges. A model that runs locally is not necessarily the cheapest or most reliable system overall.",
+        "Start small, measure a real workload and scale only when a measured limitation requires it. You do not need a dedicated GPU to learn local LLM development, but you do need realistic expectations about what the hardware can deliver."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Ollama: official quickstart",
+      "url": "https://docs.ollama.com/quickstart"
+    },
+    {
+      "title": "Ollama model library: Qwen3 model sizes and tags",
+      "url": "https://ollama.com/library/qwen3"
+    },
+    {
+      "title": "Ollama: local FAQ, processor placement and local-only settings",
+      "url": "https://docs.ollama.com/faq"
+    },
+    {
+      "title": "Ollama: context length and memory",
+      "url": "https://docs.ollama.com/context-length"
+    },
+    {
+      "title": "llama.cpp: official inference runtime",
+      "url": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "title": "llama.cpp: quantization documentation",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md"
+    },
+    {
+      "title": "Ollama: cloud versus local models",
+      "url": "https://docs.ollama.com/cloud"
+    }
+  ],
+  "services": [
+    "rag-application-development",
+    "python-backend-development"
+  ]
+}
