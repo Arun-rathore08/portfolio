@@ -89,3 +89,7 @@ The shared analytics choice now explicitly covers GA4 and Microsoft Clarity heat
 ## Commercial SEO and service content
 
 Service landing pages use separate search intent, useful use cases, implementation steps, deliverables, evaluation criteria, requirements and visible FAQs. Keep promises and metrics evidence-based; do not present hypothetical service designs as completed client projects. The homepage links directly to all services; project detail links derive from service project mappings. Current article links derive from curated service article mappings; new articles may optionally declare a `services` array of relevant existing service slugs (avoid irrelevant promotional links). Service and hub modification dates reflect substantive edits, not daily rebuilds. FAQ content is visible native HTML details, without a promise of FAQ rich results. Preserve routes, canonical URLs, analytics consent and indexing directives. No resume is published until the current version is approved.
+
+## SEO maintenance
+
+Run `npm test` for the site build and automated source/output audit. See [SEO operating plan](docs/seo-operating-plan.md). The printable `/resume/` uses existing public profile details and is intentionally noindex, follow. It does not publish the legacy PDF.

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.cjs",
     "generate": "node build.cjs",
-    "test": "node build.cjs",
+    "test": "node build.cjs && node scripts/seo-audit.cjs",
     "dev": "node build.cjs"
   },
   "engines": {

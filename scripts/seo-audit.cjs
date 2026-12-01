@@ -1,0 +1,24 @@
+'use strict';
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const root=path.join(__dirname,"..","dist"),origin="https://arunrathore.netlify.app";
+const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)]);
+const files=walk(root).filter(f=>f.endsWith("index.html"));
+const pages=new Map(files.map(f=>{const rel=path.relative(root,f).split(path.sep).join("/");return [rel==="index.html"?"/":"/"+rel.replace(/index\.html$/,""),fs.readFileSync(f,"utf8")]}));
+const sitemap=fs.readFileSync(path.join(root,"sitemap.xml"),"utf8"),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+assert.equal(new Set(urls).size,urls.length,"Duplicate sitemap URL");
+const included=new Set(urls),titles=new Set(),descriptions=new Set(),inbound=new Map([...pages.keys()].map(x=>[x,new Set()]));
+for(const [route,h] of pages){
+  const title=h.match(/<title>([^<]+)<\/title>/)?.[1],desc=h.match(/<meta name="description" content="([^"]+)"/)?.[1],canonical=h.match(/<link rel="canonical" href="([^"]+)"/)?.[1],robots=h.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+  assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.equal(canonical,origin+route,"Canonical "+route);
+  assert.equal((h.match(/<h1>/g)||[]).length,1,"H1 "+route);assert.ok(!titles.has(title),"Duplicate title "+route);titles.add(title);
+  assert.ok(!descriptions.has(desc),"Duplicate description "+route);descriptions.add(desc);
+  assert.equal(included.has(canonical),!robots.includes("noindex"),"Sitemap/robots mismatch "+route);
+  for(const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
+  for(const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/g)){const target=m[1];if(target.endsWith("/")){assert.ok(pages.has(target),"Broken route "+route+" -> "+target);if(route!==target)inbound.get(target).add(route)}else assert.ok(fs.existsSync(path.join(root,target)),"Broken file "+target);}
+  assert.ok(!h.includes("googletagmanager.com/gtm.js")&&!h.includes("clarity.ms/tag/"),"Direct tracking script "+route);
+}
+for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))assert.ok(sources.size,"Orphan "+route);
+assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
+const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
+for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
+console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),result:"pass"},null,2));
