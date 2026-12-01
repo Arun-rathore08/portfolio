@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 const origin=createRequire(import.meta.url)("../config/site.json").origin;
-import handler,{validate} from "../netlify/functions/contact.mjs";
+import {pathToFileURL} from "node:url";
+import {resolve} from "node:path";
+const moduleUrl=process.env.CONTACT_HANDLER_MODULE?pathToFileURL(resolve(process.env.CONTACT_HANDLER_MODULE)).href:new URL("../netlify/functions/contact.mjs",import.meta.url).href;
+const {default:handler,validate,config}=await import(moduleUrl);
+assert.equal(config.path,"/api/contact");
+assert.equal(config.rateLimit.windowLimit,12);
 const sample={requestId:"123e4567-e89b-42d3-a456-426614174000",fullName:"Test Person",email:"test@example.com",reason:"General enquiry",message:"This is a test message.",website:""};
 assert.ok(validate(sample));
 for(const bad of [{email:"invalid"},{message:"hi"},{website:"spam"},{reason:"other"},{fullName:"a"},{requestId:"bad"}])assert.equal(validate({...sample,...bad}),null);
@@ -9,6 +14,20 @@ process.env.CONTACT_SCRIPT_URL="https://script.google.com/macros/s/test/exec";pr
 const req=(data,requestOrigin=origin)=>new Request(origin+"/api/contact",{method:"POST",headers:{"Content-Type":"application/json",origin:requestOrigin},body:JSON.stringify(data)});
 const oldFetch=globalThis.fetch;
 try{
+ // Readiness must not call the upstream service, regardless of configuration.
+ globalThis.fetch=async()=>{throw Error("Unexpected upstream request");};
+ const readiness=await handler(new Request(origin+"/api/contact"));
+ assert.equal(readiness.status,200);
+ assert.deepEqual(await readiness.json(),{ready:true});
+ assert.match(readiness.headers.get("cache-control"),/no-store/);
+ assert.match(readiness.headers.get("x-robots-tag"),/noindex/);
+ assert.match(readiness.headers.get("content-type"),/application\/json/);
+ assert.equal((await handler(new Request(origin+"/api/contact",{method:"PUT"}))).status,405);
+ process.env.CONTACT_SCRIPT_URL="https://example.test/not-apps-script";
+ const invalid=await handler(new Request(origin+"/api/contact"));
+ assert.equal(invalid.status,200);
+ assert.deepEqual(await invalid.json(),{ready:false});
+ process.env.CONTACT_SCRIPT_URL="https://script.google.com/macros/s/test/exec";
  globalThis.fetch=async(_url,opt)=>{const data=JSON.parse(opt.body);assert.equal(data.secret,"a".repeat(64));return new Response(JSON.stringify({ok:true,requestId:data.requestId,duplicate:false}))};
  assert.equal((await handler(req(sample,"https://other.example"))).status,403);
  assert.equal((await handler(req({...sample,email:"bad"}))).status,400);
@@ -17,6 +36,10 @@ try{
  assert.equal((await handler(req({...sample,message:"a".repeat(3000),extra:"界".repeat(5000)}))).status,413);
  assert.equal((await handler(new Request(origin+"/api/contact",{method:"POST",headers:{"Content-Type":"text/plain",origin},body:"{}"}))).status,403);
  assert.deepEqual(await(await handler(req(sample))).json(),{ok:true,duplicate:false});
+ globalThis.fetch=async(_url,opt)=>new Response(JSON.stringify({ok:true,requestId:JSON.parse(opt.body).requestId,duplicate:true}));
+ assert.deepEqual(await(await handler(req(sample))).json(),{ok:true,duplicate:true});
+ globalThis.fetch=async()=>{throw Error("Synthetic upstream failure");};
+ assert.equal((await handler(req(sample))).status,502);
  globalThis.fetch=async()=>new Response(JSON.stringify({ok:false,code:"limit"}));
  assert.equal((await handler(req(sample))).status,429);
  globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,requestId:"wrong"}));

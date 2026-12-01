@@ -28,6 +28,14 @@ jobs:
       - run: npm test
         env:
           REQUIRE_PROFILE_OPTIMIZATION: '1'
+      - name: Test isolated function bundle
+        if: matrix.browser == 'chromium'
+        shell: bash
+        run: |
+          bundle_dir="$(mktemp -d)"
+          trap 'rm -rf "$bundle_dir"' EXIT
+          npx --yes esbuild@0.27.3 netlify/functions/contact.mjs --bundle --platform=node --format=esm --target=node22 --outfile="$bundle_dir/contact.mjs"
+          CONTACT_HANDLER_MODULE="$bundle_dir/contact.mjs" node scripts/contact-test.mjs
       - name: Install isolated browser test dependencies
         run: npm install --no-save --package-lock=false playwright@1.65.1 @axe-core/playwright@4.14.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}

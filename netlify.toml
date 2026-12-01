@@ -5,5 +5,9 @@
   NODE_VERSION = "22"
   PYTHON_VERSION = "3.12"
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [[plugins]]
   package = "./plugins/netlify-plugin-indexnow"

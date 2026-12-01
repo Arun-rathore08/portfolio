@@ -88,12 +88,15 @@ try{
   const html=await(await get(path)).text();assert.ok(output[file]?.includes('name="robots" content="noindex')&&html.includes('name="robots" content="noindex'),"Noindex mismatch "+path);assert.equal(canon(html),origin+path);
  }
  const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
+ const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
+ assert.equal((await fetchMarker()).commit,expected,"Deployment changed during static verification");
  report.staticChecksPassed=true;report.indexablePages=urls.length;
  const contact=await request("/api/contact");report.contactHttpStatus=contact.status;
  report.contactContentType=contact.headers.get("content-type")||"not reported";
+ console.log(JSON.stringify({staticChecksPassed:true,indexablePages:report.indexablePages,contactHttpStatus:report.contactHttpStatus,contactContentType:report.contactContentType}));
  assert.equal(contact.status,200,"Contact readiness HTTP status: "+contact.status);
- noindex(contact);noStore(contact);assert.match(report.contactContentType,/application\/json/i);const readiness=await contact.json();assert.equal(typeof readiness.ready,"boolean");report.contactConfigurationReady=readiness.ready;assert.equal(readiness.ready,true,"Contact configuration is not ready");
- const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
+ noindex(contact);noStore(contact);assert.match(report.contactContentType,/application\/json/i);const readiness=await contact.json();assert.equal(typeof readiness.ready,"boolean");report.contactConfigurationReady=readiness.ready;console.log(JSON.stringify({contactConfigurationReady:readiness.ready}));assert.equal(readiness.ready,true,"Contact configuration is not ready");
+
  assert.equal((await fetchMarker()).commit,expected,"Deployment changed during verification");
  report.indexablePages=urls.length;report.result="pass";
  console.log(JSON.stringify(report,null,2));

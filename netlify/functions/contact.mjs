@@ -1,5 +1,6 @@
-import {createRequire} from "node:module";
-const ORIGIN=createRequire(import.meta.url)("../../config/site.json").origin;
+// Static import lets the deployment bundler resolve the shared canonical origin.
+import site from "../../config/site.cjs";
+const ORIGIN=site.origin;
 const reasons=new Set(["","AI development project","Job or career opportunity","Freelance or consulting","Product or research collaboration","General enquiry"]);
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"}});
 const MAX_BODY_BYTES=16000;
