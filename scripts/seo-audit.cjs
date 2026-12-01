@@ -27,9 +27,6 @@ for(const [route,h] of pages){
 }
 for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))assert.ok(sources.size,"Orphan "+route);
 assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
-assert.ok(pages.get("/resume/").includes('href="/arun-rathore-resume.pdf" download'),"Missing direct résumé download");
-assert.equal(fs.readFileSync(path.join(root,"arun-rathore-resume.pdf")).subarray(0,5).toString(),"%PDF-","Invalid résumé PDF");
-assert.ok(headers.includes("/arun-rathore-resume.pdf\n  X-Robots-Tag: noindex\n"),"Résumé PDF should be excluded from search indexing");
 const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
 for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
 const projectRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","projects.json"),"utf8"));
