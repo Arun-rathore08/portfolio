@@ -106,3 +106,7 @@ See [contact form setup](docs/contact-form-setup.md) for private spreadsheet int
 ## Browser regression testing
 
 Run the ordinary dependency-free `npm ci && npm test` first. With Node 22, install optional test dependencies using `npm install --no-save --package-lock=false playwright@1.65.1 @axe-core/playwright@4.14.1`, then `npx playwright install chromium` and `npm run test:browser`. The suite serves dist on a loopback port, uses synthetic contact responses, blocks external requests and does not need production secrets. `BROWSER_EXECUTABLE` can point to a compatible Chromium executable. GitHub Actions runs these checks separately from Netlify. Automated accessibility checks do not certify WCAG conformance. Verify keyboard, screen-reader, zoom and real-device behavior manually; use PageSpeed Insights and CrUX for production performance.
+
+## Analytics review
+
+See `docs/analytics-review.md` for baseline, event definitions and review cadence. `npm run test:analytics` runs dependency-free first-party analytics regression checks in a simulated browser environment. It sends no tracking requests and does not verify live GTM configuration.

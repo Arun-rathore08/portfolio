@@ -5,9 +5,10 @@
   "scripts": {
     "build": "node build.cjs",
     "generate": "node build.cjs",
-    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs",
+    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs && node scripts/analytics-test.cjs",
     "dev": "node build.cjs",
-    "test:browser": "node scripts/browser-test.mjs"
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:analytics": "node scripts/analytics-test.cjs"
   },
   "engines": {
     "node": ">=18"
