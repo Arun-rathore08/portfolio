@@ -1,7 +1,7 @@
 {
   "slug": "evaluate-rag-before-changing-models",
   "title": "How to Evaluate a RAG Pipeline Before Changing the LLM",
-  "description": "Learn how to evaluate a retrieval-augmented generation (RAG) pipeline, diagnose missing evidence and measure retrieval quality before switching language models.",
+  "description": "Learn to evaluate a retrieval-augmented generation (RAG) pipeline using retrieval quality, grounded answers, test cases and failure analysis.",
   "date": "2026-11-29",
   "category": "RAG & LLM engineering",
   "sections": [
@@ -67,5 +67,6 @@
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
   ],
-  "modified": "2026-11-30"
+  "modified": "2026-12-01",
+  "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }

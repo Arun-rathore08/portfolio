@@ -24,8 +24,8 @@
     ],
     "heading": "AI Resume Screening System with RAG and Python",
     "description": "A recruitment system that evaluates candidate resumes against job descriptions using RAG, semantic search, embeddings and structured LLM outputs. A separate validation stage checks supporting evidence before ranking.",
-    "seoTitle": "AI Resume Screening System with RAG and Python",
-    "seoDescription": "Evidence-based resume screening with Python, semantic embeddings, LLM scoring and validation against job descriptions.",
+    "seoTitle": "AI Resume Screening with RAG and Python",
+    "seoDescription": "Explore an AI resume screening system using Python, semantic retrieval, structured LLM scoring and evidence validation against job descriptions.",
     "detailSections": [
       {
         "heading": "How the CV ranking pipeline processes resumes",
@@ -151,8 +151,8 @@
     ],
     "heading": "AI Voice Agent for Lead Generation and CRM Follow-Up",
     "description": "A real-time conversational AI workflow for lead generation calls, extracting structured information from conversations and scheduling subsequent automated calls through a CRM.",
-    "seoTitle": "AI Voice Agent for Lead Generation and CRM Follow-Up",
-    "seoDescription": "Real-time AI voice agent case study covering streaming conversation, lead extraction, CRM context and automated follow-up calls.",
+    "seoTitle": "AI Voice Agent for Lead Generation and CRM",
+    "seoDescription": "Explore a real-time AI voice agent workflow for lead qualification, streaming conversations, structured CRM updates and automated follow-up design.",
     "detailSections": [
       {
         "heading": "Real-time voice AI architecture",
@@ -203,7 +203,7 @@
     "heading": "LangGraph Multi-Agent System for E-Learning",
     "description": "A role-based multi-agent system built with Python, LangGraph and LangChain, with dedicated agent workflows and conversational context for students, teachers and parents.",
     "seoTitle": "LangGraph Multi-Agent System for E-Learning",
-    "seoDescription": "Role-based LangGraph AI agents in Python for student, teacher and parent workflows, with separate context and memory.",
+    "seoDescription": "Explore a Python multi-agent learning system built with LangGraph, separate student, teacher and parent workflows, and role-specific conversation context.",
     "detailSections": [
       {
         "heading": "Role-based agent orchestration with LangGraph",
@@ -255,8 +255,8 @@
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
     "heading": "AI Data Analysis with Python and LLMs: SuperGPT",
     "description": "An LLM-powered data analysis application that translates natural-language questions into Python analysis operations and returns text, tables or charts from supported databases and data files.",
-    "seoTitle": "AI Data Analysis with Python and LLMs: SuperGPT",
-    "seoDescription": "Conversational data analytics case study using FastAPI, Pandas, Plotly, PostgreSQL, MongoDB and LLM-generated analysis.",
+    "seoTitle": "SuperGPT: AI Data Analysis with Python and LLMs",
+    "seoDescription": "Explore conversational data analytics using FastAPI, Pandas, Plotly and database integrations to turn natural-language questions into structured results.",
     "detailSections": [
       {
         "heading": "Natural language to data analysis",
@@ -308,7 +308,7 @@
     "heading": "n8n CRM Workflow Automation and Lead Routing",
     "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
     "seoTitle": "n8n CRM Workflow Automation and Lead Routing",
-    "seoDescription": "CRM automation case study using n8n, APIs and Python for form events, buyer and seller routing and follow-up design.",
+    "seoDescription": "Explore a CRM automation workflow using n8n, Python and APIs to process form events, route buyer and seller enquiries, and coordinate follow-up actions.",
     "detailSections": [
       {
         "heading": "CRM integration and event routing",
@@ -358,8 +358,8 @@
     ],
     "heading": "Eyewear Image Classification with PyTorch and OpenCV",
     "description": "A computer vision pipeline for classifying eyewear rim style, frame shape, gender, materials, frame types and lens attributes using collected product images and attribute-specific evaluation.",
-    "seoTitle": "Eyewear Image Classification with PyTorch and OpenCV",
-    "seoDescription": "Computer vision case study covering eyewear attribute classification, image preprocessing, dataset quality and model evaluation.",
+    "seoTitle": "Eyewear Image Classification with PyTorch",
+    "seoDescription": "Explore eyewear image classification with PyTorch and OpenCV, including dataset preparation, attribute-specific model evaluation and documented accuracy.",
     "detailSections": [
       {
         "heading": "Multi-attribute computer vision pipeline",
@@ -429,8 +429,8 @@
     ],
     "heading": "Python Data Migration from SQL Server to REST APIs",
     "description": "A Python-based migration workflow for transferring linked recruitment records from SQL Server into a destination HR platform, preserving identifier relationships and tracking progress, duplicates and attachments.",
-    "seoTitle": "Python Data Migration from SQL Server to REST APIs",
-    "seoDescription": "Recruitment data migration case study covering identifier mappings, dependent records, retries and attachment reconciliation.",
+    "seoTitle": "Python Data Migration: SQL Server to REST APIs",
+    "seoDescription": "Explore a recruitment data migration implementation using Python and SQL Server, with persistent ID mappings, retries and attachment reconciliation.",
     "detailSections": [
       {
         "heading": "Migrating relational data without losing relationships",
@@ -481,8 +481,8 @@
     ],
     "heading": "Python PowerPoint Report Automation for Recruitment",
     "description": "A Python-based PowerPoint automation workflow for recruitment assessment reporting, candidate tier grouping, pagination, chart generation and template-driven slide assembly.",
-    "seoTitle": "Python PowerPoint Report Automation for Recruitment",
-    "seoDescription": "Template-driven PowerPoint generation with candidate grouping, pagination, structured chart data and deck validation.",
+    "seoTitle": "Python PowerPoint Report Automation",
+    "seoDescription": "Explore automated recruitment PowerPoint reports generated from structured candidate data, with template-based grouping, charts and slide pagination.",
     "detailSections": [
       {
         "heading": "Generating presentations from structured data",
@@ -533,8 +533,8 @@
     ],
     "heading": "Django Channels and Redis Real-Time Chat for an LMS",
     "description": "A real-time messaging system built with Django Channels, Redis, WebSockets and Django REST Framework to support communication within a learning management platform.",
-    "seoTitle": "Django Channels and Redis Real-Time Chat for an LMS",
-    "seoDescription": "Real-time Django chat case study using WebSockets, Channels, Redis and Django REST Framework.",
+    "seoTitle": "Django Channels and Redis WebSocket Chat",
+    "seoDescription": "Explore real-time chat for a learning platform using Django Channels, Redis, WebSockets and Django REST Framework, with authenticated messaging workflows.",
     "detailSections": [
       {
         "heading": "WebSocket chat architecture",
@@ -584,8 +584,8 @@
     ],
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
     "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
-    "seoTitle": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
-    "seoDescription": "Local PDF inspection CLI for sensitive text, metadata, annotations, form values and preliminary accessibility coverage.",
+    "seoTitle": "PDF Proof: PDF Privacy and Accessibility Checker",
+    "seoDescription": "Explore a local PDF privacy checker that inspects native text, metadata, annotations and form fields, with scoped reports and accessibility limitations.",
     "repoDate": "2026-11-28",
     "detailSections": [
       {
@@ -712,8 +712,8 @@
     ],
     "heading": "HeatOps: Responsive Web Application UI Case Study",
     "description": "Independent work refining a web application interface across screen sizes, addressing constrained desktop layouts and examining responsive navigation and content behavior.",
-    "seoTitle": "HeatOps: Responsive Web Application UI Case Study",
-    "seoDescription": "Responsive interface work focused on adaptive layout, desktop viewport constraints and mobile usability.",
+    "seoTitle": "HeatOps: Responsive Web Application Design",
+    "seoDescription": "Explore a responsive web application interface project focused on adaptive layouts, desktop viewport constraints, mobile usability and design refinement.",
     "repoDate": "2026-11-25",
     "detailSections": [
       {
@@ -765,8 +765,8 @@
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
     "heading": "AI E-Learning Platform Backend with Django REST Framework",
     "description": "Backend development for an e-learning platform supporting students, teachers and parents, including AI-assisted quiz generation, chatbot features and learning progress workflows.",
-    "seoTitle": "AI E-Learning Platform Backend with Django REST Framework",
-    "seoDescription": "Educational backend case study covering role-specific APIs, AI-assisted assessments, learning support and progress workflows.",
+    "seoTitle": "AI E-Learning Backend with Django REST Framework",
+    "seoDescription": "Explore the ShuleDirect educational backend, including role-specific APIs, AI-assisted assessments, learning support and student progress workflows.",
     "detailSections": [
       {
         "heading": "Backend architecture for educational applications",
@@ -816,8 +816,8 @@
     ],
     "heading": "MCP Shared Context Platform for AI Agent Interoperability",
     "description": "A local MCP prototype for sharing project context and artifacts across compatible AI hosts, with explicit revisions, handoffs and local audit metadata.",
-    "seoTitle": "MCP Shared Context Platform for AI Agent Interoperability",
-    "seoDescription": "Python and SQLite prototype for sharing AI context, artifact data and revision-aware handoffs across local MCP hosts.",
+    "seoTitle": "MCP Shared Context Platform for AI Agents",
+    "seoDescription": "Explore a local Model Context Protocol (MCP) prototype in Python and SQLite for shared AI context, artifacts and revision-aware handoffs.",
     "repoDate": "2026-11-30",
     "detailSections": [
       {
@@ -930,8 +930,8 @@
     "limitations": "Observed retail sales are not uncensored demand. Cost simulations are not verified savings; purchase-order policy and general hardware requirements remain unvalidated.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
-    "seoTitle": "Inventory Demand Forecasting with Python: StockZero",
-    "seoDescription": "CPU forecasting prototype using TabICL, weekly sales data, Excel input, baseline comparisons and a Streamlit interface.",
+    "seoTitle": "StockZero: Inventory Demand Forecasting in Python",
+    "seoDescription": "Explore inventory demand forecasting with Python and TabICL, weekly sales data, rolling backtests, simulated cost comparisons and a Streamlit interface.",
     "heading": "Inventory Demand Forecasting with Python: StockZero",
     "detailSections": [
       {
@@ -1053,8 +1053,8 @@
     "limitations": "An evaluation runner, trace collector and benchmark have not been implemented in the documented public repository.",
     "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
     "description": "Early repository for exploring quality assurance of AI agent workflows.",
-    "seoTitle": "AI Agent Workflow Testing: Agent Workflow QA Concept",
-    "seoDescription": "Early project exploring AI agent evaluation, tool-call reliability, regression cases and workflow testing requirements.",
+    "seoTitle": "AI Agent Workflow Testing: Project Concept",
+    "seoDescription": "Explore an early AI agent workflow testing concept, covering evaluation cases, tool-call reliability, regression testing requirements and project status.",
     "heading": "AI Agent Workflow Testing: Agent Workflow QA Concept",
     "detailSections": [
       {
@@ -1093,8 +1093,8 @@
     "limitations": "The README includes provisional features. Live integrations, report completeness and predictive performance remain unverified.",
     "url": "https://github.com/Arun-rathore08/deep-finance-research-bot",
     "description": "Financial research assistant prototype organized into agent, API and web applications.",
-    "seoTitle": "AI Financial Research Assistant with TypeScript and Docker",
-    "seoDescription": "Early financial research assistant workspace with agent, API and web modules, Prisma and container configuration.",
+    "seoTitle": "AI Financial Research Assistant with TypeScript",
+    "seoDescription": "Explore an early AI financial research application workspace with TypeScript agent, API and web modules, Prisma and Docker configuration.",
     "heading": "AI Financial Research Assistant with TypeScript and Docker",
     "detailSections": [
       {
@@ -1134,7 +1134,7 @@
     "url": "https://github.com/Arun-rathore08/polygon-arb-bot-rust",
     "description": "Read-only decentralized exchange quote comparison and simulated price difference logging.",
     "seoTitle": "Polygon DEX Price Comparison in Python and Rust",
-    "seoDescription": "Read-only research prototypes comparing decentralized exchange quotes, estimated costs and SQLite records without executing trades.",
+    "seoDescription": "Explore read-only Python and Rust research prototypes comparing Polygon decentralized exchange quotes, estimated costs and stored observations.",
     "heading": "Polygon DEX Price Comparison in Python and Rust",
     "detailSections": [
       {
@@ -1173,8 +1173,8 @@
     "limitations": "A placed signature image is not cryptographic signing, identity verification or proof of document integrity.",
     "url": "https://github.com/Arun-rathore08/Virtual-Signature",
     "description": "Air-canvas experiment for drawing signatures using hand tracking.",
-    "seoTitle": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
-    "seoDescription": "Python hand-tracking project for drawing a signature, optimizing the image and placing it onto a PDF.",
+    "seoTitle": "Virtual Signature with OpenCV and MediaPipe",
+    "seoDescription": "Explore a Python hand-tracking prototype that draws a visual signature with OpenCV and MediaPipe, optimizes the image and inserts it into a PDF.",
     "heading": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
     "detailSections": [
       {
@@ -1240,7 +1240,7 @@
     "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control",
     "description": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls.",
     "seoTitle": "Hand Gesture Recognition with OpenCV and MediaPipe",
-    "seoDescription": "Python webcam project mapping hand landmarks to cursor movement, clicks, scrolling, volume and brightness controls.",
+    "seoDescription": "Explore a Python webcam project using MediaPipe hand landmarks and OpenCV to control cursor movement, clicks, scrolling, volume and brightness.",
     "heading": "Hand Gesture Recognition with OpenCV and MediaPipe",
     "detailSections": [
       {
@@ -1306,7 +1306,7 @@
     "url": "https://github.com/Arun-rathore08/Contact-form-api",
     "description": "Django backend with contact models, serializers and API views.",
     "seoTitle": "Django REST Framework Contact Form API",
-    "seoDescription": "Historical Python backend with POST submission endpoint, serializer validation and contact model.",
+    "seoDescription": "Explore a historical Django REST Framework contact API with POST submission handling, serializer validation and a database-backed contact model.",
     "heading": "Django REST Framework Contact Form API",
     "detailSections": [
       {
@@ -1358,7 +1358,7 @@
     "url": "https://github.com/Arun-rathore08/User_Task_assignment",
     "description": "Django task assignment project with a dedicated UserTask application.",
     "seoTitle": "Django User Task Assignment and Excel Export",
-    "seoDescription": "Python task management project with user and task forms, paginated views and spreadsheet export.",
+    "seoDescription": "Explore a Django task assignment backend with user and task forms, paginated record views and Excel export functionality implemented with Pandas.",
     "heading": "Django User Task Assignment and Excel Export",
     "detailSections": [
       {
@@ -1410,7 +1410,7 @@
     "url": "https://github.com/Arun-rathore08/ChatBot",
     "description": "Early chatbot combining Django web application components and OpenAI.",
     "seoTitle": "Django OpenAI Chatbot with Python",
-    "seoDescription": "Early Django chatbot project with OpenAI integration, user authentication and chat models.",
+    "seoDescription": "Explore an early Python chatbot built with Django and OpenAI, including user authentication, chat models and a backend conversation workflow.",
     "heading": "Django OpenAI Chatbot with Python",
     "detailSections": [
       {
@@ -1449,8 +1449,8 @@
     "limitations": "Unaffiliated interface recreation, not a streaming or billing service.",
     "url": "https://github.com/Arun-rathore08/netflix_homepage_clone",
     "description": "Frontend practice project recreating a streaming homepage layout.",
-    "seoTitle": "Netflix Homepage Clone with HTML CSS and JavaScript",
-    "seoDescription": "Frontend learning project recreating a streaming landing page and interactive tab content.",
+    "seoTitle": "Netflix Homepage Clone with HTML, CSS and JavaScript",
+    "seoDescription": "Explore an unaffiliated frontend learning project recreating a streaming landing page using HTML, CSS, JavaScript and interactive tab navigation.",
     "heading": "Netflix Homepage Clone with HTML CSS and JavaScript",
     "detailSections": [
       {
@@ -1501,8 +1501,8 @@
     "limitations": "Persistence across page refreshes is not established.",
     "url": "https://github.com/Arun-rathore08/todo-app",
     "description": "Small browser-based task-list practice project.",
-    "seoTitle": "JavaScript To-Do List App with Priorities and Deadlines",
-    "seoDescription": "Vanilla JavaScript task list with deadlines, priorities, timestamps and task editing controls.",
+    "seoTitle": "JavaScript To-Do List App with Priorities",
+    "seoDescription": "Explore a vanilla JavaScript to-do list application with task deadlines, priority selection, timestamps and browser-based editing controls.",
     "heading": "JavaScript To-Do List App with Priorities and Deadlines",
     "detailSections": [
       {
@@ -1553,8 +1553,8 @@
     "limitations": "Responsive behavior and accessibility need browser testing.",
     "url": "https://github.com/Arun-rathore08/web_page",
     "description": "Static web design exercises for car launch and team pages.",
-    "seoTitle": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
-    "seoDescription": "Static frontend design project with separate car launch and team pages, images and shared styling.",
+    "seoTitle": "HTML and CSS Landing Page Projects",
+    "seoDescription": "Explore historical HTML and CSS frontend projects for a car launch and team profiles, with separate page layouts, imagery and shared styling.",
     "heading": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
     "detailSections": [
       {
@@ -1593,8 +1593,8 @@
     "limitations": "The exercises are independent learning tasks, not production applications.",
     "url": "https://github.com/Arun-rathore08/OIBSIP",
     "description": "Internship exercises covering a BMI calculator, assistant, password and weather-related tasks.",
-    "seoTitle": "Python Beginner Projects: Internship Practice Exercises",
-    "seoDescription": "Collection of Python practice exercises covering BMI calculations, assistant, password and weather-related tasks.",
+    "seoTitle": "Python Beginner Projects: Internship Exercises",
+    "seoDescription": "Explore a collection of early Python exercises covering BMI calculations, assistant functionality, password-related tasks and weather practice.",
     "heading": "Python Beginner Projects: Internship Practice Exercises",
     "detailSections": [
       {
@@ -1633,8 +1633,8 @@
     "limitations": "External service availability, credential restrictions and timezone handling need review.",
     "url": "https://github.com/Arun-rathore08/Weather-Site",
     "description": "Early static weather-themed website project.",
-    "seoTitle": "JavaScript Weather App with OpenWeatherMap API",
-    "seoDescription": "Browser weather project with city search, API response parsing, temperature, conditions and sunrise and sunset display.",
+    "seoTitle": "JavaScript Weather App with OpenWeatherMap",
+    "seoDescription": "Explore a browser weather app using JavaScript and OpenWeatherMap, with city search, API response parsing, conditions and sunrise and sunset times.",
     "heading": "JavaScript Weather App with OpenWeatherMap API",
     "detailSections": [
       {
@@ -1674,7 +1674,7 @@
     "url": "https://github.com/Arun-rathore08/TODO-Application",
     "description": "Early task-list web application using Django.",
     "seoTitle": "Django To-Do App with User Authentication",
-    "seoDescription": "Python Django task application with signup, login, protected task views and task status changes.",
+    "seoDescription": "Explore a Python Django to-do application with signup, login, protected task views and task status changes, including links to the historical source.",
     "heading": "Django To-Do App with User Authentication",
     "detailSections": [
       {
@@ -1726,7 +1726,7 @@
     "url": "https://github.com/Arun-rathore08/Python-Quiz-App",
     "description": "Early Android quiz application project.",
     "seoTitle": "Android Quiz App in Java for Python Trivia",
-    "seoDescription": "Early Android quiz application project with Java sources, Android resources and Gradle build configuration.",
+    "seoDescription": "Explore an early Android quiz project about Python trivia, implemented in Java with Android resources and Gradle build configuration.",
     "heading": "Android Quiz App in Java for Python Trivia",
     "detailSections": [
       {
@@ -1765,8 +1765,8 @@
     "limitations": "No commercial ordering, inventory or payment backend is established.",
     "url": "https://github.com/Arun-rathore08/Fast-Food.github.io",
     "description": "Early food-themed website with static assets and browser scripts.",
-    "seoTitle": "Food Menu Website with HTML CSS and JavaScript",
-    "seoDescription": "Frontend food menu project using categorized item data and dynamically generated menu cards.",
+    "seoTitle": "Food Menu Website with HTML, CSS and JavaScript",
+    "seoDescription": "Explore a frontend food menu website using HTML, CSS and JavaScript, with categorized menu data, dynamic cards and browser-side cart controls.",
     "heading": "Food Menu Website with HTML CSS and JavaScript",
     "detailSections": [
       {
@@ -1817,8 +1817,8 @@
     "limitations": "Superseded by the current portfolio; older contact details and tutorial instructions may be outdated.",
     "url": "https://github.com/Arun-rathore08/arun.github.io",
     "description": "Early personal website with profile pages and Django learning materials.",
-    "seoTitle": "Personal Portfolio Website and Django Learning Notes",
-    "seoDescription": "Early personal website with HTML pages, CSS, JavaScript, PHP contact file and Django tutorial assets.",
+    "seoTitle": "Personal Portfolio Website and Django Notes",
+    "seoDescription": "Explore an early personal portfolio website with HTML, CSS and JavaScript pages, a PHP contact file and historical Django learning resources.",
     "heading": "Personal Portfolio Website and Django Learning Notes",
     "detailSections": [
       {

@@ -1,7 +1,7 @@
 {
   "slug": "run-local-llm-without-gpu",
   "title": "How to Run a Local LLM Without a Dedicated GPU",
-  "description": "Run a local LLM on a CPU-only computer with Ollama. Learn which model sizes to try, how RAM and quantization affect speed, and how to test local inference.",
+  "description": "Learn how to run a local large language model without a dedicated GPU, choose quantized models, estimate memory and understand CPU inference trade-offs.",
   "date": "2026-12-01",
   "category": "AI engineering",
   "sections": [
@@ -98,5 +98,7 @@
   "services": [
     "rag-application-development",
     "python-backend-development"
-  ]
+  ],
+  "seoTitle": "How to Run a Local LLM Without a Dedicated GPU",
+  "modified": "2026-12-01"
 }

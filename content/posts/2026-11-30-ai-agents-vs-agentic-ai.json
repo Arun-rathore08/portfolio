@@ -1,7 +1,7 @@
 {
   "slug": "ai-agents-vs-agentic-ai",
   "title": "AI Agents vs Agentic AI: Key Differences, Examples and Use Cases",
-  "description": "Learn the difference between AI agents and agentic AI, with practical examples, benefits, risks and real-world use cases.",
+  "description": "Understand the difference between AI agents and agentic AI, with examples of orchestration, autonomy, tool use and practical engineering trade-offs.",
   "date": "2026-11-30",
   "category": "AI agents & MCP",
   "sections": [
@@ -86,5 +86,6 @@
       "url": "https://developers.openai.com/tracks/building-agents"
     }
   ],
-  "modified": "2026-11-30"
+  "modified": "2026-12-01",
+  "seoTitle": "AI Agents vs Agentic AI: Key Differences and Examples"
 }

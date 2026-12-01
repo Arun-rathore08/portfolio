@@ -122,6 +122,17 @@ for(const p of projectRecords){
 for(const h of pages.values())assert.ok(h.indexOf('id="analytics-consent"')<h.indexOf('<header'),"Consent panel must precede primary navigation");
 assert.ok(home.includes('href="/projects/"')&&home.includes(">Projects</a>"),"Project navigation label");
 assert.ok(about.includes('loading="lazy"'),"About portrait lazy loading");
+const socialImages=new Set();
+for(const [route,h] of pages){
+ const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]||"{}")["@graph"]||[];
+ const article=graph.find(x=>x["@type"]==="BlogPosting"),social=h.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+ assert.ok(social&&social.startsWith(origin+"/"),"Invalid social image "+route);
+ assert.ok(fs.existsSync(path.join(root,social.slice(origin.length+1))),"Missing social image "+route);
+ if(article){assert.equal(article.author?.["@id"],origin+"/#person","Missing article attribution "+route);assert.equal(article.author?.url,origin+"/about/","Article attribution URL "+route);assert.ok(h.includes("AI-assisted editorial")&&h.includes("Published by"),"Missing disclosure "+route);assert.equal(article.image?.[0],social,"Article image mismatch "+route);assert.ok(!socialImages.has(social)&&social.includes("/social/article-"),"Repeated article image "+route);socialImages.add(social);}
+ if(route==="/")assert.ok(graph.some(x=>x["@type"]==="WebPage")&&!graph.some(x=>x["@type"]==="ProfilePage"),"Homepage schema");
+}
+for(const p of projectRecords.slice(0,6)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(h.includes("/social/project-"+p.slug+".png"),"Missing project social image "+p.slug);}
+for(const m of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g))assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(m[1])&&Number.isFinite(Date.parse(m[1])),"Invalid sitemap lastmod");
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");

@@ -1,7 +1,7 @@
 {
   "slug": "how-to-redact-a-pdf-permanently",
   "title": "How to Redact a PDF Permanently and Check for Hidden Text",
-  "description": "Learn how to redact a PDF permanently, remove hidden information and check the final document before sharing sensitive data.",
+  "description": "Learn how to redact a PDF permanently, check hidden text and metadata, and verify that sensitive information is removed rather than visually covered.",
   "date": "2026-11-30",
   "category": "Document engineering & privacy",
   "sections": [
@@ -83,5 +83,7 @@
       "title": "Federal Court of Australia: Guide to redacting documents in electronic form",
       "url": "https://www.fedcourt.gov.au/online-services/preparing-documents-for-the-court/guide-to-redacting-documents-in-electronic-form"
     }
-  ]
+  ],
+  "seoTitle": "How to Redact a PDF Permanently and Verify It",
+  "modified": "2026-12-01"
 }

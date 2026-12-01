@@ -1,7 +1,7 @@
 {
   "slug": "what-is-mcp-server",
   "title": "What is an MCP server? How AI agents connect to real-world tools in 2026",
-  "description": "Understand what an MCP server is, how AI applications connect to tools and data, and when MCP is useful compared with REST APIs and function calling.",
+  "description": "Learn how Model Context Protocol (MCP) servers connect AI agents to tools, resources and external data, with architecture and security considerations.",
   "date": "2026-11-29",
   "category": "AI agents & MCP",
   "sections": [
@@ -108,5 +108,6 @@
       "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
     }
   ],
-  "modified": "2026-11-30"
+  "modified": "2026-12-01",
+  "seoTitle": "What Is an MCP Server? How AI Agents Use Tools"
 }
