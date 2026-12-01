@@ -51,6 +51,19 @@ for(const id of ["featured","independent","professional","earlier"]){
   assert.ok(catalogue.includes('href="#'+id+'"')&&catalogue.includes('id="'+id+'" class="project-group"'),"Missing group navigation "+id);
 }
 for(const key of ["category","technology","year","stage"])assert.ok(catalogue.includes('data-project-filter="'+key+'"'),"Missing filter "+key);
+const home=pages.get("/"),about=pages.get("/about/"),resume=pages.get("/resume/");
+const role="AI Engineer | Generative AI, AI Agents &amp; Python Backend Development";
+for(const [route,h] of [["/",home],["/about/",about],["/resume/",resume]]){
+  assert.ok(h.includes(role),"Inconsistent professional positioning "+route);
+  assert.ok(h.includes("https://github.com/Arun-rathore08")&&h.includes("https://github.com/08arunrathore-debug"),"Missing GitHub profile "+route);
+}
+assert.equal((about.match(/class="expertise-card"/g)||[]).length,6,"Expertise grouping");
+assert.ok(home.includes('class="hero-role"'),"Missing homepage role");
+for(const h of [home,about]){
+  const schema=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const person=schema["@graph"].find(x=>x["@type"]==="Person");
+  assert.ok(person&&person.jobTitle==="AI Engineer"&&person.sameAs.includes("https://github.com/08arunrathore-debug"),"Incomplete Person profile");
+}
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
