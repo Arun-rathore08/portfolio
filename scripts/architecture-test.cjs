@@ -14,6 +14,13 @@ const fixtures=Array.from({length:Math.max(1,13-posts.length)},(_,i)=>({...clone
 const expanded=generate(posts.concat(fixtures));assert.ok(expanded["blog/page/2/index.html"],"Pagination regression");
 assert.ok(expanded["sitemap.xml"].includes("/blog/page/2/"));assert.ok(expanded["feed.xml"].includes(fixtures[0].slug));
 assert.ok(!normal["sitemap.xml"].includes("internal-render-test-fixture-"),"Fixtures are never published");
+const updatedProjects=cloned(projects);
+updatedProjects[0].modified="2027-01-01";
+const updated=render(updatedProjects,cloned(posts),cloned(services),assets,cloned(seo));
+for(const route of ["/","/projects/","/projects/"+updatedProjects[0].slug+"/"]){
+  assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+route+"</loc><lastmod>2027-01-01</lastmod>"),"Sitemap did not pick up the changed project date for "+route);
+}
+assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+"/about/</loc></url>"),"About should omit an unknown lastmod");
 assert.throws(()=>generate(posts.concat([cloned(posts[0])])),/duplicate slug/i);
 assert.throws(()=>render(cloned(projects),cloned(posts),cloned(services),assets,{...cloned(seo),clusters:[]}),/missing topic cluster/i);
 console.log(JSON.stringify({renderer:"deterministic",html:Object.keys(normal).filter(x=>x.endsWith(".html")).length,pagination:"pass",invalidContent:"rejected"}));
