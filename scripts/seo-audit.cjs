@@ -94,6 +94,15 @@ for(const p of blogRecords){
 for(const p of projectRecords)assert.ok(included.has(origin+"/projects/"+p.slug+"/"),"Project not indexable "+p.slug);
 const servicesRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","services.json"),"utf8"));
 for(const s of servicesRecords){const h=pages.get("/services/"+s.slug+"/");for(const id of s.projects)assert.ok(h.includes('href="/projects/'+id+'/"'),"Missing service case study "+s.slug+" "+id);}
+for(const s of servicesRecords){
+  const route="/services/"+s.slug+"/",h=pages.get(route);
+  assert.ok(s.deliverables.length>=5&&s.engagement.checks.length>=3&&s.engagement.brief.length>=3,"Incomplete concrete service scope "+route);
+  for(const text of ['<h2>Who this service is for</h2>','<h2 id="service-deliverables">What you receive</h2>','<h3>Example acceptance criteria</h3>','<h2 id="service-brief">Prepare your project brief</h2>','<h2>Scope, cost and delivery</h2>','href="/contact/#portfolio-contact-form"'])assert.ok(h.includes(text),"Missing service conversion content "+route+" "+text);
+  assert.ok(pages.get("/contact/").includes('href="'+route+'#service-brief"'),"Missing service brief link on contact "+route);
+}
+const contact=pages.get("/contact/");
+assert.ok(contact.includes('id="portfolio-contact-form"')&&contact.includes('method="post" action="/api/contact"')&&contact.includes('id="contact-message-hint"'),"Contact form integration or guidance missing");
+for(const h of pages.values())for(const m of h.matchAll(/href="(\/[^"#?]*?)#(service-brief|portfolio-contact-form)"/g)){assert.ok(pages.get(m[1])?.includes('id="'+m[2]+'"'),"Broken service enquiry anchor "+m[0]);}
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
