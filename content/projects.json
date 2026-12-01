@@ -1446,7 +1446,7 @@
     "problem": "Recreating a layout helps practice web styling and interaction.",
     "contribution": "I created a static homepage recreation with HTML, CSS, JavaScript and image assets.",
     "approach": "Build the layout using browser-native technologies.",
-    "limitations": "Unoffiliated interface recreation, not a streaming or billing service.",
+    "limitations": "Unaffiliated interface recreation, not a streaming or billing service.",
     "url": "https://github.com/Arun-rathore08/netflix_homepage_clone",
     "description": "Frontend practice project recreating a streaming homepage layout.",
     "seoTitle": "Netflix Homepage Clone with HTML CSS and JavaScript",
@@ -1714,7 +1714,7 @@
   },
   {
     "slug": "python-quiz-android",
-    "title": "Python Quiz App for Android",
+    "title": "Android Quiz App in Java (Python Trivia)",
     "repoDate": "2022-04-07",
     "category": "Mobile development",
     "stack": "Java · Android · Gradle",
@@ -1725,9 +1725,9 @@
     "limitations": "Current Android build compatibility and quiz scoring behavior remain unverified.",
     "url": "https://github.com/Arun-rathore08/Python-Quiz-App",
     "description": "Early Android quiz application project.",
-    "seoTitle": "Android Python Quiz App with Java and Gradle",
+    "seoTitle": "Android Quiz App in Java for Python Trivia",
     "seoDescription": "Early Android quiz application project with Java sources, Android resources and Gradle build configuration.",
-    "heading": "Android Python Quiz App with Java and Gradle",
+    "heading": "Android Quiz App in Java for Python Trivia",
     "detailSections": [
       {
         "heading": "Android application project structure",

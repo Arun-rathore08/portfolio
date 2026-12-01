@@ -112,6 +112,16 @@ for(const [route,h] of pages){
   }
 }
 assert.ok(pages.get("/contact/").includes('class="contact-trap" hidden aria-hidden="true"'),"Honeypot exposed");
+const topicLabels=new Set([...catalogue.matchAll(/<article class="card" data-filter="([^"]+)"/g)].map(m=>m[1]));
+assert.equal(topicLabels.size,6,"Project topic count");
+for(const p of projectRecords){
+ const h=pages.get("/projects/"+p.slug+"/");
+ const escaped=p.title.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+ assert.ok(h.includes("<h1>"+escaped+"</h1>"),"Project visible name mismatch "+p.slug);
+}
+for(const h of pages.values())assert.ok(h.indexOf('id="analytics-consent"')<h.indexOf('<header'),"Consent panel must precede primary navigation");
+assert.ok(home.includes('href="/projects/"')&&home.includes(">Projects</a>"),"Project navigation label");
+assert.ok(about.includes('loading="lazy"'),"About portrait lazy loading");
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
