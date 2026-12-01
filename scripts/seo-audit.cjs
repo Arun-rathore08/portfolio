@@ -41,7 +41,7 @@ assert.equal((catalogue.match(/<article class="card" data-filter=/g)||[]).length
 for(const p of projectRecords){
   const link='href="/projects/'+p.slug+'/"';
   assert.ok(catalogue.includes(link),"Project absent from catalogue "+p.slug);
-  if(p.flow?.length){
+  if(p.flow?.length&&!p.evidence?.steps?.length){
     const page=pages.get("/projects/"+p.slug+"/");
     assert.ok(page.includes('<ol class="flow-diagram">'),"Semantic architecture list missing "+p.slug);
     assert.ok(!page.includes('class="flow-number"'),"Duplicate workflow numbering "+p.slug);
@@ -63,6 +63,19 @@ for(const h of [home,about]){
   const schema=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const person=schema["@graph"].find(x=>x["@type"]==="Person");
   assert.ok(person&&person.jobTitle==="AI Engineer"&&person.sameAs.includes("https://github.com/08arunrathore-debug"),"Incomplete Person profile");
+}
+for(const p of projectRecords){
+  const route="/projects/"+p.slug+"/",h=pages.get(route);
+  assert.equal(h.includes('class="implementation-evidence"'),Boolean(p.evidence),"Evidence section mismatch "+route);
+  if(!p.evidence)continue;
+  const v=p.evidence;
+  assert.ok(v.heading&&v.intro&&v.note&&v.sources?.length,"Missing evidence context "+route);
+  for(const s of v.sources){
+    assert.ok(/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[a-f0-9]{40}\//.test(s.url),"Evidence link must pin a public revision "+route);
+    assert.ok(h.includes(s.url),"Missing source link "+route);
+  }
+  if(v.steps?.length)assert.ok(h.includes('class="evidence-steps"'),"Missing source-informed workflow "+route);
+  if(v.table)assert.ok(v.table.rows.every(row=>row.length===v.table.columns.length)&&h.includes('class="evidence-table"'),"Evidence table mismatch "+route);
 }
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");

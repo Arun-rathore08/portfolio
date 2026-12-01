@@ -49,7 +49,80 @@
     "modified": "2026-12-01",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
-    "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected."
+    "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
+    "evidence": {
+      "heading": "AI resume screening: implementation and evidence validation",
+      "intro": "The public Python repository contains the actual ranking functions and Pydantic schema. The architecture below maps the documented pipeline to source components; it is not a deployment diagram.",
+      "steps": [
+        [
+          "Resume and job description",
+          "Extract and divide input text into chunks."
+        ],
+        [
+          "Semantic retrieval",
+          "get_relevant_cv_snippets selects relevant resume passages."
+        ],
+        [
+          "Structured LLM response",
+          "call_llm_structured returns a FinalStructuredOutput."
+        ],
+        [
+          "Evidence checks",
+          "verify_evidence combines exact, fuzzy and semantic matching; correction routines address unsupported claims."
+        ],
+        [
+          "Weighted scoring and export",
+          "recompute_total_score and export_candidate_report support scoring and reporting."
+        ]
+      ],
+      "table": {
+        "caption": "Selected fields in the public Pydantic output schema (field names, not candidate records)",
+        "columns": [
+          "Schema field",
+          "Purpose"
+        ],
+        "rows": [
+          [
+            "skill_name",
+            "Identifies the skill being matched."
+          ],
+          [
+            "evidence_from_cv",
+            "Resume evidence for the assessment."
+          ],
+          [
+            "evidence_from_jd",
+            "Relevant job description evidence."
+          ],
+          [
+            "dimensions",
+            "Requirement-level scoring components."
+          ],
+          [
+            "justification_summary",
+            "Summary of the assessment."
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "title": "Ranking and evidence validation source",
+          "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/ec7878a5ca2aefa7d2a0aa36f96f49f7d2fc0536/cv_ranker.py",
+          "description": "Chunk retrieval, evidence checks, correction and reporting functions."
+        },
+        {
+          "title": "Pydantic scoring schema",
+          "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/ec7878a5ca2aefa7d2a0aa36f96f49f7d2fc0536/schema.py",
+          "description": "Structured skill matches, dimension scores and total-score recomputation."
+        },
+        {
+          "title": "Documented resume ranking workflow",
+          "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/ec7878a5ca2aefa7d2a0aa36f96f49f7d2fc0536/README1.md",
+          "description": "Pipeline design and illustrative output; not an independently measured accuracy result."
+        }
+      ],
+      "note": "Source inspection establishes the presence of these functions, not the accuracy or fairness of candidate rankings. No client resumes or candidate information are reproduced."
+    }
   },
   {
     "slug": "voice-ai-agents",
@@ -536,7 +609,85 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "PDF privacy checker",
-    "projectStatus": "Early local CLI preview"
+    "projectStatus": "Early local CLI preview",
+    "evidence": {
+      "heading": "PDF privacy checker: sample report and validation evidence",
+      "intro": "The repository includes a generated native-text sample report and documented comparisons against public PDF/UA corpus fixtures. These artifacts illustrate the difference between a finding, an incomplete check and a scoped policy result.",
+      "steps": [
+        [
+          "Inventory",
+          "Record page count, structure flags and attachment references."
+        ],
+        [
+          "Selected inspection",
+          "Extract native text and inspect supported sources within the requested scope."
+        ],
+        [
+          "Coverage and findings",
+          "Distinguish completed, skipped and incomplete stages."
+        ],
+        [
+          "Policy and reporting",
+          "Produce JSON and offline HTML with explicit scope and result."
+        ]
+      ],
+      "table": {
+        "caption": "Selected fields from the repository's actual sample-native-text.json report (approved synthetic fixture)",
+        "columns": [
+          "Report field",
+          "Recorded value"
+        ],
+        "rows": [
+          [
+            "Pages",
+            "1"
+          ],
+          [
+            "Native text",
+            "Completed"
+          ],
+          [
+            "Object fields",
+            "Skipped: outside selected scope"
+          ],
+          [
+            "OCR",
+            "Skipped: outside selected scope"
+          ],
+          [
+            "Accessibility",
+            "Skipped: not requested"
+          ],
+          [
+            "Policy",
+            "Passed within the selected native-text scope"
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "title": "Actual generated JSON inspection report",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/sample-native-text.json",
+          "description": "Recorded inventory, coverage and scoped policy result."
+        },
+        {
+          "title": "Actual generated offline HTML report",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/sample-native-text.html",
+          "description": "Original repository report artifact, view its source on GitHub."
+        },
+        {
+          "title": "PDF/UA corpus validation notes",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/verapdf-corpus-validation.md",
+          "description": "Documented Linux veraPDF 1.30.4 comparison: one passing fixture and one failing fixture with three failed checks."
+        },
+        {
+          "title": "Native-text policy gate tests",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/tests/test_native_gate.py",
+          "description": "Assertions cover exit codes, policy status, skipped stages and suppression of synthetic matched terms."
+        }
+      ],
+      "note": "The sample report is a scoped native-text result, not a certificate of secure redaction or PDF/UA conformance. The repository records a Linux corpus test; this portfolio update did not rerun the validator or establish cross-platform test results."
+    }
   },
   {
     "slug": "heatops",
@@ -691,7 +842,80 @@
     "modified": "2026-12-01",
     "searchQuery": "MCP shared context platform",
     "projectStatus": "Early local MCP prototype",
-    "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions."
+    "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
+    "evidence": {
+      "heading": "MCP server architecture: revision-aware AI context sharing",
+      "intro": "The public implementation includes a local stdio MCP server, SQLite context store, artifact store, handoff store and experimental FastAPI foundation. Its documented local tests are distinct from real cross-application interoperability.",
+      "steps": [
+        [
+          "Trusted local host",
+          "Launch a configured MCP stdio process with a fixed local identity."
+        ],
+        [
+          "Project membership",
+          "Local store checks the current trusted principal's membership."
+        ],
+        [
+          "Context revisions",
+          "Publish, read and search current or selected revisions in SQLite."
+        ],
+        [
+          "Artifacts and handoffs",
+          "Exchange bounded artifacts and reference exact context revisions."
+        ],
+        [
+          "Write audit",
+          "Record local transactional metadata for successful writes."
+        ]
+      ],
+      "table": {
+        "caption": "Implementation status recorded in the public roadmap evidence",
+        "columns": [
+          "Component",
+          "Evidence and scope"
+        ],
+        "rows": [
+          [
+            "Local MCP server",
+            "SDK subprocess tests; Claude Code connection and Codex tool-call smoke tests documented."
+          ],
+          [
+            "Context and handoff stores",
+            "Local membership, version checks and revision references."
+          ],
+          [
+            "FastAPI foundation",
+            "Experimental app factory and mocked identity introspection."
+          ],
+          [
+            "Cross-application context exchange",
+            "Not yet demonstrated across independent AI applications."
+          ],
+          [
+            "Remote MCP endpoint",
+            "Not implemented."
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "title": "Implementation status and integration evidence",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/docs/implementation-status.md",
+          "description": "Roadmap-by-roadmap evidence and explicit unmet exit criteria."
+        },
+        {
+          "title": "SQLite context revision example",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/platform_core/README.md",
+          "description": "Documented local publish, update and retrieve operations."
+        },
+        {
+          "title": "Local MCP setup and limitations",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/README.md",
+          "description": "Server transport, tool scope and trusted identity assumptions."
+        }
+      ],
+      "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, semantic search and tamper-evident audit are outside its verified scope."
+    }
   },
   {
     "slug": "stockzero",
@@ -703,7 +927,7 @@
     "problem": "Small inventory teams need a way to compare forecasts and replenishment assumptions without relying on a GPU.",
     "contribution": "I developed a forecasting pipeline, synthetic workbook generator, retail dataset adapter and local Streamlit interface.",
     "approach": "Compare rolling weekly forecasts against four-week average baselines and estimate lead-time demand under explicit inventory assumptions.",
-    "limitations": "Observed sales are not uncensored demand. Cost simulations are not verified savings, and the memory target remains unverified.",
+    "limitations": "Observed retail sales are not uncensored demand. Cost simulations are not verified savings; purchase-order policy and general hardware requirements remain unvalidated.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
     "seoTitle": "Inventory Demand Forecasting with Python: StockZero",
@@ -731,7 +955,90 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "inventory demand forecasting Python",
-    "projectStatus": "CPU forecasting experiment and local interface"
+    "projectStatus": "CPU forecasting experiment with recorded synthetic and retail-transaction backtests",
+    "evidence": {
+      "heading": "Python inventory demand forecasting: backtesting and evaluation",
+      "intro": "StockZero's validation document records an eight-week rolling holdout on a 40-SKU, 104-week synthetic dataset, plus three eight-week windows from UCI Online Retail II transaction data. Forecast inputs use observations available before each prediction. The model's purchase-order policy is not validated by this forecast backtest.",
+      "steps": [
+        [
+          "Excel and retail data",
+          "Prepare weekly sales records and validate input."
+        ],
+        [
+          "Historical split",
+          "Fit at the start of the holdout and avoid future sales in features."
+        ],
+        [
+          "Forecast comparison",
+          "Compare a four-week mean, cost-aware baseline and TabICL quantile predictions."
+        ],
+        [
+          "Local output",
+          "Export workbook results and expose the workflow through Streamlit."
+        ]
+      ],
+      "table": {
+        "caption": "Documented UCI Online Retail II holdout comparison: simulated costs in GBP, not realized savings",
+        "columns": [
+          "Holdout start",
+          "Plain average",
+          "Cost-aware average",
+          "TabICL"
+        ],
+        "rows": [
+          [
+            "2011-06-20",
+            "23,144.24",
+            "9,190.33",
+            "6,339.10"
+          ],
+          [
+            "2011-08-15",
+            "23,383.51",
+            "8,941.13",
+            "9,251.73"
+          ],
+          [
+            "2011-10-10",
+            "24,438.83",
+            "9,460.68",
+            "5,414.37"
+          ]
+        ]
+      },
+      "highlights": [
+        [
+          "Synthetic holdout",
+          "320 SKU-weeks"
+        ],
+        [
+          "95% nominal quantile coverage",
+          "98.8% observed"
+        ],
+        [
+          "No-cache CPU run",
+          "58.5 s; 1,106 MiB peak RSS"
+        ]
+      ],
+      "sources": [
+        {
+          "title": "Recorded forecasting validation and benchmark",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/VALIDATION.md",
+          "description": "Synthetic and retail-transaction evaluations, hardware-specific runtime and explicit cost assumptions."
+        },
+        {
+          "title": "StockZero local workflow",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/README.md",
+          "description": "Workbook inputs, rolling backtest and local Streamlit interface."
+        },
+        {
+          "title": "Forecast pipeline regression tests",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/tests/test_engine.py",
+          "description": "Future-data leakage checks, duplicate weeks, cost sensitivity and export behavior."
+        }
+      ],
+      "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied."
+    }
   },
   {
     "slug": "agent-workflow-qa",
@@ -891,7 +1198,33 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "OpenCV MediaPipe virtual signature",
-    "projectStatus": "Computer vision drawing prototype"
+    "projectStatus": "Computer vision drawing prototype",
+    "evidence": {
+      "heading": "OpenCV and MediaPipe signature workflow",
+      "intro": "The source contains optimize_signature, add_signature_to_pdf and is_fist, alongside Streamlit, OpenCV, MediaPipe, Pillow, PyPDF2 and ReportLab imports.",
+      "steps": [
+        [
+          "Track hand landmarks",
+          "Recognize drawing gestures from camera frames."
+        ],
+        [
+          "Create signature image",
+          "Optimize the saved visual signature."
+        ],
+        [
+          "PDF placement",
+          "Insert the image into a document with configurable margins."
+        ]
+      ],
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/Virtual-Signature/blob/14f347c08745b7bd92954b903fd49d770ab0cb49/Signature.py",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "This is image placement, not cryptographic signing."
+    }
   },
   {
     "slug": "hand-gesture-control",
@@ -931,7 +1264,33 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "hand gesture recognition using OpenCV and MediaPipe",
-    "projectStatus": "Desktop gesture recognition prototype"
+    "projectStatus": "Desktop gesture recognition prototype",
+    "evidence": {
+      "heading": "Hand gesture recognition source evidence",
+      "intro": "The source uses OpenCV, MediaPipe, pynput and PyAutoGUI, with dedicated volume and brightness functions.",
+      "steps": [
+        [
+          "Camera frames",
+          "Read and process visual hand input."
+        ],
+        [
+          "Landmark interpretation",
+          "Translate hand positions and movement into gestures."
+        ],
+        [
+          "Desktop controls",
+          "Issue cursor, scroll or system-control actions."
+        ]
+      ],
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control/blob/047222f4427621ccb62272276d1ed92292477ca8/gesture.py",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "The reviewed source does not establish gesture accuracy or cross-platform compatibility."
+    }
   },
   {
     "slug": "contact-form-api",
@@ -971,7 +1330,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "Django REST Framework contact form API",
-    "projectStatus": "Historical Django API project"
+    "projectStatus": "Historical Django API project",
+    "evidence": {
+      "heading": "Django REST Framework contact API source",
+      "intro": "The contact view imports ContactSerializer and Contact, and declares submit_contact as a POST API endpoint.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/Contact-form-api/blob/9220fe56e1f217f6508d0d35fc5c339b4a89243e/contact/views.py",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "Historical source, not the live portfolio contact form. No live request was submitted."
+    }
   },
   {
     "slug": "user-task-assignment",
@@ -1011,7 +1382,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "Django user task assignment project",
-    "projectStatus": "Historical Django backend project"
+    "projectStatus": "Historical Django backend project",
+    "evidence": {
+      "heading": "Django task assignment and Excel export source",
+      "intro": "The source imports Django Paginator, UserForm, TaskForm, User and Task models and Pandas. Separate user and task list views and export_to_excel are present.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/User_Task_assignment/blob/a6b1de10d7590edb9997d72a460d7e3e96183436/assignment/UserTask/views.py",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "The presence of an export function does not establish production authorization or correctness."
+    }
   },
   {
     "slug": "django-openai-chatbot",
@@ -1091,7 +1474,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "Netflix homepage clone HTML CSS JavaScript",
-    "projectStatus": "Frontend learning project"
+    "projectStatus": "Frontend learning project",
+    "evidence": {
+      "heading": "Vanilla JavaScript tab interaction",
+      "intro": "The script selects tab-item and tab-content-item elements and includes selectItem, removeBorder and removeShow functions.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/netflix_homepage_clone/blob/0abd72a67cf02b46ecb3a4f781307173bf05ab78/main.js",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "This is an unaffiliated interface exercise, not a streaming service."
+    }
   },
   {
     "slug": "javascript-todo",
@@ -1131,7 +1526,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "JavaScript to do list app",
-    "projectStatus": "Browser-based learning project"
+    "projectStatus": "Browser-based learning project",
+    "evidence": {
+      "heading": "JavaScript task-list implementation",
+      "intro": "The script reads task text, deadline and priority inputs; addTask creates task information and detail elements with DOM methods.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/todo-app/blob/237cf542948007ca378e762bea4813a885fa034c/todo.js",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "This is historical browser-side code, not evidence of persistent task storage."
+    }
   },
   {
     "slug": "frontend-car-team-pages",
@@ -1291,7 +1698,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "Django to do app with user authentication",
-    "projectStatus": "Historical Django learning project"
+    "projectStatus": "Historical Django learning project",
+    "evidence": {
+      "heading": "Django to-do application source",
+      "intro": "The view module includes login, signup, signout, add_todo, delete_todo and change_todo, with Django authentication forms and a TODO model.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/TODO-Application/blob/a0b70211be58dca161e4970ad6d7fbab856519cb/app/views.py",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "Current compatibility and object-level permissions have not been independently tested."
+    }
   },
   {
     "slug": "python-quiz-android",
@@ -1371,7 +1790,19 @@
     ],
     "modified": "2026-12-01",
     "searchQuery": "food website HTML CSS JavaScript",
-    "projectStatus": "Frontend menu learning project"
+    "projectStatus": "Frontend menu learning project",
+    "evidence": {
+      "heading": "Food menu and cart interface source",
+      "intro": "The script imports foodItem and includes displayItems, addToCart, cartItems, quantity increment and decrement, totalAmount and address interface functions.",
+      "sources": [
+        {
+          "title": "Public implementation source",
+          "url": "https://github.com/Arun-rathore08/Fast-Food.github.io/blob/7fc95dbbd5e04990e52ca8177841517b6b89a950/index.js",
+          "description": "Pinned source file supporting the described functionality."
+        }
+      ],
+      "note": "These browser-side functions do not establish payment processing, delivery or backend order management."
+    }
   },
   {
     "slug": "early-personal-website",
