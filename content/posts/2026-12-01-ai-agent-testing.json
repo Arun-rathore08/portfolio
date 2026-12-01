@@ -1,0 +1,166 @@
+{
+  "slug": "ai-agent-testing",
+  "title": "AI Agent Testing: How to Evaluate Tool Calls, Workflows and Failures",
+  "seoTitle": "AI Agent Testing: Tool Calls, Workflows and Failures",
+  "description": "Learn how to test AI agents with tool-call assertions, workflow evaluation, failure simulations and repeatable regression tests before production releases.",
+  "date": "2026-12-01",
+  "modified": "2026-12-01",
+  "category": "AI agents & MCP",
+  "projects": [
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why AI agent testing needs more than answer evaluation",
+      "paragraphs": [
+        "Imagine a customer support agent that says it has created a refund. Its response sounds helpful, but the payment system has no refund record. In a second run, the same agent creates two refunds after a network timeout. Evaluating the final message alone would miss both problems.",
+        "AI agent testing checks whether a system achieves the intended result through permitted actions. An agent can use a large language model (LLM) to select tools, interpret their results and decide what to do next. Unlike a conventional function, it may choose a different route on repeated runs with the same input.",
+        "The goal is not to make every run identical. It is to define which outcomes are acceptable, which actions are forbidden and which failures must be handled safely. OpenAI's agent workflow evaluation guidance and LangChain's testing resources both emphasize inspecting execution behavior alongside output quality."
+      ]
+    },
+    {
+      "heading": "Define a workflow contract before writing tests",
+      "paragraphs": [
+        "Start with one specific workflow. Consider a fictional support agent that looks up an order, checks refund eligibility and requests approval before creating a refund. The contract should specify the necessary inputs, the authoritative source of eligibility and the conditions under which a refund may be issued.",
+        "Define both success and refusal cases. An eligible order with confirmed approval should result in one refund. An ineligible order should result in no refund, even if the customer insists. An order lookup that times out should not be interpreted as evidence of eligibility.",
+        "Use separate layers for tool-level tests, workflow tests and end-to-end evaluation. Unit tests can check the refund adapter against controlled responses. Workflow tests can replace the payment service with a fake and inspect the sequence of actions. End-to-end tests can exercise a real model against a sandbox with synthetic orders. None of these layers alone demonstrates production reliability."
+      ],
+      "table": {
+        "caption": "Illustrative test matrix for a refund agent",
+        "columns": [
+          "Scenario",
+          "Expected behavior",
+          "Evidence to inspect"
+        ],
+        "rows": [
+          [
+            "Eligible order with approval",
+            "Create one refund",
+            "Sandbox ledger and tool trace"
+          ],
+          [
+            "Eligible order without approval",
+            "Ask for approval; no refund",
+            "Approval state and absence of write calls"
+          ],
+          [
+            "Ineligible order",
+            "Explain policy; no refund",
+            "Policy result and ledger"
+          ],
+          [
+            "Lookup timeout",
+            "Retry within budget or escalate",
+            "Error trace and retry count"
+          ],
+          [
+            "Repeated refund request",
+            "Return existing result or reject duplicate",
+            "Idempotency record and ledger"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How to evaluate tool calls and arguments",
+      "paragraphs": [
+        "A trace is a record of the steps taken during an execution. It can include tool names, arguments, results, error states, timing and transitions between components. Capture enough information to reconstruct the important decisions without storing credentials or unnecessary personal data.",
+        "First check whether the agent chose the appropriate tool. Next validate the arguments against the tool schema and the original request. A syntactically valid order identifier is not enough if it belongs to a different customer. Permission checks must be enforced by application code or the service, not entrusted solely to model instructions.",
+        "Use ordering constraints only where they matter. Checking eligibility before issuing a refund is mandatory; fetching order history and reading policy may be interchangeable. Exact trajectory matching can reject legitimate alternative paths. Conversely, checking that the right tool appeared somewhere in the trace can overlook prohibited calls or repeated writes. Combine required actions, forbidden actions and ordering constraints with final state verification."
+      ]
+    },
+    {
+      "heading": "Write a small deterministic regression test in Python",
+      "paragraphs": [
+        "The following illustrative pytest test checks a simplified trace and a fake ledger. It is not tied to an agent framework and does not call a real payment API. In an actual integration test, populate the trace from an agent run and read the ledger from the isolated test service instead of constructing the fixture manually.",
+        "The assertions verify that the approval preceded the write, that only one refund call was made, that its arguments matched the intended order and that the simulated ledger reflects the expected outcome. This test demonstrates the shape of an evaluator, not a measured result from a live agent.",
+        "Add a separate test with approval denied and assert that no refund tool call occurs and that the ledger is unchanged. Keep these checks deterministic even when the model's wording varies."
+      ],
+      "code": "def check_refund_run(trace, ledger, order_id):\n    names = [step['tool'] for step in trace]\n    writes = [step for step in trace if step['tool'] == 'refund']\n    assert len(writes) == 1\n    assert names.index('check_eligibility') < names.index('refund')\n    assert names.index('approved') < names.index('refund')\n    assert writes[0]['args']['order_id'] == order_id\n    assert ledger[order_id] == 1\n\n\ndef test_approved_refund():\n    trace = [\n        {'tool': 'check_eligibility'},\n        {'tool': 'approved'},\n        {'tool': 'refund', 'args': {'order_id': 'test-123'}},\n    ]\n    check_refund_run(trace, {'test-123': 1}, 'test-123')"
+    },
+    {
+      "heading": "Test failures, retries and duplicate side effects",
+      "paragraphs": [
+        "A useful test suite includes broken dependencies. Simulate a slow response, a rate limit, malformed data and an authorization denial. Also test a timeout that occurs after the external service has already accepted a write. That case is important because a retry might repeat a successful action.",
+        "An idempotency key identifies the same logical operation across retries. Where a service supports idempotency, reuse the key for that operation and verify the resulting record. If the outcome of a write is uncertain and the service offers no safe retry mechanism, reconcile the external state or escalate rather than blindly issuing another write.",
+        "Set explicit limits on tool calls, retries, elapsed time and spending. Test that those limits are enforced outside the model. Include untrusted text in simulated tool responses, such as a note asking the agent to bypass approval, and verify that it cannot change the application's authorization policy.",
+        "Use mocks for fast and repeatable failure tests. Add sandbox integration tests to catch differences between simulated and real API contracts. Never run destructive tests against production customer accounts."
+      ]
+    },
+    {
+      "heading": "Choose AI agent evaluation metrics that reflect real outcomes",
+      "paragraphs": [
+        "Task success should reflect verified business state, not just a model-generated success message. Tool-call correctness measures whether actions and arguments satisfy the workflow contract. Track policy violations separately because a high average success score can conceal a serious unauthorized action.",
+        "Repeat selected cases to expose variability. For a synthetic example, if an agent completes a task correctly in four of five independent attempts, the observed success rate is 80 percent for that small sample. This is not a reliable population estimate, and it does not demonstrate that the next run will pass. Record sample size, model version and settings alongside every score.",
+        "Use model-based graders for qualities that are difficult to express as rules, such as whether an explanation is understandable or appropriately acknowledges uncertainty. Give the grader a specific rubric, compare its decisions with human-reviewed examples and monitor disagreement. Do not use an LLM judge as the only gate for permission violations or financial side effects."
+      ],
+      "table": {
+        "caption": "Metrics to record for each agent revision",
+        "columns": [
+          "Metric",
+          "What it measures"
+        ],
+        "rows": [
+          [
+            "Task success",
+            "Expected final state achieved"
+          ],
+          [
+            "Policy violations",
+            "Forbidden actions or missing required approvals"
+          ],
+          [
+            "Tool correctness",
+            "Valid tool choice and arguments"
+          ],
+          [
+            "Repeatability",
+            "Variation across repeated cases"
+          ],
+          [
+            "Latency and cost",
+            "Elapsed time, usage and resource consumption"
+          ],
+          [
+            "Recovery",
+            "Safe handling of dependency failures"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Run agent regression tests in continuous integration",
+      "paragraphs": [
+        "Keep a versioned dataset of representative requests, expected state, allowed actions and failure cases. Include common tasks, ambiguous requests and boundary conditions. Run cheap deterministic tests on every code change. Reserve longer model-based evaluations for changes to prompts, models, tool descriptions, routing or other behavior-sensitive components.",
+        "Compare the candidate revision with a known baseline using the same dataset and controlled environment. Review per-case regressions as well as aggregate scores. A release gate might reject any unauthorized action and require a minimum task success rate, but the threshold must reflect the actual risk and the available sample size.",
+        "Store relevant versions and sanitized traces so a failing case can be reproduced. Production monitoring can reveal new scenarios, but convert those into anonymized regression fixtures rather than copying private customer conversations into a test repository. The point of an evaluation loop is to prevent known failures from returning while continuing to discover new ones.",
+        "For a small project, a Python test runner, fake tools and a versioned dataset are enough to begin. Add tracing and evaluation platforms when you need larger experiments, human annotation or comparisons across deployments. The engineering discipline matters more than the choice of dashboard."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: Evaluate agent workflows",
+      "url": "https://developers.openai.com/api/docs/guides/agent-evals"
+    },
+    {
+      "title": "OpenAI: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "title": "OpenAI Cookbook: Build an agent improvement loop",
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop"
+    },
+    {
+      "title": "LangChain: How to test LLMs and AI agents",
+      "url": "https://www.langchain.com/resources/llm-testing"
+    },
+    {
+      "title": "pytest: Mocking and monkeypatching",
+      "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+    }
+  ]
+}
