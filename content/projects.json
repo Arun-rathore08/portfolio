@@ -44,6 +44,13 @@
         "paragraphs": [
           "Evaluate retrieval recall for required skills separately from ranking agreement and unsupported evidence rates. Include resumes with missing qualifications, unusual formatting and paraphrases. A valid JSON response can still contain incorrect facts, and a high embedding similarity is not a verified skill. Human review and role-specific calibration are essential."
         ]
+      },
+      {
+        "heading": "Inspecting a requirement-level assessment",
+        "paragraphs": [
+          "Consider a fictional job requirement for Python API development and a resume passage describing Django endpoints. The assessment should retain the relevant job requirement, the actual candidate passage and a scoring explanation as distinct fields. If the response adds Kubernetes without supporting text, the validation stage has a concrete claim to reject or flag. This example illustrates the schema and evidence checks in the public ranking code; it is not a real candidate assessment.",
+          "The engineering objective is traceability across a batch of CVs. A useful review record identifies the candidate context, retrieval results and scoring version without sharing personal information. This makes it possible to investigate why scores changed after adjusting retrieval or validation rules. Rank quality and fairness require labeled evaluations and recruiter review; schema validity alone is insufficient."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -171,6 +178,13 @@
         "paragraphs": [
           "Useful evaluation scenarios include interruptions, background noise, silence, corrections and unavailable CRM services. Measure end-to-end latency by percentile and check whether the final stored fields reflect the conversation. No controlled latency benchmark is available for this case study. A production system also needs appropriate consent and escalation procedures."
         ]
+      },
+      {
+        "heading": "From a buyer call to a CRM follow-up",
+        "paragraphs": [
+          "The documented implementation includes a stateless voice-agent service integrated with a CRM and call triggering through Plivo. A stateless service can process call requests for different lead contexts without depending on a previous process's memory. I also worked on troubleshooting speech generation that was fast locally but slower when accessed over the network. That distinction is important because service transport time can dominate an otherwise fast model.",
+          "An illustrative callback record contains a lead reference, an explicitly confirmed callback time, a timezone and a follow-up state. If the CRM update times out, the next step is to verify the existing record before scheduling another call. These are representative engineering checks, not published call logs or measured latency results. The project concerns call handling and follow-ups, not payment processing."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -221,6 +235,13 @@
         "heading": "Testing a multi-agent learning assistant",
         "paragraphs": [
           "Check that each graph handles its intended tasks, rejects out-of-role data access and isolates concurrent sessions. Compare answers with authoritative learning records and verify behavior when context is absent. The architecture helps organize responsibilities, but a separate backend authorization layer is required to protect educational information."
+        ]
+      },
+      {
+        "heading": "Separating application roles from model decisions",
+        "paragraphs": [
+          "In the documented role-based architecture, the graph selected for a student is distinct from the graph selected for a teacher or parent. A request about recent assessments can therefore arrive at a role-specific agent without asking the model to guess the user's identity. The design is useful when the application already knows the role and needs predictable routing.",
+          "For example, two fictional students can ask the same question about their scorecards while receiving different permitted context. A regression case would run both sessions, then send a parent request without an authorized student association. Expected behavior is separate memory and an access-controlled lookup, not just a reassuring answer from the model. These examples describe the required boundary; they do not establish that the private system has passed a security audit."
         ]
       }
     ],
@@ -275,6 +296,13 @@
         "paragraphs": [
           "LLM-generated code should be treated as untrusted. A robust implementation would restrict filesystem and network access, set resource limits and validate source permissions. Generated charts need checks for incorrect units, missing values and misleading axes. These are recommended controls, not evidence of a completed sandbox or independently audited deployment."
         ]
+      },
+      {
+        "heading": "From a question to an inspectable data result",
+        "paragraphs": [
+          "A fictional dataset with columns month, region and revenue illustrates the application's intended workflow. A request for total revenue by region requires selecting the right source, validating the numeric column and grouping rows. The resulting table is the evidence from which the chart should be drawn, rather than a separate model-generated estimate.",
+          "A robust evaluation would retain the question, operation, source schema and result shape, then compare the returned totals with a deterministic aggregation. A wrong column, an empty dataset or an unsupported operation should be distinguishable from a genuine zero result. The public project description establishes the supported sources and output modes; a runnable public demonstration and isolated execution benchmark are not available."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -327,6 +355,13 @@
         "paragraphs": [
           "An integration should retain stable event identifiers and distinguish a rejected request from an uncertain network timeout. If the CRM accepted a request before a timeout, repeating it without a lookup can create a duplicate. Reconcile source events against destination records and track failures by stage. A useful operational measure is the number of valid enquiries successfully recorded, not merely the number of workflow executions."
         ]
+      },
+      {
+        "heading": "Tracing an enquiry across integration boundaries",
+        "paragraphs": [
+          "A buyer enquiry and a seller enquiry may arrive with similar contact details but require different CRM destinations. A representative event record therefore needs a source-form identifier, the agreed lead category and a stable reference for reconciliation. The existing work separates buyer and seller paths; whether an automatic reply is allowed depends on the enabled workflow and its business rules.",
+          "A useful acceptance example starts with two fictional submissions, one for each route, and compares the resulting CRM group and normalized fields with the expected mapping. Replaying a submission should be evaluated separately from retrying an uncertain CRM response. This separates an integration that records a lead from one that merely accepts a webhook."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -377,6 +412,13 @@
         "heading": "Model evaluation and error analysis",
         "paragraphs": [
           "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The results below describe a historical evaluation reported on 1 July 2026, with attribute-specific sample counts. The complete split protocol and model versions are not published."
+        ]
+      },
+      {
+        "heading": "Interpreting attribute-level results",
+        "paragraphs": [
+          "The reported rim, gender, material and eyewear type results use different evaluation counts. This matters because a missing or uncertain label for one attribute does not necessarily make the entire image unusable for another classifier. Comparing the results as if they came from exactly the same labeled subset would obscure this distinction.",
+          "A representative review record would contain a product identifier, an attribute name, the human label, the predicted label and an uncertainty flag. A disagreement on a mixed-material frame should be examined against the labeling policy before it is treated as a model error. The existing numerical results remain attributed to the historical evaluation; this example adds methodology context rather than a new measured accuracy claim."
         ]
       }
     ],
@@ -449,6 +491,13 @@
         "paragraphs": [
           "Compare entity counts by category, check sample relationships and report orphaned records, missing attachments and duplicate candidates. A reconciliation report should distinguish skipped, migrated, failed and unsupported fields. Test with synthetic linked records rather than publishing client data. The public case study deliberately excludes proprietary identifiers and audited migration totals."
         ]
+      },
+      {
+        "heading": "Reconciling a parent record and its attachments",
+        "paragraphs": [
+          "A fictional source company with two contacts illustrates the importance of identifier mappings. After the destination company is created, the migration needs its returned identifier before creating the two contacts. If the second contact fails, retaining the company mapping allows a later run to resume without creating a second company.",
+          "Attachment reconciliation has a different success condition from record migration. A candidate can exist in the destination even when a document transfer failed. A review report should separate the candidate mapping, attachment state and reason for any skipped operation. This example describes the documented migration design without exposing client record IDs or audited migration totals."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -500,6 +549,13 @@
         "heading": "Quality checks before delivery",
         "paragraphs": [
           "Validate slide counts, candidate membership, template placeholders, chart series and final slide ordering. Rendering a deck can reveal clipping or text overflow that a structural file check misses. The actual template and candidate records remain confidential. No quantified time-saving result is claimed."
+        ]
+      },
+      {
+        "heading": "Checking candidate groups and slide boundaries",
+        "paragraphs": [
+          "The documented work groups assessment records into template-driven candidate tiers. For a fictional group of twelve candidates and a five-position slide layout, the expected occupancy is five, five and two. The final slide must not be duplicated or accidentally reuse a previous candidate's chart.",
+          "A structural review compares candidate IDs across generated slides, checks that chart data matches input scores, and verifies that the final partial group is represented. A rendered review then catches clipped labels and distorted chart proportions. The actual recruitment template and candidate inputs are private, so this case study uses an illustrative layout rather than a client presentation."
         ]
       }
     ],
@@ -553,6 +609,13 @@
         "paragraphs": [
           "Test unauthorized room joins, reconnects, malformed payloads and message delivery across workers. Evaluate message ordering, failure recovery and backpressure before claiming scalability. The existing project describes Redis-backed messaging, not independently measured concurrent-user capacity or uptime."
         ]
+      },
+      {
+        "heading": "Separating message persistence and socket delivery",
+        "paragraphs": [
+          "A fictional learner and teacher can join the same authorized conversation from separate application workers. In the Django Channels architecture, a group event can pass through the Redis channel layer to the relevant socket consumers. The channel layer delivers events; it should not be confused with a durable conversation history.",
+          "A reconnect test would send a message, disconnect one participant and restore the connection. The expected behavior is to reconcile persisted messages with newly received events, without duplicating them in the interface. This is a proposed verification scenario for the documented real-time messaging implementation, not a measured throughput or delivery guarantee."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -604,6 +667,13 @@
         "heading": "Verification limits and use cases",
         "paragraphs": [
           "A document reviewer can use this preview to investigate a known sensitive identifier in a synthetic or authorized PDF. Absence of matches does not certify secure redaction. Scanned image text requires OCR, which is not implemented in the documented preview. PDF/UA conformance and security sandboxing are also outside its verified scope. Use manual review and appropriate release controls."
+        ]
+      },
+      {
+        "heading": "Understanding the release decision",
+        "paragraphs": [
+          "The existing repository sample distinguishes native-text completion from skipped OCR and accessibility checks. A document with a passing native-text policy may still contain sensitive content in a scanned image. The result therefore belongs to the specified inspection scope, not the entire range of possible PDF content.",
+          "A release workflow can use the report as one input: inspect the final file, verify the requested stages completed, investigate findings and retain a separate human approval decision. The sample report and corpus comparison are real repository artifacts; the release scenario is illustrative. No claim of complete redaction certification is made."
         ]
       }
     ],
@@ -733,6 +803,13 @@
         "paragraphs": [
           "Review overflow, scrolling, navigation, keyboard access and touch targets at representative viewport sizes. Screenshots are useful for layout comparisons but cannot establish interactive behavior or accessibility compliance. The project repository is private, so implementation and product-specific claims are deliberately limited."
         ]
+      },
+      {
+        "heading": "Diagnosing a viewport-constrained interface",
+        "paragraphs": [
+          "The documented UI issue was that increasing the desktop browser size did not expand the interface as expected. That is a concrete layout problem: a fixed outer container can preserve the same content width regardless of the available viewport, even when individual components look responsive.",
+          "A useful visual regression compares the outer content width, navigation and card wrapping at narrow, intermediate and wide viewports. It should distinguish deliberate readable maximum widths from an accidental fixed-size application shell. The private repository is not exposed here, and no synthetic screenshot is presented as an actual HeatOps screen."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -785,6 +862,13 @@
         "paragraphs": [
           "Check user-role permissions, assessment inputs, response schemas and handling of incomplete student records. Keep assessment generation separate from grading logic, and avoid exposing another learner's progress through an AI response. No measured learning-outcome improvement or production scale is asserted."
         ]
+      },
+      {
+        "heading": "Separating quiz generation from authoritative records",
+        "paragraphs": [
+          "The documented educational backend covers user roles, AI-assisted quiz generation and learning progress. A fictional quiz request can carry the selected course context and requested question format, while the returned question data is kept separate from the authoritative record of a student's score.",
+          "This distinction matters when model output is incomplete or incorrect. A proposed API acceptance test validates the generated question format, rejects unauthorized course context and checks that an incomplete generation cannot silently overwrite a student's progress. The public description does not establish a particular production grading policy."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -836,6 +920,13 @@
         "heading": "Security boundaries and current limitations",
         "paragraphs": [
           "This is a local single-user prototype, not a remote enterprise authorization system. Content is stored in plaintext, and anyone with sufficient operating-system access can undermine local assumptions. Audit records are not tamper-evident. Retrieved content and handoff instructions must be treated as data rather than authorization. Multi-user isolation and production authentication require additional implementation and review."
+        ]
+      },
+      {
+        "heading": "Why a handoff references a specific revision",
+        "paragraphs": [
+          "A compatible host can publish a project context entry and then publish an updated version. If a handoff refers only to the context key, a receiving host may read a later revision than the one the sender used. The documented prototype addresses this by associating handoffs with explicit revision references.",
+          "A representative integration test creates two revisions of a fictional requirement and checks which revision the handoff points to. Local identity and project membership still constrain access. The repository's local tests and individual host smoke checks are evidence of a local foundation, not proof of remote multi-tenant security or independent applications sharing the same context in production."
         ]
       }
     ],
@@ -950,6 +1041,13 @@
         "heading": "Interpreting inventory forecasts",
         "paragraphs": [
           "Forecast quality and inventory policy quality are distinct. A lower prediction error does not guarantee lower stockout costs. Evaluate forecast error, uncertainty and service outcomes under realistic lead times, open orders and backorders before deploying a replenishment policy. The CPU memory target remains unverified, and simulated costs are not validated savings."
+        ]
+      },
+      {
+        "heading": "Reading a rolling forecast comparison",
+        "paragraphs": [
+          "The published validation uses weekly observations and an eight-week rolling holdout. A forecast should be compared with a baseline under the same cost assumptions and information cutoff. The documented August window is useful because TabICL did not beat the cost-aware average; the model's advantage is not uniform across the three retail windows.",
+          "A reader evaluating the experiment should keep forecast quality, quantile calibration and simulated inventory cost separate. Observed sales may be constrained by stock availability, and the simulation does not establish the cost of a real purchasing policy. The recorded values remain useful as reproducible experimental evidence within those boundaries."
         ]
       }
     ],
@@ -1074,6 +1172,13 @@
         "paragraphs": [
           "No evaluation runner, trace collector, benchmark or dashboard is currently verified in the public repository. The immediate design question is how to represent reproducible test cases and distinguish deterministic assertions from human evaluation. The project should not be mistaken for a working QA product."
         ]
+      },
+      {
+        "heading": "Defining the first evaluation fixture",
+        "paragraphs": [
+          "The public repository was initialized to explore agent workflow quality assurance. A possible first fixture is a fictional read-only inventory task with a known expected answer and a deliberately unavailable tool. The fixture could record the initial input, allowed operations, observed tool calls, final response and whether the fallback was appropriate.",
+          "Such a fixture would separate a correct final answer from an unauthorized or unnecessary tool action. This is a proposed evaluation contract, not implemented test infrastructure. The project remains explicitly labeled as a concept until source code and executed results establish a stronger status."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -1114,11 +1219,30 @@
         "paragraphs": [
           "The workspace structure provides a starting point for a research application. It does not establish that every listed NLP, prediction or export capability works. Forecasting and strategy backtesting require separate evaluation, realistic costs and careful control of future-data leakage. No investment performance or financial recommendation is claimed."
         ]
+      },
+      {
+        "heading": "The workspace data model",
+        "paragraphs": [
+          "The public Prisma schema declares User, Session, Thread, Message, Source, Report, Memory and AgentCheckpoint models. This is concrete evidence that the early workspace defines persistence boundaries for research conversations, sources, report records and agent state. A declared schema does not establish that the entire workflow is operational.",
+          "A representative research task would associate a thread with source references and a generated report, so a later reader can distinguish the report from the evidence behind it. The application is still a research prototype, not a financial recommendation or verified investment analysis service."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "AI financial research assistant",
-    "projectStatus": "Early research application workspace"
+    "projectStatus": "Early research application workspace",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Prisma data model",
+          "url": "https://github.com/Arun-rathore08/deep-finance-research-bot/blob/6f2087faa622c2cda4722f2f71259e58eda82c4e/apps/api/prisma/schema.prisma",
+          "description": "Declares research thread, message, source, report, memory and checkpoint models."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "polygon-quote-research",
@@ -1154,11 +1278,35 @@
         "paragraphs": [
           "The relevant engineering concerns are consistent token units, response parsing, reproducible input assumptions and timestamped observations. Actual trading would require substantially different safeguards and execution validation; these repositories are intentionally read-only. No real profits, live execution or production suitability are established."
         ]
+      },
+      {
+        "heading": "Separating an observation from a realized transaction",
+        "paragraphs": [
+          "The public Python pricing module wraps a quote method, while the Rust prototype contains evaluation logic and configuration-dependent filtering. These are source-level indications of quote-comparison experiments, not evidence of successful trades or realized profits.",
+          "A historical observation can be reviewed against its recorded context and assumptions. A quote can change between observation and execution, and estimated costs do not establish a realized outcome. The case study remains a read-only research description and does not publish operational trading instructions or performance claims."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "Polygon DEX price comparison Python Rust",
-    "projectStatus": "Read-only Python and Rust research prototypes"
+    "projectStatus": "Read-only Python and Rust research prototypes",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Python quote observation module",
+          "url": "https://github.com/Arun-rathore08/polygon-arb-bot/blob/3dbdac46e3ab79c43d2567d4d55a396e91a39c12/pricing.py",
+          "description": "Read-only quote method wrapper."
+        },
+        {
+          "title": "Rust evaluation module",
+          "url": "https://github.com/Arun-rathore08/polygon-arb-bot-rust/blob/1682f2558eaefbddc5767181a4a7d9333382dce4/src/arbitrage.rs",
+          "description": "Historical comparison and filtering logic; no realized returns established."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "virtual-signature",
@@ -1193,6 +1341,13 @@
         "heading": "Practical limitations",
         "paragraphs": [
           "Lighting, hand occlusion, camera orientation and movement jitter affect the drawing experience. Test blank canvases, interrupted strokes and different page sizes before relying on the output. A signature image alone provides neither identity verification nor proof of document integrity."
+        ]
+      },
+      {
+        "heading": "The boundary between drawing and PDF output",
+        "paragraphs": [
+          "The public signature source separates gesture recognition, image optimization and document insertion. This is useful because the visual drawing can be checked before it is placed into a PDF. A fictional signature image can be inspected for unwanted blank margins and placement before the document is exported.",
+          "The inserted image is a graphical mark, not a certificate-backed digital signature. A reader should not infer identity verification, document integrity guarantees or legal signature compliance from the presence of an image in a PDF."
         ]
       }
     ],
@@ -1260,6 +1415,13 @@
         "paragraphs": [
           "Try changes in lighting, distance, orientation and hand visibility. Evaluate accidental clicks separately from missed gestures, because an incorrect desktop action can interrupt other work. A production accessibility tool would need calibration, user feedback, a reliable stop control and additional accessibility testing. This remains a computer vision experiment."
         ]
+      },
+      {
+        "heading": "Handling uncertain gesture transitions",
+        "paragraphs": [
+          "The public script contains separate gesture and desktop-control routines. A useful test scenario is a hand moving between a neutral position and a recognized gesture, with temporary landmark loss. The expected behavior should be explicit for transitions, not only for a clear stationary pose.",
+          "Unexpected pointer movement or repeated clicks would be more disruptive than a missed gesture in many desktop tasks. This motivates testing stability and false activations independently of recognition success. No new accuracy or latency results have been measured for this historical prototype."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -1326,6 +1488,13 @@
         "paragraphs": [
           "Check missing required fields, malformed email addresses, excessive input lengths and duplicate submissions. A public form also needs rate limits, appropriate retention and abuse protection. The presence of a serializer does not establish that all such protections exist or that the historical endpoint is deployed."
         ]
+      },
+      {
+        "heading": "The request boundary in Django REST Framework",
+        "paragraphs": [
+          "The inspected view exposes a POST handler through Django REST Framework and uses a contact serializer. This separates incoming fields from persistence through a model-oriented interface. The historical repository is distinct from the current portfolio's Netlify and Apps Script contact implementation.",
+          "A small API fixture can compare a valid payload with missing or invalid fields and inspect the HTTP response and saved record. The source reference establishes the handler and serializer relationship, not the results of a newly executed integration test."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -1377,6 +1546,13 @@
         "heading": "Validation considerations",
         "paragraphs": [
           "Test invalid form submissions, empty lists, page boundaries and whether export records correspond to the requested scope. Access control and safe handling of user information are separate requirements. The repository does not establish a complete authorization model or a production deployment."
+        ]
+      },
+      {
+        "heading": "Following a task from a view to a report",
+        "paragraphs": [
+          "The source declares user and task list views, Django pagination and an Excel export function. These represent different presentation paths for records: a browser listing and a downloadable report. A fictional set of tasks spread across pages makes it possible to check whether the export scope matches the intended record selection.",
+          "The existence of a Pandas export function does not establish authorization or correctness for all records. An evaluation should compare expected exported columns and row counts with the permitted dataset rather than assuming the browser page and export are identical."
         ]
       }
     ],
@@ -1430,11 +1606,30 @@
         "paragraphs": [
           "The project dates to 2024, so current OpenAI SDK compatibility should be reviewed before reuse. Handle unavailable model services, timeouts and rejected input explicitly. Protect credentials outside tracked source and avoid placing user text in uncontrolled logs. No current API version compatibility or security audit is claimed."
         ]
+      },
+      {
+        "heading": "The historical request and response path",
+        "paragraphs": [
+          "The inspected Django views include registration, login, chat rendering, an ask_openai function and a JSON response containing the submitted message and model response. These are identifiable implementation components rather than an assumption about modern chatbot architecture.",
+          "A representative review would distinguish user authentication, model-provider calls and stored chat history. An invalid session or unavailable model provider should be checked separately from an ordinary answer. The original code is historical and its current provider compatibility, credentials handling and access boundaries need review before reuse."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "Django OpenAI chatbot Python",
-    "projectStatus": "Historical Django chatbot prototype"
+    "projectStatus": "Historical Django chatbot prototype",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Django chat views",
+          "url": "https://github.com/Arun-rathore08/ChatBot/blob/8ad308dbf982ab9a9d0749d931800f197f293f19/myAI/views.py",
+          "description": "Historical authentication and model-response view functions."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "netflix-homepage-clone",
@@ -1469,6 +1664,13 @@
         "heading": "Learning outcomes and limitations",
         "paragraphs": [
           "Useful checks include keyboard navigation, focus visibility, behavior at narrow screen widths and whether the active panel is understandable without relying on color alone. No streaming, billing or account system is included in the case study. The project is not affiliated with Netflix."
+        ]
+      },
+      {
+        "heading": "Inspecting the tab interaction",
+        "paragraphs": [
+          "The public main.js script selects tab and content elements, removes the previous active styles and shows the selected content. This is a specific interface implementation using browser events rather than a server-rendered content switch.",
+          "A test case can select each tab in turn and confirm that one intended panel is active and visible. Keyboard access and narrow viewport behavior require additional checks. The exercise recreates an interface pattern and does not provide a streaming service."
         ]
       }
     ],
@@ -1522,6 +1724,13 @@
         "paragraphs": [
           "Test blank inputs, cancelled updates, unexpected priorities and long task names. A persistent task manager would need storage and a defined behavior after refreshing the page. Those features are not asserted here. This is a browser-side learning project."
         ]
+      },
+      {
+        "heading": "Reviewing the task editing lifecycle",
+        "paragraphs": [
+          "The public script creates task elements from the input text, deadline and priority, then attaches editing and completion controls. A representative scenario creates two tasks with different priorities, edits the first and removes the second. This demonstrates the expected distinction between task identity and display content.",
+          "A larger application would maintain an explicit state model and reconcile it with the interface after each operation. This case study documents the browser-side implementation; persistent storage and newly executed interaction tests are not claimed."
+        ]
       }
     ],
     "modified": "2026-12-01",
@@ -1574,11 +1783,30 @@
         "paragraphs": [
           "The files establish a frontend exercise, not a commercial car launch site or content-management backend. Responsive behavior, keyboard accessibility and loading performance would need direct browser testing. The repository is preserved as an example of earlier web development work."
         ]
+      },
+      {
+        "heading": "A concrete example of content hierarchy",
+        "paragraphs": [
+          "The inspected team page organizes its content under Leadership and Management, Development, and Sales and Marketing headings. Those headings demonstrate how a static page can group information by organizational function rather than presenting an undifferentiated list.",
+          "The car launch and team pages have different information hierarchies, even though they share a frontend learning context. A review of responsive behavior should check whether headings, cards and images remain understandable on smaller screens. This is historical source evidence, not a newly rendered screenshot."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "HTML CSS landing page design project",
-    "projectStatus": "Static frontend learning project"
+    "projectStatus": "Static frontend learning project",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Static team page",
+          "url": "https://github.com/Arun-rathore08/web_page/blob/4fb672794652693094bef998ead996776a62a748/team_page.html",
+          "description": "Source shows organizational headings and content hierarchy."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "python-internship-exercises",
@@ -1614,11 +1842,30 @@
         "paragraphs": [
           "The exercises should be assessed independently. A password-related exercise does not establish cryptographic security, and an assistant exercise does not establish modern agent capabilities. The public repository is a useful historical record of Python practice."
         ]
+      },
+      {
+        "heading": "A concrete example from the BMI exercise",
+        "paragraphs": [
+          "The inspected bmiCal.py script reads weight and height inputs, converts them to numeric values and branches on the calculated BMI using threshold conditions. This demonstrates a simple input-calculation-output workflow in a small Python application.",
+          "The appropriate software checks include invalid numeric input and zero height. The exercise is a programming example, not a medical assessment tool. Its calculation and categories should not be treated as personalized health advice or evidence that every other internship exercise has been tested."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "Python projects for beginners",
-    "projectStatus": "Collection of internship exercises"
+    "projectStatus": "Collection of internship exercises",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Python BMI exercise",
+          "url": "https://github.com/Arun-rathore08/OIBSIP/blob/e82e429c6bf1311b53e3d26959491a46ec96f4b2/bmiCal.py",
+          "description": "Numeric input and conditional calculation example."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "weather-site",
@@ -1653,6 +1900,13 @@
         "heading": "Historical project limitations",
         "paragraphs": [
           "External service availability, credential configuration and image endpoint behavior can change. Timestamp display requires attention to the weather location's timezone rather than blindly relying on the viewer's local time. The repository demonstrates API integration practice, not a verified operational weather service."
+        ]
+      },
+      {
+        "heading": "Reviewing the external API boundary",
+        "paragraphs": [
+          "The inspected HTML includes a displayWeatherData function and weather condition rendering. It also defines a separate background-photo function. These are concrete indications that the application distinguishes retrieved weather data from presentation changes.",
+          "A fictional city search can be used to compare a valid weather response, a missing city and an unavailable external service. The historical page's current credentials, external dependencies and timezone behavior have not been validated. No live weather API request or credential value is reproduced here."
         ]
       }
     ],
@@ -1693,6 +1947,13 @@
         "heading": "Practical testing",
         "paragraphs": [
           "Exercise signup validation, task creation, status changes and access to another user's task identifier in an authorized test environment. Check invalid identifiers and the behavior of unauthenticated requests. Current Django version compatibility and security have not been independently tested."
+        ]
+      },
+      {
+        "heading": "Checking task ownership separately from login",
+        "paragraphs": [
+          "The source exposes task creation, deletion and status-change functions and includes login-required views. A representative test creates tasks for two fictional users, then checks whether one user's request can affect the other's task. This is a separate requirement from confirming a valid login session.",
+          "The case study identifies this authorization check as an outstanding review requirement, not a confirmed vulnerability or security guarantee. Historical framework compatibility also needs to be established before deploying the application today."
         ]
       }
     ],
@@ -1746,11 +2007,30 @@
         "paragraphs": [
           "The project dates to 2022. Building it today may require reviewing Gradle, Android SDK and dependency compatibility. It is presented as an early Android development project rather than a currently supported or published mobile product."
         ]
+      },
+      {
+        "heading": "How the Java quiz tracks an answer",
+        "paragraphs": [
+          "The inspected MainActivity2 class defines an array of questions, an array of Boolean answers, an integer score and an index. Its yes and no button listeners compare the current choice with the expected answer and advance through the quiz. This explains why the project is an Android application written in Java about Python trivia.",
+          "A representative test can verify a correct answer, an incorrect answer and the final question boundary. Current Android SDK compatibility, state restoration on rotation and the factual accuracy of the old question set are not established by the source review."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "Android quiz app Java",
-    "projectStatus": "Historical Android learning project"
+    "projectStatus": "Historical Android learning project",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Java quiz activity",
+          "url": "https://github.com/Arun-rathore08/Python-Quiz-App/blob/05a6f85410efecaacd722fdb8ab3f39ffe082552/app/src/main/java/com/example/quizapp/MainActivity2.java",
+          "description": "Question and Boolean answer arrays, score, index and button listeners."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   },
   {
     "slug": "fast-food-web",
@@ -1785,6 +2065,13 @@
         "heading": "Scope and next steps",
         "paragraphs": [
           "Test empty categories, missing images, long names and narrow layouts. A real ordering system would need inventory availability, server-side price checks and secure order handling. This project is an early frontend exercise, not a verified commerce or payment service."
+        ]
+      },
+      {
+        "heading": "Distinguishing cart display from an order backend",
+        "paragraphs": [
+          "The inspected browser script includes menu rendering, cart updates, quantity adjustments and total calculation functions. A fictional cart with two items and a quantity change is a useful way to check that the displayed total follows the item data.",
+          "A browser-side total is not an authoritative order price. A commercial system would need server-side validation and order processing, which this historical frontend project does not establish. The source reference describes the interface behavior without implying a deployed commerce service."
         ]
       }
     ],
@@ -1838,10 +2125,29 @@
         "paragraphs": [
           "This repository dates to 2022 and is separate from the current static portfolio build. It should be treated as historical work rather than a current professional profile or supported tutorial. Old contact mechanisms, links and personal details should not be assumed to remain valid."
         ]
+      },
+      {
+        "heading": "The role of the historical Django learning pages",
+        "paragraphs": [
+          "The inspected django.html document includes headings for project creation, starting an app, URL configuration, views, models, forms, administration and migrations. This is concrete evidence of an early effort to organize framework learning alongside a personal website.",
+          "These notes preserve a historical learning path, rather than serving as current installation documentation. Framework commands and dependency versions should be checked against current official documentation before reuse. The current portfolio remains the authoritative source for professional information."
+        ]
       }
     ],
     "modified": "2026-12-01",
     "searchQuery": "personal portfolio website HTML CSS",
-    "projectStatus": "Historical portfolio and learning notes"
+    "projectStatus": "Historical portfolio and learning notes",
+    "evidence": {
+      "heading": "Repository source and implementation evidence",
+      "intro": "The following revision-specific source references support the implementation details described above.",
+      "sources": [
+        {
+          "title": "Historical Django learning page",
+          "url": "https://github.com/Arun-rathore08/arun.github.io/blob/c165ac04f165a7c204e411187e931f1a75577b34/django.html",
+          "description": "Framework setup, routing, models and migration notes."
+        }
+      ],
+      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+    }
   }
 ]

@@ -134,6 +134,8 @@ for(const [route,h] of pages){
 }
 for(const p of projectRecords.slice(0,6)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(h.includes("/social/project-"+p.slug+".png"),"Missing project social image "+p.slug);}
 for(const m of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g))assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(m[1])&&Number.isFinite(Date.parse(m[1])),"Invalid sitemap lastmod");
+for(const p of projectRecords){assert.ok(p.detailSections.length>=4,"Missing Phase 12 project-specific detail "+p.slug);}
+for(const p of blogRecords){const h=pages.get("/blog/"+p.slug+"/");for(const s of p.sections){if(s.table){assert.ok(h.includes('class="evidence-table"'),"Article technical table not rendered "+p.slug);assert.ok(s.table.rows.every(row=>row.length===s.table.columns.length),"Invalid article table "+p.slug);}}}
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");

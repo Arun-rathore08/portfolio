@@ -80,6 +80,39 @@
         "Build one if the integration is worth sharing across applications or if exposing a clear capability boundary makes your agent architecture easier to maintain. Start with a small read-only workflow, establish reliable access controls and add broader functionality only when there is a demonstrated need.",
         "If the only goal is to call one existing endpoint from one backend, an ordinary function may remain the better choice. MCP is a way to standardize integration, not a guarantee of autonomy, accuracy or secure execution. The valuable work is still in designing the interface, enforcing permissions and testing what the agent actually does."
       ]
+    },
+    {
+      "heading": "What a read-only MCP tool call looks like",
+      "paragraphs": [
+        "The Model Context Protocol uses structured messages to discover and invoke server capabilities. The example below is an illustrative JSON-RPC request for a fictional stock lookup. The application supplies a product identifier, and the server must still validate arguments and independently enforce the caller's access rights.",
+        "The response is application data, not instructions that override system permissions. Test valid input, an unknown SKU and a caller without inventory access. This example is a message shape rather than a complete server implementation or captured production trace."
+      ],
+      "code": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"lookup_stock\",\n    \"arguments\": {\n      \"sku\": \"DEMO-001\"\n    }\n  }\n}",
+      "table": {
+        "caption": "Responsibilities in an illustrative MCP integration",
+        "columns": [
+          "Component",
+          "Responsibility"
+        ],
+        "rows": [
+          [
+            "Host",
+            "Manage user interaction and permitted integrations"
+          ],
+          [
+            "Client",
+            "Exchange protocol messages with a server"
+          ],
+          [
+            "Server",
+            "Expose capabilities and enforce application access rules"
+          ],
+          [
+            "Inventory API",
+            "Provide authorized business data"
+          ]
+        ]
+      }
     }
   ],
   "sources": [

@@ -70,6 +70,43 @@
         "What is the difference between an AI chatbot and an AI agent? A basic chatbot responds to messages. An agent can also choose and execute permitted actions, such as looking up an order. Some modern chatbots include agent capabilities, so the categories can overlap.",
         "Can a business use agentic AI without replacing its existing software? Yes. An agent can work with approved tools and existing APIs while ordinary software continues to enforce permissions and business rules."
       ]
+    },
+    {
+      "heading": "A decision table for choosing an automation design",
+      "paragraphs": [
+        "For a fictional support team, the simplest implementation that satisfies the task is often the easiest to evaluate. A fixed process is suitable when every request follows the same steps. A retrieval assistant is useful when the task is answering from approved documents, while an agent can select a tool when the necessary action varies.",
+        "The distinction is not a rigid industry taxonomy. An agentic system may contain a deterministic workflow, and a single agent may be sufficiently capable for a bounded task. Evaluate the number of permitted actions, the expected outcome and the recovery behavior before adding more autonomy."
+      ],
+      "table": {
+        "caption": "Illustrative design selection, not measured performance",
+        "columns": [
+          "Requirement",
+          "Design",
+          "Evaluation focus"
+        ],
+        "rows": [
+          [
+            "Send a scheduled report",
+            "Deterministic workflow",
+            "Correct schedule and report"
+          ],
+          [
+            "Explain a documented policy",
+            "RAG assistant",
+            "Retrieval and grounded answer"
+          ],
+          [
+            "Diagnose a variable support issue",
+            "Bounded AI agent",
+            "Tool selection and evidence"
+          ],
+          [
+            "Coordinate several specialized steps",
+            "Orchestrated workflow or agents",
+            "Handoffs and end-to-end outcome"
+          ]
+        ]
+      }
     }
   ],
   "sources": [

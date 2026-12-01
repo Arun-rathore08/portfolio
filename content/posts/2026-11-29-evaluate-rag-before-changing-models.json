@@ -51,6 +51,39 @@
         "Start with the evidence returned by search. Check whether the relevant text was indexed, retrieved and included in the prompt. Then compare the same question with manually selected evidence. This helps isolate whether search or generation is responsible for the error.",
         "A more capable model may help when the correct evidence is already available but the answer is still wrong. It is not a substitute for reliable retrieval, access controls or an evaluation set."
       ]
+    },
+    {
+      "heading": "A small worked example of retrieval recall",
+      "paragraphs": [
+        "Suppose a synthetic evaluation question requires two evidence passages, A and C. A retrieval system returns A, B and D. Recall at three is one relevant passage divided by the two expected passages, or 0.5. Precision at three is one relevant passage divided by the three returned passages, or approximately 0.33. These are calculated example values, not results from a production RAG system.",
+        "Record both metrics before changing the embedding model. If a correct manually supplied context still produces a wrong answer, evaluate the generation stage separately. Missing evidence and incorrect interpretation need different fixes."
+      ],
+      "code": "expected = {'A', 'C'}\nretrieved = ['A', 'B', 'D']\nhits = len(expected.intersection(retrieved))\nrecall_at_3 = hits / len(expected)\nprecision_at_3 = hits / len(retrieved)\nassert recall_at_3 == 0.5\nassert round(precision_at_3, 2) == 0.33",
+      "table": {
+        "caption": "Illustrative retrieval and generation diagnosis",
+        "columns": [
+          "Retrieved evidence",
+          "Generated answer",
+          "Investigate"
+        ],
+        "rows": [
+          [
+            "Missing relevant passage",
+            "Incorrect",
+            "Indexing, retrieval or chunking"
+          ],
+          [
+            "Correct evidence",
+            "Incorrect",
+            "Prompt or answer generation"
+          ],
+          [
+            "Correct evidence",
+            "Correct",
+            "Retain as regression case"
+          ]
+        ]
+      }
     }
   ],
   "sources": [

@@ -63,6 +63,43 @@
         "For long reasoning chains, large coding tasks, concurrent production requests or strict response-time requirements, a hosted model or GPU-backed server may be a better engineering choice. Consider output quality, electricity, hardware and maintenance costs as well as API charges. A model that runs locally is not necessarily the cheapest or most reliable system overall.",
         "Start small, measure a real workload and scale only when a measured limitation requires it. You do not need a dedicated GPU to learn local LLM development, but you do need realistic expectations about what the hardware can deliver."
       ]
+    },
+    {
+      "heading": "A repeatable CPU inference experiment with Ollama",
+      "paragraphs": [
+        "After installing Ollama, use the following commands to download and run a small model, then inspect the active model in a second terminal while it is loaded. The processor column in the model status output helps distinguish CPU execution from GPU offloading. Model download size and available memory should be checked first.",
+        "Use the same fictional support prompt on each candidate model, record elapsed response time and inspect answer correctness. Keep the context size and generation settings comparable. The commands are an illustrative starting point, not a benchmark run on the portfolio author's hardware."
+      ],
+      "code": "ollama pull qwen3:1.7b\nollama run qwen3:1.7b\n# In a second terminal, while the model is loaded:\nollama ps",
+      "table": {
+        "caption": "Suggested experiment record (no measured results supplied)",
+        "columns": [
+          "Field",
+          "Record"
+        ],
+        "rows": [
+          [
+            "Model",
+            "Exact model tag and quantization"
+          ],
+          [
+            "Hardware",
+            "CPU and available RAM"
+          ],
+          [
+            "Runtime",
+            "Processor placement and context size"
+          ],
+          [
+            "Quality",
+            "Expected versus actual answer"
+          ],
+          [
+            "Latency",
+            "Measured elapsed time for identical prompt"
+          ]
+        ]
+      }
     }
   ],
   "sources": [

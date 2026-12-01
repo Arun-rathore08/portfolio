@@ -60,6 +60,43 @@
         "PDF Proof, a document inspection project on this portfolio, explores local checks for selected PDF privacy and accessibility issues. It is an early-stage project, not a comprehensive redaction engine or a guarantee of safe disclosure. Its results should be interpreted within the checks it actually supports.",
         "The practical rule is to remove sensitive content with a real redaction tool, sanitize additional information where required, and verify the final saved file before sharing. For high-risk disclosures, combine technical checks with an independent review."
       ]
+    },
+    {
+      "heading": "A practical release verification checklist",
+      "paragraphs": [
+        "Create a synthetic PDF containing a fictional reference such as DEMO-REF-001, and a comment containing a second fictional reference. Apply redaction to the visible content, remove unwanted hidden information and save a separate final file. Inspect the exact saved candidate before sharing it.",
+        "The checklist separates the visible page from embedded or hidden content. A failed text search is not enough to prove that a scan or attachment is safe. If a required inspection cannot be completed, the outcome should remain unverified and the candidate should not be approved solely on the basis of that incomplete check."
+      ],
+      "table": {
+        "caption": "Example PDF release review",
+        "columns": [
+          "Check",
+          "Expected outcome",
+          "Limitation"
+        ],
+        "rows": [
+          [
+            "Visible redacted area",
+            "Sensitive text or image removed",
+            "Inspect at readable zoom"
+          ],
+          [
+            "Native text search",
+            "No matching reference",
+            "Does not cover image-only text"
+          ],
+          [
+            "Metadata and comments",
+            "No unwanted reference",
+            "Inspect other embedded content too"
+          ],
+          [
+            "Final file review",
+            "Required scope completed",
+            "Not a universal privacy certification"
+          ]
+        ]
+      }
     }
   ],
   "sources": [
