@@ -23,10 +23,32 @@
       "Validate and rank"
     ],
     "outcome": "Structured scoring with evidence retrieval and separate validation",
-    "heading": "AI-Powered CV Ranking & Recruitment Intelligence",
+    "heading": "AI Resume Screening System with RAG and Python",
     "description": "A recruitment system that evaluates candidate resumes against job descriptions using RAG, semantic search, embeddings and structured LLM outputs. A separate validation stage checks supporting evidence before ranking.",
-    "seoTitle": "AI CV Ranking with RAG and LLMs",
-    "seoDescription": "Explore an AI resume ranking system using Python, RAG, embeddings, semantic matching and structured LLM outputs with evidence validation."
+    "seoTitle": "AI Resume Screening System with RAG and Python",
+    "seoDescription": "Evidence-based resume screening with Python, semantic embeddings, LLM scoring and validation against job descriptions.",
+    "detailSections": [
+      {
+        "heading": "How the CV ranking pipeline processes resumes",
+        "paragraphs": [
+          "The public repository separates language detection, ranking, model calls and the structured response schema into Python modules. The input is a set of candidate CVs, a job description and a scoring framework. Text extraction preserves the candidate's own words, while semantic chunk retrieval limits the material that reaches the model. The scoring response is organized by requirement rather than being a single unexplained number. This makes it possible to inspect the reason for a low score or identify a requirement for which the resume contains no usable evidence."
+        ]
+      },
+      {
+        "heading": "Semantic matching and hallucination validation",
+        "paragraphs": [
+          "For example, a job description may ask for REST API development while a resume describes building Django REST endpoints. Semantic similarity can help surface that passage even without an exact phrase match. Fuzzy matching addresses spelling differences; exact checks establish whether quoted evidence actually appears. The validation stage is intended to detect unsupported claims, not prove a candidate's competence. Recruiters still need to consider relevant experience, context and fairness."
+        ]
+      },
+      {
+        "heading": "Evaluation and engineering trade-offs",
+        "paragraphs": [
+          "Evaluate retrieval recall for required skills separately from ranking agreement and unsupported evidence rates. Include resumes with missing qualifications, unusual formatting and paraphrases. A valid JSON response can still contain incorrect facts, and a high embedding similarity is not a verified skill. Human review and role-specific calibration are essential."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI resume screening system with RAG"
   },
   {
     "slug": "voice-ai-agents",
@@ -60,10 +82,32 @@
         "value": "~1–2 sec or less"
       }
     ],
-    "heading": "Real-Time AI Voice Agent for Lead Generation",
+    "heading": "AI Voice Agent for Lead Generation and CRM Follow-Up",
     "description": "A real-time conversational AI workflow for lead generation calls, extracting structured information from conversations and scheduling subsequent automated calls through a CRM.",
-    "seoTitle": "Real-Time AI Voice Agent for Lead Generation",
-    "seoDescription": "Explore real-time AI calling, lead qualification, conversation data extraction and automated follow-up workflows using AssemblyAI and APIs."
+    "seoTitle": "AI Voice Agent for Lead Generation and CRM Follow-Up",
+    "seoDescription": "Real-time AI voice agent case study covering streaming conversation, lead extraction, CRM context and automated follow-up calls.",
+    "detailSections": [
+      {
+        "heading": "Real-time voice AI architecture",
+        "paragraphs": [
+          "A voice agent must coordinate speech recognition, conversational decisions and spoken output while the caller is waiting. AssemblyAI is part of the documented project stack, while application logic keeps the current lead and conversation context available. Streaming reduces the need to wait for a whole recording before processing. The relevant delay is the time between the caller finishing a turn and hearing an appropriate response, not just the language model's token-generation speed."
+        ]
+      },
+      {
+        "heading": "Lead qualification and follow-up scheduling",
+        "paragraphs": [
+          "Consider a prospective customer who asks to be called next Tuesday. A useful system captures the request, resolves the date and timezone, confirms ambiguous details and records a follow-up action in the CRM. This is an illustrative workflow, not a transcript from a real client. Structured extraction should distinguish a confirmed callback from a tentative expression of interest. Repeated calls must respect opt-outs and avoid duplicate scheduling."
+        ]
+      },
+      {
+        "heading": "Voice agent reliability",
+        "paragraphs": [
+          "Useful evaluation scenarios include interruptions, background noise, silence, corrections and unavailable CRM services. Measure end-to-end latency by percentile and check whether the final stored fields reflect the conversation. The existing response-delay figure is developer-reported, not a controlled benchmark. A production system also needs appropriate consent and escalation procedures."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI voice agent for lead generation"
   },
   {
     "slug": "multi-agent-learning",
@@ -89,10 +133,32 @@
       "Response"
     ],
     "outcome": "3 role-specific agents",
-    "heading": "Multi-Agent AI Learning Assistant with LangGraph",
+    "heading": "LangGraph Multi-Agent System for E-Learning",
     "description": "A role-based multi-agent system built with Python, LangGraph and LangChain, with dedicated agent workflows and conversational context for students, teachers and parents.",
-    "seoTitle": "Multi-Agent AI System with LangGraph",
-    "seoDescription": "Explore role-based AI agent orchestration in Python with LangGraph, LangChain, role-specific conversational context and separate graph entry points."
+    "seoTitle": "LangGraph Multi-Agent System for E-Learning",
+    "seoDescription": "Role-based LangGraph AI agents in Python for student, teacher and parent workflows, with separate context and memory.",
+    "detailSections": [
+      {
+        "heading": "Role-based agent orchestration with LangGraph",
+        "paragraphs": [
+          "The project uses separate graph entry points for students, teachers and parents. Instead of asking a model to infer a user's role from their wording, application context selects the graph associated with the role. A compiled graph can then run the relevant agent with its own prompt and conversation context. This is a different design from a supervisor agent that dynamically delegates among unrestricted tools: the role is already known at the application boundary."
+        ]
+      },
+      {
+        "heading": "Managing memory and learning context",
+        "paragraphs": [
+          "A student might ask about a course or scorecard, whereas a teacher may need information about an assessment. These are examples of role-specific inputs, not claims that every record is available. Conversation history can make follow-up questions understandable, but it is not the authoritative source of grades or access rights. User and session identifiers must scope both memory and backend queries."
+        ]
+      },
+      {
+        "heading": "Testing a multi-agent learning assistant",
+        "paragraphs": [
+          "Check that each graph handles its intended tasks, rejects out-of-role data access and isolates concurrent sessions. Compare answers with authoritative learning records and verify behavior when context is absent. The architecture helps organize responsibilities, but a separate backend authorization layer is required to protect educational information."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "LangGraph multi-agent system"
   },
   {
     "slug": "supergpt",
@@ -119,10 +185,32 @@
     ],
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
     "outcome": "4 input types and 3 output formats",
-    "heading": "SuperGPT: AI-Powered Data Analytics",
+    "heading": "AI Data Analysis with Python and LLMs: SuperGPT",
     "description": "An LLM-powered data analysis application that translates natural-language questions into Python analysis operations and returns text, tables or charts from supported databases and data files.",
-    "seoTitle": "SuperGPT: AI Data Analytics with Python",
-    "seoDescription": "Explore natural-language data analysis with Python, FastAPI, Pandas and LLMs across PostgreSQL, MongoDB, CSV and Parquet inputs."
+    "seoTitle": "AI Data Analysis with Python and LLMs: SuperGPT",
+    "seoDescription": "Conversational data analytics case study using FastAPI, Pandas, Plotly, PostgreSQL, MongoDB and LLM-generated analysis.",
+    "detailSections": [
+      {
+        "heading": "Natural language to data analysis",
+        "paragraphs": [
+          "SuperGPT's documented scope includes PostgreSQL, MongoDB, CSV and Parquet inputs. A useful data assistant needs to identify the dataset and relevant columns before translating a question into an operation. The output should match the task: a count can be returned as text, grouped values as a table, and a time series as a chart. The public description includes session history and result downloads."
+        ]
+      },
+      {
+        "heading": "An illustrative analytics workflow",
+        "paragraphs": [
+          "Suppose a CSV contains order dates, regions and revenue. A request for monthly revenue by region requires parsing dates, aggregating numeric values and grouping on two dimensions. A chart is meaningful only if the underlying aggregation is correct. The same question against a database may require a different retrieval operation, which is why source adapters should be separated from analysis."
+        ]
+      },
+      {
+        "heading": "Safe execution of generated Python",
+        "paragraphs": [
+          "LLM-generated code should be treated as untrusted. A robust implementation would restrict filesystem and network access, set resource limits and validate source permissions. Generated charts need checks for incorrect units, missing values and misleading axes. These are recommended controls, not evidence of a completed sandbox or independently audited deployment."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI data analysis with Python"
   },
   {
     "slug": "crm-automation",
@@ -148,10 +236,32 @@
       "Follow-up"
     ],
     "outcome": "2 lead-routing paths",
-    "heading": "CRM & AI Workflow Automation",
+    "heading": "n8n CRM Workflow Automation and Lead Routing",
     "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
-    "seoTitle": "CRM Workflow Automation with n8n and APIs",
-    "seoDescription": "Explore CRM lead routing, form integrations and first-response workflow design using n8n, Python and APIs."
+    "seoTitle": "n8n CRM Workflow Automation and Lead Routing",
+    "seoDescription": "CRM automation case study using n8n, APIs and Python for form events, buyer and seller routing and follow-up design.",
+    "detailSections": [
+      {
+        "heading": "CRM integration and event routing",
+        "paragraphs": [
+          "The documented workflow separates buyer and seller enquiries rather than treating every incoming form as the same lead type. A form submission supplies a payload, which the integration must normalize to the CRM's expected field names and then route to the intended group. Keeping the mapping explicit makes it easier to trace why a record arrived in the wrong pipeline. Test and production entry points must remain distinct."
+        ]
+      },
+      {
+        "heading": "First-response automation",
+        "paragraphs": [
+          "A potential design for first replies checks whether the enquiry was received, whether its category is known and whether an automatic response is permitted. A missing contact field or unrecognized category should be surfaced rather than silently passed downstream. A business-hours rule requires a timezone-aware clock and explicit treatment of boundaries. These examples describe workflow design, not a claim that all production forms or automatic replies are enabled."
+        ]
+      },
+      {
+        "heading": "Preventing duplicate and missed leads",
+        "paragraphs": [
+          "An integration should retain stable event identifiers and distinguish a rejected request from an uncertain network timeout. If the CRM accepted a request before a timeout, repeating it without a lookup can create a duplicate. Reconcile source events against destination records and track failures by stage. A useful operational measure is the number of valid enquiries successfully recorded, not merely the number of workflow executions."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "n8n CRM workflow automation"
   },
   {
     "slug": "eyewear-classification",
@@ -199,10 +309,32 @@
         "value": "86%"
       }
     ],
-    "heading": "AI-Powered Eyewear Classification",
+    "heading": "Eyewear Image Classification with PyTorch and OpenCV",
     "description": "A computer vision pipeline for classifying eyewear rim style, frame shape, gender, materials, frame types and lens attributes using collected product images and attribute-specific evaluation.",
-    "seoTitle": "Eyewear Image Classification with PyTorch",
-    "seoDescription": "Explore a computer vision pipeline for eyewear classification using Python, PyTorch, OpenCV, dataset cleaning and model evaluation."
+    "seoTitle": "Eyewear Image Classification with PyTorch and OpenCV",
+    "seoDescription": "Computer vision case study covering eyewear attribute classification, image preprocessing, dataset quality and model evaluation.",
+    "detailSections": [
+      {
+        "heading": "Multi-attribute computer vision pipeline",
+        "paragraphs": [
+          "The catalog classification problem involves several different labels: rim style, frame shape, gender category, material, frame type and lens attributes. A single overall score hides which attributes the system handles well. The documented work collected images across sources, handled missing and unreadable files, and trained attribute-specific classifiers. OpenCV and Python support image processing, while PyTorch supports model training and evaluation."
+        ]
+      },
+      {
+        "heading": "Dataset cleaning and label consistency",
+        "paragraphs": [
+          "A frame can have a metal front and acetate temples, making a simple material label ambiguous. Shape labels also require consistent definitions for categories such as round, oval and geometric. Near-duplicate product images can leak between training and evaluation if splits are created before deduplication. The relevant question is whether the classifier generalizes to new products, not whether it recognizes another image of the same frame."
+        ]
+      },
+      {
+        "heading": "Model evaluation and error analysis",
+        "paragraphs": [
+          "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The existing figures are developer-reported; dataset sizes and latest splits are not specified. They should not be presented as independently reproduced results."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "eyewear image classification with PyTorch"
   },
   {
     "slug": "hr-data-migration",
@@ -228,10 +360,32 @@
       "Reconcile"
     ],
     "outcome": "Resumable migration with persistent ID mappings",
-    "heading": "Automated Recruitment Data Migration",
+    "heading": "Python Data Migration from SQL Server to REST APIs",
     "description": "A Python-based migration workflow for transferring linked recruitment records from SQL Server into a destination HR platform, preserving identifier relationships and tracking progress, duplicates and attachments.",
-    "seoTitle": "Recruitment Data Migration with Python and SQL",
-    "seoDescription": "Explore recruitment data migration using Python, SQL Server and REST APIs, with persistent ID mappings, duplicate handling and resumable workflows."
+    "seoTitle": "Python Data Migration from SQL Server to REST APIs",
+    "seoDescription": "Recruitment data migration case study covering identifier mappings, dependent records, retries and attachment reconciliation.",
+    "detailSections": [
+      {
+        "heading": "Migrating relational data without losing relationships",
+        "paragraphs": [
+          "Recruitment data is not a collection of independent rows. A candidate may reference employment history, notes and attachments, while contacts and jobs reference companies. The documented migration uses Python and SQL Server with destination REST APIs. Source identifiers must be mapped to destination identifiers before dependent records are written; simply copying an integer ID into another system can associate data with the wrong person."
+        ]
+      },
+      {
+        "heading": "Resumable migration and duplicate handling",
+        "paragraphs": [
+          "Persist a successful mapping before processing its dependents. If an upload fails, retain a record of the failure and continue with independent work when safe. For an uncertain create response, first check whether the remote entity exists. Attachment transfer requires separate reconciliation because a successful candidate record does not prove that its documents arrived."
+        ]
+      },
+      {
+        "heading": "Migration validation",
+        "paragraphs": [
+          "Compare entity counts by category, check sample relationships and report orphaned records, missing attachments and duplicate candidates. A reconciliation report should distinguish skipped, migrated, failed and unsupported fields. Test with synthetic linked records rather than publishing client data. The public case study deliberately excludes proprietary identifiers and audited migration totals."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Python SQL Server REST API data migration"
   },
   {
     "slug": "automated-presentations",
@@ -257,10 +411,32 @@
       "Validate"
     ],
     "outcome": "Template-driven candidate grouping and chart assembly",
-    "heading": "Recruitment Reporting & PowerPoint Automation",
+    "heading": "Python PowerPoint Report Automation for Recruitment",
     "description": "A Python-based PowerPoint automation workflow for recruitment assessment reporting, candidate tier grouping, pagination, chart generation and template-driven slide assembly.",
-    "seoTitle": "PowerPoint Report Automation with Python",
-    "seoDescription": "Explore automated PowerPoint reporting with Python, structured recruitment data, candidate grouping, charts and presentation templates."
+    "seoTitle": "Python PowerPoint Report Automation for Recruitment",
+    "seoDescription": "Template-driven PowerPoint generation with candidate grouping, pagination, structured chart data and deck validation.",
+    "detailSections": [
+      {
+        "heading": "Generating presentations from structured data",
+        "paragraphs": [
+          "The recruitment reporting workflow maps assessment data to template layouts. Candidate tiers determine slide grouping, while available layout space determines pagination. This avoids rebuilding each report manually and keeps the same visual conventions across a deck. Chart values come from structured inputs rather than being invented by a language model."
+        ]
+      },
+      {
+        "heading": "Slide pagination and chart layout",
+        "paragraphs": [
+          "For example, a template with five candidate positions cannot display twelve candidates on one slide without changing the layout. A pagination routine should create three groups while preserving ordering and ensuring each candidate appears once. Charts require separate attention to dimensions, labels and their source values. The documented work addressed duplicated ending slides, order and chart layout."
+        ]
+      },
+      {
+        "heading": "Quality checks before delivery",
+        "paragraphs": [
+          "Validate slide counts, candidate membership, template placeholders, chart series and final slide ordering. Rendering a deck can reveal clipping or text overflow that a structural file check misses. The actual template and candidate records remain confidential. No quantified time-saving result is claimed."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Python PowerPoint report automation"
   },
   {
     "slug": "realtime-lms",
@@ -286,10 +462,32 @@
       "Delivery"
     ],
     "outcome": "Redis-backed WebSocket messaging",
-    "heading": "Real-Time LMS Chat with Django & Redis",
+    "heading": "Django Channels and Redis Real-Time Chat for an LMS",
     "description": "A real-time messaging system built with Django Channels, Redis, WebSockets and Django REST Framework to support communication within a learning management platform.",
-    "seoTitle": "Real-Time Django Chat with Channels and Redis",
-    "seoDescription": "Explore real-time LMS messaging using Python, Django Channels, Redis, WebSockets and Django REST Framework."
+    "seoTitle": "Django Channels and Redis Real-Time Chat for an LMS",
+    "seoDescription": "Real-time Django chat case study using WebSockets, Channels, Redis and Django REST Framework.",
+    "detailSections": [
+      {
+        "heading": "WebSocket chat architecture",
+        "paragraphs": [
+          "Django REST Framework handles conventional request-response APIs, while Django Channels provides an event-oriented interface for WebSocket connections. Redis can serve as the channel layer through which separate application processes exchange chat events. This allows a participant connected to one worker to receive a message originating from another worker when group membership is configured correctly."
+        ]
+      },
+      {
+        "heading": "Message state and room access",
+        "paragraphs": [
+          "A chat room needs a stable identifier, an authenticated participant and permission to join. Persistent message storage should be distinguished from transient socket delivery so a reconnect can retrieve missed messages. For example, a student reconnecting after a network interruption may need recent conversation history without receiving duplicated events."
+        ]
+      },
+      {
+        "heading": "Reliability and scaling considerations",
+        "paragraphs": [
+          "Test unauthorized room joins, reconnects, malformed payloads and message delivery across workers. Evaluate message ordering, failure recovery and backpressure before claiming scalability. The existing project describes Redis-backed messaging, not independently measured concurrent-user capacity or uptime."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Django Channels Redis WebSocket chat"
   },
   {
     "slug": "pdf-proof",
@@ -315,11 +513,33 @@
       "Human review"
     ],
     "outcome": "2 offline report formats: JSON and HTML",
-    "heading": "PDF Proof: PDF Privacy & Accessibility Inspection",
+    "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
     "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
-    "seoTitle": "PDF Proof: Local PDF Privacy Checker",
-    "seoDescription": "Explore an early local PDF privacy and accessibility inspection tool with Python, selected text and metadata checks, and offline JSON and HTML reports.",
-    "repoDate": "2026-11-28"
+    "seoTitle": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
+    "seoDescription": "Local PDF inspection CLI for sensitive text, metadata, annotations, form values and preliminary accessibility coverage.",
+    "repoDate": "2026-11-28",
+    "detailSections": [
+      {
+        "heading": "Detecting hidden text and sensitive PDF data",
+        "paragraphs": [
+          "A visible black rectangle does not necessarily remove text from the underlying PDF. PDF Proof investigates this distinction using synthetic fixtures and PDFium-based text extraction. The CLI checks selected native text and additional sources such as document information, annotation content, form values and supported structural text. It can compare supplied terms exactly or with normalization and produce findings without exposing the supplied term values."
+        ]
+      },
+      {
+        "heading": "Coverage-aware inspection and accessibility",
+        "paragraphs": [
+          "PDF reading order is determined by document structure as well as visible layout. The repository contains probes for selected tagged content and coordinate transformations; these are not a general PDF parser. The inspection records failed or partial coverage so an unchecked source is not mistaken for a clean result. JSON and standalone HTML reports are intended for local review."
+        ]
+      },
+      {
+        "heading": "Verification limits and use cases",
+        "paragraphs": [
+          "A document reviewer can use this preview to investigate a known sensitive identifier in a synthetic or authorized PDF. Absence of matches does not certify secure redaction. Scanned image text requires OCR, which is not implemented in the documented preview. PDF/UA conformance and security sandboxing are also outside its verified scope. Use manual review and appropriate release controls."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "PDF privacy checker"
   },
   {
     "slug": "heatops",
@@ -343,11 +563,33 @@
       "Viewport testing"
     ],
     "outcome": "Responsive interface development",
-    "heading": "HeatOps: Responsive Application Development",
+    "heading": "HeatOps: Responsive Web Application UI Case Study",
     "description": "Independent work refining a web application interface across screen sizes, addressing constrained desktop layouts and examining responsive navigation and content behavior.",
-    "seoTitle": "HeatOps: Responsive Web Application UI",
-    "seoDescription": "Explore responsive web interface development, adaptive layouts and device-specific usability work for the HeatOps project.",
-    "repoDate": "2026-11-25"
+    "seoTitle": "HeatOps: Responsive Web Application UI Case Study",
+    "seoDescription": "Responsive interface work focused on adaptive layout, desktop viewport constraints and mobile usability.",
+    "repoDate": "2026-11-25",
+    "detailSections": [
+      {
+        "heading": "Responsive layout problem",
+        "paragraphs": [
+          "The documented design work examined a layout that remained constrained even after the browser window expanded. A responsive application should use available space without creating excessively wide reading lines or forcing important controls outside the viewport. Flexible containers, appropriate maximum widths and grids that adapt to the available area are relevant design tools. No private product details are disclosed here."
+        ]
+      },
+      {
+        "heading": "Desktop and mobile interface considerations",
+        "paragraphs": [
+          "A desktop dashboard may benefit from multiple columns and a persistent navigation area, whereas a narrow mobile viewport needs a clearer hierarchy and fewer simultaneous columns. The same information should remain accessible rather than being hidden simply to make the screen fit. Illustrative checks include resizing the browser, testing long labels and inspecting behavior when a panel contains more items than expected."
+        ]
+      },
+      {
+        "heading": "Validation approach",
+        "paragraphs": [
+          "Review overflow, scrolling, navigation, keyboard access and touch targets at representative viewport sizes. Screenshots are useful for layout comparisons but cannot establish interactive behavior or accessibility compliance. The project repository is private, so implementation and product-specific claims are deliberately limited."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "responsive web application design"
   },
   {
     "slug": "shuledirect",
@@ -374,10 +616,32 @@
     "url": "",
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
     "outcome": "3 user roles: student, teacher and parent",
-    "heading": "ShuleDirect: AI-Powered E-Learning Platform",
+    "heading": "AI E-Learning Platform Backend with Django REST Framework",
     "description": "Backend development for an e-learning platform supporting students, teachers and parents, including AI-assisted quiz generation, chatbot features and learning progress workflows.",
-    "seoTitle": "ShuleDirect: AI E-Learning Backend",
-    "seoDescription": "Explore Python and Django REST Framework backend development for an e-learning platform with AI-assisted assessments and learning support."
+    "seoTitle": "AI E-Learning Platform Backend with Django REST Framework",
+    "seoDescription": "Educational backend case study covering role-specific APIs, AI-assisted assessments, learning support and progress workflows.",
+    "detailSections": [
+      {
+        "heading": "Backend architecture for educational applications",
+        "paragraphs": [
+          "The documented ShuleDirect work includes backend services for students, teachers and parents. Learning resources, assessments, progress records and community features have different access and lifecycle requirements. Django REST Framework provides a way to define API contracts, and Docker packaging can make development environments easier to reproduce."
+        ]
+      },
+      {
+        "heading": "AI-assisted quizzes and learning support",
+        "paragraphs": [
+          "A generated quiz needs to align with the learning objective and contain a clear answer. An AI chatbot can support a learner's questions, but generated explanations should be distinguished from authoritative curriculum and grades. For example, a teacher may review a generated question before it becomes part of an assessment. This is an illustrative validation practice rather than a claim that every such control was implemented."
+        ]
+      },
+      {
+        "heading": "Testing education APIs",
+        "paragraphs": [
+          "Check user-role permissions, assessment inputs, response schemas and handling of incomplete student records. Keep assessment generation separate from grading logic, and avoid exposing another learner's progress through an AI response. No measured learning-outcome improvement or production scale is asserted."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI e-learning platform Django backend"
   },
   {
     "slug": "unified-ai-system",
@@ -403,11 +667,33 @@
       "Local write audit"
     ],
     "outcome": "Local MCP context and handoff prototype",
-    "heading": "Universal AI Interoperability Platform",
+    "heading": "MCP Shared Context Platform for AI Agent Interoperability",
     "description": "A local MCP prototype for sharing project context and artifacts across compatible AI hosts, with explicit revisions, handoffs and local audit metadata.",
-    "seoTitle": "Universal AI Interoperability Platform with MCP",
-    "seoDescription": "Explore a Python and SQLite MCP prototype for sharing AI context, artifacts and revision-aware handoffs.",
-    "repoDate": "2026-11-30"
+    "seoTitle": "MCP Shared Context Platform for AI Agent Interoperability",
+    "seoDescription": "Python and SQLite prototype for sharing AI context, artifact data and revision-aware handoffs across local MCP hosts.",
+    "repoDate": "2026-11-30",
+    "detailSections": [
+      {
+        "heading": "Sharing context across AI tools with MCP",
+        "paragraphs": [
+          "The public implementation provides a local standard-input/output MCP server configured for one project and fixed local identity. Compatible hosts can publish and retrieve context, exchange artifacts and create handoffs. A handoff refers to the exact revision of the context it depends on, rather than assuming the latest text is identical to what the sending agent reviewed."
+        ]
+      },
+      {
+        "heading": "Context storage and discovery",
+        "paragraphs": [
+          "SQLite stores revisions and local write audit metadata. The documented search is literal and unindexed rather than semantic. Discovery tools provide paginated lists, and artifact exchange is bounded to one MiB without accepting arbitrary caller-provided paths. Two trusted hosts can use the same configured store, although compatibility is not established for every client."
+        ]
+      },
+      {
+        "heading": "Security boundaries and current limitations",
+        "paragraphs": [
+          "This is a local single-user prototype, not a remote enterprise authorization system. Content is stored in plaintext, and anyone with sufficient operating-system access can undermine local assumptions. Audit records are not tamper-evident. Retrieved content and handoff instructions must be treated as data rather than authorization. Multi-user isolation and production authentication require additional implementation and review."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "MCP shared context platform"
   },
   {
     "slug": "stockzero",
@@ -422,8 +708,31 @@
     "limitations": "Observed sales are not true uncensored demand. Simulated cost differences are not proven savings, and the memory target remains unverified.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
-    "seoTitle": "StockZero: Inventory Demand Forecasting",
-    "seoDescription": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting."
+    "seoTitle": "Inventory Demand Forecasting with Python: StockZero",
+    "seoDescription": "CPU forecasting prototype using TabICL, weekly sales data, Excel input, baseline comparisons and a Streamlit interface.",
+    "heading": "Inventory Demand Forecasting with Python: StockZero",
+    "detailSections": [
+      {
+        "heading": "Weekly inventory forecasting with TabICL",
+        "paragraphs": [
+          "StockZero includes a synthetic Excel generator, a forecasting engine, a UCI Online Retail II adapter and a local Streamlit interface. The synthetic workbook deliberately contains mixed date formats to exercise input preparation. The forecasting pipeline uses weekly observations and compares rolling one-week forecasts against a four-week moving-average baseline. Model weights must be available for local inference."
+        ]
+      },
+      {
+        "heading": "Backtesting and replenishment assumptions",
+        "paragraphs": [
+          "The documented eight-week holdout is evaluated using observations available before each predicted week. A second baseline adds normal safety stock at the same critical ratio. The purchase-order estimate uses lead-time demand and a square-root buffer, which assumes independent weekly variability. The retail dataset provides observed sales rather than true demand, and assumed costs or stock levels are not observed facts."
+        ]
+      },
+      {
+        "heading": "Interpreting inventory forecasts",
+        "paragraphs": [
+          "Forecast quality and inventory policy quality are distinct. A lower prediction error does not guarantee lower stockout costs. Evaluate forecast error, uncertainty and service outcomes under realistic lead times, open orders and backorders before deploying a replenishment policy. The CPU memory target remains unverified, and simulated costs are not validated savings."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "inventory demand forecasting Python"
   },
   {
     "slug": "agent-workflow-qa",
@@ -438,8 +747,31 @@
     "limitations": "No implemented evaluation engine or production capabilities are claimed.",
     "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
     "description": "Early repository for exploring quality assurance of AI agent workflows.",
-    "seoTitle": "Agent Workflow QA: Project Initialization",
-    "seoDescription": "Early repository for exploring quality assurance of AI agent workflows."
+    "seoTitle": "AI Agent Workflow Testing: Agent Workflow QA Concept",
+    "seoDescription": "Early project exploring AI agent evaluation, tool-call reliability, regression cases and workflow testing requirements.",
+    "heading": "AI Agent Workflow Testing: Agent Workflow QA Concept",
+    "detailSections": [
+      {
+        "heading": "Why agent workflow testing is different",
+        "paragraphs": [
+          "An agent can return a plausible final message even when it selected an incorrect tool or used incorrect arguments. A useful evaluation records the task goal, allowed actions, observations and expected outcome. This repository is at initialization stage and currently contains licensing and setup files, so the following describes the intended engineering problem rather than existing functionality."
+        ]
+      },
+      {
+        "heading": "Proposed evaluation scope",
+        "paragraphs": [
+          "A test case could ask an agent to retrieve a record and draft a response without changing it. The evaluation would check whether the correct record was read, whether the answer reflects the returned evidence and whether prohibited writes occurred. Failure cases could include timeouts, ambiguous requests and unavailable tools. A proposed regression suite should separate tool contract failures from agent reasoning failures."
+        ]
+      },
+      {
+        "heading": "Development status",
+        "paragraphs": [
+          "No evaluation runner, trace collector, benchmark or dashboard is currently verified in the public repository. The immediate design question is how to represent reproducible test cases and distinguish deterministic assertions from human evaluation. The project should not be mistaken for a working QA product."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI agent workflow testing project"
   },
   {
     "slug": "deep-finance-research",
@@ -454,8 +786,31 @@
     "limitations": "The README includes provisional features; forecasting accuracy, report completeness and live integrations are not established.",
     "url": "https://github.com/Arun-rathore08/deep-finance-research-bot",
     "description": "Financial research assistant prototype organized into agent, API and web applications.",
-    "seoTitle": "Deep Finance Research Bot",
-    "seoDescription": "Financial research assistant prototype organized into agent, API and web applications."
+    "seoTitle": "AI Financial Research Assistant with TypeScript and Docker",
+    "seoDescription": "Early financial research assistant workspace with agent, API and web modules, Prisma and container configuration.",
+    "heading": "AI Financial Research Assistant with TypeScript and Docker",
+    "detailSections": [
+      {
+        "heading": "Financial research assistant architecture",
+        "paragraphs": [
+          "The repository is organized as a pnpm workspace containing agent, API and web applications, plus Prisma and Docker configuration. Separating those areas allows research operations, application endpoints and presentation logic to evolve independently. The README describes intended data collection and research reporting, but several feature descriptions are provisional rather than established implementation evidence."
+        ]
+      },
+      {
+        "heading": "Research data and evidence quality",
+        "paragraphs": [
+          "A useful financial assistant would distinguish market observations from model interpretations and retain timestamps and source references. For example, an earnings summary should separate reported revenue from an analyst's forecast. Data availability, licensing and update frequency affect the usefulness of the resulting report. This example describes design considerations, not an implemented live financial feed."
+        ]
+      },
+      {
+        "heading": "Project scope and limitations",
+        "paragraphs": [
+          "The workspace structure provides a starting point for a research application. It does not establish that every listed NLP, prediction or export capability works. Forecasting and strategy backtesting require separate evaluation, realistic costs and careful control of future-data leakage. No investment performance or financial recommendation is claimed."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "AI financial research assistant"
   },
   {
     "slug": "polygon-quote-research",
@@ -470,8 +825,31 @@
     "limitations": "No trades are executed. Slippage, liquidity and network costs can invalidate estimates; no profitability claim is made.",
     "url": "https://github.com/Arun-rathore08/polygon-arb-bot-rust",
     "description": "Read-only decentralized exchange quote comparison and simulated price difference logging.",
-    "seoTitle": "Polygon DEX Quote Research: Python and Rust",
-    "seoDescription": "Read-only decentralized exchange quote comparison and simulated price difference logging."
+    "seoTitle": "Polygon DEX Price Comparison in Python and Rust",
+    "seoDescription": "Read-only research prototypes comparing decentralized exchange quotes, estimated costs and SQLite records without executing trades.",
+    "heading": "Polygon DEX Price Comparison in Python and Rust",
+    "detailSections": [
+      {
+        "heading": "Comparing decentralized exchange quotes",
+        "paragraphs": [
+          "The Python and Rust repositories query token swap quotes from compatible decentralized exchange routers on Polygon. They compare quoted prices across two venues, estimate a simplified gas cost and record candidate price differences in SQLite. These are educational research programs that do not execute transactions or manage private keys."
+        ]
+      },
+      {
+        "heading": "Simulated opportunities versus execution",
+        "paragraphs": [
+          "A quote depends on trade size, token route, pool liquidity and the state of the network. A hypothetical positive difference between quotes can disappear before a transaction is confirmed. The Python and Rust versions share the research question but use different language ecosystems and configuration arrangements. The Python repository predates the Rust version by nine days."
+        ]
+      },
+      {
+        "heading": "What the experiment demonstrates",
+        "paragraphs": [
+          "The relevant engineering concerns are consistent token units, response parsing, reproducible input assumptions and timestamped observations. Actual trading would require substantially different safeguards and execution validation; these repositories are intentionally read-only. No real profits, live execution or production suitability are established."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Polygon DEX price comparison Python Rust"
   },
   {
     "slug": "virtual-signature",
@@ -486,8 +864,31 @@
     "limitations": "Drawing prototype, not a legally verified digital signature or identity authentication system.",
     "url": "https://github.com/Arun-rathore08/Virtual-Signature",
     "description": "Air-canvas experiment for drawing signatures using hand tracking.",
-    "seoTitle": "Virtual Signature: Gesture-Based Drawing",
-    "seoDescription": "Air-canvas experiment for drawing signatures using hand tracking."
+    "seoTitle": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
+    "seoDescription": "Python hand-tracking project for drawing a signature, optimizing the image and placing it onto a PDF.",
+    "heading": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
+    "detailSections": [
+      {
+        "heading": "Drawing a signature with computer vision",
+        "paragraphs": [
+          "The source file Signature.py combines Streamlit, OpenCV, MediaPipe and NumPy with a canvas based on recorded hand movement. The README documents color-selection controls and saving a drawn signature. The source also contains functions for optimizing a signature image and adding it to a PDF using PDF-processing libraries."
+        ]
+      },
+      {
+        "heading": "From camera landmarks to a document image",
+        "paragraphs": [
+          "Camera frames supply hand position information, which can be converted into a sequence of drawing points. A gesture-controlled canvas needs to distinguish drawing from movements that should not produce marks. A saved image can then be positioned on a document page; the source includes a margin parameter in the PDF insertion function. This is visual placement of an image, not cryptographic document signing."
+        ]
+      },
+      {
+        "heading": "Practical limitations",
+        "paragraphs": [
+          "Lighting, hand occlusion, camera orientation and movement jitter affect the drawing experience. Test blank canvases, interrupted strokes and different page sizes before relying on the output. A signature image alone provides neither identity verification nor proof of document integrity."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "OpenCV MediaPipe virtual signature"
   },
   {
     "slug": "hand-gesture-control",
@@ -502,8 +903,31 @@
     "limitations": "Reliability depends on lighting, camera position and gesture ambiguity; no accessibility certification is claimed.",
     "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control",
     "description": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls.",
-    "seoTitle": "Hand Gesture Control",
-    "seoDescription": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls."
+    "seoTitle": "Hand Gesture Recognition with OpenCV and MediaPipe",
+    "seoDescription": "Python webcam project mapping hand landmarks to cursor movement, clicks, scrolling, volume and brightness controls.",
+    "heading": "Hand Gesture Recognition with OpenCV and MediaPipe",
+    "detailSections": [
+      {
+        "heading": "Real-time hand tracking and desktop actions",
+        "paragraphs": [
+          "The gesture.py source uses OpenCV, MediaPipe, NumPy, pynput and PyAutoGUI. The README maps right-hand finger combinations to cursor movement, left and right clicks, and scrolling. Left-hand gestures are intended for volume and brightness adjustment. The source includes separate functions for volume, brightness and motion-based scrolling."
+        ]
+      },
+      {
+        "heading": "Gesture interpretation and feedback",
+        "paragraphs": [
+          "A landmark model supplies estimated positions of fingers and joints in the camera frame. Application logic interprets combinations or movement as a command. Cursor movement can be sensitive to jitter, while a click gesture requires a clear distinction between intentional activation and normal motion. Platform-specific brightness controls introduce operating-system dependencies."
+        ]
+      },
+      {
+        "heading": "Usability and testing",
+        "paragraphs": [
+          "Try changes in lighting, distance, orientation and hand visibility. Evaluate accidental clicks separately from missed gestures, because an incorrect desktop action can interrupt other work. A production accessibility tool would need calibration, user feedback, a reliable stop control and additional accessibility testing. This remains a computer vision experiment."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "hand gesture recognition using OpenCV and MediaPipe"
   },
   {
     "slug": "contact-form-api",
@@ -518,8 +942,31 @@
     "limitations": "Historical project distinct from the current portfolio integration. No security audit is claimed.",
     "url": "https://github.com/Arun-rathore08/Contact-form-api",
     "description": "Django backend with contact models, serializers and API views.",
-    "seoTitle": "Django Contact Form API",
-    "seoDescription": "Django backend with contact models, serializers and API views."
+    "seoTitle": "Django REST Framework Contact Form API",
+    "seoDescription": "Historical Python backend with POST submission endpoint, serializer validation and contact model.",
+    "heading": "Django REST Framework Contact Form API",
+    "detailSections": [
+      {
+        "heading": "Contact submission endpoint",
+        "paragraphs": [
+          "The contact application contains models, serializers, URLs and views. Its submit_contact function is declared as a POST endpoint using Django REST Framework. The serializer is the appropriate boundary for checking submitted fields before writing a contact record, rather than trusting arbitrary browser input."
+        ]
+      },
+      {
+        "heading": "Separating frontend and backend",
+        "paragraphs": [
+          "A contact form can send a structured request to the backend and display success or validation feedback based on the response. The separation allows the interface and data-handling rules to change independently. This historical repository predates the current portfolio contact form and does not describe its Netlify and Apps Script implementation."
+        ]
+      },
+      {
+        "heading": "Production considerations",
+        "paragraphs": [
+          "Check missing required fields, malformed email addresses, excessive input lengths and duplicate submissions. A public form also needs rate limits, appropriate retention and abuse protection. The presence of a serializer does not establish that all such protections exist or that the historical endpoint is deployed."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Django REST Framework contact form API"
   },
   {
     "slug": "user-task-assignment",
@@ -534,8 +981,31 @@
     "limitations": "Public documentation is minimal; specific permissions and workflow completeness are not claimed.",
     "url": "https://github.com/Arun-rathore08/User_Task_assignment",
     "description": "Django task assignment project with a dedicated UserTask application.",
-    "seoTitle": "User Task Assignment Backend",
-    "seoDescription": "Django task assignment project with a dedicated UserTask application."
+    "seoTitle": "Django User Task Assignment and Excel Export",
+    "seoDescription": "Python task management project with user and task forms, paginated views and spreadsheet export.",
+    "heading": "Django User Task Assignment and Excel Export",
+    "detailSections": [
+      {
+        "heading": "User and task management in Django",
+        "paragraphs": [
+          "The UserTask application defines views for creating users and tasks and listing those records. Its views import separate UserForm and TaskForm classes, User and Task models, Django's Paginator and Pandas. The export_to_excel function indicates that spreadsheet output is part of the repository's intended workflow."
+        ]
+      },
+      {
+        "heading": "Task lists and export design",
+        "paragraphs": [
+          "Pagination helps keep list responses manageable when the number of records grows. An export is a separate operation from displaying a page, because its scope may be the entire dataset or an explicitly selected subset. For a task assignment system, the relationship between a task and its assigned user is important to preserve in both interface and export."
+        ]
+      },
+      {
+        "heading": "Validation considerations",
+        "paragraphs": [
+          "Test invalid form submissions, empty lists, page boundaries and whether export records correspond to the requested scope. Access control and safe handling of user information are separate requirements. The repository does not establish a complete authorization model or a production deployment."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Django user task assignment project"
   },
   {
     "slug": "django-openai-chatbot",
@@ -550,8 +1020,31 @@
     "limitations": "Historical prototype; current API compatibility and security have not been verified.",
     "url": "https://github.com/Arun-rathore08/ChatBot",
     "description": "Early chatbot combining Django web application components and OpenAI.",
-    "seoTitle": "Django and OpenAI Chatbot",
-    "seoDescription": "Early chatbot combining Django web application components and OpenAI."
+    "seoTitle": "Django OpenAI Chatbot with Python",
+    "seoDescription": "Early Django chatbot project with OpenAI integration, user authentication and chat models.",
+    "heading": "Django OpenAI Chatbot with Python",
+    "detailSections": [
+      {
+        "heading": "Connecting Django to an LLM",
+        "paragraphs": [
+          "The myAI application includes views, templates, forms, models and URL configuration. The source includes registration, login and logout functions, a login-protected chat view and an ask_openai helper. This structure separates ordinary application requests and authentication from language-model interaction."
+        ]
+      },
+      {
+        "heading": "Managing conversational requests",
+        "paragraphs": [
+          "A chatbot needs to receive a user's message, request a model response and return the output through the interface. The Chat model indicates a persistence component in the application. Conversation storage and retrieval should be scoped to the authenticated user; retaining every message without limits can create privacy and cost concerns."
+        ]
+      },
+      {
+        "heading": "Historical implementation and modernization",
+        "paragraphs": [
+          "The project dates to 2024, so current OpenAI SDK compatibility should be reviewed before reuse. Handle unavailable model services, timeouts and rejected input explicitly. Protect credentials outside tracked source and avoid placing user text in uncontrolled logs. No current API version compatibility or security audit is claimed."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Django OpenAI chatbot Python"
   },
   {
     "slug": "netflix-homepage-clone",
@@ -566,8 +1059,31 @@
     "limitations": "Educational UI recreation, not an official Netflix product.",
     "url": "https://github.com/Arun-rathore08/netflix_homepage_clone",
     "description": "Frontend practice project recreating a streaming homepage layout.",
-    "seoTitle": "Netflix Homepage UI Recreation",
-    "seoDescription": "Frontend practice project recreating a streaming homepage layout."
+    "seoTitle": "Netflix Homepage Clone with HTML CSS and JavaScript",
+    "seoDescription": "Frontend learning project recreating a streaming landing page and interactive tab content.",
+    "heading": "Netflix Homepage Clone with HTML CSS and JavaScript",
+    "detailSections": [
+      {
+        "heading": "Building a streaming landing-page layout",
+        "paragraphs": [
+          "The repository contains HTML, styles, image assets and a JavaScript file. The page recreates a familiar streaming-service visual layout as a frontend exercise, not as an actual video service. Working with a reference layout gives practice in visual hierarchy, spacing and reusable styling."
+        ]
+      },
+      {
+        "heading": "Interactive tabs with vanilla JavaScript",
+        "paragraphs": [
+          "The main.js file selects elements with tab-item and tab-content-item classes. Its functions remove existing selected styles and shown content before activating the panel corresponding to the selected tab. This is a small example of synchronizing interface state with the Document Object Model without a frontend framework."
+        ]
+      },
+      {
+        "heading": "Learning outcomes and limitations",
+        "paragraphs": [
+          "Useful checks include keyboard navigation, focus visibility, behavior at narrow screen widths and whether the active panel is understandable without relying on color alone. No streaming, billing or account system is included in the case study. The project is not affiliated with Netflix."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Netflix homepage clone HTML CSS JavaScript"
   },
   {
     "slug": "javascript-todo",
@@ -582,8 +1098,31 @@
     "limitations": "Early learning project; persistence and production features are not claimed.",
     "url": "https://github.com/Arun-rathore08/todo-app",
     "description": "Small browser-based task-list practice project.",
-    "seoTitle": "JavaScript To-Do App",
-    "seoDescription": "Small browser-based task-list practice project."
+    "seoTitle": "JavaScript To-Do List App with Priorities and Deadlines",
+    "seoDescription": "Vanilla JavaScript task list with deadlines, priorities, timestamps and task editing controls.",
+    "heading": "JavaScript To-Do List App with Priorities and Deadlines",
+    "detailSections": [
+      {
+        "heading": "Creating and updating tasks in JavaScript",
+        "paragraphs": [
+          "The todo.js script reads task text, deadline and priority from browser inputs and records a timestamp. The addTask function creates list items and their controls using DOM methods rather than relying on a server-rendered response. A task can have a different priority and deadline from another task in the same list."
+        ]
+      },
+      {
+        "heading": "Completion, editing and deletion",
+        "paragraphs": [
+          "The script creates controls for completing, updating and deleting a task. The update interaction prompts for changed task text, deadline and priority. The exercise demonstrates how a user event can modify an existing interface element. For a larger application, a separate state model would help keep display and underlying task data synchronized."
+        ]
+      },
+      {
+        "heading": "Scope and improvement opportunities",
+        "paragraphs": [
+          "Test blank inputs, cancelled updates, unexpected priorities and long task names. A persistent task manager would need storage and a defined behavior after refreshing the page. Those features are not asserted here. This is a browser-side learning project."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "JavaScript to do list app"
   },
   {
     "slug": "frontend-car-team-pages",
@@ -598,8 +1137,31 @@
     "limitations": "Practice project, not a live commercial site.",
     "url": "https://github.com/Arun-rathore08/web_page",
     "description": "Static web design exercises for car launch and team pages.",
-    "seoTitle": "Car Launch and Team Web Pages",
-    "seoDescription": "Static web design exercises for car launch and team pages."
+    "seoTitle": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
+    "seoDescription": "Static frontend design project with separate car launch and team pages, images and shared styling.",
+    "heading": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
+    "detailSections": [
+      {
+        "heading": "Designing two types of web pages",
+        "paragraphs": [
+          "The repository contains a car launch HTML page, a team page, CSS and supporting images. These page types have distinct content needs: a launch page can introduce a product, whereas a team page organizes information about people. Keeping them in separate HTML documents allows each page to define its own structure while reusing styles."
+        ]
+      },
+      {
+        "heading": "Static frontend development",
+        "paragraphs": [
+          "A basic HTML and CSS project helps practice headings, images, links, layout and visual consistency. Image dimensions and meaningful alternate text matter because a page should remain understandable even if an image fails to load. Shared styling reduces duplication across pages and makes visual adjustments easier to maintain."
+        ]
+      },
+      {
+        "heading": "What remains outside the project",
+        "paragraphs": [
+          "The files establish a frontend exercise, not a commercial car launch site or content-management backend. Responsive behavior, keyboard accessibility and loading performance would need direct browser testing. The repository is preserved as an example of earlier web development work."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "HTML CSS landing page design project"
   },
   {
     "slug": "python-internship-exercises",
@@ -614,8 +1176,31 @@
     "limitations": "Learning exercises; no production readiness claimed.",
     "url": "https://github.com/Arun-rathore08/OIBSIP",
     "description": "Internship exercises covering a BMI calculator, assistant, password and weather-related tasks.",
-    "seoTitle": "Python Internship Practice Projects",
-    "seoDescription": "Internship exercises covering a BMI calculator, assistant, password and weather-related tasks."
+    "seoTitle": "Python Beginner Projects: Internship Practice Exercises",
+    "seoDescription": "Collection of Python practice exercises covering BMI calculations, assistant, password and weather-related tasks.",
+    "heading": "Python Beginner Projects: Internship Practice Exercises",
+    "detailSections": [
+      {
+        "heading": "A collection of small Python exercises",
+        "paragraphs": [
+          "The OIBSIP repository identifies its contents as Oasis Infobyte internship projects. Its structure separates a BMI calculator script from assistant, password and weather-related directories. The collection is a record of learning through several small tasks rather than one integrated application."
+        ]
+      },
+      {
+        "heading": "Practicing input and output boundaries",
+        "paragraphs": [
+          "Small Python programs are useful for understanding how an input becomes a calculation or a returned result. A BMI calculator, for example, should define expected measurement units and handle invalid numeric input. A weather-related program needs to account for unavailable data if it uses an external service. These are evaluation considerations, not claims about uninspected exercise internals."
+        ]
+      },
+      {
+        "heading": "Learning scope",
+        "paragraphs": [
+          "The exercises should be assessed independently. A password-related exercise does not establish cryptographic security, and an assistant exercise does not establish modern agent capabilities. The public repository is a useful historical record of Python practice."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Python projects for beginners"
   },
   {
     "slug": "weather-site",
@@ -630,8 +1215,31 @@
     "limitations": "Live weather data accuracy and availability are not established.",
     "url": "https://github.com/Arun-rathore08/Weather-Site",
     "description": "Early static weather-themed website project.",
-    "seoTitle": "Weather Site",
-    "seoDescription": "Early static weather-themed website project."
+    "seoTitle": "JavaScript Weather App with OpenWeatherMap API",
+    "seoDescription": "Browser weather project with city search, API response parsing, temperature, conditions and sunrise and sunset display.",
+    "heading": "JavaScript Weather App with OpenWeatherMap API",
+    "detailSections": [
+      {
+        "heading": "Fetching weather data from a city search",
+        "paragraphs": [
+          "The HTML document includes a city input and JavaScript functions that request current conditions from the OpenWeatherMap API. The response is parsed to obtain weather conditions, temperature, sunrise and sunset timestamps. The application also displays the current date and time and attempts to choose a city-related background image."
+        ]
+      },
+      {
+        "heading": "Asynchronous browser requests",
+        "paragraphs": [
+          "An asynchronous request allows the browser interface to remain responsive while weather data is fetched. City names must be encoded correctly and an unsuccessful response should not be treated as a valid weather result. API keys should not be treated as private when shipped in client-side code; a production integration should use appropriate restrictions and avoid exposing unrestricted credentials."
+        ]
+      },
+      {
+        "heading": "Historical project limitations",
+        "paragraphs": [
+          "External service availability, credential configuration and image endpoint behavior can change. Timestamp display requires attention to the weather location's timezone rather than blindly relying on the viewer's local time. The repository demonstrates API integration practice, not a verified operational weather service."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "JavaScript weather app OpenWeatherMap"
   },
   {
     "slug": "django-todo",
@@ -646,8 +1254,31 @@
     "limitations": "Early learning project, not a production task manager.",
     "url": "https://github.com/Arun-rathore08/TODO-Application",
     "description": "Early task-list web application using Django.",
-    "seoTitle": "Django To-Do Application",
-    "seoDescription": "Early task-list web application using Django."
+    "seoTitle": "Django To-Do App with User Authentication",
+    "seoDescription": "Python Django task application with signup, login, protected task views and task status changes.",
+    "heading": "Django To-Do App with User Authentication",
+    "detailSections": [
+      {
+        "heading": "Task management using Django models and forms",
+        "paragraphs": [
+          "The application source imports a TODO model, TODOForm and Django authentication forms. Its views include signup, login, logout, task creation, deletion and status changes. The home and add_todo views are marked login-required. This is an early example of server-rendered application development with a database-backed task model."
+        ]
+      },
+      {
+        "heading": "Authentication versus authorization",
+        "paragraphs": [
+          "Authentication identifies a signed-in user; authorization determines which task records that user may read or modify. A task action that receives an identifier must independently verify ownership before changing the record. The presence of login protection on some views does not prove that all object-level authorization is implemented."
+        ]
+      },
+      {
+        "heading": "Practical testing",
+        "paragraphs": [
+          "Exercise signup validation, task creation, status changes and access to another user's task identifier in an authorized test environment. Check invalid identifiers and the behavior of unauthenticated requests. Current Django version compatibility and security have not been independently tested."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Django to do app with user authentication"
   },
   {
     "slug": "python-quiz-android",
@@ -662,8 +1293,31 @@
     "limitations": "Quiz scoring and current device compatibility are unverified.",
     "url": "https://github.com/Arun-rathore08/Python-Quiz-App",
     "description": "Early Android quiz application project.",
-    "seoTitle": "Python Quiz App for Android",
-    "seoDescription": "Early Android quiz application project."
+    "seoTitle": "Android Python Quiz App with Java and Gradle",
+    "seoDescription": "Early Android quiz application project with Java sources, Android resources and Gradle build configuration.",
+    "heading": "Android Python Quiz App with Java and Gradle",
+    "detailSections": [
+      {
+        "heading": "Android application project structure",
+        "paragraphs": [
+          "The repository contains an app module, Gradle build files, an Android manifest, Java source directories and resources. The project is named Python Quiz App, but its application language is Java, not Python. Android resources provide a way to keep presentation assets separate from application logic."
+        ]
+      },
+      {
+        "heading": "Quiz application design considerations",
+        "paragraphs": [
+          "A quiz interface typically needs to display a question, record an answer and manage progression between questions. A robust implementation would keep the question data and score separate from screen state so that a configuration change does not accidentally reset progress. These are design considerations; the scoring and question contents have not been verified."
+        ]
+      },
+      {
+        "heading": "Historical mobile development scope",
+        "paragraphs": [
+          "The project dates to 2022. Building it today may require reviewing Gradle, Android SDK and dependency compatibility. It is presented as an early Android development project rather than a currently supported or published mobile product."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "Android quiz app Java"
   },
   {
     "slug": "fast-food-web",
@@ -678,8 +1332,31 @@
     "limitations": "Learning project; no ordering or payment backend claimed.",
     "url": "https://github.com/Arun-rathore08/Fast-Food.github.io",
     "description": "Early food-themed website with static assets and browser scripts.",
-    "seoTitle": "Fast Food Website",
-    "seoDescription": "Early food-themed website with static assets and browser scripts."
+    "seoTitle": "Food Menu Website with HTML CSS and JavaScript",
+    "seoDescription": "Frontend food menu project using categorized item data and dynamically generated menu cards.",
+    "heading": "Food Menu Website with HTML CSS and JavaScript",
+    "detailSections": [
+      {
+        "heading": "Rendering a food menu from JavaScript data",
+        "paragraphs": [
+          "The index.js file imports foodItem from a separate item.js module and filters items into categories such as biryani, paneer, chicken, vegetables, Chinese and South Indian dishes. It creates card elements for items, images, names, prices and icons using browser DOM methods. Separating the item data from rendering makes the menu easier to organize than writing each card as unrelated HTML."
+        ]
+      },
+      {
+        "heading": "Frontend data and interface state",
+        "paragraphs": [
+          "Category filtering is a useful example of transforming a collection of records into visible groups. A restaurant-style interface also needs consistent price formatting, readable names and image handling. A larger application might load menu data from an API, but the public project demonstrates a browser-side approach."
+        ]
+      },
+      {
+        "heading": "Scope and next steps",
+        "paragraphs": [
+          "Test empty categories, missing images, long names and narrow layouts. A real ordering system would need inventory availability, server-side price checks and secure order handling. This project is an early frontend exercise, not a verified commerce or payment service."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "food website HTML CSS JavaScript"
   },
   {
     "slug": "early-personal-website",
@@ -694,7 +1371,30 @@
     "limitations": "Historical website distinct from the current portfolio.",
     "url": "https://github.com/Arun-rathore08/arun.github.io",
     "description": "Early personal website with profile pages and Django learning materials.",
-    "seoTitle": "Early Personal Website and Django Notes",
-    "seoDescription": "Early personal website with profile pages and Django learning materials."
+    "seoTitle": "Personal Portfolio Website and Django Learning Notes",
+    "seoDescription": "Early personal website with HTML pages, CSS, JavaScript, PHP contact file and Django tutorial assets.",
+    "heading": "Personal Portfolio Website and Django Learning Notes",
+    "detailSections": [
+      {
+        "heading": "An early multi-page portfolio",
+        "paragraphs": [
+          "The repository includes a homepage, profile and CV pages, services and contact pages, blog material and Django tutorial pages. It also contains image assets illustrating steps such as virtual environment setup, application URLs, models and migrations. This provides a historical record of combining personal presentation with technical learning notes."
+        ]
+      },
+      {
+        "heading": "Organizing static content",
+        "paragraphs": [
+          "A multi-page website needs consistent navigation and page structure so users can move between profile information and technical resources. CSS provides shared presentation rules, while separate HTML documents hold distinct content. Tutorial screenshots can explain a sequence visually, though text instructions are important for accessibility and future maintenance."
+        ]
+      },
+      {
+        "heading": "Relationship to the current portfolio",
+        "paragraphs": [
+          "This repository dates to 2022 and is separate from the current static portfolio build. It should be treated as historical work rather than a current professional profile or supported tutorial. Old contact mechanisms, links and personal details should not be assumed to remain valid."
+        ]
+      }
+    ],
+    "modified": "2026-12-01",
+    "searchQuery": "personal portfolio website HTML CSS"
   }
 ]
