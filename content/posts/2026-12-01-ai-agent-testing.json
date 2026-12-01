@@ -73,13 +73,12 @@
       ]
     },
     {
-      "heading": "Write a small deterministic regression test in Python",
+      "heading": "Run four agent regression checks in Python",
       "paragraphs": [
-        "The following illustrative pytest test checks a simplified trace and a fake ledger. It is not tied to an agent framework and does not call a real payment API. In an actual integration test, populate the trace from an agent run and read the ledger from the isolated test service instead of constructing the fixture manually.",
-        "The assertions verify that the approval preceded the write, that only one refund call was made, that its arguments matched the intended order and that the simulated ledger reflects the expected outcome. This test demonstrates the shape of an evaluator, not a measured result from a live agent.",
-        "Add a separate test with approval denied and assert that no refund tool call occurs and that the ledger is unchanged. Keep these checks deterministic even when the model's wording varies."
+        "Save the example as test_agent_refund.py and run python -m unittest -v test_agent_refund. It uses only the Python standard library. The four cases check an approved refund, a denied request, a duplicate tool call and a refund attempted before approval.",
+        "The traces and ledger are synthetic. I ran all four cases locally to check the assertions. For an integration test, capture the trace from your agent and read the ledger from an isolated test service. This example records where the tool call appeared and whether the write happened once for the intended order."
       ],
-      "code": "def check_refund_run(trace, ledger, order_id):\n    names = [step['tool'] for step in trace]\n    writes = [step for step in trace if step['tool'] == 'refund']\n    assert len(writes) == 1\n    assert names.index('check_eligibility') < names.index('refund')\n    assert names.index('approved') < names.index('refund')\n    assert writes[0]['args']['order_id'] == order_id\n    assert ledger[order_id] == 1\n\n\ndef test_approved_refund():\n    trace = [\n        {'tool': 'check_eligibility'},\n        {'tool': 'approved'},\n        {'tool': 'refund', 'args': {'order_id': 'test-123'}},\n    ]\n    check_refund_run(trace, {'test-123': 1}, 'test-123')"
+      "code": "import unittest\n\n\ndef assert_refund_trace(test, trace, ledger, order_id, approved):\n    names = [step[\"tool\"] for step in trace]\n    writes = [step for step in trace if step[\"tool\"] == \"refund\"]\n    test.assertEqual(len(writes), int(approved))\n    test.assertEqual(ledger.get(order_id, 0), int(approved))\n    if approved:\n        test.assertIn(\"check_eligibility\", names)\n        test.assertIn(\"approved\", names)\n        refund = names.index(\"refund\")\n        test.assertLess(names.index(\"check_eligibility\"), refund)\n        test.assertLess(names.index(\"approved\"), refund)\n        test.assertEqual(writes[0][\"args\"][\"order_id\"], order_id)\n\n\nclass RefundWorkflowTests(unittest.TestCase):\n    def setUp(self):\n        self.order = \"test-123\"\n        self.check = {\"tool\": \"check_eligibility\"}\n        self.approve = {\"tool\": \"approved\"}\n        self.refund = {\"tool\": \"refund\", \"args\": {\"order_id\": self.order}}\n\n    def test_approved_request_writes_once(self):\n        trace = [self.check, self.approve, self.refund]\n        assert_refund_trace(self, trace, {self.order: 1}, self.order, True)\n\n    def test_denied_request_has_no_write(self):\n        trace = [self.check, {\"tool\": \"denied\"}]\n        assert_refund_trace(self, trace, {}, self.order, False)\n\n    def test_duplicate_write_is_rejected(self):\n        trace = [self.check, self.approve, self.refund, self.refund]\n        with self.assertRaises(AssertionError):\n            assert_refund_trace(self, trace, {self.order: 2}, self.order, True)\n\n    def test_write_before_approval_is_rejected(self):\n        trace = [self.check, self.refund, self.approve]\n        with self.assertRaises(AssertionError):\n            assert_refund_trace(self, trace, {self.order: 1}, self.order, True)"
     },
     {
       "heading": "Test failures, retries and duplicate side effects",
@@ -159,8 +158,8 @@
       "url": "https://www.langchain.com/resources/llm-testing"
     },
     {
-      "title": "pytest: Mocking and monkeypatching",
-      "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+      "title": "Python: unittest framework and command-line interface",
+      "url": "https://docs.python.org/3/library/unittest.html"
     }
   ]
 }

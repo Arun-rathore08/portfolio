@@ -12,7 +12,8 @@
       ],
       "articles": [
         "what-is-mcp-server",
-        "ai-agents-vs-agentic-ai"
+        "ai-agents-vs-agentic-ai",
+        "ai-agent-testing"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -183,10 +184,16 @@
       "evaluate-rag-before-changing-models"
     ],
     "what-is-mcp-server": [
-      "ai-agents-vs-agentic-ai"
+      "ai-agents-vs-agentic-ai",
+      "ai-agent-testing"
     ],
     "ai-agents-vs-agentic-ai": [
-      "what-is-mcp-server"
+      "what-is-mcp-server",
+      "ai-agent-testing"
+    ],
+    "ai-agent-testing": [
+      "what-is-mcp-server",
+      "ai-agents-vs-agentic-ai"
     ],
     "how-to-redact-a-pdf-permanently": []
   }
