@@ -22,6 +22,18 @@ for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))
 assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
 const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
 for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
+const projectRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","projects.json"),"utf8"));
+for(const p of projectRecords){
+  const route="/projects/"+p.slug+"/",h=pages.get(route);
+  assert.ok(h,"Missing project "+route);
+  assert.ok(!("outcome" in p),"Legacy outcome field "+route);
+  assert.ok(p.projectStatus&&h.includes("<h2>Current development status</h2>"),"Missing project status "+route);
+  assert.ok(p.limitations&&h.includes("<h2>Limitations and future considerations</h2>"),"Missing limitations "+route);
+  assert.equal(h.includes("<h2>Evaluation results</h2>"),Boolean(p.metrics?.length),"Unexpected results section "+route);
+  assert.equal(h.includes("<h2>Technical achievements</h2>"),Boolean(p.achievement),"Unexpected achievement section "+route);
+  if(p.metrics?.length)assert.ok(p.metricsNote,"Metrics require evaluation context "+route);
+  if(p.cardMetric)assert.ok(p.metrics?.length&&p.metricsNote,"Card metric requires contextual results "+route);
+}
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");

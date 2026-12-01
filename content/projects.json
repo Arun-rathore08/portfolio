@@ -14,7 +14,7 @@
       "Validate output fields against retrieved evidence rather than treating valid JSON as factual correctness.",
       "Keep candidate evaluations isolated to avoid carrying evidence from one CV into the next."
     ],
-    "limitations": "No independently verified ranking accuracy or production latency is published here. Candidate data, client documents and proprietary scoring details are excluded. Fairness, role-specific calibration and recruiter review remain essential.",
+    "limitations": "Candidate information and proprietary scoring rules are confidential. Recruiter review, fairness and role-specific calibration remain necessary.",
     "flow": [
       "CVs + job description",
       "Extract and chunk",
@@ -22,7 +22,6 @@
       "Structured scoring",
       "Validate and rank"
     ],
-    "outcome": "Structured scoring with evidence retrieval and separate validation",
     "heading": "AI Resume Screening System with RAG and Python",
     "description": "A recruitment system that evaluates candidate resumes against job descriptions using RAG, semantic search, embeddings and structured LLM outputs. A separate validation stage checks supporting evidence before ranking.",
     "seoTitle": "AI Resume Screening System with RAG and Python",
@@ -48,7 +47,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI resume screening system with RAG"
+    "searchQuery": "AI resume screening system with RAG",
+    "projectStatus": "Recruitment workflow implementation",
+    "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected."
   },
   {
     "slug": "voice-ai-agents",
@@ -66,7 +67,7 @@
       "Use conversation outcomes to set up follow-up actions and automated subsequent calls.",
       "Respect consent, opt-outs, calling rules, human escalation and retry limits."
     ],
-    "limitations": "The conversational response delay is project-reported by the developer. Measurement conditions, percentile latency and extraction accuracy have not been independently verified. No numeric lead conversion or extraction accuracy claim is made.",
+    "limitations": "End-to-end response latency and extraction accuracy depend on speech recognition, model response time, playback and call conditions. No controlled timing benchmark is published.",
     "flow": [
       "AI call",
       "Real-time conversation",
@@ -74,13 +75,6 @@
       "Update CRM context",
       "Set follow-up",
       "Automated next call"
-    ],
-    "outcome": "Real-time conversation with reported response delay of around 1–2 seconds or less",
-    "metrics": [
-      {
-        "label": "Reported conversational response delay",
-        "value": "~1–2 sec or less"
-      }
     ],
     "heading": "AI Voice Agent for Lead Generation and CRM Follow-Up",
     "description": "A real-time conversational AI workflow for lead generation calls, extracting structured information from conversations and scheduling subsequent automated calls through a CRM.",
@@ -102,12 +96,13 @@
       {
         "heading": "Voice agent reliability",
         "paragraphs": [
-          "Useful evaluation scenarios include interruptions, background noise, silence, corrections and unavailable CRM services. Measure end-to-end latency by percentile and check whether the final stored fields reflect the conversation. The existing response-delay figure is developer-reported, not a controlled benchmark. A production system also needs appropriate consent and escalation procedures."
+          "Useful evaluation scenarios include interruptions, background noise, silence, corrections and unavailable CRM services. Measure end-to-end latency by percentile and check whether the final stored fields reflect the conversation. No controlled latency benchmark is available for this case study. A production system also needs appropriate consent and escalation procedures."
         ]
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI voice agent for lead generation"
+    "searchQuery": "AI voice agent for lead generation",
+    "projectStatus": "CRM voice-agent workflow implementation"
   },
   {
     "slug": "multi-agent-learning",
@@ -124,7 +119,7 @@
       "Keep role-specific prompts and graph definitions separate to make responsibilities explicit.",
       "Treat concurrency and memory isolation as application-level requirements."
     ],
-    "limitations": "This describes the implemented design direction. A production authorization, concurrency and privacy audit is not claimed.",
+    "limitations": "Backend authorization and session isolation must be validated independently of agent prompts.",
     "flow": [
       "Authenticated role",
       "Graph selection",
@@ -132,7 +127,6 @@
       "Relevant context",
       "Response"
     ],
-    "outcome": "3 role-specific agents",
     "heading": "LangGraph Multi-Agent System for E-Learning",
     "description": "A role-based multi-agent system built with Python, LangGraph and LangChain, with dedicated agent workflows and conversational context for students, teachers and parents.",
     "seoTitle": "LangGraph Multi-Agent System for E-Learning",
@@ -158,7 +152,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "LangGraph multi-agent system"
+    "searchQuery": "LangGraph multi-agent system",
+    "projectStatus": "Role-based agent implementation",
+    "achievement": "Dedicated LangGraph workflows separate student, teacher and parent responsibilities and conversational context."
   },
   {
     "slug": "supergpt",
@@ -175,7 +171,7 @@
       "Validate generated operations and use restricted execution boundaries before running untrusted code.",
       "Maintain session isolation and avoid exposing sensitive source data."
     ],
-    "limitations": "The public project description establishes functionality, not audited security, benchmark accuracy or production scale. Code-execution isolation and authorization are important engineering considerations.",
+    "limitations": "Generated code requires execution isolation, source permissions and resource limits.",
     "flow": [
       "Question",
       "Dataset context",
@@ -184,7 +180,6 @@
       "Text, table or chart"
     ],
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
-    "outcome": "4 input types and 3 output formats",
     "heading": "AI Data Analysis with Python and LLMs: SuperGPT",
     "description": "An LLM-powered data analysis application that translates natural-language questions into Python analysis operations and returns text, tables or charts from supported databases and data files.",
     "seoTitle": "AI Data Analysis with Python and LLMs: SuperGPT",
@@ -210,7 +205,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI data analysis with Python"
+    "searchQuery": "AI data analysis with Python",
+    "projectStatus": "Documented analytics application",
+    "achievement": "The application translates natural-language questions into analysis operations across supported databases and files, returning text, tables or charts."
   },
   {
     "slug": "crm-automation",
@@ -227,7 +224,7 @@
       "Use stable identifiers and deduplication to prevent duplicate records or repeated actions.",
       "Track delivery and failures; keep consequential actions under appropriate approval."
     ],
-    "limitations": "Client data, internal URLs and production metrics are not published. Automation availability depends on the specific enabled integration.",
+    "limitations": "Automatic responses depend on which integrations are enabled. Client data and internal endpoints remain confidential.",
     "flow": [
       "Form or event",
       "Normalize",
@@ -235,7 +232,6 @@
       "CRM record",
       "Follow-up"
     ],
-    "outcome": "2 lead-routing paths",
     "heading": "n8n CRM Workflow Automation and Lead Routing",
     "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
     "seoTitle": "n8n CRM Workflow Automation and Lead Routing",
@@ -261,7 +257,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "n8n CRM workflow automation"
+    "searchQuery": "n8n CRM workflow automation",
+    "projectStatus": "CRM workflow integration"
   },
   {
     "slug": "eyewear-classification",
@@ -278,36 +275,13 @@
       "Detect invalid images and duplicates before constructing data splits.",
       "Inspect class-level performance to identify underrepresented categories."
     ],
-    "limitations": "Accuracy figures are project-reported evaluation results supplied by Arun Rathore. Test dataset sizes, evaluation splits and model versions for these latest figures are not specified. They are not independently audited or production-wide guarantees.",
+    "limitations": "These are developer-reported historical evaluation results, not independently reproduced benchmarks. The evaluated sample count varies by attribute; model versions and full split details are not published.",
     "flow": [
       "Catalog images",
       "Clean and label",
       "Train",
       "Evaluate",
       "Review predictions"
-    ],
-    "outcome": "Above 95% for rim style and frame shape",
-    "metrics": [
-      {
-        "label": "Rim style identification",
-        "value": "Above 95%"
-      },
-      {
-        "label": "Frame shape identification",
-        "value": "Above 95%"
-      },
-      {
-        "label": "Gender classification",
-        "value": "92%"
-      },
-      {
-        "label": "Material identification",
-        "value": "89%"
-      },
-      {
-        "label": "Frame type identification",
-        "value": "86%"
-      }
     ],
     "heading": "Eyewear Image Classification with PyTorch and OpenCV",
     "description": "A computer vision pipeline for classifying eyewear rim style, frame shape, gender, materials, frame types and lens attributes using collected product images and attribute-specific evaluation.",
@@ -329,12 +303,33 @@
       {
         "heading": "Model evaluation and error analysis",
         "paragraphs": [
-          "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The existing figures are developer-reported; dataset sizes and latest splits are not specified. They should not be presented as independently reproduced results."
+          "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The results below describe a historical evaluation reported on 1 July 2026, with attribute-specific sample counts. The complete split protocol and model versions are not published."
         ]
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "eyewear image classification with PyTorch"
+    "searchQuery": "eyewear image classification with PyTorch",
+    "projectStatus": "Computer vision model development and evaluation",
+    "metrics": [
+      {
+        "label": "Rim classification (2,826 evaluated images)",
+        "value": "94.02%"
+      },
+      {
+        "label": "Gender classification (5,000 evaluated images)",
+        "value": "89.18%"
+      },
+      {
+        "label": "Material classification (4,956 evaluated images)",
+        "value": "92.86%"
+      },
+      {
+        "label": "Eyewear type classification (5,000 evaluated images)",
+        "value": "99.42%"
+      }
+    ],
+    "metricsNote": "Developer-reported evaluation recorded on 1 July 2026, from an approximately 5,000-image evaluation set. Counts are attribute-specific; not every image was evaluated for every attribute. These figures describe that historical evaluation, not a current production guarantee.",
+    "cardMetric": "July 2026 rim classification: 94.02% (2,826 evaluated images)"
   },
   {
     "slug": "hr-data-migration",
@@ -351,7 +346,7 @@
       "Avoid blindly retrying operations that may have succeeded remotely.",
       "Record failures and reconcile missing attachments or unsupported fields separately."
     ],
-    "limitations": "This case study does not disclose candidate data, credentials, client-specific mappings or audited migration totals.",
+    "limitations": "Candidate data, client-specific mappings and migration totals remain confidential.",
     "flow": [
       "SQL extraction",
       "Normalize",
@@ -359,7 +354,6 @@
       "API migration",
       "Reconcile"
     ],
-    "outcome": "Resumable migration with persistent ID mappings",
     "heading": "Python Data Migration from SQL Server to REST APIs",
     "description": "A Python-based migration workflow for transferring linked recruitment records from SQL Server into a destination HR platform, preserving identifier relationships and tracking progress, duplicates and attachments.",
     "seoTitle": "Python Data Migration from SQL Server to REST APIs",
@@ -385,7 +379,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Python SQL Server REST API data migration"
+    "searchQuery": "Python SQL Server REST API data migration",
+    "projectStatus": "Recruitment data migration implementation",
+    "achievement": "Persistent identifier mappings and resumable processing support migration of related recruitment records and reconciliation after interruptions."
   },
   {
     "slug": "automated-presentations",
@@ -402,7 +398,7 @@
       "Validate ordering and pagination before producing the final file.",
       "Compute charts from structured inputs instead of letting a language model invent data."
     ],
-    "limitations": "Client templates and candidate records are confidential; no fabricated productivity metrics are included.",
+    "limitations": "Client templates and candidate records are confidential.",
     "flow": [
       "Assessment data",
       "Template rules",
@@ -410,7 +406,6 @@
       "Assemble deck",
       "Validate"
     ],
-    "outcome": "Template-driven candidate grouping and chart assembly",
     "heading": "Python PowerPoint Report Automation for Recruitment",
     "description": "A Python-based PowerPoint automation workflow for recruitment assessment reporting, candidate tier grouping, pagination, chart generation and template-driven slide assembly.",
     "seoTitle": "Python PowerPoint Report Automation for Recruitment",
@@ -436,7 +431,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Python PowerPoint report automation"
+    "searchQuery": "Python PowerPoint report automation",
+    "projectStatus": "Reporting automation implementation",
+    "achievement": "Template-driven report generation groups candidates, paginates slides and creates charts from structured assessment inputs."
   },
   {
     "slug": "realtime-lms",
@@ -453,7 +450,7 @@
       "Validate room membership and permissions on the server.",
       "Account for reconnects, duplicate delivery and failed connections."
     ],
-    "limitations": "No concurrent-user load test or uptime claim is included.",
+    "limitations": "Production throughput, concurrent connections and reconnect behavior require separate load testing.",
     "flow": [
       "Authenticated client",
       "WebSocket",
@@ -461,7 +458,6 @@
       "Message handling",
       "Delivery"
     ],
-    "outcome": "Redis-backed WebSocket messaging",
     "heading": "Django Channels and Redis Real-Time Chat for an LMS",
     "description": "A real-time messaging system built with Django Channels, Redis, WebSockets and Django REST Framework to support communication within a learning management platform.",
     "seoTitle": "Django Channels and Redis Real-Time Chat for an LMS",
@@ -487,7 +483,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Django Channels Redis WebSocket chat"
+    "searchQuery": "Django Channels Redis WebSocket chat",
+    "projectStatus": "Learning-platform messaging implementation"
   },
   {
     "slug": "pdf-proof",
@@ -504,7 +501,7 @@
       "Use synthetic fixtures and document-local finding locations.",
       "Avoid placing matched sensitive term values in reports."
     ],
-    "limitations": "OCR, complete accessibility validation and general release-policy checks remain incomplete. Process isolation is not a security sandbox. No PDF/UA conformance or production security guarantee is claimed.",
+    "limitations": "OCR, complete accessibility validation and general release-policy checks remain incomplete. Process isolation is not a security sandbox.",
     "flow": [
       "Local PDF",
       "Bounded inspection",
@@ -512,7 +509,6 @@
       "Coverage report",
       "Human review"
     ],
-    "outcome": "2 offline report formats: JSON and HTML",
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
     "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
     "seoTitle": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
@@ -539,7 +535,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "PDF privacy checker"
+    "searchQuery": "PDF privacy checker",
+    "projectStatus": "Early local CLI preview"
   },
   {
     "slug": "heatops",
@@ -555,14 +552,13 @@
       "Use flexible layout constraints rather than fixed viewport-independent widths.",
       "Evaluate device layouts separately."
     ],
-    "limitations": "The repository is not linked here; implementation details and product claims are limited to publicly appropriate information shared previously.",
+    "limitations": "Private implementation details are not published; browser and accessibility testing is needed to establish device compatibility.",
     "flow": [
       "Device review",
       "Layout constraints",
       "Responsive design",
       "Viewport testing"
     ],
-    "outcome": "Responsive interface development",
     "heading": "HeatOps: Responsive Web Application UI Case Study",
     "description": "Independent work refining a web application interface across screen sizes, addressing constrained desktop layouts and examining responsive navigation and content behavior.",
     "seoTitle": "HeatOps: Responsive Web Application UI Case Study",
@@ -589,7 +585,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "responsive web application design"
+    "searchQuery": "responsive web application design",
+    "projectStatus": "Private responsive interface project"
   },
   {
     "slug": "shuledirect",
@@ -605,7 +602,7 @@
       "Validate student-specific access and generated quiz content.",
       "Test API contracts and user-role boundaries."
     ],
-    "limitations": "No learner outcome measurements or audited scale are published. The engineering considerations are not claims of completed security audits.",
+    "limitations": "Learner outcomes and production-scale performance have not been measured in this public case study.",
     "flow": [
       "User role",
       "Backend APIs",
@@ -615,7 +612,6 @@
     ],
     "url": "",
     "source": "https://www.linkedin.com/in/arun-rathore-1b9228223/",
-    "outcome": "3 user roles: student, teacher and parent",
     "heading": "AI E-Learning Platform Backend with Django REST Framework",
     "description": "Backend development for an e-learning platform supporting students, teachers and parents, including AI-assisted quiz generation, chatbot features and learning progress workflows.",
     "seoTitle": "AI E-Learning Platform Backend with Django REST Framework",
@@ -641,7 +637,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI e-learning platform Django backend"
+    "searchQuery": "AI e-learning platform Django backend",
+    "projectStatus": "Educational backend development"
   },
   {
     "slug": "unified-ai-system",
@@ -658,7 +655,7 @@
       "Limit artifact exchange and avoid caller-supplied paths.",
       "Treat retrieved content as untrusted data."
     ],
-    "limitations": "Single-user development setup, not production remote authentication or multi-user security. Context is plaintext, search is literal rather than semantic, and audit records are not tamper-evident.",
+    "limitations": "Single-user local setup; plaintext storage, literal search and mutable audit records limit production suitability.",
     "flow": [
       "Trusted local MCP host",
       "Project identity",
@@ -666,7 +663,6 @@
       "Artifacts and handoffs",
       "Local write audit"
     ],
-    "outcome": "Local MCP context and handoff prototype",
     "heading": "MCP Shared Context Platform for AI Agent Interoperability",
     "description": "A local MCP prototype for sharing project context and artifacts across compatible AI hosts, with explicit revisions, handoffs and local audit metadata.",
     "seoTitle": "MCP Shared Context Platform for AI Agent Interoperability",
@@ -693,7 +689,9 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "MCP shared context platform"
+    "searchQuery": "MCP shared context platform",
+    "projectStatus": "Early local MCP prototype",
+    "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions."
   },
   {
     "slug": "stockzero",
@@ -705,7 +703,7 @@
     "problem": "Small inventory teams need a way to compare forecasts and replenishment assumptions without relying on a GPU.",
     "contribution": "I developed a forecasting pipeline, synthetic workbook generator, retail dataset adapter and local Streamlit interface.",
     "approach": "Compare rolling weekly forecasts against four-week average baselines and estimate lead-time demand under explicit inventory assumptions.",
-    "limitations": "Observed sales are not true uncensored demand. Simulated cost differences are not proven savings, and the memory target remains unverified.",
+    "limitations": "Observed sales are not uncensored demand. Cost simulations are not verified savings, and the memory target remains unverified.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
     "seoTitle": "Inventory Demand Forecasting with Python: StockZero",
@@ -732,7 +730,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "inventory demand forecasting Python"
+    "searchQuery": "inventory demand forecasting Python",
+    "projectStatus": "CPU forecasting experiment and local interface"
   },
   {
     "slug": "agent-workflow-qa",
@@ -744,7 +743,7 @@
     "problem": "Agent workflows need repeatable evaluation of tool use, outcomes and failures.",
     "contribution": "I initialized a repository for exploring this problem.",
     "approach": "The public repository contains licensing and setup files; implementation details are not yet documented.",
-    "limitations": "No implemented evaluation engine or production capabilities are claimed.",
+    "limitations": "An evaluation runner, trace collector and benchmark have not been implemented in the documented public repository.",
     "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
     "description": "Early repository for exploring quality assurance of AI agent workflows.",
     "seoTitle": "AI Agent Workflow Testing: Agent Workflow QA Concept",
@@ -771,7 +770,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI agent workflow testing project"
+    "searchQuery": "AI agent workflow testing project",
+    "projectStatus": "Repository initialization and concept"
   },
   {
     "slug": "deep-finance-research",
@@ -783,7 +783,7 @@
     "problem": "Financial research requires organizing information across sources.",
     "contribution": "I created a workspace with separate agent, API and web directories, Prisma configuration and Docker support.",
     "approach": "Separate research, application interface and backend infrastructure. The README outlines data collection and reporting goals.",
-    "limitations": "The README includes provisional features; forecasting accuracy, report completeness and live integrations are not established.",
+    "limitations": "The README includes provisional features. Live integrations, report completeness and predictive performance remain unverified.",
     "url": "https://github.com/Arun-rathore08/deep-finance-research-bot",
     "description": "Financial research assistant prototype organized into agent, API and web applications.",
     "seoTitle": "AI Financial Research Assistant with TypeScript and Docker",
@@ -810,7 +810,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "AI financial research assistant"
+    "searchQuery": "AI financial research assistant",
+    "projectStatus": "Early research application workspace"
   },
   {
     "slug": "polygon-quote-research",
@@ -822,7 +823,7 @@
     "problem": "Quoted exchange prices can differ across venues but are not guaranteed execution prices.",
     "contribution": "I developed Python and Rust research prototypes that compare swap quotes and record simulated opportunities.",
     "approach": "Read quotes, estimate simplified transaction costs and store results locally. The Python version dates to September 17, 2025.",
-    "limitations": "No trades are executed. Slippage, liquidity and network costs can invalidate estimates; no profitability claim is made.",
+    "limitations": "No trades are executed. Liquidity, slippage and network costs can invalidate simulated estimates.",
     "url": "https://github.com/Arun-rathore08/polygon-arb-bot-rust",
     "description": "Read-only decentralized exchange quote comparison and simulated price difference logging.",
     "seoTitle": "Polygon DEX Price Comparison in Python and Rust",
@@ -849,7 +850,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Polygon DEX price comparison Python Rust"
+    "searchQuery": "Polygon DEX price comparison Python Rust",
+    "projectStatus": "Read-only Python and Rust research prototypes"
   },
   {
     "slug": "virtual-signature",
@@ -861,7 +863,7 @@
     "problem": "A camera-based interface can let users draw without a touchscreen.",
     "contribution": "I developed gesture-controlled drawing with color selection and saving controls.",
     "approach": "Track hand landmarks from camera frames and translate movement into strokes.",
-    "limitations": "Drawing prototype, not a legally verified digital signature or identity authentication system.",
+    "limitations": "A placed signature image is not cryptographic signing, identity verification or proof of document integrity.",
     "url": "https://github.com/Arun-rathore08/Virtual-Signature",
     "description": "Air-canvas experiment for drawing signatures using hand tracking.",
     "seoTitle": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
@@ -888,7 +890,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "OpenCV MediaPipe virtual signature"
+    "searchQuery": "OpenCV MediaPipe virtual signature",
+    "projectStatus": "Computer vision drawing prototype"
   },
   {
     "slug": "hand-gesture-control",
@@ -900,7 +903,7 @@
     "problem": "Hands-free interaction requires translating camera observations into input actions.",
     "contribution": "I developed a gesture recognition script with separate left- and right-hand controls.",
     "approach": "Use hand landmarks and finger configurations to trigger desktop input events.",
-    "limitations": "Reliability depends on lighting, camera position and gesture ambiguity; no accessibility certification is claimed.",
+    "limitations": "Lighting, camera position, gesture ambiguity and operating-system controls affect reliability.",
     "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control",
     "description": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls.",
     "seoTitle": "Hand Gesture Recognition with OpenCV and MediaPipe",
@@ -927,7 +930,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "hand gesture recognition using OpenCV and MediaPipe"
+    "searchQuery": "hand gesture recognition using OpenCV and MediaPipe",
+    "projectStatus": "Desktop gesture recognition prototype"
   },
   {
     "slug": "contact-form-api",
@@ -939,7 +943,7 @@
     "problem": "Website contact forms need structured submission handling.",
     "contribution": "I created a Django project with a dedicated contact application and API components.",
     "approach": "Organize data and requests into models, serializers, URLs and views.",
-    "limitations": "Historical project distinct from the current portfolio integration. No security audit is claimed.",
+    "limitations": "This API is distinct from the current portfolio contact integration. Review validation and abuse protection before deployment.",
     "url": "https://github.com/Arun-rathore08/Contact-form-api",
     "description": "Django backend with contact models, serializers and API views.",
     "seoTitle": "Django REST Framework Contact Form API",
@@ -966,7 +970,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Django REST Framework contact form API"
+    "searchQuery": "Django REST Framework contact form API",
+    "projectStatus": "Historical Django API project"
   },
   {
     "slug": "user-task-assignment",
@@ -978,7 +983,7 @@
     "problem": "Task assignment requires organizing users and work records.",
     "contribution": "I created a Django assignment project and application structure.",
     "approach": "Separate application logic from project settings and persist data through the backend.",
-    "limitations": "Public documentation is minimal; specific permissions and workflow completeness are not claimed.",
+    "limitations": "The public code establishes the application structure and export workflow; object-level permissions need review.",
     "url": "https://github.com/Arun-rathore08/User_Task_assignment",
     "description": "Django task assignment project with a dedicated UserTask application.",
     "seoTitle": "Django User Task Assignment and Excel Export",
@@ -1005,7 +1010,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Django user task assignment project"
+    "searchQuery": "Django user task assignment project",
+    "projectStatus": "Historical Django backend project"
   },
   {
     "slug": "django-openai-chatbot",
@@ -1017,7 +1023,7 @@
     "problem": "A conversational interface needs to connect web requests to a language model.",
     "contribution": "I developed an early Django chatbot with templates, forms and views.",
     "approach": "Use a Django application to handle conversational requests and present responses.",
-    "limitations": "Historical prototype; current API compatibility and security have not been verified.",
+    "limitations": "Current SDK compatibility, authentication boundaries and credential handling need review before reuse.",
     "url": "https://github.com/Arun-rathore08/ChatBot",
     "description": "Early chatbot combining Django web application components and OpenAI.",
     "seoTitle": "Django OpenAI Chatbot with Python",
@@ -1044,7 +1050,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Django OpenAI chatbot Python"
+    "searchQuery": "Django OpenAI chatbot Python",
+    "projectStatus": "Historical Django chatbot prototype"
   },
   {
     "slug": "netflix-homepage-clone",
@@ -1056,7 +1063,7 @@
     "problem": "Recreating a layout helps practice web styling and interaction.",
     "contribution": "I created a static homepage recreation with HTML, CSS, JavaScript and image assets.",
     "approach": "Build the layout using browser-native technologies.",
-    "limitations": "Educational UI recreation, not an official Netflix product.",
+    "limitations": "Unoffiliated interface recreation, not a streaming or billing service.",
     "url": "https://github.com/Arun-rathore08/netflix_homepage_clone",
     "description": "Frontend practice project recreating a streaming homepage layout.",
     "seoTitle": "Netflix Homepage Clone with HTML CSS and JavaScript",
@@ -1083,7 +1090,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Netflix homepage clone HTML CSS JavaScript"
+    "searchQuery": "Netflix homepage clone HTML CSS JavaScript",
+    "projectStatus": "Frontend learning project"
   },
   {
     "slug": "javascript-todo",
@@ -1095,7 +1103,7 @@
     "problem": "A task list offers practice with interactive browser UI.",
     "contribution": "I created a to-do project with separate HTML, CSS and JavaScript files.",
     "approach": "Separate structure, styling and client-side behavior.",
-    "limitations": "Early learning project; persistence and production features are not claimed.",
+    "limitations": "Persistence across page refreshes is not established.",
     "url": "https://github.com/Arun-rathore08/todo-app",
     "description": "Small browser-based task-list practice project.",
     "seoTitle": "JavaScript To-Do List App with Priorities and Deadlines",
@@ -1122,7 +1130,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "JavaScript to do list app"
+    "searchQuery": "JavaScript to do list app",
+    "projectStatus": "Browser-based learning project"
   },
   {
     "slug": "frontend-car-team-pages",
@@ -1134,7 +1143,7 @@
     "problem": "Different page types need consistent visual structure.",
     "contribution": "I created separate HTML pages and shared CSS with image assets.",
     "approach": "Use static markup and styling to organize content.",
-    "limitations": "Practice project, not a live commercial site.",
+    "limitations": "Responsive behavior and accessibility need browser testing.",
     "url": "https://github.com/Arun-rathore08/web_page",
     "description": "Static web design exercises for car launch and team pages.",
     "seoTitle": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
@@ -1161,7 +1170,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "HTML CSS landing page design project"
+    "searchQuery": "HTML CSS landing page design project",
+    "projectStatus": "Static frontend learning project"
   },
   {
     "slug": "python-internship-exercises",
@@ -1173,7 +1183,7 @@
     "problem": "Small projects help practice organizing scripts around requirements.",
     "contribution": "I collected my Oasis Infobyte internship exercises in one repository.",
     "approach": "Keep exercises separate for review and iteration.",
-    "limitations": "Learning exercises; no production readiness claimed.",
+    "limitations": "The exercises are independent learning tasks, not production applications.",
     "url": "https://github.com/Arun-rathore08/OIBSIP",
     "description": "Internship exercises covering a BMI calculator, assistant, password and weather-related tasks.",
     "seoTitle": "Python Beginner Projects: Internship Practice Exercises",
@@ -1200,7 +1210,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Python projects for beginners"
+    "searchQuery": "Python projects for beginners",
+    "projectStatus": "Collection of internship exercises"
   },
   {
     "slug": "weather-site",
@@ -1212,7 +1223,7 @@
     "problem": "A weather interface provides practice organizing information.",
     "contribution": "I created a web page for a weather site.",
     "approach": "Use browser markup to present a simple page.",
-    "limitations": "Live weather data accuracy and availability are not established.",
+    "limitations": "External service availability, credential restrictions and timezone handling need review.",
     "url": "https://github.com/Arun-rathore08/Weather-Site",
     "description": "Early static weather-themed website project.",
     "seoTitle": "JavaScript Weather App with OpenWeatherMap API",
@@ -1239,7 +1250,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "JavaScript weather app OpenWeatherMap"
+    "searchQuery": "JavaScript weather app OpenWeatherMap",
+    "projectStatus": "Historical browser API integration"
   },
   {
     "slug": "django-todo",
@@ -1251,7 +1263,7 @@
     "problem": "A task list is an exercise in backend models, forms and views.",
     "contribution": "I built a Django application with models, forms, templates and URL configuration.",
     "approach": "Separate persisted task data from request handling and presentation.",
-    "limitations": "Early learning project, not a production task manager.",
+    "limitations": "Review object-level authorization and dependency compatibility before reuse.",
     "url": "https://github.com/Arun-rathore08/TODO-Application",
     "description": "Early task-list web application using Django.",
     "seoTitle": "Django To-Do App with User Authentication",
@@ -1278,7 +1290,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Django to do app with user authentication"
+    "searchQuery": "Django to do app with user authentication",
+    "projectStatus": "Historical Django learning project"
   },
   {
     "slug": "python-quiz-android",
@@ -1290,7 +1303,7 @@
     "problem": "A mobile quiz provides practice in application structure.",
     "contribution": "I created an Android project for a Python quiz with Java source and Android resources.",
     "approach": "Organize the application through Gradle and standard source and resource layout.",
-    "limitations": "Quiz scoring and current device compatibility are unverified.",
+    "limitations": "Current Android build compatibility and quiz scoring behavior remain unverified.",
     "url": "https://github.com/Arun-rathore08/Python-Quiz-App",
     "description": "Early Android quiz application project.",
     "seoTitle": "Android Python Quiz App with Java and Gradle",
@@ -1317,7 +1330,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "Android quiz app Java"
+    "searchQuery": "Android quiz app Java",
+    "projectStatus": "Historical Android learning project"
   },
   {
     "slug": "fast-food-web",
@@ -1329,7 +1343,7 @@
     "problem": "A food website provides practice presenting products.",
     "contribution": "I created a website with HTML, CSS, JavaScript and images.",
     "approach": "Separate markup, styles and client-side scripts.",
-    "limitations": "Learning project; no ordering or payment backend claimed.",
+    "limitations": "No commercial ordering, inventory or payment backend is established.",
     "url": "https://github.com/Arun-rathore08/Fast-Food.github.io",
     "description": "Early food-themed website with static assets and browser scripts.",
     "seoTitle": "Food Menu Website with HTML CSS and JavaScript",
@@ -1356,7 +1370,8 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "food website HTML CSS JavaScript"
+    "searchQuery": "food website HTML CSS JavaScript",
+    "projectStatus": "Frontend menu learning project"
   },
   {
     "slug": "early-personal-website",
@@ -1368,7 +1383,7 @@
     "problem": "A personal website provides a place to present work and document learning.",
     "contribution": "I created profile, contact and tutorial pages with supporting images.",
     "approach": "Organize the site into separate pages and shared styling.",
-    "limitations": "Historical website distinct from the current portfolio.",
+    "limitations": "Superseded by the current portfolio; older contact details and tutorial instructions may be outdated.",
     "url": "https://github.com/Arun-rathore08/arun.github.io",
     "description": "Early personal website with profile pages and Django learning materials.",
     "seoTitle": "Personal Portfolio Website and Django Learning Notes",
@@ -1395,6 +1410,7 @@
       }
     ],
     "modified": "2026-12-01",
-    "searchQuery": "personal portfolio website HTML CSS"
+    "searchQuery": "personal portfolio website HTML CSS",
+    "projectStatus": "Historical portfolio and learning notes"
   }
 ]
