@@ -8,19 +8,28 @@ const sitemap=fs.readFileSync(path.join(root,"sitemap.xml"),"utf8"),urls=[...sit
 assert.equal(new Set(urls).size,urls.length,"Duplicate sitemap URL");
 for(const url of urls){assert.ok(url.startsWith(origin+"/")&&pages.has(url.slice(origin.length)),"Missing sitemap page "+url);}
 const headers=fs.readFileSync(path.join(root,"_headers"),"utf8");assert.ok(headers.includes("Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()"),"Missing permissions policy");assert.ok(headers.includes("Content-Security-Policy-Report-Only:")&&headers.includes("object-src 'none'")&&headers.includes("form-action 'self'")&&!headers.includes("\n  Content-Security-Policy:"),"Candidate CSP must remain report-only");assert.ok(!headers.includes("report-uri")&&!headers.includes("report-to"),"Unexpected CSP report collector");
+const textLength=value=>[...value.replace(/&(?:amp|lt|gt|quot|#39);/g,"_")].length;
 const included=new Set(urls),titles=new Set(),descriptions=new Set(),inbound=new Map([...pages.keys()].map(x=>[x,new Set()]));
 for(const [route,h] of pages){
   const title=h.match(/<title>([^<]+)<\/title>/)?.[1],desc=h.match(/<meta name="description" content="([^"]+)"/)?.[1],canonical=h.match(/<link rel="canonical" href="([^"]+)"/)?.[1],robots=h.match(/<meta name="robots" content="([^"]+)"/)?.[1];
   assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.ok(h.includes('data-site-origin="'+origin+'"'),"Configured origin mismatch "+route);assert.equal(canonical,origin+route,"Canonical "+route);assert.equal(h.match(/<meta property="og:url" content="([^"]+)"/)?.[1],canonical,"Open Graph URL "+route);assert.equal(h.match(/<meta property="og:description" content="([^"]+)"/)?.[1],desc,"Open Graph description "+route);assert.equal(h.match(/<meta property="og:title" content="([^"]+)"/)?.[1],title,"Open Graph title "+route);
-  assert.equal((h.match(/<h1>/g)||[]).length,1,"H1 "+route);assert.ok(!titles.has(title),"Duplicate title "+route);titles.add(title);
+  assert.equal((h.match(/<h1(?=[\s>])[^>]*>/gi)||[]).length,1,"H1 "+route);assert.ok(!titles.has(title),"Duplicate title "+route);titles.add(title);
   assert.ok(!descriptions.has(desc),"Duplicate description "+route);descriptions.add(desc);
   assert.equal(included.has(canonical),!robots.includes("noindex"),"Sitemap/robots mismatch "+route);
+  if(included.has(canonical)){
+    assert.ok(textLength(title)<=60,"Title exceeds the portfolio editorial limit of 60 characters: "+route);
+    const descriptionLength=textLength(desc);
+    assert.ok(descriptionLength>=110&&descriptionLength<=160,"Description is outside the portfolio editorial range of 110–160 characters: "+route);
+  }
   for(const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
   for(const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/g)){const target=m[1];if(target.endsWith("/")){assert.ok(pages.has(target),"Broken route "+route+" -> "+target);if(route!==target)inbound.get(target).add(route)}else assert.ok(fs.existsSync(path.join(root,target)),"Broken file "+target);}
   assert.ok(!h.includes("googletagmanager.com/gtm.js")&&!h.includes("clarity.ms/tag/"),"Direct tracking script "+route);
 }
 for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))assert.ok(sources.size,"Orphan "+route);
 assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
+assert.ok(pages.get("/resume/").includes('href="/arun-rathore-resume.pdf" download'),"Missing direct résumé download");
+assert.equal(fs.readFileSync(path.join(root,"arun-rathore-resume.pdf")).subarray(0,5).toString(),"%PDF-","Invalid résumé PDF");
+assert.ok(headers.includes("/arun-rathore-resume.pdf\n  X-Robots-Tag: noindex\n"),"Résumé PDF should be excluded from search indexing");
 const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
 for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
 const projectRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","projects.json"),"utf8"));
