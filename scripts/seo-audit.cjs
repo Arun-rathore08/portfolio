@@ -34,6 +34,23 @@ for(const p of projectRecords){
   if(p.metrics?.length)assert.ok(p.metricsNote,"Metrics require evaluation context "+route);
   if(p.cardMetric)assert.ok(p.metrics?.length&&p.metricsNote,"Card metric requires contextual results "+route);
 }
+const catalogue=pages.get("/projects/");
+assert.ok(catalogue&&catalogue.includes('data-filter-grid class="project-catalogue"'),"Project catalogue missing");
+assert.equal((catalogue.match(/data-project-group>/g)||[]).length,4,"Project groups missing");
+assert.equal((catalogue.match(/<article class="card" data-filter=/g)||[]).length,projectRecords.length,"Project card coverage");
+for(const p of projectRecords){
+  const link='href="/projects/'+p.slug+'/"';
+  assert.ok(catalogue.includes(link),"Project absent from catalogue "+p.slug);
+  if(p.flow?.length){
+    const page=pages.get("/projects/"+p.slug+"/");
+    assert.ok(page.includes('<ol class="flow-diagram">'),"Semantic architecture list missing "+p.slug);
+    assert.ok(!page.includes('class="flow-number"'),"Duplicate workflow numbering "+p.slug);
+  }
+}
+for(const id of ["featured","independent","professional","earlier"]){
+  assert.ok(catalogue.includes('href="#'+id+'"')&&catalogue.includes('id="'+id+'" class="project-group"'),"Missing group navigation "+id);
+}
+for(const key of ["category","technology","year","stage"])assert.ok(catalogue.includes('data-project-filter="'+key+'"'),"Missing filter "+key);
 const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
