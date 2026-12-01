@@ -1,0 +1,82 @@
+// Isolated browser regression: no production network, analytics, or real enquiries.
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile,stat} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {chromium} from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".png":"image/png",".ico":"image/x-icon"};
+const server=createServer(async(req,res)=>{
+ try{
+  const u=new URL(req.url,"http://127.0.0.1");
+  if(u.pathname==="/api/contact"){res.writeHead(503,{"Content-Type":"application/json"});res.end('{"ready":false}');return;}
+  if(!["GET","HEAD"].includes(req.method)){res.writeHead(405);res.end();return;}
+  let file=resolve(dist,"."+decodeURIComponent(u.pathname));
+  if(file!==dist&&!file.startsWith(dist+sep))throw Error("outside dist");
+  if((await stat(file)).isDirectory())file=resolve(file,"index.html");
+  const data=await readFile(file);res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream"});res.end(req.method==="HEAD"?undefined:data);
+ }catch{res.writeHead(404);res.end("Not found");}
+});
+await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
+const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
+const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
+let browser;
+try{
+ browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ let count=0,axeCount=0;
+ for(const colorScheme of ["light","dark"]){
+  const ctx=await browser.newContext({viewport:{width:390,height:900},colorScheme});
+  await ctx.addInitScript(({key,colorScheme})=>{localStorage.setItem(key,JSON.stringify({choice:"denied",expires:Date.now()+86400000}));localStorage.setItem("portfolio-theme",colorScheme);},{key,colorScheme});
+  await ctx.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
+  const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  for(const width of widths){
+   await page.setViewportSize({width,height:900});
+   for(const path of routes){
+    const response=await page.goto(origin+path,{waitUntil:"load"});assert.equal(response.status(),200,path);
+    await page.locator("#theme-toggle").waitFor({state:"visible"});
+    const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
+    assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
+    if([390,1440].includes(width)){
+     const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+     assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;
+    }
+    count++;
+   }
+  }
+  assert.deepEqual(errors,[],"Uncaught page errors");await ctx.close();
+ }
+ const ctx=await browser.newContext({viewport:{width:390,height:844},colorScheme:"light"}),received=[];let failNext=true;
+ await ctx.route("**/*",async route=>{
+  const req=route.request();if(!req.url().startsWith(origin+"/"))return route.abort();
+  if(new URL(req.url()).pathname!=="/api/contact")return route.continue();
+  if(req.method()==="GET")return route.fulfill({json:{ready:true}});
+  received.push(req.postDataJSON());
+  if(failNext){failNext=false;return route.fulfill({status:503,json:{ok:false}});}
+  return route.fulfill({json:{ok:true,duplicate:false}});
+ });
+ const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(origin+"/projects/");
+ await page.getByRole("button",{name:"Reject analytics"}).click();assert.equal(await page.locator("#analytics-consent").isVisible(),false);
+ await page.locator("#theme-toggle").click();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+ await page.reload();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+ const all=await page.locator("[data-filter-grid] article[data-filter]").count();assert.ok(all>=31);
+ await page.locator("#projects-query").fill("stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ await page.locator("#projects-technology").selectOption("Python");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ await page.locator("#projects-query").fill("nonexistent-project-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
+ await page.getByRole("button",{name:"Clear filters"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),all);
+ const privacy=page.locator("footer [data-privacy-settings]");await privacy.click();assert.equal(await page.locator("#analytics-consent").isVisible(),true);
+ await page.keyboard.press("Escape");assert.equal(await page.locator("#analytics-consent").isVisible(),false);assert.equal(await privacy.evaluate(el=>el===document.activeElement),true);
+ await page.goto(origin+"/");await page.keyboard.press("Tab");assert.equal(await page.locator(".skip").evaluate(el=>el===document.activeElement),true);await page.keyboard.press("Enter");assert.equal(await page.locator("#main").evaluate(el=>el===document.activeElement),true);
+ await page.goto(origin+"/contact/");await page.waitForFunction(()=>!document.querySelector(".contact-send").disabled);
+ assert.equal(await page.locator("input[name=website]").isVisible(),false);
+ await page.locator("#contact-name").fill("Test Person");await page.locator("#contact-email").fill("test@example.com");await page.locator("#contact-message").fill("Synthetic browser regression message.");
+ await page.getByRole("button",{name:"Send message"}).click();await page.locator(".contact-status[data-state=error]").waitFor();assert.equal(received.length,1);
+ await page.getByRole("button",{name:"Send message"}).click();await page.locator(".contact-status[data-state=success]").waitFor();assert.equal(received.length,2);assert.equal(received[0].requestId,received[1].requestId,"Retry must preserve request ID");
+ assert.equal(await page.locator("#contact-name").inputValue(),"");
+ assert.deepEqual(errors,[]);await ctx.close();
+ const staticCtx=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:800}}),staticPage=await staticCtx.newPage();
+ await staticCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+ await staticPage.goto(origin+"/projects/");assert.equal(await staticPage.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(await staticPage.locator("[data-filter-controls]").isVisible(),false);
+ await staticPage.goto(origin+"/contact/");assert.equal(await staticPage.getByRole("button",{name:"Send message"}).isDisabled(),true);assert.ok(await staticPage.locator('a[href^="mailto:"]').count());await staticCtx.close();
+ console.log(JSON.stringify({responsivePageChecks:count,automatedAccessibilityScans:axeCount,interactions:"passed",realContactSubmissions:0},null,2));
+}finally{await browser?.close();await new Promise(ok=>server.close(ok));}

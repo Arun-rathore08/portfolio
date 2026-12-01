@@ -6,7 +6,8 @@
     "build": "node build.cjs",
     "generate": "node build.cjs",
     "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs",
-    "dev": "node build.cjs"
+    "dev": "node build.cjs",
+    "test:browser": "node scripts/browser-test.mjs"
   },
   "engines": {
     "node": ">=18"

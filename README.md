@@ -102,3 +102,7 @@ See [contact form setup](docs/contact-form-setup.md) for private spreadsheet int
 ## Topic clusters and contextual links
 
 `content/seo-topics.json` records project and article topical relationships. Existing curated article mappings take priority; a new article may optionally specify `projects` as an array of existing project slugs (empty array intentionally suppresses project recommendations). If absent, distinctive technical-term matching provides a limited fallback. `services` remains an optional array of existing service slugs. Do not add unrelated links or create keyword-variant pages. See `docs/seo-url-map.md` and `docs/seo-operating-plan.md`. The SEO audit checks homepage crawl reachability and link integrity.
+
+## Browser regression testing
+
+Run the ordinary dependency-free `npm ci && npm test` first. With Node 22, install optional test dependencies using `npm install --no-save --package-lock=false playwright@1.65.1 @axe-core/playwright@4.14.1`, then `npx playwright install chromium` and `npm run test:browser`. The suite serves dist on a loopback port, uses synthetic contact responses, blocks external requests and does not need production secrets. `BROWSER_EXECUTABLE` can point to a compatible Chromium executable. GitHub Actions runs these checks separately from Netlify. Automated accessibility checks do not certify WCAG conformance. Verify keyboard, screen-reader, zoom and real-device behavior manually; use PageSpeed Insights and CrUX for production performance.
