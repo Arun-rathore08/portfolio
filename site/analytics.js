@@ -14,7 +14,7 @@ const canonical=document.querySelector('link[rel="canonical"]');
 const pageLocation=(()=>{try{const u=new URL(canonical?.href||"");return u.origin==="https://"+HOST?u.origin+u.pathname:"https://"+HOST+"/"}catch{return "https://"+HOST+"/"}})();
 const pageReferrer=()=>{try{const u=new URL(document.referrer);return /^https?:$/.test(u.protocol)?u.origin+"/":""}catch{return ""}};
 const kind=document.body.dataset.analyticsKind||"page",slug=document.body.dataset.analyticsSlug||"";
-const allowedEvents=new Set(["project_view","service_view","github_click","linkedin_click","contact_click","blog_read"]);
+const allowedEvents=new Set(["project_view","service_view","github_click","linkedin_click","contact_click","contact_submit","blog_read"]);
 const event=(name,params={})=>{if(!active||!production||!allowedEvents.has(name)||!Array.isArray(window.dataLayer))return;window.dataLayer.push({event:name,content_type:params.content_type||kind,content_slug:params.content_slug||null,contact_method:params.contact_method||null,page_location:pageLocation,page_referrer:pageReferrer()})};
 function observeReading(){
  const article=document.querySelector("main article.reading");if(!article)return;
@@ -36,7 +36,7 @@ function start(){
  window.dataLayer.push({page_location:pageLocation,page_referrer:pageReferrer(),content_type:kind,content_slug:slug||null,contact_method:null});
  window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
  window.dataLayer.push({event:"analytics_consent_granted"});
- window.dataLayer.push({event:"clarity_consent_granted"});
+ if(location.pathname.replace(/\/$/,"")!=="/contact")window.dataLayer.push({event:"clarity_consent_granted"});
  const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtm.js?id="+CONTAINER;script.referrerPolicy="strict-origin";document.head.appendChild(script);
  if(kind==="project")event("project_view",{content_slug:slug,content_type:kind});
  if(kind==="service")event("service_view",{content_slug:slug,content_type:kind});
@@ -51,6 +51,7 @@ function choose(value){
 }
 for(const button of settings){button.hidden=false;button.addEventListener("click",()=>show(button))}
 for(const button of banner.querySelectorAll("[data-consent-choice]"))button.addEventListener("click",()=>choose(button.dataset.consentChoice));
+document.addEventListener("portfolio-contact-saved",()=>{if(location.pathname.replace(/\/$/,"")==="/contact")event("contact_submit",{contact_method:"form"})});
 document.addEventListener("click",ev=>{
  if(!active||!(ev.target instanceof Element))return;
  const a=ev.target.closest("a[href]");if(!a)return;

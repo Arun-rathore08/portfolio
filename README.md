@@ -93,3 +93,8 @@ Service landing pages use separate search intent, useful use cases, implementati
 ## SEO maintenance
 
 Run `npm test` for the site build and automated source/output audit. See [SEO operating plan](docs/seo-operating-plan.md). The printable `/resume/` uses existing public profile details and is intentionally noindex, follow. It does not publish the legacy PDF.
+
+
+## Contact enquiry form
+
+See [contact form setup](docs/contact-form-setup.md) for private spreadsheet integration, server-side settings, activation and confirmed-submission analytics. The new contact project is independent of the existing analytics script. The production build includes contact validation tests.
