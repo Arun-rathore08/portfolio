@@ -16,7 +16,7 @@
     "heading": "Custom AI Agent Development",
     "summary": "Build role-aware AI agents and structured workflows with Python, LangGraph and tool integrations.",
     "seoTitle": "Custom AI Agent Development Services",
-    "seoDescription": "Custom AI agent development with Python, LangGraph, tool integration, workflow orchestration and task evaluation.",
+    "seoDescription": "Custom AI agent development with LangGraph and Python. Explore multi-agent workflows, tool permissions, CRM integrations, testing and project deliverables.",
     "stack": "Python, LangGraph, LangChain, OpenAI or Azure OpenAI, REST APIs, PostgreSQL and Redis where appropriate.",
     "useCases": [
       [
@@ -93,7 +93,7 @@
     "heading": "RAG Application Development & Knowledge Assistants",
     "summary": "Build knowledge assistants and evidence-linked document search using RAG.",
     "seoTitle": "RAG Development & Knowledge Assistant Services",
-    "seoDescription": "RAG application development for document search, knowledge assistants, retrieval pipelines, evidence-linked responses and evaluation.",
+    "seoDescription": "Build RAG knowledge assistants and semantic search with document ingestion, pgvector, evidence-linked answers and retrieval evaluation.",
     "stack": "Python, LangChain, PostgreSQL with pgvector, embeddings, OpenAI or Azure OpenAI, Django REST Framework or FastAPI.",
     "useCases": [
       [
@@ -170,7 +170,7 @@
     "heading": "AI Voice Agent Development",
     "summary": "Real-time conversational AI calling and follow-up integration.",
     "seoTitle": "AI Voice Agent Development Services",
-    "seoDescription": "AI voice agent development for real-time calls, lead generation, CRM integration, conversation extraction and automated follow-up workflows.",
+    "seoDescription": "Develop conversational AI voice agents for lead qualification, CRM follow-ups and streaming speech. Explore latency testing and integration requirements.",
     "stack": "Python or JavaScript, AssemblyAI or suitable speech services, WebSockets, model APIs, REST webhooks and CRM integrations.",
     "useCases": [
       [
@@ -245,7 +245,7 @@
     "heading": "AI Workflow Automation & CRM Integration",
     "summary": "Integrate business systems and automate repetitive workflows using AI and APIs.",
     "seoTitle": "AI Workflow Automation & API Integration Services",
-    "seoDescription": "AI workflow automation for business processes, CRM integrations, event routing, validation, deduplication and reliable follow-ups.",
+    "seoDescription": "Automate CRM and business workflows with n8n, Python and APIs. Explore event routing, validation, retries, monitoring and integration deliverables.",
     "stack": "n8n, Python, FastAPI, Django, REST APIs, webhooks, PostgreSQL, Redis and third-party CRM or communications integrations.",
     "useCases": [
       [
@@ -322,7 +322,7 @@
     "heading": "Python Backend & API Development",
     "summary": "Develop backend APIs, real-time services and data processing systems.",
     "seoTitle": "Python Backend & API Development Services",
-    "seoDescription": "Python backend development with Django, FastAPI, REST APIs, authentication, real-time communication and data processing.",
+    "seoDescription": "Python backend and API development with Django and FastAPI. Explore real-time applications, data migrations, authorization and automated testing.",
     "stack": "Python, Django, Django REST Framework, FastAPI, PostgreSQL, MongoDB, SQL Server, Redis, Django Channels, Docker and REST or WebSocket APIs.",
     "useCases": [
       [

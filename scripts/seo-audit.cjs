@@ -6,10 +6,11 @@ const files=walk(root).filter(f=>f.endsWith("index.html"));
 const pages=new Map(files.map(f=>{const rel=path.relative(root,f).split(path.sep).join("/");return [rel==="index.html"?"/":"/"+rel.replace(/index\.html$/,""),fs.readFileSync(f,"utf8")]}));
 const sitemap=fs.readFileSync(path.join(root,"sitemap.xml"),"utf8"),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert.equal(new Set(urls).size,urls.length,"Duplicate sitemap URL");
+for(const url of urls){assert.ok(url.startsWith(origin+"/")&&pages.has(url.slice(origin.length)),"Missing sitemap page "+url);}
 const included=new Set(urls),titles=new Set(),descriptions=new Set(),inbound=new Map([...pages.keys()].map(x=>[x,new Set()]));
 for(const [route,h] of pages){
   const title=h.match(/<title>([^<]+)<\/title>/)?.[1],desc=h.match(/<meta name="description" content="([^"]+)"/)?.[1],canonical=h.match(/<link rel="canonical" href="([^"]+)"/)?.[1],robots=h.match(/<meta name="robots" content="([^"]+)"/)?.[1];
-  assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.equal(canonical,origin+route,"Canonical "+route);
+  assert.ok(title&&desc&&robots,"Missing metadata "+route);assert.equal(canonical,origin+route,"Canonical "+route);assert.equal(h.match(/<meta property="og:url" content="([^"]+)"/)?.[1],canonical,"Open Graph URL "+route);assert.equal(h.match(/<meta property="og:description" content="([^"]+)"/)?.[1],desc,"Open Graph description "+route);assert.equal(h.match(/<meta property="og:title" content="([^"]+)"/)?.[1],title,"Open Graph title "+route);
   assert.equal((h.match(/<h1>/g)||[]).length,1,"H1 "+route);assert.ok(!titles.has(title),"Duplicate title "+route);titles.add(title);
   assert.ok(!descriptions.has(desc),"Duplicate description "+route);descriptions.add(desc);
   assert.equal(included.has(canonical),!robots.includes("noindex"),"Sitemap/robots mismatch "+route);
@@ -21,4 +22,8 @@ for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))
 assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
 const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
 for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
+const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8"));
+assert.equal(release.indexablePages,urls.length,"Deployment marker count");
+assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
+assert.ok(Number.isFinite(Date.parse(release.builtAt)),"Invalid deployment timestamp");
 console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),result:"pass"},null,2));
