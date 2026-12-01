@@ -5,6 +5,8 @@ import {readFile,stat} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import {chromium,firefox,webkit} from "playwright";
 import {mkdir} from "node:fs/promises";
+import {createRequire} from "node:module";
+const productionOrigin=createRequire(import.meta.url)("../config/site.json").origin;
 const engine=process.env.BROWSER_ENGINE||"chromium",browserType={chromium,firefox,webkit}[engine];
 if(!browserType)throw Error("Unsupported browser engine: "+engine);
 import AxeBuilder from "@axe-core/playwright";
@@ -86,6 +88,53 @@ try{
  await staticCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
  await staticPage.goto(origin+"/projects/");assert.equal(await staticPage.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(await staticPage.locator("[data-filter-controls]").isVisible(),false);
  await staticPage.goto(origin+"/contact/");assert.equal(await staticPage.getByRole("button",{name:"Send message"}).isDisabled(),true);assert.ok(await staticPage.locator('a[href^="mailto:"]').count());await staticCtx.close();
+ // Production-origin consent and conversion integration, with every HTTP request intercepted.
+ // No real GTM, Clarity, contact API or production website requests may leave the browser.
+ let conversionChecks=0;
+ for(const choice of ["granted","denied"]){
+  const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),payloads=[];
+  let gtmRequests=0,attempt=0;
+  await c.addInitScript(({key,choice})=>{
+   localStorage.setItem(key,JSON.stringify({choice,expires:Date.now()+86400000}));
+   window.syntheticSavedEvents=0;document.addEventListener("portfolio-contact-saved",()=>window.syntheticSavedEvents++);
+  },{key,choice});
+  await c.route("**/*",async r=>{
+   const req=r.request(),u=new URL(req.url());
+   if(u.origin==="https://www.googletagmanager.com"&&u.pathname==="/gtm.js"){gtmRequests++;return r.fulfill({status:200,contentType:"application/javascript",body:"/* isolated GTM stub */"});}
+   if(u.origin!==productionOrigin)return r.abort();
+   if(u.pathname==="/api/contact"){
+    if(req.method()==="GET")return r.fulfill({json:{ready:true}});
+    if(req.method()!=="POST")return r.abort();
+    payloads.push(req.postDataJSON());attempt++;
+    if(attempt===1)return r.fulfill({status:503,json:{ok:false}});
+    return r.fulfill({json:{ok:true,duplicate:attempt===2}});
+   }
+   if(req.method()!=="GET")return r.abort();
+   try{let file=resolve(dist,"."+decodeURIComponent(u.pathname));if(file!==dist&&!file.startsWith(dist+sep))return r.abort();if((await stat(file)).isDirectory())file=resolve(file,"index.html");return r.fulfill({status:200,contentType:types[extname(file)]||"application/octet-stream",body:await readFile(file)});}catch{return r.fulfill({status:404,body:"Not found"});}
+  });
+  try{
+   const p=await c.newPage(),errs=[];p.on("pageerror",e=>errs.push(e.message));
+   await p.goto(productionOrigin+"/contact/?private=synthetic",{waitUntil:"load"});
+   await p.waitForFunction(()=>!document.querySelector(".contact-send").disabled);
+   const fill=async()=>{await p.locator("#contact-name").fill("Synthetic Person");await p.locator("#contact-email").fill("synthetic@example.test");await p.locator("#contact-message").fill("Synthetic private conversion test.");};
+   const send=()=>p.getByRole("button",{name:"Send message"}).click();
+   const inspect=()=>p.evaluate(()=>({saved:window.syntheticSavedEvents,events:(window.dataLayer||[]).filter(e=>e.event==="contact_submit"),layer:JSON.stringify(window.dataLayer||[])}));
+   await fill();await send();await p.locator(".contact-status[data-state=error]").waitFor();
+   let state=await inspect();assert.equal(state.saved,0);assert.equal(state.events.length,0);
+   await send();await p.locator(".contact-status[data-state=success]").waitFor();
+   assert.equal(payloads[0].requestId,payloads[1].requestId,"Retry must reuse ID");
+   state=await inspect();assert.equal(state.saved,0,"Duplicate success must not emit save event");assert.equal(state.events.length,0);
+   await fill();await send();await p.locator(".contact-status[data-state=success]").waitFor();
+   assert.equal(payloads.length,3);assert.notEqual(payloads[2].requestId,payloads[1].requestId,"New submission needs new ID");
+   state=await inspect();assert.equal(state.saved,1);assert.equal(state.events.length,choice==="granted"?1:0);
+   if(choice==="granted"){assert.equal(gtmRequests,1);assert.equal(state.events[0].contact_method,"form");assert.equal(state.events[0].page_location,productionOrigin+"/contact/");}
+   else assert.equal(gtmRequests,0);
+   for(const value of ["Synthetic Person","synthetic@example.test","Synthetic private conversion test.","private=synthetic",...payloads.map(x=>x.requestId)])assert.ok(!state.layer.includes(value),"Private input must never enter dataLayer");
+   assert.ok(!state.layer.includes("clarity_consent_granted"),"Contact route must not activate Clarity");
+   assert.deepEqual(errs,[]);conversionChecks++;
+  }finally{await c.close();}
+ }
+ assert.equal(conversionChecks,2);
  // Capture actual public-site test renders, not fabricated project screenshots.
  const screenshotDir=process.env.BROWSER_SCREENSHOTS;
  if(screenshotDir){
@@ -102,5 +151,5 @@ try{
    await snapshot.close();
   }
  }
- console.log(JSON.stringify({engine,responsivePageChecks:count,automatedAccessibilityScans:axeCount,interactions:"passed",realContactSubmissions:0},null,2));
+ console.log(JSON.stringify({engine,responsivePageChecks:count,automatedAccessibilityScans:axeCount,interactions:"passed",conversionConsentScenarios:conversionChecks,realContactSubmissions:0},null,2));
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

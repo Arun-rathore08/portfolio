@@ -45,6 +45,26 @@ function checkContactNotificationSetup(){
  if(!recipient||recipient.length>254||! /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient))throw Error("Set one valid CONTACT_NOTIFICATION_EMAIL in Script Properties.");
  console.log("Notification recipient configured; remaining email recipient quota: "+MailApp.getRemainingDailyQuota());
 }
+// Owner-only editor preflight; not exposed through the public web app.
+// No row data is read, no records are written, and no email is sent.
+function checkContactDeploymentSetup(){
+ const props=PropertiesService.getScriptProperties();
+ const result={secretConfigured:/^[a-f0-9]{64}$/i.test(props.getProperty("CONTACT_SHARED_SECRET")||""),storageReady:false,notificationConfigured:false,notificationReady:false,remainingMailQuota:null};
+ try{
+  const id=props.getProperty("CONTACT_SHEET_ID");
+  if(id){
+   const sh=SpreadsheetApp.openById(id).getSheetByName("Enquiries");
+   if(sh){const header=sh.getRange(1,1,1,CONTACT_HEADERS.length).getValues()[0];result.storageReady=CONTACT_HEADERS.every((v,i)=>header[i]===v);}
+  }
+ }catch{result.storageReady=false;}
+ const recipient=(props.getProperty("CONTACT_NOTIFICATION_EMAIL")||"").trim();
+ result.notificationConfigured=Boolean(recipient);
+ if(recipient&&recipient.length<=254&&/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(recipient)){
+  try{const quota=MailApp.getRemainingDailyQuota();result.remainingMailQuota=quota;result.notificationReady=Number.isFinite(quota)&&quota>0;}catch{}
+ }
+ console.log(JSON.stringify(result));
+ return result;
+}
 function doGet(){return contactReply_({ok:false})}
 function doPost(e){
  const props=PropertiesService.getScriptProperties(),expected=props.getProperty("CONTACT_SHARED_SECRET");
