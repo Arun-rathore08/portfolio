@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory(dir=ROOT, prefix=".profile-build-") as tmp:
         image = ImageOps.exif_transpose(original).convert("RGB")
         for (size, fmt), name in NAMES.items():
             square = ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+            # Preserve oriented pixels, but do not propagate EXIF, XMP, comments or other metadata.
+            square.info.clear()
             output = work / name
             if fmt == "JPEG":
                 square.save(output, format=fmt, quality=85, optimize=True, progressive=True)
@@ -31,6 +33,8 @@ with tempfile.TemporaryDirectory(dir=ROOT, prefix=".profile-build-") as tmp:
             with Image.open(output) as check:
                 check.load()
                 assert check.size == (size, size) and check.format == fmt, name
+                if len(check.getexif()) or any(k.lower() in {"exif", "xmp", "xml:com.adobe.xmp", "comment", "iptc", "photoshop"} for k in check.info):
+                    raise ValueError(f"Unexpected embedded metadata in public portrait: {name}")
             data = output.read_bytes()
             if len(data) >= len(source_bytes) or len(data) > 150_000:
                 raise ValueError(f"Portrait derivative exceeds size budget: {name}: {len(data)}")

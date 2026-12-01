@@ -1,6 +1,6 @@
 # Arun Rathore: AI engineering portfolio
 
-Dependency-free static site. Node 18+; Netlify publishes `dist/` using `python3 scripts/prepare-images.py && REQUIRE_PROFILE_OPTIMIZATION=1 npm test`. The legacy Nuxt files remain in the repository but are not used by the new build.
+Dependency-free static site. Node 18+; Netlify publishes `dist/` using `python3 scripts/prepare-images.py && REQUIRE_PROFILE_OPTIMIZATION=1 npm test`. The obsolete Nuxt application and its unused assets were removed from the current branch after the static build was verified. No framework runtime or dependency is required.
 
 ## Build and check
 
@@ -12,7 +12,7 @@ Run `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `pytho
 - `content/posts/YYYY-MM-DD-slug.json`: one post per file. Fields: slug (lowercase kebab-case, unique), title, description, date (YYYY-MM-DD IST), category, sections (array of at least 3 objects with heading, paragraphs array, optional code string), sources (nonempty array of title and HTTPS url). See first post for example.
 - Build regenerates homepage, project and blog indexes, individual case studies and articles, sitemap, robots, RSS, canonical and social metadata, structured data and 404. Main content is static HTML. Optional interface features use local JavaScript; Optional Google Analytics loads asynchronously only after consent.
 - Publish only useful, source-verified articles; disclose AI assistance, do not fabricate firsthand experience, benchmark results, confidential client details or source links. Do not duplicate existing topics. If new post fails quality checks, skip publication.
-- The résumé page and links are disabled until an up-to-date résumé is supplied and verified. The old PDF is retained in Git history and is not included in the deployed build.
+- The printable /resume/ page is intentionally noindex. A downloadable updated résumé is pending verification. The outdated PDF has been removed from the current branch and was not part of the deployed static build; it remains in Git history.
 
 ## SEO after deploy
 
@@ -122,3 +122,5 @@ Article sections may optionally include a `table` object with `caption`, `column
 ## Static build architecture
 
 `build.cjs` is the stable CLI. `lib/build-site.cjs` reads content and coordinates the build; `lib/render-site.cjs` renders deterministic static output. Page registration lives in `templates/` (home, projects, about/resume, contact, services, blog and system pages). `templates/layout.cjs` owns metadata, structured data and shared layout. Supporting modules handle content validation, technical topic links, project cards, service helpers, search output, asset preparation/publication and release manifests. `content/profile.json` centralizes shared identity fields and `content/project-topics.json` defines project filter labels. Keep article JSON schema and npm entry points stable. `npm run test:architecture` checks determinism, profile variants, pagination and invalid content without writing fixtures to disk. Production build, verification, contact and analytics tests are unchanged.
+
+See [repository maintenance](docs/repository-maintenance.md) for the legacy-file removal inventory, image metadata safeguards and remaining source-asset privacy considerations.
