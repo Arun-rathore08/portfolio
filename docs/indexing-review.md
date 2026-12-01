@@ -71,3 +71,7 @@ https://web.dev/articles/vitals
 ## Phase 18 fresh lab results
 
 Workflow 46650054715 measured the exact e8b0832 release: 12 completed, zero execution errors, six mobile review flags (performance 88, CLS 0.2372); desktop performance 98, CLS 0.084. LCP mobile 754–963 ms, desktop 244–304 ms. All SEO/accessibility scores 100. Phase 19 targets the shared delayed privacy panel; new measurements needed. Three-browser workflow 46650054703 and live verification 46650054660 passed.
+
+## Phase 19 fresh lab results
+
+Workflow 46658570891 verified exact release 9dbd8ac. All 12 lab runs completed with no execution errors. Mobile CLS 0 on all six routes (previously 0.2372); desktop CLS 0 on all six (previously 0.084). Mobile performance 100 on five routes, 93 on homepage; desktop 100 on all six. SEO and accessibility 100 on every run. Mobile LCP 780–1345 ms, desktop 228–288 ms. One homepage mobile TBT of 312 ms triggered review; other runs reported zero TBT. Repeat comparable home measurements before further optimization. This is laboratory evidence of layout improvement, not real-user CWV or search rank. Live verification 46658570737 and three-engine CI 46658570541 both passed.
