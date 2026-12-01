@@ -1,0 +1,29 @@
+name: External reference review
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/check-external-links.mjs
+      - .github/workflows/external-reference-review.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run verify:links
+        env:
+          LINK_REPORT: external-link-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-reference-report
+          path: external-link-report.json
+          if-no-files-found: warn
+          retention-days: 14

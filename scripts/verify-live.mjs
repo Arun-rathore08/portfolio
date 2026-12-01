@@ -1,42 +1,97 @@
-// Read-only production smoke check. Never POST, never load analytics.
+// Read-only production verification. No POST requests, analytics execution or third-party scripts.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-const origin=createRequire(import.meta.url)("../config/site.json").origin;
+import {writeFile} from "node:fs/promises";
+import {setTimeout as delay} from "node:timers/promises";
+const require=createRequire(import.meta.url);
+const {origin,output,posts}=require("../lib/expected-release.cjs")();
 const expected=process.env.EXPECTED_COMMIT||process.argv[2]||"";
-if(!/^[a-f0-9]{40}$/.test(expected))throw Error("Set EXPECTED_COMMIT to the exact current GitHub main SHA.");
-const get=async path=>{
- const r=await fetch(origin+path,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(20000),headers:{"User-Agent":"Portfolio-Release-Verification/1.0"}});
- if(!r.ok)throw Error(path+" returned HTTP "+r.status);
- return r;
-};
-const marker=await(await get("/deployment.json")).json();
-assert.equal(marker.commit,expected,"Live release differs from expected commit");
-assert.ok(Number.isFinite(Date.parse(marker.builtAt)),"Invalid build timestamp");
-const sitemap=await(await get("/sitemap.xml")).text(),robots=await(await get("/robots.txt")).text();
-const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-assert.equal(urls.length,marker.indexablePages);assert.equal(new Set(urls).size,urls.length);assert.ok(robots.includes("Sitemap: "+origin+"/sitemap.xml"));
-const routeList=["/","/projects/","/about/","/services/","/services/ai-agent-development/","/blog/","/contact/"];
-assert.ok(urls.every(u=>u.startsWith(origin+"/")));
-const checked=[];
-for(const path of routeList){
- const response=await get(path);assert.ok(response.headers.get("permissions-policy")?.includes("camera=()"),"Permissions Policy missing "+path);assert.ok(response.headers.get("content-security-policy-report-only")?.includes("object-src 'none'"),"Report-only CSP missing "+path);const html=await response.text();
- assert.ok(urls.includes(origin+path),"Missing sitemap route "+path);
- assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'),"Canonical mismatch "+path);
- assert.equal((html.match(/<h1>/g)||[]).length,1,"H1 "+path);
- assert.ok(!html.includes('name="robots" content="noindex'),"Unexpected noindex "+path);
- checked.push(path);
-}
-assert.ok(marker.profileImage?.optimized,"Portrait optimization not confirmed by release marker");
-const imageResults=[];
-for(const [name,expectedBytes] of Object.entries(marker.profileImage.variants||{})){
- assert.ok(/^[a-z0-9.-]+$/.test(name),"Invalid asset name");
- const res=await get("/"+name),bytes=(await res.arrayBuffer()).byteLength;
- assert.ok(res.headers.get("content-type")?.startsWith("image/"),"Not an image "+name);
- assert.equal(bytes,expectedBytes,"Image byte count "+name);
- assert.ok(bytes<marker.profileImage.originalBytes&&bytes<=150000,"Oversized image "+name);
- imageResults.push({name,bytes});
-}
-assert.equal(imageResults.length,4,"Missing image derivatives");
-const after=await(await get("/deployment.json")).json();
-assert.equal(after.commit,expected,"Deployment changed during verification");
-console.log(JSON.stringify({result:"pass",commit:marker.commit,builtAt:marker.builtAt,indexablePages:urls.length,checkedRoutes:checked,profileImageOriginalBytes:marker.profileImage.originalBytes,images:imageResults,limitations:"Selected public routes and asset responses only; no actual enquiries or GA4 events."},null,2));
+if(!/^[a-f0-9]{40}$/.test(expected))throw Error("Set EXPECTED_COMMIT to the checked-out GitHub main SHA.");
+const attempts=Number(process.env.RELEASE_ATTEMPTS||1);
+assert.ok(Number.isInteger(attempts)&&attempts>=1&&attempts<=12);
+const headers={"User-Agent":"Portfolio-Release-Verification/1.0","Accept-Encoding":"gzip, br"};
+const request=path=>fetch(origin+path,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(20000),headers});
+const get=async path=>{const r=await request(path);assert.equal(r.status,200,path+" HTTP status");return r};
+const report={expected,checkedAt:new Date().toISOString(),result:"failed",pages:[],assets:[],redirects:[]};
+const noindex=r=>assert.ok(/noindex/i.test(r.headers.get("x-robots-tag")||""),"Missing noindex response header");
+const noStore=r=>assert.ok(/no-store/i.test(r.headers.get("cache-control")||""),"Missing no-store");
+const fetchMarker=async()=>{const r=await get("/deployment.json");noindex(r);noStore(r);return r.json()};
+const locs=xml=>[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const attr=(html,pattern)=>html.match(pattern)?.[1];
+const canon=html=>attr(html,/<link rel="canonical" href="([^"]+)"/);
+const graph=html=>JSON.parse(attr(html,/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)||"null");
+const pool=async(items,fn)=>{let next=0;const errors=[];await Promise.all(Array.from({length:Math.min(4,items.length)},async()=>{for(;;){const i=next++;if(i>=items.length)return;try{await fn(items[i])}catch(e){errors.push({item:items[i],error:String(e.message||e)})}}}));return errors};
+try{
+ let marker,lastError;
+ for(let i=0;i<attempts;i++){
+  try{const candidate=await fetchMarker();report.observedCommit=candidate.commit;if(candidate.commit===expected){marker=candidate;break}lastError="Observed commit "+candidate.commit+" differs from "+expected;}
+  catch(e){lastError=String(e.message||e);}
+  if(i+1<attempts){console.log("Release not yet verified; attempt "+(i+1)+"/"+attempts+": "+lastError);await delay(30000);}
+ }
+ assert.ok(marker,lastError||"No matching deployment marker");
+ report.builtAt=marker.builtAt;
+ assert.ok(Number.isFinite(Date.parse(marker.builtAt)));
+ assert.equal(marker.articles,posts.length);
+ const sitemapRes=await get("/sitemap.xml"),sitemap=await sitemapRes.text(),robots=await(await get("/robots.txt")).text(),rss=await get("/feed.xml"),feed=await rss.text();
+ assert.match(sitemapRes.headers.get("content-type")||"",/xml/i);assert.match(rss.headers.get("content-type")||"",/xml/i);
+ assert.equal(robots,output["robots.txt"],"Robots content");
+ const urls=locs(sitemap),expectedUrls=locs(output["sitemap.xml"]);
+ assert.deepEqual(urls.slice().sort(),expectedUrls.slice().sort(),"Sitemap URLs differ from source");
+ assert.equal(urls.length,marker.indexablePages);assert.equal(new Set(urls).size,urls.length);
+ assert.deepEqual([...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),[...output["sitemap.xml"].matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),"Sitemap lastmod");
+ assert.equal((feed.match(/<item>/g)||[]).length,posts.length,"RSS item count");
+ for(const p of posts)assert.ok(feed.includes(origin+"/blog/"+p.slug+"/"),"Missing RSS article "+p.slug);
+ const allAssets=new Set(),social=new Set(),titles=new Set(),descriptions=new Set();
+ const pageErrors=await pool(urls,async url=>{
+  const path=new URL(url).pathname,file=path==="/"? "index.html":path.slice(1)+"index.html",source=output[file];
+  assert.ok(source,"Missing expected page");
+  const r=await get(path),html=await r.text(),type=r.headers.get("content-type")||"";
+  assert.match(type,/text\/html/i);
+  assert.equal(canon(html),url,"Canonical");
+  const title=attr(html,/<title>([^<]+)<\/title>/),desc=attr(html,/<meta name="description" content="([^"]+)"/);
+  assert.equal(title,attr(source,/<title>([^<]+)<\/title>/),"Title");
+  assert.equal(desc,attr(source,/<meta name="description" content="([^"]+)"/),"Description");
+  assert.ok(title&&desc&&!titles.has(title)&&!descriptions.has(desc),"Duplicate or missing metadata");titles.add(title);descriptions.add(desc);
+  assert.equal((html.match(/<h1>/g)||[]).length,1,"H1");
+  assert.equal(attr(html,/<h1>([\s\S]*?)<\/h1>/),attr(source,/<h1>([\s\S]*?)<\/h1>/),"H1 content");
+  assert.equal(attr(html,/<meta name="robots" content="([^"]+)"/),"index,follow,max-image-preview:large");
+  assert.ok(!/noindex/i.test(r.headers.get("x-robots-tag")||""),"Unexpected header noindex");
+  assert.deepEqual(graph(html),graph(source),"Structured data differs");
+  assert.match(r.headers.get("x-content-type-options")||"",/nosniff/i);
+  assert.match(r.headers.get("x-frame-options")||"",/DENY/i);
+  assert.match(r.headers.get("referrer-policy")||"",/strict-origin-when-cross-origin/i);
+  assert.match(r.headers.get("permissions-policy")||"",/camera=\(\)/);
+  assert.match(r.headers.get("content-security-policy-report-only")||"",/object-src 'none'/);
+  for(const m of html.matchAll(/(?:href|src)="(\/(?:styles|enhance|analytics)\.[a-f0-9]{12}\.(?:css|js))"/g))allAssets.add(m[1]);
+  const image=attr(html,/<meta property="og:image" content="([^"]+)"/);assert.ok(image?.startsWith(origin+"/"));social.add(image.slice(origin.length));
+  report.pages.push({path,status:r.status,encoding:r.headers.get("content-encoding")||"not reported",cache:r.headers.get("cache-control")||"not reported"});
+ });
+ report.pageErrors=pageErrors;assert.equal(pageErrors.length,0,JSON.stringify(pageErrors));
+ assert.equal(allAssets.size,3,"Versioned stylesheet and script coverage");
+ const imageNames=Object.keys(marker.profileImage?.variants||{});
+ assert.ok(marker.profileImage?.optimized&&imageNames.length===4,"Optimized portrait coverage");
+ const assets=[...allAssets,...social,...imageNames.map(x=>"/"+x),"/favicon.ico","/ar-icon.svg","/ar-icon-96.png","/apple-touch-icon.png"];
+ report.assetErrors=await pool([...new Set(assets)],async path=>{
+  const r=await get(path),bytes=(await r.arrayBuffer()).byteLength;assert.ok(bytes>0,"Empty asset");
+  const type=r.headers.get("content-type")||"",cache=r.headers.get("cache-control")||"";
+  if(allAssets.has(path)){assert.match(cache,/immutable/i);assert.match(cache,/max-age=31536000/);assert.match(type,path.endsWith(".css")?/text\/css/i:/javascript/i);}
+  else assert.match(type,/image\//i);
+  if(imageNames.includes(path.slice(1))){assert.equal(bytes,marker.profileImage.variants[path.slice(1)]);assert.ok(bytes<=150000&&bytes<marker.profileImage.originalBytes);}
+  report.assets.push({path,bytes,type,cache,encoding:r.headers.get("content-encoding")||"not reported"});
+ });assert.equal(report.assetErrors.length,0,JSON.stringify(report.assetErrors));
+ for(const line of output["_redirects"].trim().split("\n")){
+  const [from,to,code]=line.split(/\s+/),r=await request(from);
+  assert.equal(r.status,Number(code),from);assert.equal(new URL(r.headers.get("location"),origin).href,origin+to,from);await r.body?.cancel();
+  report.redirects.push({from,to,status:r.status});
+ }
+ for(const [path,file] of [["/resume/","resume/index.html"],...Object.keys(output).filter(k=>k.startsWith("blog/category/")&&k.endsWith(".html")&&output[k].includes('name="robots" content="noindex')).map(k=>["/"+k.replace(/index\.html$/,""),k])]){
+  const html=await(await get(path)).text();assert.ok(output[file]?.includes('name="robots" content="noindex')&&html.includes('name="robots" content="noindex'),"Noindex mismatch "+path);assert.equal(canon(html),origin+path);
+ }
+ const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
+ const contact=await get("/api/contact");noindex(contact);noStore(contact);assert.match(contact.headers.get("content-type")||"",/application\/json/i);const readiness=await contact.json();assert.equal(typeof readiness.ready,"boolean");report.contactConfigurationReady=readiness.ready;
+ const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
+ assert.equal((await fetchMarker()).commit,expected,"Deployment changed during verification");
+ report.indexablePages=urls.length;report.result="pass";
+ console.log(JSON.stringify(report,null,2));
+}catch(error){report.error=String(error.message||error);console.error(report.error);process.exitCode=1;}
+finally{if(process.env.RELEASE_REPORT)await writeFile(process.env.RELEASE_REPORT,JSON.stringify(report,null,2)+"\n");}

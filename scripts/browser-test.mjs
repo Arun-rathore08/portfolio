@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFile,stat} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
-import {chromium} from "playwright";
+import {chromium,firefox,webkit} from "playwright";
+import {mkdir} from "node:fs/promises";
+const engine=process.env.BROWSER_ENGINE||"chromium",browserType={chromium,firefox,webkit}[engine];
+if(!browserType)throw Error("Unsupported browser engine: "+engine);
 import AxeBuilder from "@axe-core/playwright";
 const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".webp":"image/webp",".png":"image/png",".ico":"image/x-icon"};
 const server=createServer(async(req,res)=>{
@@ -22,7 +25,7 @@ const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-
 const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
 let browser;
 try{
- browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
  let count=0,axeCount=0;
  for(const colorScheme of ["light","dark"]){
   const ctx=await browser.newContext({viewport:{width:390,height:900},colorScheme});
@@ -83,5 +86,21 @@ try{
  await staticCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
  await staticPage.goto(origin+"/projects/");assert.equal(await staticPage.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(await staticPage.locator("[data-filter-controls]").isVisible(),false);
  await staticPage.goto(origin+"/contact/");assert.equal(await staticPage.getByRole("button",{name:"Send message"}).isDisabled(),true);assert.ok(await staticPage.locator('a[href^="mailto:"]').count());await staticCtx.close();
- console.log(JSON.stringify({responsivePageChecks:count,automatedAccessibilityScans:axeCount,interactions:"passed",realContactSubmissions:0},null,2));
+ // Capture actual public-site test renders, not fabricated project screenshots.
+ const screenshotDir=process.env.BROWSER_SCREENSHOTS;
+ if(screenshotDir){
+  await mkdir(screenshotDir,{recursive:true});
+  for(const width of [390,1440]){
+   const snapshot=await browser.newContext({viewport:{width,height:900},colorScheme:"light"});
+   await snapshot.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+   const p=await snapshot.newPage();
+   await p.goto(origin+"/",{waitUntil:"load"});await p.locator("#analytics-consent").waitFor({state:"visible"});
+   await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-first-visit.png",fullPage:false,animations:"disabled"});
+   await p.getByRole("button",{name:"Reject analytics"}).click();
+   await p.goto(origin+"/projects/",{waitUntil:"load"});await p.locator("#projects-query").waitFor({state:"visible"});
+   await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-projects.png",fullPage:false,animations:"disabled"});
+   await snapshot.close();
+  }
+ }
+ console.log(JSON.stringify({engine,responsivePageChecks:count,automatedAccessibilityScans:axeCount,interactions:"passed",realContactSubmissions:0},null,2));
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

@@ -11,7 +11,8 @@
     "test:analytics": "node scripts/analytics-test.cjs",
     "verify:live": "node scripts/verify-live.mjs",
     "test:contact": "node scripts/contact-test.mjs && node scripts/contact-apps-script-test.cjs",
-    "test:architecture": "node scripts/architecture-test.cjs"
+    "test:architecture": "node scripts/architecture-test.cjs",
+    "verify:links": "node scripts/check-external-links.mjs"
   },
   "engines": {
     "node": ">=18"
