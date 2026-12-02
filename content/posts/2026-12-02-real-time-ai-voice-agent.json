@@ -1,0 +1,93 @@
+{
+  "slug": "real-time-ai-voice-agent",
+  "title": "How to Build a Real-Time AI Voice Agent: Architecture, Latency and Tool Calling",
+  "seoTitle": "How to Build a Real-Time AI Voice Agent",
+  "description": "Design a real-time AI voice agent with AssemblyAI streaming speech recognition, turn detection, latency budgets, safe tool calls and interruption handling.",
+  "date": "2026-12-02",
+  "category": "AI engineering",
+  "projects": [
+    "voice-ai-agents"
+  ],
+  "services": [
+    "voice-ai-development"
+  ],
+  "sections": [
+    {
+      "heading": "What makes an AI voice agent real-time?",
+      "paragraphs": [
+        "An AI voice agent that books an appointment needs to do more than convert speech into text and read an answer aloud. It has to recognize when the caller has finished speaking, find an available appointment, handle interruptions and avoid confirming a booking that never happened. A useful design treats these as separate engineering problems.",
+        "Start with a narrow task, such as qualifying an inbound inquiry and booking a visit. Define what information the agent needs, what it is allowed to change and when a person should take over. The architecture below is a reference design, not a reproduction of private project code or a measured latency benchmark."
+      ]
+    },
+    {
+      "heading": "Choose a streaming voice agent architecture",
+      "paragraphs": [
+        "A cascaded pipeline connects automatic speech recognition (ASR), a large language model (LLM) and text-to-speech (TTS). Audio travels from a browser or telephone connection into the recognizer. The orchestrator receives transcript events, sends completed turns to the model, executes permitted tools and streams synthesized speech back to the caller.",
+        "AssemblyAI provides streaming transcription and turn detection. Its November 2026 integration guide also describes a text-to-speech service and an LLM gateway. You can use those together or choose separate providers. A native speech-to-speech model is another option when conversational audio is more important than selecting each component independently.",
+        "For a cascaded architecture, start with a browser microphone, persistent streaming connections and one read-only tool. Move to telephone audio once the core conversation works. Check the transport's codec and sample-rate requirements rather than assuming microphone audio and telephone audio are interchangeable."
+      ]
+    },
+    {
+      "heading": "Handle turn detection and interruptions",
+      "paragraphs": [
+        "A partial transcript is useful for displaying what the caller is saying, but it can change. Do not book an appointment based on the first partial interpretation of a date. Wait for the recognizer's completed-turn event and validate the final value. AssemblyAI documents end-of-turn events for its streaming voice-agent pipeline.",
+        "Silence is not always the end of a sentence. A caller may pause before giving a phone number or correcting a date. Tune endpointing on representative recordings, including hesitation, background noise and different speaking styles. Faster detection can make the agent feel responsive, but premature detection creates more corrective turns.",
+        "When the caller interrupts, stop generating and playing the old response where possible. Clear queued audio and associate responses with a turn identifier so late packets from a cancelled response cannot resume playback. Do not assume that cancelling speech also cancels a tool that has already changed an external system."
+      ]
+    },
+    {
+      "heading": "How to reduce AI voice agent latency",
+      "paragraphs": [
+        "Measure the interval between the caller's last audible speech and the first audible reply at the playback device. Measuring only the time until the language model starts returning text misses speech detection, synthesis and playback delay.",
+        "For an illustrative serial critical path, allocate 300 milliseconds to endpointing, 350 to the first usable model phrase, 250 to initial speech synthesis and 150 to transport and playback. That totals 1,050 milliseconds before any blocking tool call. A 700-millisecond database request on that path would increase the example to 1,750 milliseconds. These numbers are design assumptions, not observed provider performance or a guarantee.",
+        "Keep connections open between turns, keep model instructions concise and stream text into speech once a meaningful phrase is ready. Run independent read-only operations concurrently when appropriate. Avoid speaking a factual answer before the relevant tool result arrives. Measure the actual critical path because stages can overlap and adding all provider-reported durations can double-count work."
+      ]
+    },
+    {
+      "heading": "Connect the voice agent to real business tools",
+      "paragraphs": [
+        "Separate an availability search from an appointment booking. Give the model a search tool with a bounded date range and a booking tool that accepts a server-issued slot identifier. The backend should check the caller's authority, validate dates and recheck the slot inside an atomic transaction before confirming the booking.",
+        "For example, a caller asks for Friday afternoon. The agent searches, offers two actual available slots and asks the caller to choose. If the caller selects the second option, the server attempts the reservation using an idempotency key tied to this booking attempt. When a network timeout occurs, look up the previous attempt before repeating it. Otherwise a successful but unacknowledged request could produce a duplicate reservation.",
+        "If the slot is no longer available, return that state explicitly and let the caller choose a new one. A short spoken acknowledgement can cover the wait, but it must not imply success. Keep credentials and tenant identifiers in trusted backend context rather than accepting them from model-generated arguments. Recording consent, contact permissions and appropriate human escalation belong in the application policy."
+      ]
+    },
+    {
+      "heading": "Preserve reliable conversation state and CRM records",
+      "paragraphs": [
+        "Keep a session record with a call identifier, confirmed user details, current task and tool outcomes. Treat the language model's conversational context as a working copy, not as the authoritative booking record. A reconnect should not silently duplicate an operation that was already completed.",
+        "After the call, extract structured facts from the transcript with speaker attribution. Suppose the agent offers a budget of 50,000 and the caller replies that it is too expensive. Recording 50,000 as the caller's confirmed budget is incorrect. Require supporting caller evidence for each captured value, retain uncertainty and avoid replacing an existing verified field with an unsupported guess.",
+        "Define retention and access permissions for recordings and transcripts, and redact sensitive fields from operational traces. A call summary is useful for human follow-up, but the underlying transactional record should decide whether a visit is booked."
+      ]
+    },
+    {
+      "heading": "Test the voice agent before connecting real callers",
+      "paragraphs": [
+        "Build a small set of synthetic conversations with expected outcomes. Include a normal booking, an interrupted response, a corrected date, a slow tool, an unavailable slot and a duplicate webhook. Use recordings with accents and noise representative of the intended audience, with appropriate permission.",
+        "Track median and 95th-percentile end-to-end response latency, turn detection errors, critical entity accuracy, interrupted audio that continues playing, booking success and false confirmations. Word error rate can help compare speech recognition models, but a wrong time or phone number can matter more than several harmless filler-word errors. AssemblyAI's evaluation documentation distinguishes transcription and endpointing metrics for this reason.",
+        "Start with read-only tools and test state changes against a sandbox. Set an acceptable latency and error budget for the task, then profile slow turns before switching providers. Expand to real calls only after verifying authorization, consent handling, retry behavior and recovery. The goal is a conversation that is both responsive and correct, not merely an impressive first audio response."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "AssemblyAI: building a streaming voice agent (November 2026)",
+      "url": "https://www.assemblyai.com/blog/how-to-build-a-voice-agent-with-assemblyai"
+    },
+    {
+      "title": "AssemblyAI: evaluating real-time speech recognition for voice agents",
+      "url": "https://www.assemblyai.com/docs/streaming/evaluations/voice-agents"
+    },
+    {
+      "title": "OpenAI: voice agent architecture",
+      "url": "https://developers.openai.com/api/docs/guides/voice-agents"
+    },
+    {
+      "title": "OpenAI: voice activity detection",
+      "url": "https://developers.openai.com/api/docs/guides/realtime-vad"
+    },
+    {
+      "title": "OpenAI: realtime conversations and interruption handling",
+      "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+    }
+  ]
+}
