@@ -86,6 +86,8 @@ try{
  const feedRequest=page.waitForRequest(r=>new URL(r.url()).pathname==="/feed.xml"&&r.method()==="GET");
  await page.getByRole("link",{name:"Subscribe for more articles",exact:true}).click();await feedRequest;await page.waitForURL(origin+"/blog/subscribe/");
  assert.equal(await page.getByRole("heading",{name:"Thank you for choosing to subscribe!"}).isVisible(),true);
+ assert.equal(await page.locator('main a[href="/feed.xml"],main #rss-feed-address').count(),0,"No raw feed URL in thank-you page");
+ assert.equal(await page.getByRole("link",{name:"Explore more articles",exact:true}).isVisible(),true);
  await page.getByRole("link",{name:"Search articles",exact:true}).click();await page.waitForURL(origin+"/blog/#blog-query");assert.equal(await page.locator("#blog-query").evaluate(el=>el===document.activeElement),true);
  await page.goto(origin+"/research/");
  await page.getByRole("link",{name:"Case studies",exact:true}).click();assert.equal(new URL(page.url()).hash,"#case-studies");
