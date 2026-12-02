@@ -58,7 +58,8 @@ for(const p of projectRecords){
 for(const id of ["featured","independent","professional","earlier"]){
   assert.ok(catalogue.includes('href="#'+id+'"')&&catalogue.includes('id="'+id+'" class="project-group"'),"Missing group navigation "+id);
 }
-for(const key of ["category","technology","year","stage"])assert.ok(catalogue.includes('data-project-filter="'+key+'"'),"Missing filter "+key);
+assert.ok(catalogue.includes('id="projects-query"')&&!catalogue.includes("data-project-filter="),"Use one project search, not dropdown filters");
+assert.ok(pages.get("/blog/").includes('<details class="topic-disclosure">'),"Blog topics should be compact and crawlable");
 const home=pages.get("/"),about=pages.get("/about/"),resume=pages.get("/resume/");
 const role="AI Engineer | Generative AI, AI Agents &amp; Python Backend Development";
 for(const [route,h] of [["/",home],["/about/",about],["/resume/",resume]]){

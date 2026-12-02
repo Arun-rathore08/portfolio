@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
-const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
+const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/about/","/research/","/contact/","/resume/","/privacy/"];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -70,13 +70,20 @@ try{
  await page.reload();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
  const all=await page.locator("[data-filter-grid] article[data-filter]").count();assert.ok(all>=31);
  await page.locator("#projects-query").fill("stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
- await page.locator("#projects-technology").selectOption("Python");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
- assert.ok(page.url().includes("q=stockzero")&&page.url().includes("technology=Python"),"Shareable filter state");await page.reload();assert.equal(await page.locator("#projects-query").inputValue(),"stockzero");assert.equal(await page.locator("#projects-technology").inputValue(),"Python");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ assert.ok(page.url().includes("q=stockzero"),"Shareable filter state");await page.reload();assert.equal(await page.locator("#projects-query").inputValue(),"stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
  await page.locator("#projects-query").fill("nonexistent-project-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
- await page.getByRole("button",{name:"Clear filters"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(new URL(page.url()).search,"","Reset removes filter query");assert.equal(await page.locator("#projects-category option").count(),7);
+ await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(new URL(page.url()).search,"","Reset removes filter query");assert.equal(await page.locator("[data-filter-controls] select").count(),0);
  const privacy=page.locator("footer [data-privacy-settings]");await privacy.click();assert.equal(await page.locator("#analytics-consent").isVisible(),true);
  await page.keyboard.press("Escape");assert.equal(await page.locator("#analytics-consent").isVisible(),false);assert.equal(await privacy.evaluate(el=>el===document.activeElement),true);
  await page.goto(origin+"/");await page.keyboard.press("Tab");assert.equal(await page.locator(".skip").evaluate(el=>el===document.activeElement),true);await page.keyboard.press("Enter");assert.equal(await page.locator("#main").evaluate(el=>el===document.activeElement),true);
+ await page.goto(origin+"/blog/");
+ assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),false);
+ await page.getByText("Browse topics",{exact:true}).click();
+ assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),true);
+ await page.locator("#blog-query").fill("real-time ai voice agent");
+ assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ await page.goto(origin+"/research/");
+ await page.getByRole("link",{name:"Case studies",exact:true}).click();assert.equal(new URL(page.url()).hash,"#case-studies");
  await page.goto(origin+"/contact/");await page.waitForFunction(()=>!document.querySelector(".contact-send").disabled);
  assert.equal(await page.locator("input[name=website]").isVisible(),false);
  await page.locator("#contact-name").fill("Test Person");await page.locator("#contact-email").fill("test@example.com");await page.locator("#contact-message").fill("Synthetic browser regression message.");
