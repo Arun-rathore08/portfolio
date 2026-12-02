@@ -175,4 +175,4 @@ main>section.contact{padding-bottom:clamp(24px,5vw,46px)!important}
 
 /* Human-friendly RSS subscription page */
 
-.rss-next-actions{margin:20px 0 32px}.rss-subscribe .rss-next-actions a{min-height:44px}@media(max-width:480px){.rss-next-actions a{width:100%}}
+.rss-follow-actions{margin:20px 0 12px}.rss-next-actions{margin:20px 0 32px}.rss-subscribe .actions .button{min-height:44px}.rss-subscribe button[hidden]{display:none}.rss-subscribe [role=status]:empty{margin:0}.rss-subscribe summary{cursor:pointer}.rss-subscribe details label{display:block;margin:8px 0 4px}.rss-subscribe details input{display:block;width:100%;max-width:32rem;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:transparent}@media(max-width:480px){.rss-subscribe .actions .button{width:100%}}

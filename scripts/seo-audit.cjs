@@ -61,8 +61,8 @@ for(const id of ["featured","independent","professional","earlier"]){
 assert.ok(catalogue.includes('id="projects-query"')&&!catalogue.includes("data-project-filter="),"Use one project search, not dropdown filters");
 assert.ok(pages.get("/blog/").includes('<details class="topic-disclosure">'),"Blog topics should be compact and crawlable");
 const rssPage=pages.get("/blog/subscribe/");
-assert.ok(rssPage?.includes('<h1>Thank you for choosing to subscribe!</h1>')&&rssPage.includes('href="/blog/#blog-query"')&&rssPage.includes('href="/blog/">Explore more articles')&&!rssPage.includes('href="/feed.xml">')&&!rssPage.includes('id="rss-feed-address"'),"RSS thank-you page actions or unwanted raw feed link");
-assert.ok(pages.get("/blog/").includes('href="/blog/subscribe/">Subscribe for more articles')&&!included.has(origin+"/blog/subscribe/"),"RSS subscription page routing or noindex");
+assert.ok(rssPage?.includes('<h1>Follow the blog</h1>')&&rssPage.includes('href="https://feedly.com/i/subscription/feed/'+encodeURIComponent(origin+"/feed.xml")+'"')&&rssPage.includes('data-rss-copy')&&rssPage.includes('value="'+origin+'/feed.xml" readonly')&&rssPage.includes('href="/blog/#blog-query"')&&rssPage.includes('href="/blog/">Explore more articles')&&!/<a\b[^>]*href="\/feed\.xml"/.test(rssPage),"RSS reader chooser or actions missing");
+assert.ok(pages.get("/blog/").includes('href="/blog/subscribe/">Follow via RSS')&&!included.has(origin+"/blog/subscribe/"),"RSS subscription page routing or noindex");
 assert.ok(pages.get("/blog/").includes('rel="alternate" type="application/rss+xml"')&&fs.readFileSync(path.join(root,"feed.xml"),"utf8").includes('<rss version="2.0">'),"RSS autodiscovery or feed missing");
 const home=pages.get("/"),about=pages.get("/about/"),resume=pages.get("/resume/");
 const role="AI Engineer | Generative AI, AI Agents &amp; Python Backend Development";
