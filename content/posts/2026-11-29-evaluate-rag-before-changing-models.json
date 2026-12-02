@@ -27,6 +27,14 @@
         "First, send the question to the LLM along with the correct passages you selected manually. Then run it through the normal retrieval pipeline. Keep the model, prompt and other generation settings the same so the evidence is the main difference.",
         "If the model identifies PostgreSQL with the manually selected passage but misses it with the retrieved chunks, inspect chunking, search and filtering. If both versions fail despite having the right evidence, the prompt, output schema or model may need attention.",
         "There is another failure worth checking in a ranking system: the LLM returns a valid JSON object but lists a skill that the candidate never claimed. Require an evidence ID for each supported skill, and check that the ID actually belongs to a retrieved passage. Then check whether the passage supports the claim. An ID alone does not establish that a skill is present. If the evidence is insufficient, the output should allow an unverified status rather than inventing a match."
+      ],
+      "reading": [
+        {
+          "slug": "run-local-llm-without-gpu",
+          "before": "If you are evaluating the generation stage on a CPU-only machine,",
+          "anchor": "this guide to running a local LLM without a dedicated GPU",
+          "after": "explains the model-size and memory constraints to account for. Keep the retrieved context fixed when comparing models."
+        }
       ]
     },
     {
@@ -100,6 +108,6 @@
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
   ],
-  "modified": "2026-12-01",
+  "modified": "2026-12-02",
   "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }

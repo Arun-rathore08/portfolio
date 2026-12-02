@@ -164,3 +164,7 @@ if(release.profileImage?.optimized){
  assert.equal(Object.keys(release.profileImage.variants).length,4,"Portrait variant coverage");
 }
 console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),maximumCrawlDepth:Math.max(...[...included].map(url=>depth.get(url.slice(origin.length)))),result:"pass"},null,2));
+
+// Contextual links must be crawlable in the intended section, not just in related reading.
+for(const p of blogRecords){const html=pages.get("/blog/"+p.slug+"/");for(const [i,s] of p.sections.entries()){const block=html.split('<section class="article-section" id="section-'+(i+1)+'">')[1]?.split("</section>")[0];for(const link of s.reading||[]){assert.ok(block?.includes('href="/blog/'+link.slug+'/"'),"Missing section-level article link "+p.slug+" -> "+link.slug);}}}
+for(const slug of ["unified-ai-system","realtime-lms","shuledirect","stockzero","hr-data-migration","pdf-proof","heatops","automated-presentations"]){assert.ok(home.includes('href="/projects/'+slug+'/"'),"Missing homepage capability link "+slug);}

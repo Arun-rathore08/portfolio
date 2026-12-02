@@ -4,7 +4,7 @@
   "seoTitle": "AI Agent Testing: Tool Calls, Workflows and Failures",
   "description": "Learn how to test AI agents with tool-call assertions, workflow evaluation, failure simulations and repeatable regression tests before production releases.",
   "date": "2026-12-01",
-  "modified": "2026-12-01",
+  "modified": "2026-12-02",
   "category": "AI agents & MCP",
   "projects": [
     "agent-workflow-qa"
@@ -62,7 +62,15 @@
             "Idempotency record and ledger"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "slug": "langgraph-multi-agent-architecture",
+          "before": "For workflows that route tasks by application role, this guide to",
+          "anchor": "LangGraph multi-agent architecture",
+          "after": "shows how graph selection and scoped memory can be separated from the model's decisions."
+        }
+      ]
     },
     {
       "heading": "How to evaluate tool calls and arguments",

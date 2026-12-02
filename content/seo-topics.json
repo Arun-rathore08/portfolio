@@ -13,7 +13,8 @@
       "articles": [
         "what-is-mcp-server",
         "ai-agents-vs-agentic-ai",
-        "ai-agent-testing"
+        "ai-agent-testing",
+        "langgraph-multi-agent-architecture"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -192,9 +193,15 @@
       "ai-agent-testing"
     ],
     "ai-agent-testing": [
+      "langgraph-multi-agent-architecture",
       "what-is-mcp-server",
       "ai-agents-vs-agentic-ai"
     ],
-    "how-to-redact-a-pdf-permanently": []
+    "how-to-redact-a-pdf-permanently": [],
+    "langgraph-multi-agent-architecture": [
+      "ai-agent-testing",
+      "ai-agents-vs-agentic-ai",
+      "what-is-mcp-server"
+    ]
   }
 }

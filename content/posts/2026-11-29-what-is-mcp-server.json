@@ -54,6 +54,14 @@
         "Function calling is how many language model APIs represent a requested action. MCP addresses a different layer: connecting clients to capability providers through a common protocol. A host may translate MCP tool schemas into a model provider's function-calling representation and translate the model's requested call back into MCP.",
         "For a small application with two internal functions and no need for reuse, direct function calling can be simpler. Adding an MCP server introduces another component to maintain. It becomes more compelling when several compatible hosts need the same integration, or when independent teams need to publish capabilities without tightly coupling each host to each backend.",
         "Portability is not the same as identical behavior. Hosts differ in approval interfaces, resource support, tool selection, model quality and available extensions. Test your target clients instead of assuming that a successful call in one host guarantees the same workflow in another."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agents-vs-agentic-ai",
+          "before": "For a broader explanation of how tools fit into autonomous workflows, see",
+          "anchor": "AI agents vs agentic AI",
+          "after": "for the distinction between a tool-using component and a system that can coordinate multiple steps."
+        }
       ]
     },
     {
@@ -141,6 +149,6 @@
       "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
     }
   ],
-  "modified": "2026-12-01",
+  "modified": "2026-12-02",
   "seoTitle": "What Is an MCP Server? How AI Agents Use Tools"
 }

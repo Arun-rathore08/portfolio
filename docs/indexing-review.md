@@ -75,3 +75,13 @@ Workflow 46650054715 measured the exact e8b0832 release: 12 completed, zero exec
 ## Phase 19 fresh lab results
 
 Workflow 46658570891 verified exact release 9dbd8ac. All 12 lab runs completed with no execution errors. Mobile CLS 0 on all six routes (previously 0.2372); desktop CLS 0 on all six (previously 0.084). Mobile performance 100 on five routes, 93 on homepage; desktop 100 on all six. SEO and accessibility 100 on every run. Mobile LCP 780–1345 ms, desktop 228–288 ms. One homepage mobile TBT of 312 ms triggered review; other runs reported zero TBT. Repeat comparable home measurements before further optimization. This is laboratory evidence of layout improvement, not real-user CWV or search rank. Live verification 46658570737 and three-engine CI 46658570541 both passed.
+
+
+## December 2 discovery improvement
+
+Recorded Search Console snapshot (37 fresh inspections at 08:53 IST plus 14 retained observations): 19 indexed, 25 discovered but not indexed, 7 unknown; 4 of 7 articles indexed. Sitemap last processed Dec 1 20:49 IST: 50 URLs, zero warnings/errors. Release ea26b6e passed live verification for all 51 URLs. Latest Google report is a snapshot, not a live test or indexing guarantee. All indexable URLs were already reachable in the catalogue or archive; improve relevance, not link count alone.
+
+- Three indexed articles now include contextual links within relevant sections to the pending Local LLM, AI Agents vs Agentic AI and LangGraph articles. LangGraph also joins the topic and related-content map.
+- The homepage capability cards now link to relevant professional case studies, independent projects and two relevant service pages. No new landing pages or keyword-stuffed link blocks. All 31 project paths and seven article paths remain intact.
+- Inspect these three articles in Google Search Console and request indexing once if the live test succeeds and there is no pending request. Then prioritize AI CV ranking, SuperGPT, CRM automation, unified AI, PDF Proof, StockZero, agent workflow QA, RAG service and Python backend service. Do not submit 32 URLs indiscriminately. Review after 7-14 days using new inspection results; investigate persistent exclusion and content differentiation if crawled but not indexed. Existing automated reporting continues; no Indexing API use for ordinary blog posts. Manual submission is not available through the current browser connection.
+- Official guidance: https://developers.google.com/search/docs/crawling-indexing/links-crawlable and https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl . No search volume or ranking effect claimed.
