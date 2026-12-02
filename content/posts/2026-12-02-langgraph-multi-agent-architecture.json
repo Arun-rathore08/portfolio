@@ -1,0 +1,150 @@
+{
+  "slug": "langgraph-multi-agent-architecture",
+  "title": "LangGraph Multi-Agent Architecture: Role-Based Routing and Memory",
+  "seoTitle": "LangGraph Multi-Agent Architecture: Routing and Memory",
+  "description": "Design a LangGraph multi-agent architecture with role-based routing, isolated conversation state, backend authorization and practical evaluation scenarios.",
+  "date": "2026-12-02",
+  "modified": "2026-12-02",
+  "category": "AI agents & MCP",
+  "projects": [
+    "multi-agent-learning",
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "When a LangGraph multi-agent architecture makes sense",
+      "paragraphs": [
+        "A learning assistant serves students, teachers and parents. A student might ask for a scorecard, a teacher might ask about an assessment, and a parent might ask about a child's progress. Each request belongs to a different set of permitted operations. Sending all three through a general-purpose prompt and exposing every available tool makes it harder to reason about the system.",
+        "LangGraph is a framework for expressing application logic as a graph. Nodes perform work, edges determine what runs next, and state carries information between steps. A multi-agent architecture can use these components to separate responsibilities while retaining a clear application-level boundary.",
+        "The role-based learning assistant documented in this portfolio uses dedicated student, teacher and parent graph entry points with role-specific conversation context. This article explains the architectural choices behind that approach and uses simplified examples rather than unpublished project source code or measured production results."
+      ]
+    },
+    {
+      "heading": "Choose role-based routing or a supervisor based on the problem",
+      "paragraphs": [
+        "A supervisor is an agent that chooses which specialist to call and may combine results from multiple specialists. It can be useful when the user's request spans several knowledge domains and the appropriate next step is not known in advance. The extra reasoning step can add latency and introduce another decision that must be evaluated.",
+        "Role-based routing is a better fit when the application already knows which workflow the caller is authorized to use. For example, after authentication, the application can select the student workflow without asking a language model to infer the user's role from a prompt. A model may still decide what question to ask or what approved tool to invoke within that workflow.",
+        "A graph with conditional edges can combine both approaches: use deterministic conditions for known boundaries, then delegate narrower task-level decisions to specialized models when they provide a clear benefit. Do not introduce additional agents solely because an architecture diagram looks more sophisticated."
+      ],
+      "table": {
+        "caption": "Choosing a routing approach",
+        "columns": [
+          "Pattern",
+          "Use when",
+          "Trade-off"
+        ],
+        "rows": [
+          [
+            "Role-based routing",
+            "A trusted application role determines the workflow",
+            "Predictable boundaries; less flexible cross-role delegation"
+          ],
+          [
+            "Supervisor",
+            "A request may need several specialist agents",
+            "Flexible coordination; additional reasoning and evaluation"
+          ],
+          [
+            "Single workflow",
+            "One agent with a limited tool set is sufficient",
+            "Simpler operation; fewer specialization boundaries"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Implement a minimal role router with StateGraph",
+      "paragraphs": [
+        "LangGraph's Graph API defines a state schema and adds nodes to a graph builder. Conditional edges choose a destination, and compilation produces a runnable graph. In the example below, the application provides a verified role and the graph selects a corresponding placeholder node. The nodes return labels instead of calling an LLM, making the routing behavior easy to inspect independently.",
+        "In a real service, authenticated identity and role must come from trusted server-side context. Do not pass user-submitted role strings into this example without verification. The router rejects unknown roles rather than defaulting to a privileged workflow. The same principle applies if the application selects separately compiled graphs instead of using a shared dispatcher.",
+        "This is an illustrative routing scaffold, not the private learning assistant implementation. The example assumes LangGraph is installed and has not been executed as a benchmark."
+      ],
+      "code": "from typing import Literal, TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nRole = Literal['student', 'teacher', 'parent']\n\nclass State(TypedDict, total=False):\n    role: Role\n    question: str\n    answer: str\n\ndef route(state: State) -> Role:\n    role = state['role']\n    if role not in ('student', 'teacher', 'parent'):\n        raise ValueError('Unsupported role')\n    return role\n\ndef student(state: State):\n    return {'answer': 'Student workflow'}\n\ndef teacher(state: State):\n    return {'answer': 'Teacher workflow'}\n\ndef parent(state: State):\n    return {'answer': 'Parent workflow'}\n\nbuilder = StateGraph(State)\nfor name, node in [('student', student),\n                   ('teacher', teacher), ('parent', parent)]:\n    builder.add_node(name, node)\n    builder.add_edge(name, END)\nbuilder.add_conditional_edges(START, route, {\n    'student': 'student', 'teacher': 'teacher', 'parent': 'parent'\n})\ngraph = builder.compile()\n# Role must come from authenticated server-side context.\nresult = graph.invoke({'role': 'student', 'question': 'My grades?'})"
+    },
+    {
+      "heading": "Keep memory separate for each user and conversation",
+      "paragraphs": [
+        "An agent may need the preceding messages to understand a question such as 'What about last semester?' Conversation memory can preserve that context, but it should not be treated as the source of truth for grades, permissions or identities. Retrieve those records from the authorized application service.",
+        "LangGraph supports checkpointing, which can save graph state at steps in an execution. When using a checkpointer, the application supplies a thread identifier. In a production design, associate each thread with the authenticated user and tenant, and verify ownership before reading or resuming it. Separate role graphs alone do not guarantee isolation if the storage layer uses an unscoped key.",
+        "Keep only the context needed for the task, define a retention policy and select a persistent checkpointer where recovery across restarts is required. An in-memory checkpointer is useful for experiments but does not provide durable state when the process stops. Persistent stores also need their own access controls and lifecycle management."
+      ]
+    },
+    {
+      "heading": "Enforce permissions before an agent retrieves data",
+      "paragraphs": [
+        "Consider a fictional parent who asks to see a student's grades. The parent workflow must verify the association between that parent and student before reading the record. A different parent with no approved association should receive no grade information. The authorization rule belongs in the backend query or application service, not solely in a system prompt.",
+        "Give each agent a narrow tool set. A student agent can receive tools for the student's own permitted data, while teacher tools can check access to a particular class or assessment. Validate arguments at the tool boundary, and pass the authenticated principal through trusted server context instead of letting the model invent it.",
+        "If a role changes or a session is resumed, recheck authorization rather than assuming that an old checkpoint still represents valid access. Any external API, tool result or user message can contain misleading instructions; the graph should not allow those strings to override application policy."
+      ]
+    },
+    {
+      "heading": "Test routing, session isolation and failure recovery",
+      "paragraphs": [
+        "Use deterministic tests for graph selection and permissions before spending time evaluating language quality. Send a request for each supported role and confirm the expected node runs. Try an unknown role, an unauthorized data request and a missing backend record. A failure should remain distinguishable from an actual empty result.",
+        "Run two synthetic users concurrently and check that messages and permitted records stay isolated. If a student asks about their scorecard, no state from the other student should appear in the response or trace. Test reconnects and interruptions when checkpointing is enabled, including a stale session identifier.",
+        "Measure task correctness against expected application records, and record tool use, latency and errors without retaining unnecessary personal data. The portfolio's AI agent testing article explores these kinds of regression checks in more detail. No private student data or evaluation logs are required for this test design."
+      ],
+      "table": {
+        "caption": "Illustrative regression cases",
+        "columns": [
+          "Case",
+          "Expected outcome"
+        ],
+        "rows": [
+          [
+            "Student requests own scorecard",
+            "Student graph retrieves authorized record"
+          ],
+          [
+            "Student requests another student's scorecard",
+            "Access denied; no unauthorized record returned"
+          ],
+          [
+            "Two sessions ask the same follow-up",
+            "Each receives only its own context"
+          ],
+          [
+            "Parent without student association",
+            "No restricted student data returned"
+          ],
+          [
+            "Data service times out",
+            "Explicit safe failure or bounded retry"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Scale the architecture only when the workflow needs it",
+      "paragraphs": [
+        "Start with a small number of well-defined responsibilities and explicit routes. Add a supervisor when requests genuinely cross specialist boundaries, or a subgraph when a separate workflow benefits from encapsulated state and independent testing. LangGraph supports composing subgraphs, but added complexity should have a clear operational purpose.",
+        "The useful outcome of this design is not the number of agents. It is a workflow that routes predictably, retrieves only permitted data, preserves relevant conversation context and fails in a way the application can explain and recover from. Evaluate those properties before making the orchestration more dynamic."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "LangGraph: Graph API overview (official documentation source)",
+      "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/graph-api.mdx"
+    },
+    {
+      "title": "LangGraph StateGraph API reference",
+      "url": "https://reference.langchain.com/python/langgraph/graph/state/StateGraph"
+    },
+    {
+      "title": "LangGraph: persistence and thread state",
+      "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/persistence.mdx"
+    },
+    {
+      "title": "LangChain: choosing the right multi-agent architecture",
+      "url": "https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture"
+    },
+    {
+      "title": "LangGraph: subgraph composition (official documentation source)",
+      "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/use-subgraphs.mdx"
+    }
+  ]
+}
