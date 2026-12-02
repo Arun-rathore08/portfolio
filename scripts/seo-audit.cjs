@@ -60,6 +60,10 @@ for(const id of ["featured","independent","professional","earlier"]){
 }
 assert.ok(catalogue.includes('id="projects-query"')&&!catalogue.includes("data-project-filter="),"Use one project search, not dropdown filters");
 assert.ok(pages.get("/blog/").includes('<details class="topic-disclosure">'),"Blog topics should be compact and crawlable");
+const rssPage=pages.get("/blog/subscribe/");
+assert.ok(rssPage?.includes('<h1>Subscribe via RSS</h1>')&&rssPage.includes('value="'+origin+'/feed.xml"')&&rssPage.includes('href="/feed.xml"'),"RSS subscription instructions or feed link missing");
+assert.ok(pages.get("/blog/").includes('href="/blog/subscribe/">Subscribe via RSS')&&!included.has(origin+"/blog/subscribe/"),"RSS subscription page routing or noindex");
+assert.ok(pages.get("/blog/").includes('rel="alternate" type="application/rss+xml"')&&fs.readFileSync(path.join(root,"feed.xml"),"utf8").includes('<rss version="2.0">'),"RSS autodiscovery or feed missing");
 const home=pages.get("/"),about=pages.get("/about/"),resume=pages.get("/resume/");
 const role="AI Engineer | Generative AI, AI Agents &amp; Python Backend Development";
 for(const [route,h] of [["/",home],["/about/",about],["/resume/",resume]]){

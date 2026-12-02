@@ -86,9 +86,13 @@ try{
   assert.equal(r.status,Number(code),from);assert.equal(new URL(r.headers.get("location"),origin).href,origin+to,from);await r.body?.cancel();
   report.redirects.push({from,to,status:r.status});
  }
- for(const [path,file] of [["/resume/","resume/index.html"],...Object.keys(output).filter(k=>k.startsWith("blog/category/")&&k.endsWith(".html")&&output[k].includes('name="robots" content="noindex')).map(k=>["/"+k.replace(/index\.html$/,""),k])]){
+ for(const [path,file] of [["/resume/","resume/index.html"],["/blog/subscribe/","blog/subscribe/index.html"],...Object.keys(output).filter(k=>k.startsWith("blog/category/")&&k.endsWith(".html")&&output[k].includes('name="robots" content="noindex')).map(k=>["/"+k.replace(/index\.html$/,""),k])]){
   const html=await(await get(path)).text();assert.ok(output[file]?.includes('name="robots" content="noindex')&&html.includes('name="robots" content="noindex'),"Noindex mismatch "+path);assert.equal(canon(html),origin+path);
  }
+ const subscribe=await get("/blog/subscribe/"),subscribeHtml=await subscribe.text();
+ assert.match(subscribe.headers.get("content-type")||"",/text\/html/i);
+ assert.ok(subscribeHtml.includes("<h1>Subscribe via RSS</h1>")&&subscribeHtml.includes('value="'+origin+'/feed.xml"')&&subscribeHtml.includes('href="/feed.xml"'),"Live RSS subscription page content");
+ assert.ok((await(await get("/blog/")).text()).includes('href="/blog/subscribe/">Subscribe via RSS'),"Live RSS subscription link");
  const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
  const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
  assert.equal((await fetchMarker()).commit,expected,"Deployment changed during static verification");

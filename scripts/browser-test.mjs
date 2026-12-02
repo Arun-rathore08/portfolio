@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
-const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/about/","/research/","/contact/","/resume/","/privacy/"];
+const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/about/","/research/","/contact/","/resume/","/privacy/"];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
