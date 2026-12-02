@@ -91,8 +91,8 @@ try{
  }
  const subscribe=await get("/blog/subscribe/"),subscribeHtml=await subscribe.text();
  assert.match(subscribe.headers.get("content-type")||"",/text\/html/i);
- assert.ok(subscribeHtml.includes("<h1>Subscribe via RSS</h1>")&&subscribeHtml.includes('value="'+origin+'/feed.xml"')&&subscribeHtml.includes('href="/feed.xml"'),"Live RSS subscription page content");
- assert.ok((await(await get("/blog/")).text()).includes('href="/blog/subscribe/">Subscribe via RSS'),"Live RSS subscription link");
+ assert.ok(subscribeHtml.includes("<h1>Thank you for choosing to subscribe!</h1>")&&subscribeHtml.includes('value="'+origin+'/feed.xml"')&&subscribeHtml.includes('href="/feed.xml"'),"Live RSS subscription page content");
+ assert.ok((await(await get("/blog/")).text()).includes('href="/blog/subscribe/">Subscribe for more articles'),"Live RSS subscription link");
  const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
  const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
  assert.equal((await fetchMarker()).commit,expected,"Deployment changed during static verification");
