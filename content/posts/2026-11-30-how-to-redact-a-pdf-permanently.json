@@ -43,6 +43,15 @@
         "Perform the checks on the exact saved file that you intend to share, not the original document or a preview in the editor. First, inspect every redacted area at a readable zoom and make sure information has not remained visible at the edges of the selected region.",
         "Next, search for known sensitive terms and inspect the text extracted from the authorized release copy using a trusted local tool. Use fictional values when practicing this process. Check document properties, comments, attachments, forms and any searchable layers relevant to the file.",
         "A failed search is not proof of successful redaction. Text may be stored as images, encoded in unusual ways or missed by a particular extractor. If the document contains scanned pages, complex graphics or unusual PDF structures, use suitable additional checks and an independent reviewer before release."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For an example of a tool that documents what was inspected, see the",
+          "anchor": "PDF Proof case study",
+          "after": "and its sample findings and coverage limits."
+        }
       ]
     },
     {
@@ -122,5 +131,5 @@
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify It",
-  "modified": "2026-12-01"
+  "modified": "2026-12-02"
 }

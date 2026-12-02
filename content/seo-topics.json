@@ -53,7 +53,9 @@
         "voice-ai-agents",
         "crm-automation"
       ],
-      "articles": [],
+      "articles": [
+        "real-time-ai-voice-agent"
+      ],
       "service": "voice-ai-development",
       "hub": true
     },
@@ -202,6 +204,44 @@
       "ai-agent-testing",
       "ai-agents-vs-agentic-ai",
       "what-is-mcp-server"
+    ]
+  },
+  "homepage": {
+    "researchProjects": [
+      "pdf-proof",
+      "stockzero",
+      "unified-ai-system"
+    ],
+    "featuredArticles": [
+      "langgraph-multi-agent-architecture",
+      "run-local-llm-without-gpu",
+      "ai-agents-vs-agentic-ai"
+    ]
+  },
+  "projectRelated": {
+    "multi-agent-learning": [
+      "unified-ai-system",
+      "agent-workflow-qa"
+    ],
+    "voice-ai-agents": [
+      "crm-automation"
+    ],
+    "crm-automation": [
+      "voice-ai-agents"
+    ],
+    "unified-ai-system": [
+      "multi-agent-learning",
+      "agent-workflow-qa"
+    ],
+    "agent-workflow-qa": [
+      "unified-ai-system",
+      "multi-agent-learning"
+    ],
+    "supergpt": [
+      "stockzero"
+    ],
+    "stockzero": [
+      "supergpt"
     ]
   }
 }

@@ -168,3 +168,12 @@ console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:
 // Contextual links must be crawlable in the intended section, not just in related reading.
 for(const p of blogRecords){const html=pages.get("/blog/"+p.slug+"/");for(const [i,s] of p.sections.entries()){const block=html.split('<section class="article-section" id="section-'+(i+1)+'">')[1]?.split("</section>")[0];for(const link of s.reading||[]){const collection={project:"projects",service:"services",article:"blog"}[link.kind??"article"];assert.ok(block?.includes('href="/'+collection+'/'+link.slug+'/"'),"Missing section-level link "+p.slug+" -> "+link.slug);}}}
 for(const slug of ["unified-ai-system","realtime-lms","shuledirect","stockzero","hr-data-migration","pdf-proof","heatops","automated-presentations"]){assert.ok(home.includes('href="/projects/'+slug+'/"'),"Missing homepage capability link "+slug);}
+
+const researchHub=pages.get("/research/");
+assert.ok(researchHub&&included.has(origin+"/research/")&&researchHub.includes('rel="canonical" href="'+origin+'/research/"'),"Research hub must be indexable at its canonical URL");
+assert.ok(researchHub.includes('id="research-notes"')&&researchHub.includes('id="case-studies"')&&researchHub.includes('"@type":"CollectionPage"')&&researchHub.includes('"@type":"ItemList"'),"Research hub structure");
+for(const group of require("../content/research.json").groups)for(const {kind,slug} of group.items){const url=(kind==="project"?"/projects/":"/blog/")+slug+"/";assert.ok(pages.has(url)&&researchHub.includes('href="'+url+'"'),"Research entry missing: "+url);}
+const curated=require("../content/seo-topics.json");
+for(const slug of curated.homepage.researchProjects)assert.ok(home.includes('href="/projects/'+slug+'/"'),"Research project missing from homepage: "+slug);
+for(const slug of curated.homepage.featuredArticles)assert.ok(home.includes('href="/blog/'+slug+'/"'),"Featured article missing from homepage: "+slug);
+for(const [source,targets] of Object.entries(curated.projectRelated))for(const slug of targets)assert.ok(pages.get("/projects/"+source+"/").includes('href="/projects/'+slug+'/"'),"Curated project link missing: "+source+" -> "+slug);

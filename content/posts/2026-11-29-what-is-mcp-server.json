@@ -1,6 +1,6 @@
 {
   "slug": "what-is-mcp-server",
-  "title": "What is an MCP server? How AI agents connect to real-world tools in 2026",
+  "title": "What Is an MCP Server? How AI Agents Connect to Tools",
   "description": "Learn how Model Context Protocol (MCP) servers connect AI agents to tools, resources and external data, with architecture and security considerations.",
   "date": "2026-11-29",
   "category": "AI agents & MCP",
@@ -20,6 +20,15 @@
         "The server owns the integration boundary. For example, an inventory server may expose a function that looks up stock by SKU. Its implementation can use a database or REST API without requiring the host to understand those internal details.",
         "Consider the request 'How much stock is available for A123?' The host presents a suitable tool to the model; the model proposes a call with a SKU; the host applies its execution policy; the client transmits the request; and the server performs the lookup. The result goes back to the application, which can use it to formulate a response. The model is not directly connected to the database, and the protocol does not guarantee that the resulting explanation is correct.",
         "A host can use several servers in the same application. This is useful for separating capabilities by domain: inventory access, document search and issue tracking might have different owners, credentials and operational policies. The host still needs to decide when each capability can be used."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "For a concrete shared-context prototype, see the",
+          "anchor": "Universal AI interoperability case study",
+          "after": "and the design choices behind passing context between tools."
+        }
       ]
     },
     {

@@ -8,6 +8,8 @@ Run `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `pytho
 
 ## Content
 
+- `content/research.json`: curated entries for /research/. Add an existing project or article slug under `research-notes` or `case-studies`, with a short evidence-based summary. Canonical detail pages remain the source of full content.
+- `content/seo-topics.json`: topic relationships, related project priorities, and homepage research and article selections.
 - `content/projects.json`: case studies (slug, title, category, summary, stack, problem, contribution, approach, url).
 - `content/posts/YYYY-MM-DD-slug.json`: one post per file. Fields: slug (lowercase kebab-case, unique), title, description, date (YYYY-MM-DD IST), category, sections (array of at least 3 objects with heading, paragraphs array, optional code string), sources (nonempty array of title and HTTPS url). See first post for example.
 - Build regenerates homepage, project and blog indexes, individual case studies and articles, sitemap, robots, RSS, canonical and social metadata, structured data and 404. Main content is static HTML. Optional interface features use local JavaScript; Optional Google Analytics loads asynchronously only after consent.

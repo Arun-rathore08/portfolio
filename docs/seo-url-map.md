@@ -1,6 +1,6 @@
 # SEO URL and search-intent map
 
-Reviewed 2026-12-01. Candidate queries describe target intent, not proven high search volume or current rankings. Evidence and limitations: seo-operating-plan.md, project-search-intent.md and the SEO Keywords tracker. Use stable canonical URLs; avoid creating overlapping pages for synonyms. Noindex pages and pagination are not independent keyword targets.
+Reviewed 2026-12-02. Candidate queries describe target intent, not proven high search volume or current rankings. Evidence and limitations: seo-operating-plan.md, project-search-intent.md and the SEO Keywords tracker. Use stable canonical URLs; avoid creating overlapping pages for synonyms. Noindex pages and pagination are not independent keyword targets.
 
 | Canonical path | Primary query / intent | Role |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Reviewed 2026-12-01. Candidate queries describe target intent, not proven high s
 | /projects/ | AI and Python engineering projects | Collection |
 | /services/ | AI development services | Commercial hub |
 | /blog/ | AI and Python engineering blog | Editorial hub |
+| /research/ | AI engineering research and case studies | Curated evidence hub |
 | /contact/ | Contact Arun Rathore AI engineer Indore | Contact |
 | /services/ai-agent-development/ | AI agent development services | Commercial |
 | /services/rag-application-development/ | RAG development services | Commercial |
@@ -51,7 +52,12 @@ Reviewed 2026-12-01. Candidate queries describe target intent, not proven high s
 | /blog/ai-agents-vs-agentic-ai/ | AI agents vs agentic AI | Informational |
 | /blog/how-to-redact-a-pdf-permanently/ | how to redact a PDF permanently | Informational |
 | /blog/run-local-llm-without-gpu/ | local LLM without GPU | Informational |
+| /blog/ai-agent-testing/ | AI agent testing for tool calls and workflows | Informational |
+| /blog/langgraph-multi-agent-architecture/ | LangGraph multi-agent routing and memory | Informational |
+| /blog/real-time-ai-voice-agent/ | real-time AI voice agent architecture | Informational |
 
 ## Publishing rules
 
 Use existing service associations and optional article projects only when directly relevant. Do not claim an unfinished project proves production capability. New article queries should satisfy a distinct technical question. Avoid duplicate titles or near-duplicate articles. Check actual Search Console query and landing-page data when available; overlapping keywords alone do not prove cannibalization. Keep category archive indexing policy unchanged.
+
+The research hub groups experiments and implementation evidence without duplicating project pages or claiming peer review. Keep homepage and related links relevant and review them against new inspection data. Search intent labels are not estimates of monthly traffic.

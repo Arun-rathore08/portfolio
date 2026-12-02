@@ -1,7 +1,7 @@
 [
   {
     "slug": "ai-cv-ranking",
-    "title": "AI-Powered CV Ranking & Recruitment Intelligence",
+    "title": "AI CV Ranking: Evidence-Checked Resume Screening",
     "category": "Recruitment AI",
     "summary": "AI CV scoring with retrieval, semantic matching and structured LLM outputs.",
     "stack": "Python · LLMs · RAG · Pydantic · Embeddings",
@@ -1034,7 +1034,7 @@
     ],
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
     "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
-    "seoTitle": "PDF Proof: PDF Privacy and Accessibility Checker",
+    "seoTitle": "PDF Proof: Local PDF Privacy Inspection",
     "seoDescription": "Explore a local PDF privacy checker that inspects native text, metadata, annotations and form fields, with scoped reports and accessibility limitations.",
     "repoDate": "2026-11-28",
     "detailSections": [
@@ -1527,7 +1527,7 @@
   },
   {
     "slug": "agent-workflow-qa",
-    "title": "Agent Workflow QA: Project Initialization",
+    "title": "Agent Workflow QA: AI Agent Testing Concept",
     "repoDate": "2026-11-25",
     "category": "Independent concept",
     "stack": "AI agents · Workflow evaluation",
