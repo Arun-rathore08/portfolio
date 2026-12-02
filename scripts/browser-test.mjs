@@ -41,6 +41,11 @@ try{
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
     assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
+    if(path==="/projects/"||path==="/blog/"){
+     const cards=await page.locator("main .editorial-list").first().evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,border:getComputedStyle(grid.querySelector(".card")).borderTopWidth,radius:parseFloat(getComputedStyle(grid.querySelector(".card")).borderTopLeftRadius)}));
+     assert.equal(cards.columns,width<=580?1:width<=850?2:3,"Card columns "+width+" "+path);
+     assert.equal(cards.border,"1px","Card outline "+path);assert.ok(cards.radius>0,"Card radius "+path);
+    }
     if(path==="/"){const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
     if([390,1440].includes(width)){
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();

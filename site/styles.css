@@ -176,3 +176,25 @@ main>section.contact{padding-bottom:clamp(24px,5vw,46px)!important}
 /* Human-friendly RSS subscription page */
 
 .rss-follow-actions{margin:20px 0 12px}.rss-next-actions{margin:20px 0 32px}.rss-subscribe .actions .button{min-height:44px}.rss-subscribe button[hidden]{display:none}.rss-subscribe [role=status]:empty{margin:0}.rss-subscribe summary{cursor:pointer}.rss-subscribe details label{display:block;margin:8px 0 4px}.rss-subscribe details input{display:block;width:100%;max-width:32rem;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:transparent}@media(max-width:480px){.rss-subscribe .actions .button{width:100%}}
+
+/* Restore the card treatment without changing catalogue controls. */
+.editorial-list,.project-catalogue .editorial-list,#service .service-grid,.service-steps-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#article-results.editorial-list,.project-catalogue .editorial-list{max-width:none}
+:is(.editorial-list,#service .service-grid)>.card,.about-expertise>.expertise-card,.service-steps-list>li,.contact-layout-plain :is(.contact-form-card,.contact-details){min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow-wrap:anywhere}
+:is(.editorial-list,#service .service-grid)>.card{display:flex;flex-direction:column;padding:23px}
+:is(.editorial-list,#service .service-grid)>.card p:not(.eyebrow){margin-bottom:15px}
+:is(.editorial-list,#service .service-grid)>.card .more{margin-top:auto;align-self:flex-start}
+.editorial-list.about-expertise{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:20px 30px}
+.about-expertise>.expertise-card{padding:18px}
+.service-steps-list{padding-inline-start:1.4rem}
+.service-steps-list>li{padding:18px}
+.service-steps-list>li::marker{color:var(--accent);font-weight:700}
+.contact-layout.contact-layout-plain{border-top:0;gap:24px}
+.contact-layout-plain :is(.contact-form-card,.contact-details){padding:clamp(20px,3vw,32px)}
+.hero-portrait.focus{padding:clamp(12px,2vw,27px);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.portfolio-stats{gap:10px}
+.portfolio-stats div{border:1px solid var(--line);border-radius:12px;padding:14px 10px;background:var(--surface)}
+@media(max-width:850px){.editorial-list,.project-catalogue .editorial-list,#service .service-grid,.service-steps-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.editorial-list.about-expertise{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){.editorial-list,.project-catalogue .editorial-list,#service .service-grid,.service-steps-list{grid-template-columns:minmax(0,1fr)}:is(.editorial-list,#service .service-grid)>.card{padding:19px}}
+@media(max-width:360px){.portfolio-stats{gap:6px}.portfolio-stats div{padding:10px 7px}}
