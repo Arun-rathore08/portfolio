@@ -49,7 +49,7 @@ assert.equal((catalogue.match(/<article class="card" data-filter=/g)||[]).length
 for(const p of projectRecords){
   const link='href="/projects/'+p.slug+'/"';
   assert.ok(catalogue.includes(link),"Project absent from catalogue "+p.slug);
-  if(p.flow?.length&&!p.evidence?.steps?.length){
+  if(p.flow?.length&&!p.evidence?.steps?.length&&!p.flagship){
     const page=pages.get("/projects/"+p.slug+"/");
     assert.ok(page.includes('<ol class="flow-diagram">'),"Semantic architecture list missing "+p.slug);
     assert.ok(!page.includes('class="flow-number"'),"Duplicate workflow numbering "+p.slug);
@@ -67,6 +67,9 @@ for(const [route,h] of [["/",home],["/about/",about],["/resume/",resume]]){
 }
 assert.equal((about.match(/class="expertise-card"/g)||[]).length,6,"Expertise grouping");
 assert.ok(home.includes('class="hero-role"'),"Missing homepage role");
+assert.ok(home.includes('class="portfolio-stats"')&&home.includes('href="/resume/">View web resume'),"Missing portfolio overview or web resume");
+assert.ok(home.includes("<dt>Documented projects</dt><dd>"+projectRecords.length+"</dd>"),"Project count must be derived from content");
+for(const p of projectRecords.slice(0,6)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(p.flagship&&h.includes('class="flagship-overview"')&&h.includes('id="flagship-architecture"')&&h.includes('id="flagship-example"')&&h.includes('id="flagship-validation"')&&h.includes('class="flow-diagram flagship-flow"'),"Incomplete flagship showcase "+p.slug);assert.ok(h.includes("not claims that new tests have been completed"),"Missing evaluation disclosure "+p.slug);assert.ok(h.includes('href="#flagship-architecture"')&&h.includes('href="#flagship-example"'),"Missing case study section navigation "+p.slug);}
 for(const h of [home,about]){
   const schema=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const person=schema["@graph"].find(x=>x["@type"]==="Person");

@@ -154,6 +154,7 @@ try{
    assert.ok(await evidencePage.locator(".project-evidence-visual figcaption a").count());
   }
  }
+ for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","crm-automation","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}
  await evidenceCtx.close();
  // Capture actual public-site test renders, not fabricated project screenshots.
  const screenshotDir=process.env.BROWSER_SCREENSHOTS;

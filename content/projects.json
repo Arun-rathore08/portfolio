@@ -53,7 +53,7 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
     "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
@@ -129,6 +129,69 @@
         }
       ],
       "note": "Source inspection establishes the presence of these functions, not the accuracy or fairness of candidate rankings. No client resumes or candidate information are reproduced."
+    },
+    "flagship": {
+      "focus": "RAG, structured LLM scoring and evidence validation",
+      "proof": "Public Python implementation",
+      "context": "Source-reviewed workflow; no public candidate data or accuracy benchmark.",
+      "nodes": [
+        [
+          "CVs and job description",
+          "Extract input text and requirements."
+        ],
+        [
+          "Semantic retrieval",
+          "Select relevant chunks from the CV."
+        ],
+        [
+          "Structured assessment",
+          "Generate requirement-level scores and evidence fields."
+        ],
+        [
+          "Evidence validation",
+          "Check exact, fuzzy and semantic matches; flag unsupported claims."
+        ],
+        [
+          "Scoring and export",
+          "Recompute scores and create the ranked report."
+        ]
+      ],
+      "example": {
+        "title": "Inspect a requirement-level assessment",
+        "description": "Fictional CV and job description showing how a reviewer can inspect evidence. This is an illustrative assessment, not an actual system output or a hiring recommendation.",
+        "columns": [
+          "Input or field",
+          "Illustrative value",
+          "What to verify"
+        ],
+        "rows": [
+          [
+            "Job requirement",
+            "Python API development",
+            "Requirement has a clear scope."
+          ],
+          [
+            "CV evidence",
+            "Built REST APIs with Python and Django",
+            "Evidence occurs in the supplied CV."
+          ],
+          [
+            "Unverified skill",
+            "Kubernetes",
+            "No supporting passage; do not treat as demonstrated."
+          ],
+          [
+            "Reviewer decision",
+            "Inspect evidence before ranking",
+            "A human decides suitability; no synthetic score is represented as real."
+          ]
+        ]
+      },
+      "checks": [
+        "Compare retrieved CV passages with labeled requirement matches.",
+        "Measure unsupported skill claims before and after validation on a permitted test set.",
+        "Compare ranking agreement with reviewer judgments and report subgroup limitations."
+      ]
     }
   },
   {
@@ -187,9 +250,72 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "AI voice agent for lead generation",
-    "projectStatus": "CRM voice-agent workflow implementation"
+    "projectStatus": "CRM voice-agent workflow implementation",
+    "flagship": {
+      "focus": "Real-time conversations, structured lead extraction and CRM follow-ups",
+      "proof": "Documented professional implementation",
+      "context": "Workflow and role are documented; call recordings, client endpoints and controlled latency data are not public.",
+      "nodes": [
+        [
+          "Call and lead context",
+          "Load the permitted CRM lead and call state."
+        ],
+        [
+          "Streaming speech",
+          "Transcribe the caller's turn and handle interruptions."
+        ],
+        [
+          "Conversational response",
+          "Use the current conversation to produce a reply."
+        ],
+        [
+          "Lead extraction",
+          "Validate callback details and structured fields."
+        ],
+        [
+          "CRM follow-up",
+          "Record the outcome and schedule the permitted next action."
+        ]
+      ],
+      "example": {
+        "title": "Example callback handoff",
+        "description": "Synthetic conversation and expected record, not a real call, recording, CRM screenshot or measured response.",
+        "columns": [
+          "Step",
+          "Illustrative value",
+          "Expected behavior"
+        ],
+        "rows": [
+          [
+            "Caller",
+            "Please call me next Tuesday at 10 AM",
+            "Resolve date and timezone; confirm ambiguity."
+          ],
+          [
+            "Lead context",
+            "Demo lead 001",
+            "Keep the correct lead association."
+          ],
+          [
+            "Follow-up",
+            "Confirmed callback",
+            "Store only once after successful validation."
+          ],
+          [
+            "Opt-out",
+            "Do not call me again",
+            "Suppress future automated calls."
+          ]
+        ]
+      },
+      "checks": [
+        "Measure speech-end to audible response at p50 and p95 across call conditions.",
+        "Test interruptions, silence, background noise and correction of callback details.",
+        "Check duplicate prevention, opt-outs and recovery from CRM failures."
+      ]
+    }
   },
   {
     "slug": "multi-agent-learning",
@@ -245,10 +371,73 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "LangGraph multi-agent system",
     "projectStatus": "Role-based agent implementation",
-    "achievement": "Dedicated LangGraph workflows separate student, teacher and parent responsibilities and conversational context."
+    "achievement": "Dedicated LangGraph workflows separate student, teacher and parent responsibilities and conversational context.",
+    "flagship": {
+      "focus": "Role-based LangGraph orchestration and conversational memory",
+      "proof": "Documented role-specific graph design",
+      "context": "Dedicated student, teacher and parent graph entry points are documented; private code and security test results are not published.",
+      "nodes": [
+        [
+          "Authenticated role",
+          "Application context identifies the role."
+        ],
+        [
+          "Graph selection",
+          "Select the corresponding compiled workflow."
+        ],
+        [
+          "Specialized agents",
+          "Student, teacher or parent node with its own prompt."
+        ],
+        [
+          "Scoped learning context",
+          "Retrieve only authorized records and session memory."
+        ],
+        [
+          "Role-specific response",
+          "Return the permitted answer or an explicit failure."
+        ]
+      ],
+      "example": {
+        "title": "Role and access boundary scenarios",
+        "description": "Illustrative expected behavior for fictional users. These are proposed regression cases, not published test results.",
+        "columns": [
+          "Authenticated role",
+          "Example question",
+          "Expected boundary"
+        ],
+        "rows": [
+          [
+            "Student",
+            "What is my latest score?",
+            "Only the student's authorized records."
+          ],
+          [
+            "Teacher",
+            "Show the class assessment",
+            "Restrict to assigned class."
+          ],
+          [
+            "Parent",
+            "How did my child perform?",
+            "Verify the parent-student association."
+          ],
+          [
+            "Unknown role",
+            "Show a student's scores",
+            "Reject unsupported role or access."
+          ]
+        ]
+      },
+      "checks": [
+        "Test deterministic role selection independently of model text.",
+        "Run two concurrent sessions and verify that memory remains isolated.",
+        "Check unauthorized data requests at backend authorization boundaries."
+      ]
+    }
   },
   {
     "slug": "supergpt",
@@ -305,10 +494,68 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "AI data analysis with Python",
     "projectStatus": "Documented analytics application",
-    "achievement": "The application translates natural-language questions into analysis operations across supported databases and files, returning text, tables or charts."
+    "achievement": "The application translates natural-language questions into analysis operations across supported databases and files, returning text, tables or charts.",
+    "flagship": {
+      "focus": "Natural-language data analysis and text, table or chart output",
+      "proof": "Documented analytics application",
+      "context": "Supported data sources and output modes are documented. No public runnable demo or execution sandbox audit is available.",
+      "nodes": [
+        [
+          "Question and dataset",
+          "Select the data source and relevant schema."
+        ],
+        [
+          "Analysis generation",
+          "Translate the question into a Python analysis operation."
+        ],
+        [
+          "Execution",
+          "Run the operation against permitted data."
+        ],
+        [
+          "Result validation",
+          "Check the aggregation, units and result shape."
+        ],
+        [
+          "Presentation",
+          "Return a text answer, table or chart."
+        ]
+      ],
+      "example": {
+        "title": "Worked example: revenue by region",
+        "description": "Fictional dataset and deterministic arithmetic showing the intended analysis, not a screenshot or run of SuperGPT.",
+        "columns": [
+          "Region",
+          "Example revenue inputs",
+          "Expected total"
+        ],
+        "rows": [
+          [
+            "North",
+            "120 + 80",
+            "200"
+          ],
+          [
+            "South",
+            "50 + 70",
+            "120"
+          ],
+          [
+            "Combined",
+            "200 + 120",
+            "320"
+          ]
+        ]
+      },
+      "checks": [
+        "Compare generated aggregations with a deterministic reference operation.",
+        "Validate column selection, numeric types, missing values and chart axes.",
+        "Treat generated code as untrusted; evaluate execution isolation, resource limits and source access."
+      ]
+    }
   },
   {
     "slug": "crm-automation",
@@ -364,9 +611,72 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "n8n CRM workflow automation",
-    "projectStatus": "CRM workflow integration"
+    "projectStatus": "CRM workflow integration",
+    "flagship": {
+      "focus": "Event-driven lead routing and first-response workflow integration",
+      "proof": "Documented business workflow",
+      "context": "Buyer and seller routing and first-response design are documented; activation varies by integration. No client data or private workflow screenshots are public.",
+      "nodes": [
+        [
+          "Enquiry event",
+          "Receive an enabled form or approved event."
+        ],
+        [
+          "Normalize and validate",
+          "Check the required fields and event identity."
+        ],
+        [
+          "Route by lead type",
+          "Choose the buyer or seller workflow."
+        ],
+        [
+          "CRM record",
+          "Create or update the permitted record."
+        ],
+        [
+          "Follow-up state",
+          "Track the next action; review failures and retries."
+        ]
+      ],
+      "example": {
+        "title": "Example enquiry lifecycle",
+        "description": "Synthetic event and expected state transitions, not evidence of an enabled production auto-reply.",
+        "columns": [
+          "Event",
+          "Expected route",
+          "Failure handling"
+        ],
+        "rows": [
+          [
+            "Buyer enquiry",
+            "Buyer group",
+            "Record missing required fields for review."
+          ],
+          [
+            "Seller enquiry",
+            "Seller group",
+            "Do not cross-route lead types."
+          ],
+          [
+            "Repeated event",
+            "Same CRM record",
+            "Check existing event identity before retry."
+          ],
+          [
+            "CRM unavailable",
+            "Pending or failed state",
+            "Retry safely or route to manual review."
+          ]
+        ]
+      },
+      "checks": [
+        "Test each enabled form and verify the correct CRM group.",
+        "Compare accepted events with saved records to identify omissions.",
+        "Verify retry and duplicate behavior without sending unsolicited messages."
+      ]
+    }
   },
   {
     "slug": "eyewear-classification",
@@ -422,7 +732,7 @@
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-02",
     "searchQuery": "eyewear image classification with PyTorch",
     "projectStatus": "Computer vision model development and evaluation",
     "metrics": [
@@ -444,7 +754,70 @@
       }
     ],
     "metricsNote": "Developer-reported evaluation recorded on 1 July 2026, from an approximately 5,000-image evaluation set. Counts are attribute-specific; not every image was evaluated for every attribute. These figures describe that historical evaluation, not a current production guarantee.",
-    "cardMetric": "July 2026 rim classification: 94.02% (2,826 evaluated images)"
+    "cardMetric": "July 2026 rim classification: 94.02% (2,826 evaluated images)",
+    "flagship": {
+      "focus": "Image dataset preparation, attribute classification and model evaluation",
+      "proof": "Historical developer-reported evaluation",
+      "context": "Attribute-level results and evaluated image counts are documented for 1 July 2026; not independently reproduced.",
+      "nodes": [
+        [
+          "Catalog images",
+          "Collect eyewear images and attribute labels."
+        ],
+        [
+          "Dataset preparation",
+          "Handle missing files, duplicate images and format issues."
+        ],
+        [
+          "Attribute labels",
+          "Prepare rim, gender, material and eyewear-type categories."
+        ],
+        [
+          "Model training",
+          "Train attribute-specific classifiers."
+        ],
+        [
+          "Evaluation and review",
+          "Evaluate on held-out images and inspect misclassifications."
+        ]
+      ],
+      "example": {
+        "title": "Historical evaluation coverage",
+        "description": "The existing recorded metrics below are developer-reported historical accuracy, not a new experiment or a production guarantee. Different attributes used different evaluated image counts.",
+        "columns": [
+          "Attribute",
+          "Evaluated images",
+          "Recorded accuracy"
+        ],
+        "rows": [
+          [
+            "Rim classification",
+            "2,826",
+            "94.02%"
+          ],
+          [
+            "Gender classification",
+            "5,000",
+            "89.18%"
+          ],
+          [
+            "Material classification",
+            "4,956",
+            "92.86%"
+          ],
+          [
+            "Eyewear type classification",
+            "5,000",
+            "99.42%"
+          ]
+        ]
+      },
+      "checks": [
+        "Record model version, class distribution and split methodology for future comparisons.",
+        "Review confusion matrices and per-class precision, recall and F1.",
+        "Check duplicate leakage and errors on underrepresented frame or lens categories."
+      ]
+    }
   },
   {
     "slug": "hr-data-migration",
