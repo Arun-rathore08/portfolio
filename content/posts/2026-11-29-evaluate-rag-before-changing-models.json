@@ -11,6 +11,22 @@
         "Imagine a CV screening system that marks PostgreSQL as a missing skill. You open the candidate's CV and find a line describing a Django application backed by PostgreSQL. The model missed something that was clearly there. Is the LLM at fault?",
         "Before blaming the model, check the retrieved text. If the only text passages sent to the language model (LLM) cover the candidate's education, it never saw the PostgreSQL experience. Switching to a more expensive model might change the answer, but it will not reliably recover information that was left out of the prompt.",
         "This is the first thing worth checking in a retrieval-augmented generation (RAG) application: did the retrieval stage find the evidence needed to answer the question?"
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "ai-cv-ranking",
+          "before": "For a worked example of evidence checks in a recruitment workflow, see the",
+          "anchor": "AI CV ranking case study",
+          "after": "and how it keeps the retrieved evidence separate from the score."
+        },
+        {
+          "kind": "service",
+          "slug": "rag-application-development",
+          "before": "If you are integrating these checks into an existing application, see",
+          "anchor": "RAG application development",
+          "after": "for the deliverables and evaluation criteria."
+        }
       ]
     },
     {

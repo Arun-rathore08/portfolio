@@ -69,6 +69,13 @@
           "before": "For workflows that route tasks by application role, this guide to",
           "anchor": "LangGraph multi-agent architecture",
           "after": "shows how graph selection and scoped memory can be separated from the model's decisions."
+        },
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "When an agent calls an API, the backend still owns validation and retries. See",
+          "anchor": "Python backend and API development",
+          "after": "for examples of the integration and testing work involved."
         }
       ]
     },

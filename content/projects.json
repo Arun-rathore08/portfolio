@@ -28,6 +28,13 @@
     "seoDescription": "Explore an AI resume screening system using Python, semantic retrieval, structured LLM scoring and evidence validation against job descriptions.",
     "detailSections": [
       {
+        "heading": "How the recruiter dashboard scores and ranks a batch",
+        "paragraphs": [
+          "The recruiter uploads a job description, a weighted scoring framework and a batch of PDF resumes. The dashboard uses a FastAPI backend, Redis and Celery background workers, PostgreSQL, and a Next.js interface. The background workers let a batch run independently of the browser request. Azure OpenAI supports document parsing and scoring, while Python and Pydantic define the assessment structure.",
+          "Each candidate assessment records a score and supporting CV text for each dimension of the role. The pipeline checks that quoted evidence can be found through exact, fuzzy or semantic matching, then recalculates weighted scores in code. The dashboard displays the ranked results and dimension-level evidence and supports CSV and candidate-report exports. This is pre-screening support: a recruiter still reviews the evidence and makes hiring decisions. The public repository illustrates the ranking logic, not the full recruiter dashboard."
+        ]
+      },
+      {
         "heading": "How the CV ranking pipeline processes resumes",
         "paragraphs": [
           "The public repository separates language detection, ranking, model calls and the structured response schema into Python modules. The input is a set of candidate CVs, a job description and a scoring framework. Text extraction preserves the candidate's own words, while semantic chunk retrieval limits the material that reaches the model. The scoring response is organized by requirement rather than being a single unexplained number. This makes it possible to inspect the reason for a low score or identify a requirement for which the resume contains no usable evidence."
@@ -224,6 +231,13 @@
     "seoTitle": "AI Voice Agent for Lead Generation and CRM",
     "seoDescription": "Explore a real-time AI voice agent workflow for lead qualification, streaming conversations, structured CRM updates and automated follow-up design.",
     "detailSections": [
+      {
+        "heading": "PropertyCRM: qualifying property leads over the phone",
+        "paragraphs": [
+          "PropertyCRM applies AI calling to property enquiries. A conversation graph guides the call through questions about whether the person wants to rent or buy, their budget and location, and whether they want a visit or a callback. The agent can check available properties and record a clear follow-up outcome.",
+          "After a call, the CRM analyses the transcript and extracts structured details from what the lead actually said. It avoids treating suggestions made by the agent as facts about the lead. The system records the outcome and supports qualification based on stated requirements and expressed interest. If the call ends with a callback outcome, the workflow can queue another call, subject to contact permissions and calling rules. A score is a prioritization aid, not proof that someone will buy. No private call recordings, client data or internal systems are shown."
+        ]
+      },
       {
         "heading": "Real-time voice AI architecture",
         "paragraphs": [
