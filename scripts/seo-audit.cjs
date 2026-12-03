@@ -100,6 +100,16 @@ for(const url of included)assert.ok(depth.has(url.slice(origin.length)),"Indexab
 const seoTopics=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","seo-topics.json"),"utf8"));
 const blogRecords=fs.readdirSync(path.join(__dirname,"..","content","posts")).filter(f=>f.endsWith(".json")).map(f=>JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","posts",f),"utf8")));
 const articleRoutes=blogRecords.map(p=>"/blog/"+p.slug+"/");
+// Fail on unexpected exclusion even if both the sitemap and HTML agree.
+const {categorySlug}=require("../lib/render-helpers.cjs");
+const categoryCounts=new Map();for(const p of blogRecords)categoryCounts.set(p.category,(categoryCounts.get(p.category)||0)+1);
+const expectedNoindex=new Set(["/resume/","/blog/subscribe/",...[...categoryCounts].filter(([,count])=>count<2).map(([category])=>"/blog/category/"+categorySlug(category)+"/")]);
+const actualNoindex=[...pages].filter(([,html])=>/<meta name="robots" content="[^"]*\bnoindex\b/.test(html)).map(([route])=>route);
+assert.deepEqual(actualNoindex.sort(),[...expectedNoindex].sort(),"Unexpected HTML indexing exclusions");
+for(const route of ["/","/about/","/contact/","/projects/","/blog/","/services/","/research/","/privacy/",...serviceRoutes,...articleRoutes])assert.ok(included.has(origin+route),"Important page missing from sitemap: "+route);
+const noindex404=fs.readFileSync(path.join(root,"404.html"),"utf8");
+assert.ok(noindex404.includes('name="robots" content="noindex'),"404 must remain excluded");
+console.log("Intentional HTML noindex routes: "+[...expectedNoindex,"/404.html"].join(", "));
 assert.ok(pages.get("/blog/").includes('class="related topic-hub"'),"Missing topic hub");
 for(const p of blogRecords){
   const route="/blog/"+p.slug+"/",h=pages.get(route);

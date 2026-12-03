@@ -91,9 +91,11 @@ try{
  }
  const subscribe=await get("/blog/subscribe/"),subscribeHtml=await subscribe.text();
  assert.match(subscribe.headers.get("content-type")||"",/text\/html/i);
- assert.ok(subscribeHtml.includes("<h1>Thank you for choosing to subscribe!</h1>")&&subscribeHtml.includes('href="/blog/#blog-query"')&&subscribeHtml.includes('href="/blog/">Explore more articles')&&!subscribeHtml.includes('href="/feed.xml">')&&!subscribeHtml.includes('id="rss-feed-address"'),"Live RSS thank-you page content");
- assert.ok((await(await get("/blog/")).text()).includes('href="/blog/subscribe/">Subscribe for more articles'),"Live RSS subscription link");
- const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);assert.ok((await missing.text()).includes("Page not found"));
+ const expectedSubscribe=output["blog/subscribe/index.html"];
+ assert.ok(expectedSubscribe&&attr(subscribeHtml,/<h1>([\s\S]*?)<\/h1>/)===attr(expectedSubscribe,/<h1>([\s\S]*?)<\/h1>/),"Live RSS subscription heading");
+ assert.ok(subscribeHtml.includes('href="https://feedly.com/i/subscription/feed/'+encodeURIComponent(origin+"/feed.xml")+'"')&&subscribeHtml.includes('data-rss-copy')&&subscribeHtml.includes('value="'+origin+'/feed.xml" readonly')&&subscribeHtml.includes('href="/blog/#blog-query"')&&subscribeHtml.includes('href="/blog/">Explore more articles')&&!/<a\b[^>]*href="\/feed\.xml"/.test(subscribeHtml),"Live RSS reader chooser or actions missing");
+ assert.ok((await(await get("/blog/")).text()).includes('href="/blog/subscribe/">Follow via RSS'),"Live RSS subscription link");
+ const missing=await request("/__portfolio_release_check_missing__/");assert.equal(missing.status,404);const missingHtml=await missing.text();assert.ok(missingHtml.includes("Page not found")&&missingHtml.includes('name="robots" content="noindex'),"Missing 404 content or robots exclusion");
  const indexManifest=await get("/indexnow-manifest.json");noindex(indexManifest);noStore(indexManifest);const manifest=await indexManifest.json();assert.deepEqual(Object.keys(manifest.pages).sort(),expectedUrls.slice().sort(),"IndexNow coverage");
  assert.equal((await fetchMarker()).commit,expected,"Deployment changed during static verification");
  report.staticChecksPassed=true;report.indexablePages=urls.length;
