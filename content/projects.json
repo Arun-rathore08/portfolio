@@ -2536,5 +2536,167 @@
       ],
       "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
     }
+  },
+  {
+    "slug": "cohabi-crm",
+    "title": "Cohabi CRM: AI-Powered Property Sales Platform",
+    "category": "Professional full-stack AI application",
+    "summary": "End-to-end HMO property sales CRM with AI enquiry handling, investor portals and email workflows.",
+    "stack": "Next.js · React · TypeScript · Supabase · PostgreSQL · OpenAI · Anthropic",
+    "problem": "HMO property sales involve buyer and seller records, property enquiries, marketing, due diligence and conveyancing. Fragmented spreadsheets and inboxes make the status of a deal and its next action difficult to track.",
+    "contribution": "I worked on the Cohabi CRM project, including property and enquiry management, email automation and workflow functionality. The implementation described below covers the platform as a whole; it is not a claim of sole authorship of every module.",
+    "approach": "The documented application combines a Next.js interface and server-side services with a PostgreSQL database through Supabase. Incoming enquiries are classified and matched against contact records, then handled by the appropriate buyer, seller or property workflow. Staff and portal users have different access scopes.",
+    "url": "",
+    "decisions": [
+      "Keep the property lifecycle and buyer lifecycle distinct while linking related records.",
+      "Use contact matching and role-specific access to keep enquiry processing and property visibility controlled.",
+      "Treat generated content as draft material where review is required; retain failure and review states for AI processing."
+    ],
+    "limitations": "The public case study is based on a project guide dated 3 December 2026, not an independent production audit. Some integration scheduling and operational behavior remain unconfirmed. Client records, private source code, infrastructure identifiers and security configuration are not published.",
+    "flow": [
+      "Website or email enquiry",
+      "Classify and match",
+      "CRM records and pipelines",
+      "Investor and seller portals",
+      "Sale completion and follow-up"
+    ],
+    "heading": "Full-Stack AI CRM for HMO Property Sales",
+    "description": "A production-oriented property sales platform for HMO enquiries, buyer and seller management, investor membership, sales progression and AI-assisted communications.",
+    "seoTitle": "Cohabi CRM: AI-Powered Property Sales Platform",
+    "seoDescription": "Explore Cohabi CRM, a full-stack real estate sales platform with Next.js, Supabase, AI email classification, property workflows and investor portals.",
+    "searchQuery": "AI-powered real estate CRM",
+    "projectStatus": "Professional CRM platform; documented production implementation",
+    "modified": "2026-12-03",
+    "detailSections": [
+      {
+        "heading": "Property sales and investor management",
+        "paragraphs": [
+          "Cohabi centralizes HMO (House in Multiple Occupation) property records, seller information, buyer qualification and investor membership. The property pipeline covers enquiries, valuation, signed agreements and subsequent sale progression. A completion tracker represents live sales, agreed sales and closed outcomes.",
+          "The investor portal presents eligible properties and records expressions of interest. A seller portal allows invited sellers to complete relevant property due-diligence information. Public deal listings and a website data feed expose a limited set of property information rather than the entire staff CRM."
+        ]
+      },
+      {
+        "heading": "AI email classification and automated workflows",
+        "paragraphs": [
+          "The documented email hub integrates inbound and outbound communication with CRM records. AI services classify enquiry intent, extract relevant information and generate contextual replies. Website forms and email enquiries can be matched against existing contacts, reducing the need to recreate records manually.",
+          "Automated follow-up uses workflow steps and email templates. The documented design includes retry and manual-review states when model calls fail. A separate AI brochure generator retains versions of generated marketing text; property-related drafts can be reviewed before saving. Not every scheduled integration is independently confirmed to be operating in production."
+        ]
+      },
+      {
+        "heading": "Application architecture and access control",
+        "paragraphs": [
+          "The application uses Next.js, React, TypeScript, Tailwind CSS and Supabase-backed PostgreSQL. Server-side actions and API integrations connect business processes to the database. Staff, sellers and investor members have different access scopes, with row-level security and role checks documented as part of the application design.",
+          "The project guide describes an AWS-hosted application with deployment health checks, rollback and backups. These are documented engineering arrangements, not a public security assessment or measured availability guarantee."
+        ]
+      },
+      {
+        "heading": "Difference from the workflow integration project",
+        "paragraphs": [
+          "Cohabi is a distinct full CRM application with property, buyer, seller and membership records. The existing n8n CRM workflow automation case study focuses on integration and lead routing rather than the entire sales application. Both address property-related workflows but demonstrate different technical scopes."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "playwright-mcp",
+    "title": "Custom Playwright MCP Server for Browser Automation",
+    "category": "Independent developer tool",
+    "summary": "A custom Model Context Protocol server connecting Claude to Chrome through Playwright.",
+    "stack": "MCP · Playwright · Chrome · Claude",
+    "problem": "AI assistants need a controlled way to interact with browser-based workflows rather than relying only on static text and screenshots.",
+    "contribution": "I developed a custom Playwright MCP server that allows Claude to interact with Chrome for browser automation.",
+    "approach": "Expose browser interaction through a Model Context Protocol integration so a compatible AI host can request browser actions through tools. The workflow below illustrates the described integration, rather than an audited list of implemented tool methods.",
+    "url": "",
+    "decisions": [
+      "Keep browser automation distinct from the host model's reasoning.",
+      "Use explicit tool inputs and return browser observations to the host.",
+      "Limit actions to authorized browser tasks; confirm consequential operations."
+    ],
+    "limitations": "This project is based on my described development work. The source repository, exact tool inventory, transport, browser session configuration and test results have not been independently verified for this case study.",
+    "flow": [
+      "Claude request",
+      "MCP tool call",
+      "Playwright",
+      "Chrome interaction",
+      "Browser observation"
+    ],
+    "heading": "Model Context Protocol Integration for Browser Automation",
+    "description": "A custom Playwright MCP integration enabling Claude to interact with Chrome for browser-based tasks, with a clear distinction between tool execution and AI reasoning.",
+    "seoTitle": "Playwright MCP Server for AI Browser Automation",
+    "seoDescription": "Explore a custom Playwright MCP server connecting Claude to Chrome for AI browser automation, tool execution and browser interaction workflows.",
+    "searchQuery": "Playwright MCP browser automation server",
+    "projectStatus": "Developer-reported custom MCP implementation",
+    "modified": "2026-12-03",
+    "detailSections": [
+      {
+        "heading": "Connecting an AI host to browser automation",
+        "paragraphs": [
+          "Model Context Protocol provides a way for a compatible AI host to discover and call tools. In this project, the custom integration connects Claude to browser interaction through Playwright and Chrome. This lets the assistant request supported browser operations instead of requiring every browser interaction to be performed manually."
+        ]
+      },
+      {
+        "heading": "Tool execution and browser feedback",
+        "paragraphs": [
+          "A conceptual interaction starts with an authorized browser task, continues through a tool call to the MCP server and returns an observation from the browser. The host can then decide what to do next. Specific tool names, response schemas and supported navigation or interaction operations are not documented in the available project evidence."
+        ]
+      },
+      {
+        "heading": "Reliability and safe browser interaction",
+        "paragraphs": [
+          "A useful evaluation would check permitted navigation, tool argument validation, browser state changes and failures when a page is unavailable. Page content should be treated as untrusted input. Operations that submit information or change external state should be subject to appropriate authorization. These are suggested acceptance checks, not completed benchmark results."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "seo-keyword-research-mcp",
+    "title": "SEO Keyword Research MCP Server",
+    "category": "Independent developer tool",
+    "summary": "A custom MCP integration for keyword research from natural-language queries in Claude.",
+    "stack": "MCP · Claude · SEO keyword research",
+    "problem": "Keyword research requires finding relevant search terms and comparing demand before choosing a topic. Moving between an AI assistant and separate research tools adds manual effort.",
+    "contribution": "I developed a keyword research MCP server that can be connected to Claude and used to search for relevant Google search keywords with higher reported traffic potential.",
+    "approach": "Accept a research query from a compatible AI host and return relevant keyword research information for comparison. The conceptual workflow separates a search request, retrieval of keyword data and the assistant's interpretation of those results.",
+    "url": "",
+    "decisions": [
+      "Separate keyword relevance from estimated search demand.",
+      "Distinguish reported estimates from actual website traffic.",
+      "Preserve source, region and measurement period when available."
+    ],
+    "limitations": "The underlying data provider, exact API, implementation language, tool contract and search-volume methodology are not verified in the available evidence. No search rankings, accuracy, traffic gains or live benchmark results are claimed.",
+    "flow": [
+      "Topic query",
+      "MCP research request",
+      "Keyword retrieval",
+      "Demand comparison",
+      "Research findings"
+    ],
+    "heading": "AI-Assisted SEO Keyword Discovery Through MCP",
+    "description": "A custom keyword research MCP integration for exploring relevant search terms and comparing reported demand from a natural-language request in Claude.",
+    "seoTitle": "SEO Keyword Research MCP Server for Claude",
+    "seoDescription": "Explore a custom SEO keyword research MCP server for Claude, designed to discover relevant Google search terms and compare reported keyword demand.",
+    "searchQuery": "SEO keyword research MCP server",
+    "projectStatus": "Developer-reported custom MCP implementation",
+    "modified": "2026-12-03",
+    "detailSections": [
+      {
+        "heading": "Keyword research from an AI assistant",
+        "paragraphs": [
+          "The project connects a keyword research capability to Claude using Model Context Protocol. A user can describe a subject in natural language and request relevant search terms. The reported purpose is to identify keywords with higher Google search demand, supporting decisions about article topics and SEO content."
+        ]
+      },
+      {
+        "heading": "Interpreting keyword demand",
+        "paragraphs": [
+          "Search-demand estimates are not the same as measured visits or guaranteed rankings. Useful keyword research distinguishes topical relevance, user intent and the available demand estimates. A reliable research result should identify the data source and its date and market when that information is available. These are interpretation principles, not claims about the server's exact data provider."
+        ]
+      },
+      {
+        "heading": "Proposed quality checks",
+        "paragraphs": [
+          "A representative evaluation would submit a topic, review the returned related terms and compare reported metrics with the underlying research source. Empty results, unavailable metrics and duplicate suggestions should be handled explicitly. The exact implemented tool schema and test results are not available for independent review."
+        ]
+      }
+    ]
   }
 ]

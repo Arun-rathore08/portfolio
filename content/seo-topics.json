@@ -8,7 +8,9 @@
       "projects": [
         "multi-agent-learning",
         "unified-ai-system",
-        "agent-workflow-qa"
+        "agent-workflow-qa",
+        "playwright-mcp",
+        "seo-keyword-research-mcp"
       ],
       "articles": [
         "what-is-mcp-server",
@@ -66,7 +68,8 @@
       "projects": [
         "crm-automation",
         "hr-data-migration",
-        "automated-presentations"
+        "automated-presentations",
+        "cohabi-crm"
       ],
       "articles": [],
       "service": "ai-workflow-automation",
@@ -167,7 +170,9 @@
       "ai-cv-ranking"
     ],
     "what-is-mcp-server": [
-      "unified-ai-system"
+      "unified-ai-system",
+      "playwright-mcp",
+      "seo-keyword-research-mcp"
     ],
     "ai-agents-vs-agentic-ai": [
       "multi-agent-learning",
@@ -227,9 +232,12 @@
       "crm-automation"
     ],
     "crm-automation": [
+      "cohabi-crm",
       "voice-ai-agents"
     ],
     "unified-ai-system": [
+      "playwright-mcp",
+      "seo-keyword-research-mcp",
       "multi-agent-learning",
       "agent-workflow-qa"
     ],
@@ -242,6 +250,18 @@
     ],
     "stockzero": [
       "supergpt"
+    ],
+    "cohabi-crm": [
+      "crm-automation",
+      "voice-ai-agents"
+    ],
+    "playwright-mcp": [
+      "unified-ai-system",
+      "seo-keyword-research-mcp"
+    ],
+    "seo-keyword-research-mcp": [
+      "playwright-mcp",
+      "unified-ai-system"
     ]
   }
 }
