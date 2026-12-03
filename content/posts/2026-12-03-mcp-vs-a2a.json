@@ -1,0 +1,114 @@
+{
+  "slug": "mcp-vs-a2a",
+  "title": "MCP vs A2A: When to Call a Tool or Delegate to an Agent",
+  "seoTitle": "MCP vs A2A: Tool Calls and Agent Delegation",
+  "description": "Compare MCP vs A2A with a worked example, then decide when to call a tool, delegate a task to another agent, or combine both protocols.",
+  "date": "2026-12-03",
+  "category": "AI agents & MCP",
+  "projects": [
+    "unified-ai-system"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "MCP vs A2A: Start with what you want to hand off",
+      "paragraphs": [
+        "Suppose a support assistant needs to look up an order. If it just needs the shipping status, calling a data tool is enough. Now suppose it needs another team to investigate a lost shipment, decide what to check next and return a report after someone confirms the delivery address. That is a different kind of handoff.",
+        "Model Context Protocol (MCP) gives an AI application a standard way to discover and use capabilities such as tools, resources and prompts. The Agent2Agent Protocol (A2A) gives one agent a standard way to exchange messages and delegate work to another agent. Choose based on who owns the next decision, not on how many models are in the system."
+      ]
+    },
+    {
+      "heading": "Use MCP when the caller owns the workflow",
+      "paragraphs": [
+        "The application can ask an MCP server which tools it offers, then call an available tool with structured arguments. In the order example, the assistant calls a read-only lookup and gets back the status. The assistant decides whether to present it, ask a question or make another call. The server owns how the lookup is implemented; it does not need to take over the whole support case.",
+        "A capability can take longer than a single request. The July 2026 MCP revision moved Tasks out of the core into an official extension. Where the extension is supported, a tool can return a task handle for later status and results. A slow tool therefore does not automatically justify adding A2A. Check what both sides actually support before relying on optional capabilities."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "what-is-mcp-server",
+          "before": "For the host, client and server roles in more detail, see",
+          "anchor": "how an MCP server connects an AI application to tools",
+          "after": "and what those tools expose."
+        }
+      ]
+    },
+    {
+      "heading": "Use A2A when another agent owns the outcome",
+      "paragraphs": [
+        "An A2A server publishes an Agent Card that describes its skills, supported interfaces and authentication requirements. The caller can send a message to the selected agent. The remote agent may reply directly, or return a task whose status the caller can track. A task can ask for additional input before it finishes. Its artifact is a produced result, such as a structured findings record or a report.",
+        "For the lost shipment, the support assistant asks a logistics agent to investigate one order. The logistics agent decides which approved systems it needs. It might ask for a delivery postcode, then return a summary of what it confirmed and what remains unresolved. The support assistant can show that result without needing access to each carrier integration or the logistics agent's internal prompts."
+      ],
+      "table": {
+        "caption": "Which protocol fits each part of an illustrative support workflow?",
+        "columns": [
+          "Need",
+          "Use",
+          "What comes back"
+        ],
+        "rows": [
+          [
+            "Read the last shipping event",
+            "MCP tool call",
+            "A shipping status and timestamp"
+          ],
+          [
+            "Investigate a missing shipment",
+            "A2A task, if delegated to an independent agent",
+            "Task status, clarification request or findings artifact"
+          ],
+          [
+            "Run a fixed internal checklist",
+            "Ordinary service call or workflow step",
+            "A predictable result in the application's own contract"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How MCP and A2A can work together",
+      "paragraphs": [
+        "A support assistant can delegate a case to a logistics agent over A2A. The logistics agent can then call its own MCP tools for order and carrier data. Keep the boundary visible: A2A carries the request, progress and findings between agents; MCP connects the logistics agent to the capabilities it uses along the way. Neither protocol requires the other.",
+        "Pass the order identifier and the facts needed for the investigation rather than the full customer transcript. The receiving system still needs to authorize that request and enforce its own data-access rules. An Agent Card helps you find a capability, but it does not grant permission. Keep a request identifier across the workflow for diagnostics and save the remote task ID when one is returned."
+      ]
+    },
+    {
+      "heading": "Test the handoff before expanding the system",
+      "paragraphs": [
+        "Run a test where the logistics agent asks for missing input, one where a task is canceled, and another where the caller briefly loses its connection. When the remote system has returned a task ID, check its reported state before submitting a replacement. If delivery is uncertain and no task ID arrived, follow the service's documented duplicate-handling behavior rather than assuming a second submission is harmless.",
+        "Also check what the caller receives if the logistics agent cannot access a carrier, returns an incomplete artifact or reports a finding the application cannot verify. Define the minimum result you can accept, including an order reference and what was and was not confirmed. A completed task says the agent has finished. It does not prove the shipment was found or authorize a refund."
+      ]
+    },
+    {
+      "heading": "When a normal API is enough",
+      "paragraphs": [
+        "If one team owns the whole workflow and only needs a stable endpoint for order status, start with that endpoint. Add MCP when several AI hosts need to discover and reuse the same tools or context. Add A2A when an independently operated agent needs to accept the goal and manage its own work. Use both only when those two integration needs actually exist.",
+        "This example is a reference design, not a claim about deployed features. The related Universal AI Interoperability Platform case study covers a local MCP prototype for shared context and handoffs, which is a different scope from running a production A2A service."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Model Context Protocol: the July 2026 specification",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "Model Context Protocol: Tasks extension",
+      "url": "https://tasks.extensions.modelcontextprotocol.io/"
+    },
+    {
+      "title": "Agent2Agent Protocol: specification, Agent Cards and operations",
+      "url": "https://a2a-protocol.org/latest/specification/"
+    },
+    {
+      "title": "Agent2Agent Protocol: life of a task",
+      "url": "https://a2a-protocol.org/latest/topics/life-of-a-task/"
+    },
+    {
+      "title": "Google Codelabs: connecting agents and tools with MCP and A2A",
+      "url": "https://codelabs.developers.google.com/getting-started-mcp-a2a-adk"
+    }
+  ]
+}
