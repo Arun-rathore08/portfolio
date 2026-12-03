@@ -26,7 +26,7 @@ for(const [route,h] of pages){
   assert.ok(!h.includes("googletagmanager.com/gtm.js")&&!h.includes("clarity.ms/tag/"),"Direct tracking script "+route);
 }
 for(const [route,sources] of inbound)if(route!=="/"&&included.has(origin+route))assert.ok(sources.size,"Orphan "+route);
-assert.ok(pages.has("/resume/")&&!included.has(origin+"/resume/"),"Resume should be excluded from sitemap");
+assert.ok(pages.has("/resume/")&&included.has(origin+"/resume/"),"Public resume must be indexable");
 const serviceRoutes=[...pages.keys()].filter(x=>/^\/services\/[^/]+\/$/.test(x));assert.equal(serviceRoutes.length,5);
 for(const route of serviceRoutes){assert.ok(inbound.get(route).size>=3,"Insufficient service links "+route);assert.ok((pages.get(route).match(/<details>/g)||[]).length>=4,"Missing service FAQs "+route);}
 const projectRecords=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","projects.json"),"utf8"));
@@ -103,10 +103,12 @@ const articleRoutes=blogRecords.map(p=>"/blog/"+p.slug+"/");
 // Fail on unexpected exclusion even if both the sitemap and HTML agree.
 const {categorySlug}=require("../lib/render-helpers.cjs");
 const categoryCounts=new Map();for(const p of blogRecords)categoryCounts.set(p.category,(categoryCounts.get(p.category)||0)+1);
-const expectedNoindex=new Set(["/resume/","/blog/subscribe/",...[...categoryCounts].filter(([,count])=>count<2).map(([category])=>"/blog/category/"+categorySlug(category)+"/")]);
+const curatedTopicSlugs=new Set(["ai-agents-mcp","rag-llm-engineering","document-engineering-privacy","ai-engineering"]);
+const expectedNoindex=new Set(["/blog/subscribe/",...[...categoryCounts].filter(([category,count])=>!curatedTopicSlugs.has(categorySlug(category))&&count<2).map(([category])=>"/blog/category/"+categorySlug(category)+"/")]);
+for(const category of categoryCounts.keys()){const slug=categorySlug(category),route="/blog/category/"+slug+"/";if(curatedTopicSlugs.has(slug)){assert.ok(included.has(origin+route)&&pages.get(route)?.includes('class="reading topic-context"'),"Curated topic must be indexable with useful context: "+route);}}
 const actualNoindex=[...pages].filter(([,html])=>/<meta name="robots" content="[^"]*\bnoindex\b/.test(html)).map(([route])=>route);
 assert.deepEqual(actualNoindex.sort(),[...expectedNoindex].sort(),"Unexpected HTML indexing exclusions");
-for(const route of ["/","/about/","/contact/","/projects/","/blog/","/services/","/research/","/privacy/",...serviceRoutes,...articleRoutes])assert.ok(included.has(origin+route),"Important page missing from sitemap: "+route);
+for(const route of ["/","/about/","/contact/","/projects/","/blog/","/services/","/research/","/privacy/","/resume/",...serviceRoutes,...articleRoutes])assert.ok(included.has(origin+route),"Important page missing from sitemap: "+route);
 const noindex404=fs.readFileSync(path.join(root,"404.html"),"utf8");
 assert.ok(noindex404.includes('name="robots" content="noindex'),"404 must remain excluded");
 console.log("Intentional HTML noindex routes: "+[...expectedNoindex,"/404.html"].join(", "));

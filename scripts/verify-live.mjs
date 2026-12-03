@@ -86,7 +86,7 @@ try{
   assert.equal(r.status,Number(code),from);assert.equal(new URL(r.headers.get("location"),origin).href,origin+to,from);await r.body?.cancel();
   report.redirects.push({from,to,status:r.status});
  }
- for(const [path,file] of [["/resume/","resume/index.html"],["/blog/subscribe/","blog/subscribe/index.html"],...Object.keys(output).filter(k=>k.startsWith("blog/category/")&&k.endsWith(".html")&&output[k].includes('name="robots" content="noindex')).map(k=>["/"+k.replace(/index\.html$/,""),k])]){
+ for(const [path,file] of [["/blog/subscribe/","blog/subscribe/index.html"],...Object.keys(output).filter(k=>k.startsWith("blog/category/")&&k.endsWith(".html")&&output[k].includes('name="robots" content="noindex')).map(k=>["/"+k.replace(/index\.html$/,""),k])]){
   const html=await(await get(path)).text();assert.ok(output[file]?.includes('name="robots" content="noindex')&&html.includes('name="robots" content="noindex'),"Noindex mismatch "+path);assert.equal(canon(html),origin+path);
  }
  const subscribe=await get("/blog/subscribe/"),subscribeHtml=await subscribe.text();

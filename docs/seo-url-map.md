@@ -6,6 +6,11 @@ Reviewed 2026-12-02. Candidate queries describe target intent, not proven high s
 | --- | --- | --- |
 | / | Arun Rathore AI Engineer | Career |
 | /about/ | AI engineer in India, Arun Rathore | Career |
+| /resume/ | Arun Rathore AI engineer resume | Public printable resume |
+| /blog/category/rag-llm-engineering/ | RAG and LLM engineering articles | Curated topic collection |
+| /blog/category/document-engineering-privacy/ | document engineering and PDF privacy articles | Curated topic collection |
+| /blog/category/ai-engineering/ | practical AI engineering guides | Curated topic collection |
+| /blog/category/ai-agents-mcp/ | AI agent and MCP articles | Curated topic collection |
 | /projects/ | AI and Python engineering projects | Collection |
 | /services/ | AI development services | Commercial hub |
 | /blog/ | AI and Python engineering blog | Editorial hub |
