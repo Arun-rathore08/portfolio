@@ -1,0 +1,115 @@
+{
+  "slug": "natural-language-to-sql",
+  "title": "Natural Language to SQL: How to Build Reliable Data Analysis",
+  "seoTitle": "Natural Language to SQL for Data Analysis",
+  "description": "Build a natural language to SQL workflow with Python, approved metrics, read-only queries, and checks that catch correct-looking but wrong answers.",
+  "date": "2026-12-03",
+  "category": "AI engineering",
+  "projects": [
+    "supergpt"
+  ],
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "What natural language to SQL actually does",
+      "paragraphs": [
+        "Someone asks, “Which region had the biggest drop in revenue last month?” A large language model (LLM) can translate that question into Structured Query Language (SQL), but the database can’t tell whether the model chose the right definition of revenue. A query might run successfully and still answer the wrong question.",
+        "Natural language to SQL works best when the model interprets the question and the application controls what can run. For a first version, use Python to validate the request, SQL to calculate the answer, and a small catalog to define the measures your team already trusts. Start with one dataset and a few recurring questions rather than a chat box connected to the entire warehouse."
+      ]
+    },
+    {
+      "heading": "Define the metric before you write the query",
+      "paragraphs": [
+        "Give each measure a name, formula, data source, permitted breakdowns and time convention. For revenue, decide whether to use order date or refund date, whether taxes count, and which reporting time zone defines the end of a month. Spell out the grain of every source: one row per order, per line item or per refund. A join between two tables at different grains can duplicate amounts even when every column name is correct.",
+        "Use the metric catalog to clarify questions the system can’t answer as written. “Biggest drop” might mean the largest dollar decrease or the largest percentage decrease. Both are useful, but they can give different answers. If a dashboard already defines the default, state which one you used. Otherwise ask one short question before querying. Snowflake’s Cortex Analyst documentation describes why a schema alone often omits the business meanings an analytics system needs."
+      ],
+      "table": {
+        "caption": "Illustrative results comparing two complete months, in USD",
+        "columns": [
+          "Region",
+          "Previous month",
+          "Last month",
+          "Dollar decrease",
+          "Percentage decrease"
+        ],
+        "rows": [
+          [
+            "North",
+            "100,000",
+            "80,000",
+            "20,000",
+            "20%"
+          ],
+          [
+            "South",
+            "20,000",
+            "10,000",
+            "10,000",
+            "50%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Turn the question into a plan your backend can check",
+      "paragraphs": [
+        "Ask the model for a structured plan, not a free-form program. For the revenue question, the plan contains a metric ID, a region breakdown, two month ranges and the requested comparison. Python resolves calendar boundaries, validates that the metric supports the breakdown, and chooses an approved SQL template. Supply filter values as bound parameters rather than putting user text into SQL.",
+        "Keep the plan narrow enough that the backend can reject unsupported requests. For example, if the approved revenue view contains two regions and no channel data, the assistant should explain that it can compare regions but cannot break them down by marketing channel. If analysts need arbitrary SQL, keep that as a separate, reviewed workflow. The template approach trades flexibility for predictable results and a smaller review surface."
+      ]
+    },
+    {
+      "heading": "Keep SQL execution separate from the model",
+      "paragraphs": [
+        "Connect with an application role that can read only the approved views. Where PostgreSQL row-level security is part of your design, verify the policies with the actual application role and a second user's fixtures. Table owners normally bypass row policies, so a test run as the owner does not demonstrate what a regular user can see. Derive the user’s identity from your application session, not from the model’s output.",
+        "Use a read-only transaction and set a statement timeout for the analytics workload. Cap the requested date span and the result size separately: returning only ten rows does not mean the database scanned only ten rows. Log the metric, time window and execution status without copying sensitive result rows into general logs. For CSV analysis in DuckDB, keep file processing separate and use the documented external-access settings and process isolation as layers of protection. Don’t run model-generated Python in the web process."
+      ]
+    },
+    {
+      "heading": "Show exactly what the result means",
+      "paragraphs": [
+        "Have the backend return the requested figures with their units, date window, filters, source and data freshness. For the example, an answer might say: “North fell by $20,000 before tax compared with the previous complete month. South fell by the larger percentage, 50%.” Both statements follow directly from the example table. If a data import is incomplete, show it alongside the result instead of silently comparing a partial month with a full one.",
+        "Distinguish a real zero from no rows, missing input and a denominator of zero. If a region had no revenue last month, the system may correctly report zero for that month. If the previous month was zero, percentage change is undefined and should be shown as unavailable. Let the model explain verified results, but calculate figures and choose display precision in the application."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "supergpt",
+          "before": "For a related portfolio project, see the",
+          "anchor": "SuperGPT data analysis case study",
+          "after": "for a Python-based approach. The SQL workflow in this article is an alternative design, not a claim about how SuperGPT executes queries."
+        }
+      ]
+    },
+    {
+      "heading": "Evaluate the answers, not just whether the SQL runs",
+      "paragraphs": [
+        "Build a small evaluation dataset with known results. Include simple totals, refunds, duplicated join keys, empty periods, a zero baseline, two users with different access and a question whose meaning requires clarification. Compare the answer with an independently reviewed result. Equivalent SQL can be written in different ways, so exact query-string matching is a poor substitute for checking results and permissions.",
+        "Public benchmarks such as BIRD are useful for evaluating text-to-SQL research across databases. Your own fixtures still need to cover business definitions and access rules that a benchmark cannot know. Start by shipping three to five trusted measures, compare their output with a dashboard your team already uses, and expand only after the tricky questions either return the right result or stop and ask for clarification."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Snowflake: Cortex Analyst and semantic definitions",
+      "url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst"
+    },
+    {
+      "title": "PostgreSQL: row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "PostgreSQL: statement timeout and read-only transactions",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+    },
+    {
+      "title": "DuckDB: securing applications and restricting external access",
+      "url": "https://duckdb.org/docs/lts/operations_manual/securing_duckdb/overview"
+    },
+    {
+      "title": "BIRD: text-to-SQL benchmark",
+      "url": "https://bird-bench.github.io/"
+    }
+  ]
+}
