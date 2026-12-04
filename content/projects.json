@@ -2645,6 +2645,12 @@
         "paragraphs": [
           "A useful evaluation would check permitted navigation, tool argument validation, browser state changes and failures when a page is unavailable. Page content should be treated as untrusted input. Operations that submit information or change external state should be subject to appropriate authorization. These are suggested acceptance checks, not completed benchmark results."
         ]
+      },
+      {
+        "heading": "A read-only browser task",
+        "paragraphs": [
+          "An illustrative task is checking whether a public article has the expected title and headings. The AI host asks the browser tool to inspect the page, then compares the returned observations with the expected result. This separates what the browser actually showed from what the assistant inferred. The example describes a possible use of the integration, not a verified feature or test result."
+        ]
       }
     ]
   },
@@ -2695,6 +2701,12 @@
         "heading": "Proposed quality checks",
         "paragraphs": [
           "A representative evaluation would submit a topic, review the returned related terms and compare reported metrics with the underlying research source. Empty results, unavailable metrics and duplicate suggestions should be handled explicitly. The exact implemented tool schema and test results are not available for independent review."
+        ]
+      },
+      {
+        "heading": "Choosing a keyword for an article",
+        "paragraphs": [
+          "A practical research task starts with an article idea, then compares a broad term with more specific alternatives. For a Python data pipeline guide, a comparison query such as pandas vs Polars signals a different need from a query about installing Polars. Record the source and market for any demand estimate, and leave the estimate blank if it cannot be verified. This is an example of how to use keyword evidence, not a claim about which metrics the server currently returns."
         ]
       }
     ]
