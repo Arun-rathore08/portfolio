@@ -1,0 +1,123 @@
+{
+  "slug": "pandas-vs-polars",
+  "title": "pandas vs Polars: When to Switch a Python Data Pipeline",
+  "seoTitle": "pandas vs Polars: When to Switch a Python Pipeline",
+  "description": "Compare pandas vs Polars for Python data pipelines. Learn when lazy Parquet scans help, what to measure, and how to catch changes in joins and totals.",
+  "date": "2026-12-04",
+  "category": "AI engineering",
+  "projects": [
+    "supergpt"
+  ],
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "pandas vs Polars: Start with the slowest job",
+      "paragraphs": [
+        "A notebook that summarizes a small export and a scheduled job that scans a year of order files may share the same pandas code. They do not have the same problem. If the notebook already runs comfortably and its charts or models expect pandas objects, keep it. If the scheduled job is missing its deadline or hitting its memory limit, measure where it spends that time before switching.",
+        "pandas usually evaluates each DataFrame step as you write it. Polars also supports eager operations, but its lazy API lets it plan several steps together before running them. That difference matters most when the engine can avoid reading or holding data that the result does not need."
+      ]
+    },
+    {
+      "heading": "Use a narrow Parquet scan before rewriting downstream code",
+      "paragraphs": [
+        "Imagine a weekly report that totals completed orders by warehouse. The input contains twelve months of order events with dozens of columns, but the report needs seven days and only the date, status, warehouse ID and order amount. Before replacing pandas, try selecting just those columns and passing supported filters to the Parquet reader. If that brings the job within its limits, there may be no reason to migrate it.",
+        "In Polars, start a lazy query at the Parquet scan, put the date and status filters ahead of the aggregation, and collect the grouped result. The optimizer can move eligible filters and column selection toward the scan. How much data it skips depends on the layout of the files and what the reader can prune. Loading everything first and only then making it lazy cannot undo that initial read.",
+        "Inspect the query plan. Check that the scan uses the needed columns and that the date filter is applied early. Streaming can help with some larger-than-memory jobs, but a large join, sort or final result can still need substantial memory. Measure the actual query rather than assuming streaming solves it."
+      ],
+      "table": {
+        "caption": "What to try before changing DataFrame libraries",
+        "columns": [
+          "Situation",
+          "First test",
+          "Why"
+        ],
+        "rows": [
+          [
+            "A notebook runs comfortably",
+            "Keep pandas",
+            "Avoid changing integrations for a gain you do not need."
+          ],
+          [
+            "A wide Parquet input feeds a narrow weekly report",
+            "Compare a filtered pandas read with a Polars lazy scan",
+            "Both can avoid unnecessary columns; measure the full job."
+          ],
+          [
+            "A scheduled join exceeds its memory budget",
+            "Check key uniqueness, then benchmark the join",
+            "Changing libraries will not fix an unintended many-to-many result."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Check what a missing join key means",
+      "paragraphs": [
+        "Say one order has no warehouse ID and the warehouse lookup also has a blank ID. A pandas merge can match those missing keys to each other. A Polars join does not match null keys by default. If the lookup also contains two blank IDs, the pandas merge can duplicate the order, which can inflate the report total. A faster result is not a correct result if it changes the accounting.",
+        "Decide the intended rule first. For this report, keep orders with no warehouse in an explicit Unassigned bucket and keep blank IDs out of the warehouse lookup. Assert that warehouse IDs in the lookup are unique. After the join, compare the number of unmatched orders, group totals and grand total against a small fixture you can verify by hand.",
+        "Check other behaviors the old code may rely on. If a pandas index carries a date or identifier, turn it into an explicit column. Define how floating-point NaN and null values should be handled, and sort by the report keys if downstream code expects a particular order."
+      ]
+    },
+    {
+      "heading": "Benchmark the job as it actually runs",
+      "paragraphs": [
+        "Time the read, transformation and write together on the same input snapshot. Pin library versions and record the worker's memory and CPU limits. Run more than once, label warm-cache runs separately, and compare elapsed time and peak process memory. If the next step needs pandas, include that conversion instead of stopping the timer at the Polars result.",
+        "Check output equality before comparing timings. For the warehouse report, compare totals in integer cents, schema, key counts and missing values. Try a normal week and the busiest week you can safely reproduce. A small input that fits in memory will not tell you what happens when the largest warehouse dominates a join. No speedup is claimed for this illustrative workload."
+      ]
+    },
+    {
+      "heading": "Move one stage, not the whole codebase",
+      "paragraphs": [
+        "If Polars consistently brings the scheduled job under a limit that pandas cannot meet, move the expensive scan and aggregation first. Pass the smaller report back to the existing visualization or export code. Run both implementations side by side on a few representative inputs and review discrepancies before replacing the scheduled job. If both meet the budget, keep the one your team can maintain more easily."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "supergpt",
+          "before": "For an example of the existing pandas ecosystem in use, see the",
+          "anchor": "SuperGPT conversational data analytics case study",
+          "after": "which uses pandas and Plotly. It is not an example of a Polars migration."
+        },
+        {
+          "kind": "article",
+          "slug": "natural-language-to-sql",
+          "before": "If the data is already in a database, see",
+          "anchor": "how to validate natural-language SQL answers",
+          "after": "before moving a query workload into a Python DataFrame."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pandas: Scaling to large datasets",
+      "url": "https://pandas.pydata.org/docs/user_guide/scale.html"
+    },
+    {
+      "title": "pandas: Parquet column selection and filters",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html"
+    },
+    {
+      "title": "pandas: Merge behavior for null join keys",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+    },
+    {
+      "title": "Polars: Lazy query optimizations",
+      "url": "https://docs.pola.rs/user-guide/lazy/optimizations/"
+    },
+    {
+      "title": "Polars: Join behavior and null keys",
+      "url": "https://docs.pola.rs/api/python/stable/reference/lazyframe/api/polars.LazyFrame.join.html"
+    },
+    {
+      "title": "Polars: Streaming queries",
+      "url": "https://docs.pola.rs/user-guide/concepts/streaming/"
+    },
+    {
+      "title": "Polars: Migrating from pandas",
+      "url": "https://docs.pola.rs/user-guide/migration/pandas/"
+    }
+  ]
+}
