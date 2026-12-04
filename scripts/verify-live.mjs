@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {writeFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
+import {createReleaseRequester} from "../lib/release-request.mjs";
 const require=createRequire(import.meta.url);
 const {origin,output,posts}=require("../lib/expected-release.cjs")();
 const expected=process.env.EXPECTED_COMMIT||process.argv[2]||"";
@@ -10,12 +11,12 @@ if(!/^[a-f0-9]{40}$/.test(expected))throw Error("Set EXPECTED_COMMIT to the chec
 const attempts=Number(process.env.RELEASE_ATTEMPTS||1);
 assert.ok(Number.isInteger(attempts)&&attempts>=1&&attempts<=12);
 const headers={"User-Agent":"Portfolio-Release-Verification/1.0","Accept-Encoding":"gzip, br"};
-const request=path=>fetch(origin+path,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(20000),headers});
-const get=async path=>{const r=await request(path);assert.equal(r.status,200,path+" HTTP status: "+r.status);return r};
+const request=createReleaseRequester({origin,headers});
+const get=async(path,options)=>{const r=await request(path,options);assert.equal(r.status,200,path+" HTTP status: "+r.status);return r};
 const report={expected,checkedAt:new Date().toISOString(),result:"failed",pages:[],assets:[],redirects:[]};
 const noindex=r=>assert.ok(/noindex/i.test(r.headers.get("x-robots-tag")||""),"Missing noindex response header");
 const noStore=r=>assert.ok(/no-store/i.test(r.headers.get("cache-control")||""),"Missing no-store");
-const fetchMarker=async()=>{const r=await get("/deployment.json");noindex(r);noStore(r);return r.json()};
+const fetchMarker=async(options)=>{const r=await get("/deployment.json",options);noindex(r);noStore(r);return r.json()};
 const locs=xml=>[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 const attr=(html,pattern)=>html.match(pattern)?.[1];
 const canon=html=>attr(html,/<link rel="canonical" href="([^"]+)"/);
@@ -24,7 +25,7 @@ const pool=async(items,fn)=>{let next=0;const errors=[];await Promise.all(Array.
 try{
  let marker,lastError;
  for(let i=0;i<attempts;i++){
-  try{const candidate=await fetchMarker();report.observedCommit=candidate.commit;if(candidate.commit===expected){marker=candidate;break}lastError="Observed commit "+candidate.commit+" differs from "+expected;}
+  try{const candidate=await fetchMarker({attempts:1});report.observedCommit=candidate.commit;if(candidate.commit===expected){marker=candidate;break}lastError="Observed commit "+candidate.commit+" differs from "+expected;}
   catch(e){lastError=String(e.message||e);}
   if(i+1<attempts){console.log("Release not yet verified; attempt "+(i+1)+"/"+attempts+": "+lastError);await delay(30000);}
  }
