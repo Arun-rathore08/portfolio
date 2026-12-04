@@ -201,9 +201,9 @@ main>section.contact{padding-bottom:clamp(24px,5vw,46px)!important}
 
 /* Stitch editorial-technical design system (desktop, tablet and mobile).
    Licensed fonts are hosted locally; keep the static, SEO-friendly renderer. */
-@font-face{font-family:Jost;src:url("/fonts/jost.cdf8630280e3.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url("/fonts/instrument-sans.3589b81b22d3.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:"Spline Sans Mono";src:url("/fonts/spline-sans-mono.41f36d3500e0.ttf") format("truetype");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:Jost;src:url("/fonts/jost.cdf8630280e3.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:optional}
+@font-face{font-family:"Instrument Sans";src:url("/fonts/instrument-sans.3589b81b22d3.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:optional}
+@font-face{font-family:"Spline Sans Mono";src:url("/fonts/spline-sans-mono.41f36d3500e0.ttf") format("truetype");font-weight:300 700;font-style:normal;font-display:optional}
 @media screen{
 :root,:root[data-theme="light"]{--bg:#F8FAF6;--surface:#FFFFFF;--subsurface:#F2F4F0;--surface-high:#ECEEEA;--text:#191C1A;--muted:#404943;--accent:#115238;--line:#BFC9C1;--control-line:#707973;--primary:#003A25;--primary-ink:#FFFFFF;--radius:16px;--display:"Jost",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;--mono:"Spline Sans Mono",ui-monospace,monospace}
 :root[data-theme="dark"]{--bg:#111412;--surface:#191C1A;--subsurface:#1D201E;--surface-high:#272B28;--text:#E1E3DF;--muted:#BFC9C1;--accent:#96D4B2;--line:#404943;--control-line:#8A938C;--primary:#115238;--primary-ink:#FFFFFF}

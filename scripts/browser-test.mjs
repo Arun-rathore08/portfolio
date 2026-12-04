@@ -185,6 +185,17 @@ try{
  }
  for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","crm-automation","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}
  await evidenceCtx.close();
+ // The compact navigation must initialize before the deferred enhancement bundle.
+ // Block that bundle to verify the header remains usable, without an initial expanded row.
+ const earlyCtx=await browser.newContext({viewport:{width:390,height:900}});
+ await earlyCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&!/\/enhance\.[a-f0-9]{12}\.js$/.test(r.request().url())?r.continue():r.abort());
+ const early=await earlyCtx.newPage();await early.goto(origin+"/services/",{waitUntil:"load"});
+ assert.equal(await early.locator("#site-navigation").isVisible(),false,"Mobile header initialized without deferred script");
+ await early.locator("#menu-toggle").click();assert.equal(await early.locator("#site-navigation").isVisible(),true);
+ await early.locator("#menu-toggle").press("Escape");assert.equal(await early.locator("#site-navigation").isVisible(),false);
+ await earlyCtx.close();
+ const noMenuCtx=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}});
+ const noMenu=await noMenuCtx.newPage();await noMenu.goto(origin+"/");assert.equal(await noMenu.locator("#site-navigation").isVisible(),true,"No-JS links remain available");await noMenuCtx.close();
  // Capture actual public-site test renders, not fabricated project screenshots.
  const screenshotDir=process.env.BROWSER_SCREENSHOTS;
  if(screenshotDir){
@@ -197,15 +208,18 @@ try{
    assert.equal(await report.locator("h1").textContent(),"PDF Proof report");
    await report.screenshot({path:screenshotDir+"/pdf-proof-original-report.png",fullPage:true,animations:"disabled"});await capture.close();
   }
-  for(const width of [390,1440]){
+  for(const width of [390,834,1440]){
    const snapshot=await browser.newContext({viewport:{width,height:900},colorScheme:"light"});
    await snapshot.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
    const p=await snapshot.newPage();
    await p.goto(origin+"/",{waitUntil:"load"});await p.locator("#analytics-consent").waitFor({state:"visible"});
    await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-first-visit.png",fullPage:false,animations:"disabled"});
    await p.getByRole("button",{name:"Reject analytics"}).click();
-   await p.goto(origin+"/projects/",{waitUntil:"load"});await p.locator("#projects-query").waitFor({state:"visible"});
-   await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-projects.png",fullPage:false,animations:"disabled"});
+   const visualRoutes=engine==="chromium"?[["home","/"],["projects","/projects/"],["about","/about/"],["services","/services/"],["blog","/blog/"],["research","/research/"],["contact","/contact/"],["resume","/resume/"],["case-study","/projects/ai-cv-ranking/"],["article","/blog/what-is-mcp-server/"],["service-detail","/services/ai-agent-development/"],["privacy","/privacy/"],["rss","/blog/subscribe/"]]:[["projects","/projects/"]];
+   for(const [label,path] of visualRoutes){
+    await p.goto(origin+path,{waitUntil:"load"});await p.evaluate(()=>document.fonts.ready);
+    await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-"+label+".png",fullPage:false,animations:"disabled"});
+   }
    await snapshot.close();
   }
  }

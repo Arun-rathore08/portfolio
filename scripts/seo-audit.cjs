@@ -21,6 +21,7 @@ for(const [route,h] of pages){
     const descriptionLength=textLength(desc);
     assert.ok(descriptionLength>=110&&descriptionLength<=160,"Description is outside the portfolio editorial range of 110–160 characters: "+route);
   }
+  for(const m of h.matchAll(/<link rel="preload" as="font" type="font\/ttf" href="(\/fonts\/[a-z0-9.-]+\.ttf)" crossorigin>/g)){assert.ok(fs.statSync(path.join(root,m[1])).size>0,"Missing local preloaded font "+m[1]);}
   for(const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(m[1]);
   for(const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/g)){const target=m[1];if(target.endsWith("/")){assert.ok(pages.has(target),"Broken route "+route+" -> "+target);if(route!==target)inbound.get(target).add(route)}else assert.ok(fs.existsSync(path.join(root,target)),"Broken file "+target);}
   assert.ok(!h.includes("googletagmanager.com/gtm.js")&&!h.includes("clarity.ms/tag/"),"Direct tracking script "+route);
