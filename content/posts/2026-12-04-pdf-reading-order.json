@@ -1,0 +1,115 @@
+{
+  "slug": "pdf-reading-order",
+  "title": "How to Check PDF Reading Order: Tags, Columns and Forms",
+  "seoTitle": "How to Check PDF Reading Order in a Tagged PDF",
+  "description": "Use a PDF reading order checker, inspect the tag tree, and test columns and form fields with a screen reader and keyboard before publishing.",
+  "date": "2026-12-04",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "A PDF can look right and still read out of order",
+      "paragraphs": [
+        "Imagine a two-column benefits guide. The left column explains who is eligible. The right column explains how to apply. The columns are easy to follow on screen, but a screen reader might jump from an eligibility rule to a deadline in the right column, then back to the left. Every word is there, but the instructions no longer make sense.",
+        "A PDF reading order checker can help you find this problem. Write down the order a reader should hear, compare it with the document's tags and run a reading test. Use Tab separately to check links and form fields. A passing automated report cannot show whether the sequence makes sense."
+      ]
+    },
+    {
+      "heading": "Write the expected sequence before opening a checker",
+      "paragraphs": [
+        "For the sample guide, write: title, eligibility heading and its three rules, application heading and its steps, then the deadline note. If the note changes the meaning of a step, put it next to that step instead. You do not need to transcribe the page. A few words per block are enough to locate the point where the reader should go next.",
+        "Check each kind of page the document uses: plain text, columns, a figure with a caption, a table and a form if present. For a table, note which headers should give a value its meaning. Before signing off a whole document, review the remaining pages too. One properly tagged page does not tell you how the exporter handled another."
+      ],
+      "table": {
+        "caption": "What to verify in the illustrative benefits guide",
+        "columns": [
+          "Check",
+          "Expected result",
+          "Example failure"
+        ],
+        "rows": [
+          [
+            "Tag order",
+            "Eligibility rules precede the application steps",
+            "Rules and steps alternate across columns"
+          ],
+          [
+            "Context",
+            "The deadline note stays with the step it qualifies",
+            "The note comes later without context"
+          ],
+          [
+            "Keyboard focus",
+            "Required fields come before Submit",
+            "Focus jumps to Submit before the fields"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Inspect the tags, then listen to a real reading pass",
+      "paragraphs": [
+        "In Acrobat Pro, open the Accessibility Tags panel and expand the relevant part of the document. Follow the headings, paragraphs and lists in order. Highlight content from individual tags to find the matching text on the page. The numbered regions in Acrobat's Reading Order tool can help locate problems, but do not rely on the numbers alone. For tables and other nested structures, inspect the tags and their children.",
+        "PDF Accessibility Checker (PAC) offers a Screen Reader Preview of the tagged structure. Look for jumps between columns, missing content and notes in the wrong place. Then read with a screen reader and a PDF viewer your audience uses. Keep an expected-versus-observed note if they disagree. A preview helps you inspect structure; it cannot show exactly how every viewer and screen reader will present the file."
+      ]
+    },
+    {
+      "heading": "Test keyboard tab order on interactive pages",
+      "paragraphs": [
+        "Start at the beginning of an interactive page. Press Tab to move forward and Shift+Tab to go back. Note where focus lands and whether each control's name makes sense. In a form, check that focus reaches the applicant's name and email fields before Submit. A plain paragraph is generally not a Tab stop, so this cannot tell you whether the paragraphs are read in the right order.",
+        "If focus jumps, check the page's tab order settings and its tags. Acrobat Pro can use document structure for tab order, but changing that setting does not fix an incorrectly ordered tag tree. Test both sequences after a repair."
+      ]
+    },
+    {
+      "heading": "Treat copied text and OCR as separate checks",
+      "paragraphs": [
+        "A text extractor can reconstruct order from where words appear. In a two-column PDF, some extraction methods alternate between columns even when the tagged sequence is usable. Text that pastes in a sensible order does not establish that headings, lists or controls are correctly tagged either. If you are building a search pipeline, test the actual extractor separately against the text and order you expect.",
+        "For a scanned page with no text layer, optical character recognition can make words available for selection and search. Check the recognition for errors, then verify the structure and order. Recognizing words does not create a meaningful heading hierarchy."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For an example of local PDF inspection with limited accessibility coverage, see the",
+          "anchor": "PDF Proof project case study",
+          "after": "before interpreting a partial check as a pass."
+        }
+      ]
+    },
+    {
+      "heading": "Fix the source, then retest the exported file",
+      "paragraphs": [
+        "If you own the Word or layout file, fix headings, columns and object placement there first. Export a new tagged PDF so the repair survives future edits. If you only have the PDF, repair the affected tags in a copy and walk through each changed page to check that nothing was omitted or duplicated.",
+        "For a release record, save the PDF revision, pages reviewed, viewer and screen reader used, and any untested areas. Mark reading order separately from keyboard order and text extraction. This is a focused check, not proof that the PDF meets every accessibility requirement."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "W3C WCAG Technique PDF3: Correct tab and reading order",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3.html"
+    },
+    {
+      "title": "Adobe Acrobat Pro: Reading Order tool",
+      "url": "https://helpx.adobe.com/acrobat/using/touch-reading-order-tool-pdfs.html"
+    },
+    {
+      "title": "Adobe Acrobat Pro: Inspect and edit PDF tags",
+      "url": "https://helpx.adobe.com/acrobat/using/editing-document-structure-content-tags.html"
+    },
+    {
+      "title": "PDF/UA Foundation: PAC User Guide and Screen Reader Preview",
+      "url": "https://pdfua.foundation/wp-content/uploads/2022/12/PAC_Guide_EN_User-Guide.pdf#page=15"
+    },
+    {
+      "title": "Adobe Acrobat Pro: Verify accessibility and recognize scanned text",
+      "url": "https://helpx.adobe.com/ie/acrobat/using/create-verify-pdf-accessibility.html"
+    },
+    {
+      "title": "ACL 2012: Technical background on extracting text streams from PDF",
+      "url": "https://aclanthology.org/W12-3211.pdf#page=2"
+    }
+  ]
+}
