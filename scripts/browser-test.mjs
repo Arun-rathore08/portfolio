@@ -10,7 +10,7 @@ const productionOrigin=createRequire(import.meta.url)("../config/site.json").ori
 const engine=process.env.BROWSER_ENGINE||"chromium",browserType={chromium,firefox,webkit}[engine];
 if(!browserType)throw Error("Unsupported browser engine: "+engine);
 import AxeBuilder from "@axe-core/playwright";
-const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".webp":"image/webp",".png":"image/png",".ico":"image/x-icon"};
+const dist=resolve("dist"),types={".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript",".json":"application/json",".xml":"application/xml",".svg":"image/svg+xml",".jpeg":"image/jpeg",".webp":"image/webp",".png":"image/png",".ico":"image/x-icon",".ttf":"font/ttf"};
 const server=createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,"http://127.0.0.1");
@@ -43,10 +43,10 @@ try{
     assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
     if(path==="/projects/"||path==="/blog/"){
      const cards=await page.locator("main .editorial-list").first().evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,border:getComputedStyle(grid.querySelector(".card")).borderTopWidth,radius:parseFloat(getComputedStyle(grid.querySelector(".card")).borderTopLeftRadius)}));
-     assert.equal(cards.columns,width<=580?1:width<=850?2:3,"Card columns "+width+" "+path);
+     assert.equal(cards.columns,width<768?1:width<1280?2:3,"Card columns "+width+" "+path);
      assert.equal(cards.border,"1px","Card outline "+path);assert.ok(cards.radius>0,"Card radius "+path);
     }
-    if(path==="/"){const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
+    if(path==="/"){const menu=page.locator("#menu-toggle"),navigation=page.locator("#site-navigation");if(width<768){await menu.waitFor({state:"visible"});assert.equal(await navigation.isVisible(),false,"Compact menu initially closed");await menu.click();assert.equal(await menu.getAttribute("aria-expanded"),"true");assert.equal(await navigation.isVisible(),true);await menu.press("Escape");assert.equal(await menu.getAttribute("aria-expanded"),"false");assert.equal(await navigation.isVisible(),false);assert.equal(await page.locator(".skill-disclosure[open]").count(),0);await page.locator(".skill-disclosure summary").first().click();assert.equal(await page.locator(".skill-disclosure[open]").count(),1);await page.locator(".skill-disclosure summary").first().click();}else{assert.equal(await navigation.isVisible(),true);assert.equal(await menu.isVisible(),false);assert.ok(await page.locator(".skill-disclosure[open]").count()>0);}await page.evaluate(()=>document.fonts.ready);assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==="Jost"&&f.status==="loaded")),"Local display font loaded");const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
     if([390,1440].includes(width)){
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
      assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;
