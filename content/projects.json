@@ -2773,6 +2773,13 @@
         "title": "Watcharasupat et al., Divide and Remaster v3 dataset and licensing",
         "url": "https://github.com/kwatcharasupat/divide-and-remaster-v3"
       }
-    ]
+    ],
+    "conceptVisual": {
+      "file": "stemcut-stereo-concept.webp",
+      "width": 800,
+      "height": 450,
+      "alt": "Mixed stereo audio waveform entering a local AI processing module and splitting into three distinct waveforms for dialogue, music and sound effects.",
+      "caption": "Conceptual illustration of stereo audio source separation. The waveforms are illustrative, not model output."
+    }
   }
 ]
