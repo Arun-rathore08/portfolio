@@ -2717,12 +2717,12 @@
     "category": "Independent research concept",
     "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack.",
     "stack": "Audio source separation · LiteCASS · DnR v3 · PyTorch · ONNX Runtime · FFmpeg",
-    "problem": "Video editors often receive a single stereo soundtrack containing speech, background music and sound effects. Removing the music without losing dialogue or environmental sounds is difficult when the original tracks are unavailable. This limits dubbing, dialogue cleanup, music replacement and other post-production workflows.",
-    "contribution": "Product concept and technical design for a local audio separation tool, informed by published research on lightweight stereo cinematic audio source separation.",
-    "approach": "The proposed solution uses a lightweight neural network to separate a mixed stereo soundtrack into three synchronized audio stems. Media decoding, inference and export are designed to run on the user's device, without uploading source files to a server.",
+    "problem": "Video editors and localization teams often inherit finished videos in which dialogue, background music and sound effects have already been combined into a single stereo mix. When the original tracks are unavailable, a volume adjustment affects every sound at once, and muting the soundtrack also removes speech and environmental audio. This creates difficulties when replacing licensed music, cleaning up archival recordings or preparing a new language version of a film. Dubbing in particular requires a music-and-effects (M&E) track that retains the atmosphere of the original scene while making room for newly recorded dialogue.",
+    "contribution": "My contribution is the product concept and proposed technical design for a specialized, local audio separation application. Drawing on published LiteCASS and Divide and Remaster (DnR v3) research, the design connects a three-source separation model to a practical editing workflow. It defines the intended input, the dialogue, music and effects outputs, the local processing architecture and the requirements for synchronized stereo export. The emphasis is on a small inference workload, privacy-conscious media handling and an interface that fits existing post-production workflows.",
+    "approach": "The proposed solution processes a finished stereo soundtrack as a time-frequency signal and uses a hierarchical neural network to estimate three separate sources. Rather than treating all non-dialogue audio as a single background track, it separates music and sound effects after estimating speech. Each estimated source would be reconstructed as a stereo waveform with a common sample rate and timeline so the exported tracks can be imported into an editing project together. Media decoding, model inference, preview and export are intended to run locally, with a CPU-first design instead of a required hosted inference service.",
     "url": "",
     "heading": "Separate dialogue, music and sound effects from stereo audio and video",
-    "description": "StemCut Stereo is an offline-first AI audio separation concept designed to remove background music from video while keeping dialogue and sound effects. It provides independent audio stems for editing, dubbing and soundtrack reconstruction.",
+    "description": "StemCut Stereo is an offline-first AI audio separation concept designed to remove background music from video while keeping dialogue and sound effects. It focuses on cinematic audio source separation, where the goal is to recover independently editable tracks from a finished stereo soundtrack. The proposed application combines a lightweight neural network with local media processing, giving filmmakers, documentary editors and localization teams a focused workflow for soundtrack reconstruction without uploading their media.",
     "seoTitle": "StemCut Stereo: Local AI Audio Separation",
     "seoDescription": "StemCut Stereo is an offline AI audio separation concept for removing background music from video while preserving dialogue and sound effects.",
     "searchQuery": "remove background music from video",
@@ -2740,30 +2740,35 @@
       {
         "heading": "What StemCut Stereo does",
         "paragraphs": [
-          "The proposed tool turns a single mixed stereo soundtrack into three independently editable tracks: dialogue, music and sound effects. Users can isolate spoken audio, remove or replace background music, retain environmental sounds and export individual stems for use in a video editor or digital audio workstation."
+          "The proposed AI stem splitter accepts an audio or video file containing a finished stereo soundtrack and separates it into dialogue, music and sound effects. Each stem represents a different part of the scene: spoken voices, the musical score, and sounds such as footsteps, impacts or environmental activity. This is intended for cinematic and video audio rather than the usual music-only arrangement of vocals, drums, bass and instruments.",
+          "An editor could listen to each estimated source independently, lower or remove the music while retaining speech, or combine the music and sound-effects stems into a background track for dubbing. Exporting the three tracks separately gives the editor control over the final balance instead of forcing a single processed audio mix."
         ]
       },
       {
         "heading": "How the separation model works",
         "paragraphs": [
-          "The proposed architecture is based on LiteCASS, a lightweight cinematic audio source separation model described in published research. A short-time Fourier transform (STFT) represents the stereo waveform in the time-frequency domain. The model reorganizes frequency subbands and applies two compact U-Net stages. The first estimates dialogue and residual non-speech audio; the second separates music and sound effects from that residual. The resulting estimates are transformed back into synchronized stereo waveforms. [1]",
-          "The DnR v3 dataset provides dialogue, music and sound effects as separate source material for cinematic audio separation research. [2]"
+          "The proposed model follows the LiteCASS architecture described in published research. A short-time Fourier transform (STFT) converts the left and right audio channels into a time-frequency representation. Deterministic subband rearrangement reduces the frequency dimension processed by the convolutional network, while separable convolutions limit the amount of computation required. [1]",
+          "Two compact U-Net stages perform the separation hierarchically. The first estimates dialogue and the residual non-speech signal. The second estimates music and sound effects from that residual. Real-valued masks are applied to the original complex spectrogram, and an inverse STFT reconstructs stereo audio. This design aims to retain spatial cues, such as the relative timing and level of sounds in the two channels. [1]",
+          "The published LiteCASS-K8 configuration uses 1.06 million parameters and 0.72 billion multiply-accumulate operations per second of audio. These are characteristics of the research architecture, not measurements of a StemCut application. They inform the choice of a compact model for local CPU processing. [1]",
+          "The Divide and Remaster v3 dataset provides separate dialogue, music and effects material for cinematic audio separation research, including dialogue in more than 30 languages and more realistic mastering procedures. LiteCASS is evaluated using a spatialized extension of this dataset. [1][2]"
         ]
       },
       {
         "heading": "Local processing and audio export",
         "paragraphs": [
-          "The proposed processing pipeline uses FFmpeg to decode audio from a media file, a compact neural network for separation, and ONNX Runtime as a candidate for local CPU inference. PyTorch is the proposed model development environment. The application would reconstruct the three stems at a consistent sample rate and duration, preserve stereo channels, and export WAV files that can be aligned with the original video."
+          "FFmpeg is proposed as the local media layer for decoding audio from a video container or standalone audio file into stereo PCM samples. PyTorch is the proposed model development environment, with ONNX Runtime as a candidate for CPU inference. All processing would happen on the user's device, so source recordings would not need to be transferred to an external inference service.",
+          "The output stage would reconstruct dialogue, music and sound effects as three stereo WAV files with matching duration, sample rate and time alignment. Maintaining these properties is important when importing the stems into a video editing timeline, because editors need to preserve synchronization with the picture and retain the spatial character of the soundtrack. The model's ONNX export and runtime behavior have not yet been implemented or verified."
         ]
       },
       {
         "heading": "User workflow and applications",
         "paragraphs": [
-          "A user would import an audio or video file, run separation, preview the original soundtrack and each individual stem, then export the tracks needed for editing. A filmmaker could replace background music while retaining speech and effects; a dubbing editor could isolate the dialogue track while preserving the remaining soundtrack. The offline-first design keeps media processing on the user's device."
+          "The intended workflow starts with importing a stereo audio or video file. After separation, the editor would preview the original mixture and the three reconstructed sources, listen for unwanted bleed and choose which tracks to export. Independent playback and volume controls would help the editor determine whether the resulting audio is suitable for the intended edit.",
+          "For a dubbing or localization workflow, music and effects could be combined into an M&E bed while a new voice track is recorded separately. For documentary editing, the dialogue stem could be used for speech cleanup or soundtrack replacement. For filmmakers revisiting older material, separately editable stems could help reconstruct a mix even when the original production audio is unavailable."
         ]
       }
     ],
-    "limitations": "Audio separation estimates the original sources from a mixed signal, so overlapping sounds may leave residual bleed or artifacts. The design is a product concept, not a released application.",
+    "limitations": "Audio source separation estimates components from a mixed signal rather than recovering the original recording files exactly. Overlapping speech, vocal music and dense sound effects may cause residual bleed, missing sounds or audible artifacts. Preserving the stereo image also depends on the quality of the separation and reconstruction. StemCut Stereo remains a research concept; no trained model, production application or measured separation performance is claimed.",
     "sources": [
       {
         "title": "Guo et al. (2026), LiteCASS: A Lightweight End-to-End Network for Real-Time Stereo Cinematic Audio Source Separation",
