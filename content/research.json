@@ -13,8 +13,8 @@
         {
           "kind": "project",
           "slug": "stemcut-stereo",
-          "title": "StemCut Stereo: evaluating local soundtrack separation",
-          "summary": "A research concept comparing lightweight stereo source separation with existing tools. Model licensing, consumer CPU performance and listening tests are prerequisites, not completed results."
+          "title": "StemCut Stereo: Local AI Audio Separation",
+          "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack."
         },
         {
           "kind": "project",

@@ -20,7 +20,7 @@ Updated 2026-12-01. Project case studies target descriptive technical search int
 | /projects/cohabi-crm/ | AI-powered real estate CRM |
 | /projects/playwright-mcp/ | Playwright MCP browser automation server |
 | /projects/seo-keyword-research-mcp/ | SEO keyword research MCP server |
-| /projects/stemcut-stereo/ | remove background music from video (research feasibility, not a live tool) |
+| /projects/stemcut-stereo/ | remove background music from video (product concept) |
 | /projects/stockzero/ | inventory demand forecasting Python |
 | /projects/agent-workflow-qa/ | AI agent workflow testing project |
 | /projects/deep-finance-research/ | AI financial research assistant |

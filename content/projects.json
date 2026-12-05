@@ -2713,108 +2713,58 @@
   },
   {
     "slug": "stemcut-stereo",
-    "title": "StemCut Stereo: Local AI Audio Separation Feasibility Study",
+    "title": "StemCut Stereo: Local AI Audio Separation",
     "category": "Independent research concept",
-    "summary": "A CPU-first feasibility study of separating stereo video soundtracks into dialogue, music and sound effects, with model availability, licensing and competitor analysis.",
-    "stack": "Audio source separation · LiteCASS · DnR v3 · PyTorch / ONNX (proposed) · FFmpeg (proposed)",
-    "problem": "When an editor receives only a finished stereo mix, removing background music from video while keeping dialogue and effects is not equivalent to muting the audio track. Reconstructing stems could help with dubbing, dialogue cleanup, music replacement and archival editing. Can a compact local model provide usable separation on ordinary CPUs without a hosted inference service?",
-    "contribution": "This AI-assisted research case study documents the search intent, published research, competing products, proposed architecture and evaluation plan. It is a feasibility assessment, not an implemented application or a claim of original model research.",
-    "approach": "A proposed prototype would decode media to stereo PCM, evaluate a licensed LiteCASS-class model, reconstruct aligned dialogue, music and effects stems and export local WAV files. No application, trained model or ONNX export has been produced. Model availability and commercial redistribution rights are prerequisites.",
+    "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack.",
+    "stack": "Audio source separation · LiteCASS · DnR v3 · PyTorch · ONNX Runtime · FFmpeg",
+    "problem": "Video editors often receive a single stereo soundtrack containing speech, background music and sound effects. Removing the music without losing dialogue or environmental sounds is difficult when the original tracks are unavailable. This limits dubbing, dialogue cleanup, music replacement and other post-production workflows.",
+    "contribution": "Product concept and technical design for a local audio separation tool, informed by published research on lightweight stereo cinematic audio source separation.",
+    "approach": "The proposed solution uses a lightweight neural network to separate a mixed stereo soundtrack into three synchronized audio stems. Media decoding, inference and export are designed to run on the user's device, without uploading source files to a server.",
     "url": "",
-    "heading": "Can lightweight local AI remove background music from video while keeping dialogue?",
-    "description": "An independent feasibility study of lightweight local cinematic audio source separation, evaluating published LiteCASS research, market demand, competitors and conditions for a CPU-first prototype.",
-    "seoTitle": "StemCut Stereo: Local AI Audio Separation Feasibility Study",
-    "seoDescription": "A feasibility study of local AI for removing background music from video while keeping dialogue and effects, using LiteCASS and DnR v3.",
+    "heading": "Separate dialogue, music and sound effects from stereo audio and video",
+    "description": "StemCut Stereo is an offline-first AI audio separation concept designed to remove background music from video while keeping dialogue and sound effects. It provides independent audio stems for editing, dubbing and soundtrack reconstruction.",
+    "seoTitle": "StemCut Stereo: Local AI Audio Separation",
+    "seoDescription": "StemCut Stereo is an offline AI audio separation concept for removing background music from video while preserving dialogue and sound effects.",
     "searchQuery": "remove background music from video",
-    "projectStatus": "Research and feasibility study, December 2026. Conditional go for a model-reproduction experiment; no-go for full product development",
+    "projectStatus": "Product concept and proposed technical architecture; not yet released",
     "modified": "2026-12-05",
     "flow": [
-      "Decode media locally",
-      "Stereo PCM and STFT",
-      "Proposed dialogue / non-speech separator",
-      "Proposed music / effects separator",
-      "Reconstruct aligned stereo stems",
-      "Audition and export WAV files"
+      "Import stereo audio or video",
+      "Decode and transform the stereo signal",
+      "Separate dialogue from the remaining audio",
+      "Separate music and sound effects",
+      "Reconstruct synchronized stereo stems",
+      "Preview and export individual WAV files"
     ],
     "detailSections": [
       {
-        "heading": "Search demand and the user problem",
+        "heading": "What StemCut Stereo does",
         "paragraphs": [
-          "A music-production stem splitter often separates vocals, drums and bass. A film editor instead needs dialogue, music and effects (DME). The primary discovery theme is remove background music from video, with secondary phrases such as offline audio separation, cinematic audio source separation, AI stem splitter and LiteCASS. This page is a feasibility study, not an online removal tool.",
-          "KWS Trends US reports updated November 16, 2026 and reviewed December 5 estimate 1,000 monthly searches for remove background music from video (SEO difficulty 32/100, CPC $0.98), 1,900 for remove music from video (44/100, $1.05), 2,900 for background music remover (45/100, $0.64), and 260 for remove music from video but keep voice (25/100, $1.78). The first phrase also has 1,000 in the report's Google Keyword Planner data, approximately 1,900 estimated worldwide and 130 in India. [1, 2, 3] These are third-party estimates, not observed portfolio traffic, sales forecasts or proof of willingness to pay. Exact volume for the technical phrases is unverified."
+          "The proposed tool turns a single mixed stereo soundtrack into three independently editable tracks: dialogue, music and sound effects. Users can isolate spoken audio, remove or replace background music, retain environmental sounds and export individual stems for use in a video editor or digital audio workstation."
         ]
       },
       {
-        "heading": "Published LiteCASS research",
+        "heading": "How the separation model works",
         "paragraphs": [
-          "Guo and colleagues describe LiteCASS in a September 2026 preprint. Its K8 configuration has 1.06 million parameters and 0.72 billion multiply-accumulate operations per second. The supplied feasibility research reports 9.50 dB average scale-invariant signal-to-distortion ratio (SI-SDR) and a CPU real-time factor of 0.014 on an Intel Xeon Platinum 8358P for the authors' spatialized DnR v3 benchmark. A real-time factor below 1 means processing takes less time than the input duration. These are paper-reported results, not StemCut or consumer-laptop measurements. [4]",
-          "The architecture rearranges STFT frequency subbands and uses two compact jointly trained U-Nets: one estimates dialogue and non-speech, the next separates music and effects from the residual. The efficiency advantage is interesting, but does not establish that a deployable model is available. [4]"
+          "The proposed architecture is based on LiteCASS, a lightweight cinematic audio source separation model described in published research. A short-time Fourier transform (STFT) represents the stereo waveform in the time-frequency domain. The model reorganizes frequency subbands and applies two compact U-Net stages. The first estimates dialogue and residual non-speech audio; the second separates music and sound effects from that residual. The resulting estimates are transformed back into synchronized stereo waveforms. [1]",
+          "The DnR v3 dataset provides dialogue, music and sound effects as separate source material for cinematic audio separation research. [2]"
         ]
       },
       {
-        "heading": "Dataset and model availability",
+        "heading": "Local processing and audio export",
         "paragraphs": [
-          "Divide and Remaster v3 contains dialogue, music and effects, with dialogue in more than 30 languages and revised mastering procedures. Its multilingual validation and test archives total 47.4 GB. The dataset is published under CC BY-SA 4.0; source material and model redistribution rights require separate review. [5, 6]",
-          "The supplied research did not locate an official LiteCASS implementation, downloadable checkpoint or model license. This is an unresolved evidence gap, not proof that weights cannot be obtained. Replication requires lawful training inputs, reproducible training, compute estimates and commercial distribution rights."
+          "The proposed processing pipeline uses FFmpeg to decode audio from a media file, a compact neural network for separation, and ONNX Runtime as a candidate for local CPU inference. PyTorch is the proposed model development environment. The application would reconstruct the three stems at a consistent sample rate and duration, preserve stereo channels, and export WAV files that can be aligned with the original video."
         ]
       },
       {
-        "heading": "Direct competitors and differentiation",
+        "heading": "User workflow and applications",
         "paragraphs": [
-          "Adobe Premiere Enhance Audio separates dialogue, music, ambience and effects on-device; its November 10, 2026 documentation distinguishes local source separation from optional cloud speech enhancement. [7] Steinberg SpectraLayers Pro offers Unmix Soundtrack for three-way dialogue, effects and music separation. [8] iZotope RX 12 Advanced introduced Scene Rebalance for the same three-stem task in May 2026. [9] AudioShake offers DME separation through commercial media workflows, web access and developer integrations. [10]",
-          "These four distinct direct competitors are a verified lower bound, not an exhaustive market census. Local music-stem tools are additional substitutes. The concept cannot claim to be the first local separator. The hypothesis is a simpler standalone workflow, lower compute requirements and a proposed $29 one-time price, subject to quality and demand validation."
-        ]
-      },
-      {
-        "heading": "Proposed local inference and export architecture",
-        "paragraphs": [
-          "A prototype would accept user-authorized stereo audio or video, decode it to a documented sample rate and channel format, run the two separation stages locally, reconstruct aligned stereo waveforms and export three lossless files. The interface would allow auditioning the original and individual stems, with warnings that reconstruction is imperfect.",
-          "PyTorch is a candidate for model reproduction. ONNX Runtime and FFmpeg are proposed deployment and media components, not confirmed integrations. Test numerical parity after conversion, chunk boundaries, overlap handling, channel alignment, clipping, reconstruction residual and memory use. Browser/WASM deployment and quantized model size remain unverified."
-        ]
-      },
-      {
-        "heading": "Evaluation plan: performance and stereo quality",
-        "paragraphs": [
-          "Use a fixed, legally usable set of synthetic mixtures with reference stems and real stereo scenes: quiet speech, overlapping speech and music, vocal music, dense effects, crowd ambience and hard-panned sounds. Record dataset revisions, model hash, sample rate, hardware, runtime and inference settings. Evaluate SI-SDR per stem, intelligibility, real-time factor, peak RAM and CPU use. Measure inter-channel level difference, inter-channel time difference and inter-channel coherence to detect stereo-image damage. [4]",
-          "Require end-to-end processing at least as fast as playback on representative consumer hardware. Compare the same authorized clips with Premiere, RX and SpectraLayers using blind listening and editor usability assessments. Report bleed, missing effects, speech artifacts, stereo damage and editing time. These are proposed acceptance checks, not completed tests."
-        ]
-      },
-      {
-        "heading": "Maintenance and commercial feasibility",
-        "paragraphs": [
-          "Local inference avoids a recurring inference server bill, not maintenance. Codec support, packaging, OS compatibility, inference-runtime updates, licenses and customer support remain. The prior audit estimated 2 to 5 developer hours per month and $100 to $500 per year in non-labor maintenance after a stable model is available, excluding initial training and payment fees. These are scenario estimates, not observed costs.",
-          "The proposed $29 price is a hypothesis. Editors may already have separation bundled with their editing software. Validate willingness to pay and workflow savings before building a polished UI. Do not promise perfect isolation or copyright clearance."
-        ]
-      },
-      {
-        "heading": "Decision and next experiment",
-        "paragraphs": [
-          "Conditional go for a model-reproduction experiment only. Obtain licensed weights or reproduce a legally distributable model, benchmark consumer hardware and compare real-world quality against incumbent tools. Stop if reproduction exceeds an acceptable budget or listening tests find the output substantially less useful. Proceed to a product only if quality, efficiency, licensing and workflow value are demonstrated.",
-          "Prepared from supplied research with AI assistance. No StemCut software release, trained checkpoint, measured benchmark, customer validation or revenue is claimed."
+          "A user would import an audio or video file, run separation, preview the original soundtrack and each individual stem, then export the tracks needed for editing. A filmmaker could replace background music while retaining speech and effects; a dubbing editor could isolate the dialogue track while preserving the remaining soundtrack. The offline-first design keeps media processing on the user's device."
         ]
       }
     ],
-    "decisions": [
-      "Prioritize a reproducible licensed model before UI development.",
-      "Keep the first experiment stereo, CPU-first and local.",
-      "Separate paper-reported results from future prototype measurements.",
-      "Compare the same clips against incumbent tools.",
-      "Treat keyword demand and proposed pricing as hypotheses."
-    ],
-    "limitations": "No official LiteCASS checkpoint or commercial model license was verified in the supplied research. Consumer CPU speed, ONNX compatibility, training cost, separation quality, customer demand and actual maintenance cost remain untested. This is not a released product.",
+    "limitations": "Audio separation estimates the original sources from a mixed signal, so overlapping sounds may leave residual bleed or artifacts. The design is a product concept, not a released application.",
     "sources": [
-      {
-        "title": "KWS Trends: remove background music from video, US keyword report (November 16, 2026)",
-        "url": "https://www.kwstrends.com/keywords/us/remove-background-music-from-video"
-      },
-      {
-        "title": "KWS Trends: remove music from video and related long-tail queries, US keyword report",
-        "url": "https://www.kwstrends.com/keywords/us/remove-music-from-video"
-      },
-      {
-        "title": "KWS Trends: background music remover, US keyword report",
-        "url": "https://www.kwstrends.com/keywords/us/background-music-remover"
-      },
       {
         "title": "Guo et al. (2026), LiteCASS: A Lightweight End-to-End Network for Real-Time Stereo Cinematic Audio Source Separation",
         "url": "https://arxiv.org/abs/2609.23453"
@@ -2822,26 +2772,6 @@
       {
         "title": "Watcharasupat et al., Divide and Remaster v3 dataset and licensing",
         "url": "https://github.com/kwatcharasupat/divide-and-remaster-v3"
-      },
-      {
-        "title": "DnR v3 multilingual validation and test set, Zenodo",
-        "url": "https://zenodo.org/records/12658755"
-      },
-      {
-        "title": "Adobe Premiere: Enhance Audio overview (November 10, 2026)",
-        "url": "https://helpx.adobe.com/premiere/desktop/add-audio-effects/adjust-volume-and-levels/enhance-audio-overview.html"
-      },
-      {
-        "title": "Steinberg SpectraLayers Pro: Unmix Soundtrack operation manual",
-        "url": "https://download.steinberg.net/downloads_software/SpectraLayers_12/help/Pro/_unmix_soundtrack.html"
-      },
-      {
-        "title": "iZotope RX 12: Scene Rebalance (May 14, 2026)",
-        "url": "https://www.izotope.com/en/learn/scene-rebalance"
-      },
-      {
-        "title": "AudioShake: dialogue, music and effects separation",
-        "url": "https://www.audioshake.ai/products/dialogue-music-effects-separation"
       }
     ]
   }

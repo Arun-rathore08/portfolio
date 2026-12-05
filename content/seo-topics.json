@@ -167,7 +167,7 @@
     {
       "id": "audio-separation",
       "title": "Local audio source separation",
-      "intro": "CPU-first audio model evaluation, stereo source reconstruction and media processing.",
+      "intro": "Local stereo soundtrack separation, dialogue isolation and media processing.",
       "projects": [
         "stemcut-stereo"
       ],
