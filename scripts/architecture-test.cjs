@@ -12,6 +12,7 @@ assert.deepEqual(Object.keys(normal),Object.keys(fallback));assert.equal(normal[
 for(const key of Object.keys(normal).filter(k=>k!=="index.html"&&k!=="about/index.html"))assert.equal(normal[key],fallback[key],"Profile variant must not change "+key);
 const fixtures=Array.from({length:Math.max(1,13-posts.length)},(_,i)=>({...cloned(posts[0]),slug:"internal-render-test-fixture-"+i,title:"Internal render test fixture "+i,seoTitle:"Internal render test fixture "+i,description:"Synthetic internal fixture "+i}));
 const expanded=generate(posts.concat(fixtures));assert.ok(expanded["blog/page/2/index.html"],"Pagination regression");
+const archiveDescription=expanded["blog/page/2/index.html"].match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(archiveDescription&&archiveDescription.length>=110&&archiveDescription.length<=160,"Paginated archive must satisfy SEO description policy");
 assert.ok(expanded["sitemap.xml"].includes("/blog/page/2/"));assert.ok(expanded["feed.xml"].includes(fixtures[0].slug));
 assert.ok(!normal["sitemap.xml"].includes("internal-render-test-fixture-"),"Fixtures are never published");
 const updatedProjects=cloned(projects);

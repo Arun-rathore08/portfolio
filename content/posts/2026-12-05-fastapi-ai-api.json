@@ -1,0 +1,193 @@
+{
+  "slug": "fastapi-ai-api",
+  "title": "Building AI APIs with FastAPI: From Model Calls to Reliable Backends",
+  "seoTitle": "Building AI APIs with FastAPI: A Practical Guide",
+  "description": "Learn how to build AI APIs with FastAPI in Python, validate requests, manage async LLM calls, stream responses and handle production failures reliably.",
+  "date": "2026-12-05",
+  "category": "AI engineering",
+  "projects": [
+    "ai-cv-ranking",
+    "shuledirect"
+  ],
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why use FastAPI for an AI backend?",
+      "paragraphs": [
+        "An AI feature may begin with a Python function that sends a prompt to a language model. Turning that function into a service creates a different engineering problem. Several users may call it at once, a model provider can be slow, and clients need to know whether a response is complete, rejected or still processing.",
+        "FastAPI is a Python web framework that supports typed request models, API documentation and asynchronous request handlers. It is useful for exposing inference, retrieval and agent workflows through HTTP. The framework does not make a model more accurate, reduce token costs by itself or guarantee a reliable deployment.",
+        "Consider an illustrative internal document assistant. An employee sends a question and a collection identifier. The backend checks permission to use that collection, retrieves relevant passages and asks a model to answer from them. The API returns an answer and source references. Each stage has a separate failure mode, so a useful design makes those boundaries explicit."
+      ]
+    },
+    {
+      "heading": "Define request and response contracts before calling an LLM",
+      "paragraphs": [
+        "Start with the information the client actually needs to send: a question, an approved collection identifier and perhaps a conversation identifier. Use Pydantic request models to validate field types, lengths and allowed values. Put a limit on the total request size as well. Type validation prevents malformed requests but cannot establish whether an employee has access to a document.",
+        "Use FastAPI dependencies for shared authentication and authorization checks. Determine the tenant from a verified identity, not from an arbitrary tenant field in the request. Filter retrieval by the permitted collection before document text reaches the model.",
+        "Define a response with an answer, a list of source references and a request identifier. Validate model output against the expected structure and separately check that each citation belongs to the retrieved evidence. A valid JSON object can still contain a false answer. Keep internal prompts, provider credentials and debugging details out of the public response."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "ai-cv-ranking",
+          "before": "The distinction between a valid response shape and supported claims also matters in the",
+          "anchor": "AI CV ranking case study",
+          "after": "where structured outputs and evidence checks address different problems."
+        }
+      ]
+    },
+    {
+      "heading": "Use async model calls without creating unlimited concurrency",
+      "paragraphs": [
+        "Remote inference usually involves waiting on network I/O. When the model client supports asynchronous requests, an async FastAPI handler can await the response while the server handles other work. Calling a blocking SDK directly inside that handler can stall the event loop. Use an async-compatible client or deliberately isolate blocking operations.",
+        "Create reusable model clients and connection pools during the application lifespan and close them at shutdown. A lifespan-managed resource is local to a worker process, not automatically shared between all workers. Keep CPU-heavy preprocessing or local model inference away from the event loop and size worker resources according to memory and compute constraints.",
+        "Limit simultaneous requests to the upstream model. A semaphore can bound work within one process; a shared queue or distributed limiter is needed when the limit must apply across replicas. Without this distinction, adding four workers can multiply the number of concurrent upstream calls and trigger rate limits even though each worker respects its own limit."
+      ]
+    },
+    {
+      "heading": "Choose JSON, streaming or background jobs for the workload",
+      "paragraphs": [
+        "Not every AI endpoint needs streaming. A structured extraction task is often easier to consume as a complete JSON response because the caller needs the validated fields together. For an interactive assistant, incremental text can improve perceived responsiveness, provided the client can handle partial output and an explicit completion or failure signal.",
+        "FastAPI supports streaming responses. Server-Sent Events (SSE) are one way to frame incremental messages over HTTP. Check the proxy's buffering and timeout behavior, propagate cancellation where supported, and release upstream resources when the caller disconnects. Once a response has started, a late failure cannot be reported by changing its original HTTP status. Define an error event and have the client distinguish unfinished text from a completed answer.",
+        "For a long document processing job, persist the request and use a durable worker queue. Return an accepted status and a job identifier, then expose a status endpoint. FastAPI background tasks run after a response but are not a durable queue with guaranteed recovery after a process crash."
+      ],
+      "table": {
+        "caption": "Selecting the API interaction pattern",
+        "columns": [
+          "Workload",
+          "Response pattern",
+          "Important check"
+        ],
+        "rows": [
+          [
+            "Short structured extraction",
+            "Complete JSON",
+            "Validate all required fields before reporting success."
+          ],
+          [
+            "Interactive LLM assistant",
+            "Stream text or typed events",
+            "Define completion, cancellation and partial failure behavior."
+          ],
+          [
+            "Long document processing",
+            "Accepted job with status endpoint",
+            "Persist job state and handle retries without duplicate work."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Set timeouts, retry rules and cost boundaries",
+      "paragraphs": [
+        "Give the entire request a deadline and allocate time to retrieval, model inference and response validation. As an illustrative budget, a ten-second interactive request might reserve two seconds for retrieval, six seconds for the model and two seconds for remaining work. These are design assumptions, not measured latency figures. The actual limits should follow workload measurements and the product's response-time requirements.",
+        "Retry selected temporary provider failures with bounded exponential backoff and jitter, honoring a provider's Retry-After hint when practical. Do not retry invalid input or unauthorized requests. Avoid retrying a partially emitted stream as if it were a new answer, and do not assume that a timed-out provider call was never executed or billed.",
+        "For operations that write records or trigger external actions, use idempotency identifiers and server-side authorization. Store the outcome so that repeating the same request does not create a second side effect. Set per-user and per-tenant limits on request size, output tokens and concurrent jobs; these controls help prevent accidental overload and unexpected costs."
+      ],
+      "table": {
+        "caption": "Example failure contract for an AI API",
+        "columns": [
+          "Situation",
+          "Example response",
+          "Client action"
+        ],
+        "rows": [
+          [
+            "Invalid request body",
+            "422 validation error",
+            "Correct the input."
+          ],
+          [
+            "Caller exceeds an API quota",
+            "429 Too Many Requests",
+            "Respect the retry interval."
+          ],
+          [
+            "Upstream model temporarily unavailable",
+            "503 Service Unavailable",
+            "Retry only when safe and within the deadline."
+          ],
+          [
+            "Upstream request exceeds deadline",
+            "504 Gateway Timeout",
+            "Check job state or use an idempotent retry."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Test the API independently of the model provider",
+      "paragraphs": [
+        "Inject a model adapter into the application so tests can substitute a predictable fake. Check the success response, invalid fields, unauthorized document access, an upstream timeout and a model result that fails validation. With a fake adapter, these tests can run without a paid model request or an external network dependency.",
+        "Separately evaluate answer quality on a small set of representative questions with expected evidence. A passing HTTP test proves that the endpoint behaved as specified; it does not prove that its answers are grounded. Test stream cancellation, queue recovery and repeated requests if the product relies on those behaviors.",
+        "Measure request duration, time to first streamed event, error rate, model usage and the number of jobs waiting for a worker. Record a request identifier for tracing, but avoid logging private document contents, secrets or raw prompts by default. Compare behavior under representative concurrent load rather than relying on a single local request."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "If the endpoint invokes tools or an agent workflow, extend these tests with the approach described in",
+          "anchor": "AI agent testing and workflow failure evaluation",
+          "after": "so that HTTP correctness is not mistaken for workflow correctness."
+        }
+      ]
+    },
+    {
+      "heading": "Deploy a small service before adding more infrastructure",
+      "paragraphs": [
+        "Start with a bounded FastAPI application served by an ASGI server. Provide a lightweight health check and a readiness check for dependencies that must be available before the service accepts traffic. Avoid calling a paid model for every health probe. Load credentials from server-side configuration, use HTTPS, and keep development documentation access consistent with the deployment's security requirements.",
+        "Scale worker processes or replicas after measuring the actual bottleneck. If every worker loads a local model, each process may require substantial additional memory. If inference is remote, provider quotas may be the limiting resource instead of CPU. A separate inference service or durable job worker can make those resource boundaries easier to manage.",
+        "The first release should have a clear request contract, permission checks, bounded model calls, observable failure behavior and tests. Add streaming, distributed queues or more workers when a real requirement justifies the complexity."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For a related engineering scope, explore",
+          "anchor": "Python backend and API development services",
+          "after": "covering validation, integrations and reliable application workflows."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "FastAPI: Request body models",
+      "url": "https://fastapi.tiangolo.com/tutorial/body/"
+    },
+    {
+      "title": "FastAPI: Response models",
+      "url": "https://fastapi.tiangolo.com/tutorial/response-model/"
+    },
+    {
+      "title": "FastAPI: Dependencies",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/"
+    },
+    {
+      "title": "FastAPI: Concurrency and async await",
+      "url": "https://fastapi.tiangolo.com/async/"
+    },
+    {
+      "title": "FastAPI: Lifespan events",
+      "url": "https://fastapi.tiangolo.com/advanced/events/"
+    },
+    {
+      "title": "FastAPI: Custom and streaming responses",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/"
+    },
+    {
+      "title": "FastAPI: Background tasks",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+    },
+    {
+      "title": "FastAPI: Testing",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+    },
+    {
+      "title": "FastAPI: Deployment with server workers",
+      "url": "https://fastapi.tiangolo.com/deployment/server-workers/"
+    }
+  ]
+}
