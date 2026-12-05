@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
-const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/projects/cohabi-crm/","/projects/playwright-mcp/","/projects/seo-keyword-research-mcp/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/blog/category/rag-llm-engineering/","/blog/category/document-engineering-privacy/","/blog/category/ai-engineering/","/about/","/research/","/contact/","/resume/","/privacy/"];
+const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/projects/cohabi-crm/","/projects/playwright-mcp/","/projects/seo-keyword-research-mcp/","/projects/stemcut-stereo/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/blog/category/rag-llm-engineering/","/blog/category/document-engineering-privacy/","/blog/category/ai-engineering/","/about/","/research/","/contact/","/resume/","/privacy/"];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -215,7 +215,7 @@ try{
    await p.goto(origin+"/",{waitUntil:"load"});await p.locator("#analytics-consent").waitFor({state:"visible"});
    await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-first-visit.png",fullPage:false,animations:"disabled"});
    await p.getByRole("button",{name:"Reject analytics"}).click();
-   const visualRoutes=engine==="chromium"?[["home","/"],["projects","/projects/"],["about","/about/"],["services","/services/"],["blog","/blog/"],["research","/research/"],["contact","/contact/"],["resume","/resume/"],["case-study","/projects/ai-cv-ranking/"],["article","/blog/what-is-mcp-server/"],["service-detail","/services/ai-agent-development/"],["privacy","/privacy/"],["rss","/blog/subscribe/"]]:[["projects","/projects/"]];
+   const visualRoutes=engine==="chromium"?[["home","/"],["projects","/projects/"],["about","/about/"],["services","/services/"],["blog","/blog/"],["research","/research/"],["contact","/contact/"],["resume","/resume/"],["case-study","/projects/ai-cv-ranking/"],["stemcut-research","/projects/stemcut-stereo/"],["article","/blog/what-is-mcp-server/"],["service-detail","/services/ai-agent-development/"],["privacy","/privacy/"],["rss","/blog/subscribe/"]]:[["projects","/projects/"]];
    for(const [label,path] of visualRoutes){
     await p.goto(origin+path,{waitUntil:"load"});await p.evaluate(()=>document.fonts.ready);
     await p.screenshot({path:screenshotDir+"/"+engine+"-"+width+"-"+label+".png",fullPage:false,animations:"disabled"});

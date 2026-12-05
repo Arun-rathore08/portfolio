@@ -5,23 +5,73 @@
   "intro": "I use this page to document how I test ideas and build systems. Research entries explain the question and the evidence behind it. Case studies show how an implementation works, where it fits, and what it cannot establish.",
   "groups": [
     {
-      "id": "research-notes", "label": "Research notes", "heading": "Experiments and technical investigations",
+      "id": "research-notes",
+      "label": "Research notes",
+      "heading": "Experiments and technical investigations",
       "description": "What I compared, what the results support, and what still needs testing.",
       "items": [
-        {"kind":"project","slug":"stockzero","title":"StockZero: testing inventory forecasts","summary":"A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer."},
-        {"kind":"article","slug":"evaluate-rag-before-changing-models","title":"Finding where a RAG pipeline fails","summary":"An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models."},
-        {"kind":"project","slug":"pdf-proof","title":"PDF Proof: checking what a PDF exposes","summary":"A document inspection prototype with a sample report that states which checks ran and which were out of scope."},
-        {"kind":"project","slug":"unified-ai-system","title":"Shared context across AI tools","summary":"An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations."}
+        {
+          "kind": "project",
+          "slug": "stemcut-stereo",
+          "title": "StemCut Stereo: evaluating local soundtrack separation",
+          "summary": "A research concept comparing lightweight stereo source separation with existing tools. Model licensing, consumer CPU performance and listening tests are prerequisites, not completed results."
+        },
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "title": "StockZero: testing inventory forecasts",
+          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer."
+        },
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "title": "Finding where a RAG pipeline fails",
+          "summary": "An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "title": "PDF Proof: checking what a PDF exposes",
+          "summary": "A document inspection prototype with a sample report that states which checks ran and which were out of scope."
+        },
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "title": "Shared context across AI tools",
+          "summary": "An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations."
+        }
       ]
     },
     {
-      "id":"case-studies", "label":"Case studies", "heading":"How the systems were built",
-      "description":"Implementation notes and design decisions from software and AI workflows.",
-      "items":[
-        {"kind":"project","slug":"ai-cv-ranking","title":"AI résumé screening with evidence checks","summary":"How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review."},
-        {"kind":"project","slug":"voice-ai-agents","title":"PropertyCRM: voice AI for lead qualification","summary":"How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it."},
-        {"kind":"project","slug":"multi-agent-learning","title":"LangGraph: routing a learning assistant by role","summary":"How separate student, teacher, and parent workflows route requests and keep conversation state isolated."},
-        {"kind":"project","slug":"realtime-lms","title":"Real-time learning platform chat with Django and Redis","summary":"How WebSocket messaging supports live chat in a learning management system, and which production load and reconnect behaviors still need testing."}
+      "id": "case-studies",
+      "label": "Case studies",
+      "heading": "How the systems were built",
+      "description": "Implementation notes and design decisions from software and AI workflows.",
+      "items": [
+        {
+          "kind": "project",
+          "slug": "ai-cv-ranking",
+          "title": "AI résumé screening with evidence checks",
+          "summary": "How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review."
+        },
+        {
+          "kind": "project",
+          "slug": "voice-ai-agents",
+          "title": "PropertyCRM: voice AI for lead qualification",
+          "summary": "How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it."
+        },
+        {
+          "kind": "project",
+          "slug": "multi-agent-learning",
+          "title": "LangGraph: routing a learning assistant by role",
+          "summary": "How separate student, teacher, and parent workflows route requests and keep conversation state isolated."
+        },
+        {
+          "kind": "project",
+          "slug": "realtime-lms",
+          "title": "Real-time learning platform chat with Django and Redis",
+          "summary": "How WebSocket messaging supports live chat in a learning management system, and which production load and reconnect behaviors still need testing."
+        }
       ]
     }
   ]

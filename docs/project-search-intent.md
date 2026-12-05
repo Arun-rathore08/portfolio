@@ -20,6 +20,7 @@ Updated 2026-12-01. Project case studies target descriptive technical search int
 | /projects/cohabi-crm/ | AI-powered real estate CRM |
 | /projects/playwright-mcp/ | Playwright MCP browser automation server |
 | /projects/seo-keyword-research-mcp/ | SEO keyword research MCP server |
+| /projects/stemcut-stereo/ | remove background music from video (research feasibility, not a live tool) |
 | /projects/stockzero/ | inventory demand forecasting Python |
 | /projects/agent-workflow-qa/ | AI agent workflow testing project |
 | /projects/deep-finance-research/ | AI financial research assistant |
@@ -40,3 +41,6 @@ Updated 2026-12-01. Project case studies target descriptive technical search int
 | /projects/early-personal-website/ | personal portfolio website HTML CSS |
 
 Dates reflect substantive content revisions, not project completion. Public source code or prior documented project information supports the content; hypothetical design checks are explicitly separated from implementation claims. Preserve existing featured cards and stable slugs. Reassess query mappings after Search Console returns data. No minimum word count or indexing guarantee.
+
+## StemCut Stereo research, 2026-12-05
+Supplied research and KWS Trends US reports updated 2026-11-16: remove background music from video ~1,000 monthly, KD 32; remove music from video ~1,900, KD 44; background music remover ~2,900, KD 45; remove music from video but keep voice ~260, KD 25. Estimates, not actual traffic or guaranteed rankings. Sources: https://www.kwstrends.com/keywords/us/remove-background-music-from-video ; https://www.kwstrends.com/keywords/us/remove-music-from-video ; https://www.kwstrends.com/keywords/us/background-music-remover . No exact demand metric for LiteCASS or cinematic audio source separation is established.

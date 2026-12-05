@@ -163,6 +163,17 @@
         "python-quiz-android"
       ],
       "articles": []
+    },
+    {
+      "id": "audio-separation",
+      "title": "Local audio source separation",
+      "intro": "CPU-first audio model evaluation, stereo source reconstruction and media processing.",
+      "projects": [
+        "stemcut-stereo"
+      ],
+      "articles": [
+        "run-local-llm-without-gpu"
+      ]
     }
   ],
   "articleProjects": {
@@ -182,7 +193,9 @@
     "how-to-redact-a-pdf-permanently": [
       "pdf-proof"
     ],
-    "run-local-llm-without-gpu": []
+    "run-local-llm-without-gpu": [
+      "stemcut-stereo"
+    ]
   },
   "articleRelated": {
     "evaluate-rag-before-changing-models": [
@@ -262,6 +275,10 @@
     "seo-keyword-research-mcp": [
       "playwright-mcp",
       "unified-ai-system"
+    ],
+    "stemcut-stereo": [
+      "seo-keyword-research-mcp",
+      "stockzero"
     ]
   }
 }
