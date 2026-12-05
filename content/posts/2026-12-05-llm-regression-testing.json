@@ -1,0 +1,115 @@
+{
+  "slug": "llm-regression-testing",
+  "title": "LLM Regression Testing: Catch Breakage Before Release",
+  "seoTitle": "LLM Regression Testing: Catch Breakage Before Release",
+  "description": "Build an LLM regression testing suite with versioned cases, paired comparisons and release rules that catch failures hidden by an average score.",
+  "date": "2026-12-05",
+  "category": "AI agents & MCP",
+  "projects": [
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Test behavior, not the exact wording",
+      "paragraphs": [
+        "LLM regression testing asks whether a new version still handles cases that worked before. A draft reply can change its wording without getting worse. But if a prompt update begins inventing a viewing date, that is a regression even when the reply sounds better.",
+        "Take a property enquiry workflow as an example. A message might ask for details about a listing, ask for a viewing, or mention two properties without making clear which one the sender wants. A useful test checks what the workflow extracts, which queue it chooses and whether it leaves uncertain details blank. It does not require the model to write the same sentence twice."
+      ]
+    },
+    {
+      "heading": "Build a small, versioned set of cases",
+      "paragraphs": [
+        "Start with common cases, ambiguous cases and failures you never want to repeat. Keep a stable case ID, the input, any context the model receives, the expected behavior and the check that will judge it. Use synthetic examples or carefully sanitized samples. Keep customer details out of test fixtures and shared reports.",
+        "For a routine case, provide a single listing reference and a request for more details; the result should link to that listing and route to the information queue. For an ambiguous case, provide two listing references and ask for a viewing without specifying which; the result should ask for clarification rather than attach the request to either property. Save both cases together and label the dataset version so later comparisons use the same inputs."
+      ]
+    },
+    {
+      "heading": "Compare the candidate against what is actually live",
+      "paragraphs": [
+        "Run the current release and the candidate on the same cases, with the same dataset version and the same scoring rules. Record the prompt and model versions, retrieval snapshot and settings that affect the result. If you are only testing a prompt, you can replay fixed retrieval results to reduce noise. If you are changing retrieval itself, let both versions retrieve from the same controlled corpus and inspect what each returns.",
+        "Use code checks for hard rules such as required fields and valid listing references. Use a written rubric for questions like whether a reply addresses the enquiry without promising something unsupported. If another model grades that rubric, compare some of its judgments with human reviews before making its score a release gate. For critical cases that vary between runs, repeat both versions under comparable conditions and record how often each fails."
+      ]
+    },
+    {
+      "heading": "Do not let the average hide a critical failure",
+      "paragraphs": [
+        "Suppose an illustrative 40-case suite improves from 34 passes to 36. That looks promising until you see that the candidate now attaches the ambiguous viewing request to the wrong property. Block the release if correct routing is a hard requirement. Report the failed case ID, both outcomes and which rule failed so the person reviewing the change can reproduce it.",
+        "Use separate thresholds for important groups of cases, such as routing, missing information and reply quality. Choose thresholds before you inspect the candidate. Also distinguish an unavailable grader or API timeout from a failed behavior check. An incomplete run is not a clean pass.",
+        "Compare the same case IDs in both runs. List cases that passed before but now fail separately from cases that were already failing. The difference matters: you can investigate an existing failure without blaming the new release, but it can still block the release if it violates a hard rule. Keep improvements visible too, so you can see what you would give up by rolling back."
+      ],
+      "table": {
+        "caption": "Illustrative paired results for a release review",
+        "columns": [
+          "Case",
+          "Live release",
+          "Candidate",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Single listing reference",
+            "Correct listing",
+            "Correct listing",
+            "Pass"
+          ],
+          [
+            "Two possible listings",
+            "Asks which one",
+            "Selects one without evidence",
+            "Block"
+          ],
+          [
+            "Unclear visit date",
+            "Invents a date",
+            "Asks for the date",
+            "Improvement"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep the release check small enough to run",
+      "paragraphs": [
+        "Run cheap checks and a small set of high-risk examples on changes to prompts, models or workflow logic. Reserve wider coverage and repeated trials for release candidates or scheduled runs. After deployment, review a small sample of real results to discover inputs the test set missed. Turn confirmed failures into sanitized new cases and give the updated set a new version.",
+        "A passing suite is evidence about the cases you ran, not a promise about every future input. The first useful milestone is modest: one repeatable comparison, one rule that can stop a bad release and one report that explains exactly what changed."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agent-testing",
+          "before": "If the workflow also calls external tools, see",
+          "anchor": "AI agent testing for tool calls and side effects",
+          "after": "for checks that go beyond comparing outputs across versions."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "title": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "LangSmith: Evaluation types",
+      "url": "https://docs.langchain.com/langsmith/evaluation-types"
+    },
+    {
+      "title": "Promptfoo: Assertions and metrics",
+      "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/"
+    },
+    {
+      "title": "Langfuse: Golden dataset evaluation",
+      "url": "https://langfuse.com/resources/engineering/golden-dataset-evaluation"
+    },
+    {
+      "title": "Langfuse: LLM regression testing",
+      "url": "https://langfuse.com/resources/engineering/llm-regression-testing"
+    }
+  ]
+}
