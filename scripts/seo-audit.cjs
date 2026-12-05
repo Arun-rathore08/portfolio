@@ -36,6 +36,7 @@ for(const p of projectRecords){
   assert.ok(h,"Missing project "+route);
   assert.ok(!("outcome" in p),"Legacy outcome field "+route);
   if(p.sources!==undefined){assert.ok(Array.isArray(p.sources)&&p.sources.length&&p.sources.every(s=>s.title&&/^https:\/\/[^\s]+$/.test(s.url)),"Invalid research references "+route);assert.ok(h.includes('id="research-references"'),"Missing research reference section "+route);for(const s of p.sources)assert.ok(h.includes(s.url.replace(/&/g,"&amp;")),"Missing research reference "+route);}
+  if(p.conceptVideo){const v=p.conceptVideo;assert.ok(/^https:\/\/share\.gemini\.google\/[A-Za-z0-9]+$/.test(v.url)&&v.description,"Invalid concept video "+route);assert.ok(h.includes('id="concept-video-title"')&&h.includes('href="'+v.url+'"')&&h.includes("Watch the concept video on Gemini"),"Missing concept video link "+route);}
   if(p.slug==="stemcut-stereo"){assert.ok(p.category==="Independent research concept"&&!p.metrics&&!p.achievement&&!p.url,"Research concept must not imply a completed product");assert.ok(h.includes('href="/blog/run-local-llm-without-gpu/"'),"Missing related local inference article");}
   assert.ok(p.projectStatus&&h.includes("<h2>Current development status</h2>"),"Missing project status "+route);
   assert.ok(p.limitations&&h.includes("<h2>Limitations and future considerations</h2>"),"Missing limitations "+route);
