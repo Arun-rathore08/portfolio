@@ -16,6 +16,6 @@
     "verify:performance": "node scripts/measure-live-performance.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24.23.0 <25"
   }
 }

@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - .nvmrc
       - templates/layout.cjs
       - site/styles.css
       - scripts/measure-live-performance.mjs
@@ -21,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
       - name: Install isolated Lighthouse
         run: npm install --prefix "$RUNNER_TEMP/portfolio-lighthouse" --no-audit --no-fund lighthouse@13.6.0
       - name: Measure verified live release

@@ -171,6 +171,9 @@ const release=JSON.parse(fs.readFileSync(path.join(root,"deployment.json"),"utf8
 assert.equal(release.indexablePages,urls.length,"Deployment marker count");
 assert.ok(release.commit===null||/^[a-f0-9]{40}$/.test(release.commit),"Invalid deployment marker SHA");
 assert.ok(Number.isFinite(Date.parse(release.builtAt)),"Invalid deployment timestamp");
+const pinnedNode=fs.readFileSync(path.join(__dirname,"..",".nvmrc"),"utf8").trim();
+assert.equal(release.nodeVersion,process.versions.node,"Build runtime marker");
+assert.equal(process.versions.node,pinnedNode,"Use the pinned Node.js release before running npm test");
 for(const h of [home,about]){
  assert.ok(h.includes('src="/arun-rathore-ai-engineer.jpeg"')&&h.includes('alt="Arun Rathore, AI engineer"'),"Stable portrait fallback missing");
  assert.equal(h.includes('type="image/webp" srcset='),Boolean(release.profileImage?.optimized),"Portrait markup mismatch");

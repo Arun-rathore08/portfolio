@@ -1,10 +1,10 @@
 # Arun Rathore: AI engineering portfolio
 
-Dependency-free static site. Node 18+; Netlify publishes `dist/` using `python3 scripts/prepare-images.py && REQUIRE_PROFILE_OPTIMIZATION=1 npm test`. The obsolete Nuxt application and its unused assets were removed from the current branch after the static build was verified. No framework runtime or dependency is required.
+Dependency-free static site. Node.js 24 LTS (pinned to 24.23.0 in `.nvmrc` and Netlify); Netlify publishes `dist/` using `python3 scripts/prepare-images.py && REQUIRE_PROFILE_OPTIMIZATION=1 npm test`. The obsolete Nuxt application and its unused assets were removed from the current branch after the static build was verified. No framework runtime or dependency is required.
 
 ## Build and check
 
-Run `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `python3 -m http.server 8000 --directory dist`.
+Run `nvm install && nvm use` from the repository root when using nvm, then `npm ci && npm test`. Serve `dist/` with any static HTTP server, e.g. `python3 -m http.server 8000 --directory dist`.
 
 ## Content
 
@@ -107,7 +107,7 @@ See [contact form setup](docs/contact-form-setup.md) for private spreadsheet int
 
 ## Browser regression testing
 
-Run the ordinary dependency-free `npm ci && npm test` first. With Node 22, install optional test dependencies using `npm install --no-save --package-lock=false playwright@1.65.1 @axe-core/playwright@4.14.1`, then `npx playwright install chromium` and `npm run test:browser`. The suite serves dist on a loopback port, uses synthetic contact responses, blocks external requests and does not need production secrets. `BROWSER_EXECUTABLE` can point to a compatible Chromium executable. GitHub Actions runs these checks separately from Netlify. Automated accessibility checks do not certify WCAG conformance. Verify keyboard, screen-reader, zoom and real-device behavior manually; use PageSpeed Insights and CrUX for production performance.
+Run the ordinary dependency-free `npm ci && npm test` first. With the pinned Node 24 version, install optional test dependencies using `npm install --no-save --package-lock=false playwright@1.65.1 @axe-core/playwright@4.14.1`, then `npx playwright install chromium` and `npm run test:browser`. The suite serves dist on a loopback port, uses synthetic contact responses, blocks external requests and does not need production secrets. `BROWSER_EXECUTABLE` can point to a compatible Chromium executable. GitHub Actions runs these checks separately from Netlify. Automated accessibility checks do not certify WCAG conformance. Verify keyboard, screen-reader, zoom and real-device behavior manually; use PageSpeed Insights and CrUX for production performance.
 
 ## Analytics review
 
@@ -134,3 +134,7 @@ See [production verification](docs/production-verification.md). Browser CI now r
 For current release performance, use the [indexing and performance review](docs/indexing-review.md) and the Live performance baseline workflow. It records Lighthouse lab metrics for six pages on mobile and desktop without user analytics, compares the exact production commit, and saves JSON artifacts. With Lighthouse installed, `npm run verify:performance -- <exact-main-SHA>` runs the same measurement. This is not a replacement for Search Console inspection or PageSpeed field data.
 
 See [project visual evidence](docs/project-visual-evidence.md) for source provenance and visual limitations. The public case-study SVGs are small static assets; the exact original synthetic PDF report is rendered into a Chromium CI screenshot artifact only.
+
+### Node.js security maintenance
+
+Use the exact `.nvmrc` release for local builds and GitHub Actions. Keep the Netlify `NODE_VERSION` setting, `package.json` and `package-lock.json` engine minimum in sync when applying a security patch. The contact function bundle targets Node 24; Netlify manages the serverless runtime's patch updates separately from the build version. Check the official Node.js security announcements at https://nodejs.org/en/blog/vulnerability and validate a fresh deployment after each update. The December 9, 2026 security release was announced but not available on December 5; apply its Node 24 patch once officially published.

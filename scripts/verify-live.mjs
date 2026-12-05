@@ -1,7 +1,7 @@
 // Read-only production verification. No POST requests, analytics execution or third-party scripts.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-import {writeFile} from "node:fs/promises";
+import {readFile,writeFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
 import {createReleaseRequester} from "../lib/release-request.mjs";
 const require=createRequire(import.meta.url);
@@ -31,6 +31,9 @@ try{
  }
  assert.ok(marker,lastError||"No matching deployment marker");
  report.builtAt=marker.builtAt;
+ const pinnedNode=(await readFile(new URL("../.nvmrc",import.meta.url),"utf8")).trim();
+ assert.equal(marker.nodeVersion,pinnedNode,"Production build Node.js version");
+ report.nodeVersion=marker.nodeVersion;
  assert.ok(Number.isFinite(Date.parse(marker.builtAt)));
  assert.equal(marker.articles,posts.length);
  const sitemapRes=await get("/sitemap.xml"),sitemap=await sitemapRes.text(),robots=await(await get("/robots.txt")).text(),rss=await get("/feed.xml"),feed=await rss.text();
