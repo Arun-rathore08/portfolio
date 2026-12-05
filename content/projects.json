@@ -2724,7 +2724,7 @@
     "heading": "Can lightweight local AI remove background music from video while keeping dialogue?",
     "description": "An independent feasibility study of lightweight local cinematic audio source separation, evaluating published LiteCASS research, market demand, competitors and conditions for a CPU-first prototype.",
     "seoTitle": "StemCut Stereo: Local AI Audio Separation Feasibility Study",
-    "seoDescription": "A research feasibility study of removing background music from video while keeping dialogue and effects using local AI, LiteCASS and DnR v3. No product is released.",
+    "seoDescription": "A feasibility study of local AI for removing background music from video while keeping dialogue and effects, using LiteCASS and DnR v3.",
     "searchQuery": "remove background music from video",
     "projectStatus": "Research and feasibility study, December 2026. Conditional go for a model-reproduction experiment; no-go for full product development",
     "modified": "2026-12-05",
