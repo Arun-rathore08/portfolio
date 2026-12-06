@@ -77,9 +77,13 @@
     ],
     "articles": [
       "what-is-mcp-server",
-      "ai-agents-vs-agentic-ai"
+      "ai-agents-vs-agentic-ai",
+      "langgraph-multi-agent-architecture",
+      "ai-agent-testing",
+      "llm-regression-testing",
+      "fastapi-ai-api"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
@@ -173,9 +177,10 @@
     ],
     "articles": [
       "evaluate-rag-before-changing-models",
-      "run-local-llm-without-gpu"
+      "run-local-llm-without-gpu",
+      "llm-regression-testing"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "engagement": {
       "fit": "For teams that need an assistant to answer from approved documents, compare evidence, or search internal knowledge. Suitable for organizations that can provide representative documents and define who is permitted to access them.",
       "checks": [
@@ -268,8 +273,11 @@
         "Call volume, duration, speech and telephony providers, model usage, conversation complexity and CRM integrations determine implementation and operating costs. Assess these using representative calls and a defined scope."
       ]
     ],
-    "articles": [],
-    "modified": "2026-12-01",
+    "articles": [
+      "real-time-ai-voice-agent",
+      "fastapi-ai-api"
+    ],
+    "modified": "2026-12-06",
     "engagement": {
       "fit": "For teams with a defined telephone or voice workflow, such as qualifying enquiries and recording follow-up actions. A successful implementation needs an agreed call purpose, lawful contact permissions and clear escalation rules.",
       "checks": [
@@ -364,9 +372,10 @@
       ]
     ],
     "articles": [
-      "ai-agents-vs-agentic-ai"
+      "ai-agents-vs-agentic-ai",
+      "ai-agent-testing"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [
@@ -462,9 +471,13 @@
       ]
     ],
     "articles": [
-      "run-local-llm-without-gpu"
+      "run-local-llm-without-gpu",
+      "fastapi-ai-api",
+      "python-data-cleaning",
+      "pandas-vs-polars",
+      "natural-language-to-sql"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "engagement": {
       "fit": "For teams developing an AI application, database-backed API, integration or real-time feature. The framework and data architecture are selected for the existing system, workload and maintenance requirements.",
       "checks": [
