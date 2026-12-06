@@ -1024,7 +1024,7 @@
       "Use synthetic fixtures and document-local finding locations.",
       "Avoid placing matched sensitive term values in reports."
     ],
-    "limitations": "OCR, complete accessibility validation and general release-policy checks remain incomplete. Process isolation is not a security sandbox.",
+    "limitations": "OCR, complete accessibility validation and general release-policy checks remain incomplete. Constrained baseline comparisons and optional veraPDF validation do not establish full accessibility; human screen-reader agreement remains pending. Process isolation is not a security sandbox.",
     "flow": [
       "Local PDF",
       "Bounded inspection",
@@ -1062,9 +1062,16 @@
           "The existing repository sample distinguishes native-text completion from skipped OCR and accessibility checks. A document with a passing native-text policy may still contain sensitive content in a scanned image. The result therefore belongs to the specified inspection scope, not the entire range of possible PDF content.",
           "A release workflow can use the report as one input: inspect the final file, verify the requested stages completed, investigate findings and retain a separate human approval decision. The sample report and corpus comparison are real repository artifacts; the release scenario is illustrative. No claim of complete redaction certification is made."
         ]
+      },
+      {
+        "heading": "Reading-order regression checks and explicit coverage",
+        "paragraphs": [
+          "The public Phase 4 verification notes document a constrained comparison of tagged content against a reviewer-approved baseline. Synthetic fixtures include visually identical pages with swapped tags, a two-column layout with a sidebar, and ambiguous duplicate blocks. In the installed-wheel smoke check, the swapped-tag fixture reports an order-change finding while the corrected fixture does not.",
+          "The documented resolver rejects unresolved structural mappings instead of declaring the order unchanged. Optional veraPDF validation covers selected PDF/UA-1 machine checks. The accessibility workflow still exits with status 2 because general coverage and human screen-reader agreement are incomplete. The findings are review signals, not a certificate of PDF/UA conformance."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "searchQuery": "PDF privacy checker",
     "projectStatus": "Early local CLI preview",
     "evidence": {
@@ -1141,6 +1148,11 @@
           "title": "Native-text policy gate tests",
           "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/tests/test_native_gate.py",
           "description": "Assertions cover exit codes, policy status, skipped stages and suppression of synthetic matched terms."
+        },
+        {
+          "title": "Phase 4 verification and unresolved reading-order mappings",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/803c924043c1d8b808569e2e4f13132ad332d169/docs/phase-four-accessibility.md",
+          "description": "Installed-wheel fixtures, swapped-tag detection, validator coverage and the pending human review gate."
         }
       ],
       "note": "The sample report is a scoped native-text result, not a certificate of secure redaction or PDF/UA conformance. The repository records a Linux corpus test; this portfolio update did not rerun the validator or establish cross-platform test results."
@@ -1277,7 +1289,7 @@
       "Limit artifact exchange and avoid caller-supplied paths.",
       "Treat retrieved content as untrusted data."
     ],
-    "limitations": "Single-user local setup; plaintext storage, literal search and mutable audit records limit production suitability.",
+    "limitations": "Local trusted deployment; optional bounded SQLite vector search complements literal search. Production storage protection, audit integrity, real identity-provider integration and permission-controlled cross-host exchange remain unverified.",
     "flow": [
       "Trusted local MCP host",
       "Project identity",
@@ -1315,11 +1327,18 @@
           "A compatible host can publish a project context entry and then publish an updated version. If a handoff refers only to the context key, a receiving host may read a later revision than the one the sender used. The documented prototype addresses this by associating handoffs with explicit revision references.",
           "A representative integration test creates two revisions of a fictional requirement and checks which revision the handoff points to. Local identity and project membership still constrain access. The repository's local tests and individual host smoke checks are evidence of a local foundation, not proof of remote multi-tenant security or independent applications sharing the same context in production."
         ]
+      },
+      {
+        "heading": "Local semantic memory and access revocation",
+        "paragraphs": [
+          "The newer public implementation adds optional local embedding-based search alongside literal SQLite search. Semantic retrieval records the context ID, exact revision and content hash. Stale or unindexed revisions are excluded, and membership is checked before embedding and again before returning results.",
+          "The repository records a December 3 smoke test with Ollama 0.32.15 and all-minilm. Three contexts were embedded, a paraphrased account-recovery question ranked the expected context first, and revoking membership prevented retrieval. This is one documented local test, not a broad retrieval-quality benchmark or a demonstration that independent commercial AI hosts can share authorized context."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "searchQuery": "MCP shared context platform",
-    "projectStatus": "Early local MCP prototype",
+    "projectStatus": "Local MCP prototype with optional semantic memory and experimental authenticated HTTP integration",
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
     "evidence": {
       "heading": "MCP server architecture: revision-aware AI context sharing",
@@ -1390,6 +1409,11 @@
           "title": "Local MCP setup and limitations",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/README.md",
           "description": "Server transport, tool scope and trusted identity assumptions."
+        },
+        {
+          "title": "Semantic project memory and documented Ollama smoke test",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/semantic-memory.md",
+          "description": "Local model configuration, observed retrieval and revocation test, revision checks and scalability limits."
         }
       ],
       "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, semantic search and tamper-evident audit are outside its verified scope."
@@ -1405,7 +1429,7 @@
     "problem": "Small inventory teams need a way to compare forecasts and replenishment assumptions without relying on a GPU.",
     "contribution": "I developed a forecasting pipeline, synthetic workbook generator, retail dataset adapter and local Streamlit interface.",
     "approach": "Compare rolling weekly forecasts against four-week average baselines and estimate lead-time demand under explicit inventory assumptions.",
-    "limitations": "Observed retail sales are not uncensored demand. Cost simulations are not verified savings; purchase-order policy and general hardware requirements remain unvalidated.",
+    "limitations": "Observed retail sales are not uncensored demand. Synthetic and retail-based cost simulations are not verified savings. The purchase-order policy has been explored through limited simulations, not validated in real inventory operations; general hardware requirements remain unvalidated.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
     "seoTitle": "StockZero: Inventory Demand Forecasting in Python",
@@ -1436,9 +1460,16 @@
           "The published validation uses weekly observations and an eight-week rolling holdout. A forecast should be compared with a baseline under the same cost assumptions and information cutoff. The documented August window is useful because TabICL did not beat the cost-aware average; the model's advantage is not uniform across the three retail windows.",
           "A reader evaluating the experiment should keep forecast quality, quantile calibration and simulated inventory cost separate. Observed sales may be constrained by stock availability, and the simulation does not establish the cost of a real purchasing policy. The recorded values remain useful as reproducible experimental evidence within those boundaries."
         ]
+      },
+      {
+        "heading": "Testing the inventory policy separately from forecast accuracy",
+        "paragraphs": [
+          "The public validation notes now also compare lead-time-only and lead-time-plus-review inventory targets on three synthetic eight-week holdouts. The simulation accounts for open orders, backorders, lead times, weekly demand, immediate fill and assumed holding and shortage costs. In those scenarios the lead-plus-review target had higher immediate fill and lower simulated costs than the lead-only target, but also higher ending inventory.",
+          "The comparison does not establish realized savings or a universally superior reorder policy. Its starting stock, demand, lead times and cost assumptions are synthetic, and the short holdout windows limit the conclusions. The repository distinguishes the forecast evaluation from policy simulations and documents additional closed-loop diagnostics."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-06",
     "searchQuery": "inventory demand forecasting Python",
     "projectStatus": "CPU forecasting experiment with recorded synthetic and retail-transaction backtests",
     "evidence": {
@@ -1520,6 +1551,11 @@
           "title": "Forecast pipeline regression tests",
           "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/tests/test_engine.py",
           "description": "Future-data leakage checks, duplicate weeks, cost sensitivity and export behavior."
+        },
+        {
+          "title": "Updated periodic-review and closed-loop simulation notes",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/2a60e575dc576fed4861d942c054f5e7d0f596c1/VALIDATION.md",
+          "description": "Documented inventory-policy diagnostic, calibration assumptions and limits of the synthetic and retail-transaction evaluations."
         }
       ],
       "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied."
