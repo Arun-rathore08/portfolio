@@ -71,6 +71,49 @@
       }
     },
     {
+      "heading": "Run a paired LLM regression gate on five synthetic cases",
+      "paragraphs": [
+        "The accompanying llm_regression_gate.py file demonstrates the comparison logic independently of any language model. Each expected result is a tuple containing the enquiry route, property reference and viewing date. The baseline and candidate are hand-authored fixture outputs, not responses collected from real models.",
+        "Run python llm_regression_gate.py using Python 3.9 or later. The script checks that both runs contain exactly the expected case IDs, compares their fields, reports newly failed and newly passing cases, and refuses release if the critical ambiguous-listing case fails. The aggregate pass count must also be at least as high as the baseline.",
+        "In the local run, the baseline passed three of five cases and the candidate passed four. The candidate improved two cases but broke the critical ambiguous-listing case, so the gate returned release_allowed=False. The script also verified that a fully correct candidate passes and an incomplete run is rejected. This is a reproducible test of the release rule, not evidence of LLM performance."
+      ],
+      "table": {
+        "caption": "Results from the deterministic paired regression fixture",
+        "columns": [
+          "Case ID",
+          "Baseline",
+          "Candidate"
+        ],
+        "rows": [
+          [
+            "single-listing",
+            "Pass",
+            "Pass"
+          ],
+          [
+            "ambiguous-listing (critical)",
+            "Pass",
+            "Fail"
+          ],
+          [
+            "missing-date",
+            "Fail",
+            "Pass"
+          ],
+          [
+            "known-date",
+            "Pass",
+            "Pass"
+          ],
+          [
+            "general-enquiry",
+            "Fail",
+            "Pass"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Keep the release check small enough to run",
       "paragraphs": [
         "Run cheap checks and a small set of high-risk examples on changes to prompts, models or workflow logic. Reserve wider coverage and repeated trials for release candidates or scheduled runs. After deployment, review a small sample of real results to discover inputs the test set missed. Turn confirmed failures into sanitized new cases and give the updated set a new version.",
@@ -110,6 +153,11 @@
     {
       "title": "Langfuse: LLM regression testing",
       "url": "https://langfuse.com/resources/engineering/llm-regression-testing"
+    },
+    {
+      "title": "Runnable paired regression and release-gate example (portfolio repository)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/c3459904843a25ab9be9f2cb2d9ff900aff917be/examples/llm_regression_gate.py"
     }
-  ]
+  ],
+  "modified": "2026-12-06"
 }
