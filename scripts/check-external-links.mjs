@@ -3,7 +3,8 @@ import {createRequire} from "node:module";
 import {writeFile} from "node:fs/promises";
 import {setTimeout as delay} from "node:timers/promises";
 const require=createRequire(import.meta.url),{origin,output}=require("../lib/expected-release.cjs")();
-const allowed=new Set(["github.com","www.github.com","www.linkedin.com","linkedin.com","learn.microsoft.com","modelcontextprotocol.io","py.sdk.modelcontextprotocol.io","blog.modelcontextprotocol.io","www.anthropic.com","anthropic.com","openai.com","developers.openai.com","helpx.adobe.com","cfa.nhs.uk","www.fedcourt.gov.au","docs.ollama.com","ollama.com","www.netlify.com","netlify.com","policies.google.com","support.google.com","privacy.microsoft.com","www.microsoft.com","clarity.microsoft.com","www.google.com"]);
+// Explicit public documentation hosts; never auto-trust URLs from content or redirects.
+const allowed=new Set(["a2a-protocol.org","aclanthology.org","anthropic.com","assemblyai.com","bird-bench.github.io","blog.modelcontextprotocol.io","cfa.nhs.uk","clarity.microsoft.com","cloud.google.com","developers.google.com","developers.openai.com","docs.langchain.com","docs.netlify.com","docs.nvidia.com","docs.ollama.com","docs.pola.rs","docs.python.org","docs.snowflake.com","duckdb.org","fastapi.tiangolo.com","github.com","helpx.adobe.com","langfuse.com","learn.microsoft.com","linkedin.com","modelcontextprotocol.io","netlify.com","ollama.com","openai.com","pandas.pydata.org","pdfua.foundation","policies.google.com","privacy.microsoft.com","py.sdk.modelcontextprotocol.io","support.google.com","www.anthropic.com","www.assemblyai.com","www.fedcourt.gov.au","www.github.com","www.google.com","www.indexnow.org","www.langchain.com","www.linkedin.com","www.microsoft.com","www.netlify.com","www.postgresql.org","www.promptfoo.dev","www.w3.org"]);
 const urls=new Map();
 for(const [file,html] of Object.entries(output)){
  if(!file.endsWith(".html"))continue;
