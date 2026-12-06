@@ -187,9 +187,45 @@ try{
  }
  for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","crm-automation","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}
  for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});await evidencePage.goto(origin+"/projects/stemcut-stereo/",{waitUntil:"load"});const illustration=evidencePage.locator(".project-concept-visual img");assert.equal(await illustration.count(),1);await illustration.scrollIntoViewIfNeeded();await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-visual img");return el.complete&&el.naturalWidth===800&&el.naturalHeight===450;});assert.ok(await illustration.getAttribute("alt"));assert.ok(await illustration.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.locator(".project-concept-visual figcaption").textContent().then(s=>s.includes("not model output")));}
- for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});await evidencePage.goto(origin+"/projects/stemcut-stereo/");const video=evidencePage.locator(".project-concept-video video");assert.equal(await video.count(),1);assert.ok(await video.evaluate(el=>el.controls&&el.playsInline&&!el.autoplay&&el.preload==="none"&&el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.equal(await video.locator("source").getAttribute("src"),"/videos/stemcut-stereo.mp4");assert.equal(await evidencePage.locator('a[href*="share.gemini.google"]').count(),0);}
+ for(const width of [320,390,768,1440]){
+  await evidencePage.setViewportSize({width,height:900});
+  await evidencePage.goto(origin+"/projects/stemcut-stereo/");
+  const video=evidencePage.locator(".project-concept-video video");
+  assert.equal(await video.count(),1);
+  const state=await video.evaluate(el=>({controls:el.hasAttribute("controls")&&el.controls,inline:el.hasAttribute("playsinline"),autoplay:el.autoplay||el.hasAttribute("autoplay"),preload:el.getAttribute("preload"),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,clientWidth:document.documentElement.clientWidth,width:el.getBoundingClientRect().width}));
+  assert.equal(state.controls,true,engine+" video controls");
+  // Firefox may not expose the playsInline IDL property; test the actual standard HTML attribute.
+  assert.equal(state.inline,true,engine+" playsinline attribute");
+  assert.equal(state.autoplay,false,engine+" no autoplay");
+  assert.equal(state.preload,"none",engine+" preload policy");
+  assert.ok(state.width>0&&state.left>=-1&&state.right<=state.clientWidth+1,engine+" video layout at "+width+": "+JSON.stringify(state));
+  assert.equal(await video.locator("source").getAttribute("src"),"/videos/stemcut-stereo.mp4");
+  assert.equal(await evidencePage.locator('a[href*="share.gemini.google"]').count(),0);
+ }
  const range=await evidencePage.request.get(origin+"/videos/stemcut-stereo.mp4",{headers:{Range:"bytes=0-15"}});assert.equal(range.status(),206);assert.match(range.headers()["content-type"],/video\/mp4/);assert.equal((await range.body()).toString("ascii",4,8),"ftyp");
- const video=evidencePage.locator(".project-concept-video video");const supported=await video.evaluate(el=>el.canPlayType('video/mp4; codecs="avc1.42E01E"')!=="");if(supported){await video.evaluate(el=>{el.muted=true;el.load();});await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-video video");return el.readyState>=1&&Number.isFinite(el.duration)&&el.duration>0&&el.videoWidth>0;},{},{timeout:30000});await video.evaluate(el=>el.play());await evidencePage.waitForFunction(()=>document.querySelector(".project-concept-video video").currentTime>0.1,{},{timeout:15000});await video.evaluate(el=>el.pause());console.log("Native MP4 playback verified in "+engine);}else console.log("MP4 H.264 decoding unavailable in "+engine+" test runtime; markup and byte-range verified.");
+ const video=evidencePage.locator(".project-concept-video video");
+ const supported=await video.evaluate(el=>el.canPlayType('video/mp4; codecs="avc1.42E01E"')!=="");
+ if(supported){
+  await evidencePage.bringToFront();
+  // WebKit can suspend off-screen media. Exercise playback in view, via trusted user activation.
+  await video.evaluate(el=>{el.scrollIntoView({block:"center"});el.muted=true;el.load();});
+  const mediaState=()=>video.evaluate(el=>({readyState:el.readyState,networkState:el.networkState,paused:el.paused,ended:el.ended,currentTime:el.currentTime,duration:el.duration,videoWidth:el.videoWidth,videoHeight:el.videoHeight,visibility:document.visibilityState,mediaError:el.error?{code:el.error.code,message:el.error.message}:null,rect:{top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom},viewport:innerHeight,activation:el.dataset.testPlayback}));
+  try{
+   await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-video video");return el.readyState>=1&&Number.isFinite(el.duration)&&el.duration>0&&el.videoWidth>0;},{},{timeout:30000,polling:100});
+   await video.evaluate(el=>{
+    const trigger=document.createElement("button");trigger.type="button";trigger.id="test-start-video";trigger.textContent="Start playback test";
+    trigger.addEventListener("click",()=>{el.dataset.testPlayback="requested";el.play().then(()=>{el.dataset.testPlayback="playing";}).catch(error=>{el.dataset.testPlayback="error:"+error.name+":"+error.message;});},{once:true});
+    el.before(trigger);
+   });
+   await evidencePage.locator("#test-start-video").click();
+   await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-video video");return el.dataset.testPlayback==="playing"||el.dataset.testPlayback?.startsWith("error:");},{},{timeout:15000,polling:100});
+   assert.equal(await video.getAttribute("data-test-playback"),"playing",engine+" play() must resolve after user activation");
+   await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-video video");return el.currentTime>0.1&&!el.error;},{},{timeout:20000,polling:100});
+   await video.evaluate(el=>{el.pause();document.getElementById("test-start-video")?.remove();});
+   assert.equal(await video.evaluate(el=>el.paused),true,engine+" playback pause");
+   console.log("Native MP4 playback verified in "+engine+" "+JSON.stringify(await mediaState()));
+  }catch(error){console.error("Video playback diagnostic "+engine+": "+JSON.stringify(await mediaState()));throw error;}
+ }else console.log("MP4 H.264 decoding unavailable in "+engine+" test runtime; markup and byte-range verified.");
  await evidenceCtx.close();
  // The compact navigation must initialize before the deferred enhancement bundle.
  // Block that bundle to verify the header remains usable, without an initial expanded row.
