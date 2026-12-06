@@ -1,7 +1,7 @@
 {
   "slug": "how-to-redact-a-pdf-permanently",
   "title": "How to Redact a PDF Permanently and Check for Hidden Text",
-  "description": "Learn how to redact a PDF permanently, check hidden text and metadata, and verify that sensitive information is removed rather than visually covered.",
+  "description": "Learn how to redact a PDF permanently, remove hidden text and metadata, and verify the saved copy. See why a black rectangle can leave text behind.",
   "date": "2026-11-30",
   "category": "Document engineering & privacy",
   "sections": [
@@ -35,6 +35,15 @@
         "Redaction and sanitization address different risks. Redaction removes selected page content. Sanitization deals with additional information that may not appear on the page, such as author details, comments, embedded attachments, hidden layers and stored form values.",
         "Scanned documents introduce another complication. Optical character recognition (OCR) can add a searchable text layer to a page image. A workflow that edits only the visible image might leave text behind, while a workflow that edits only the searchable text might leave the sensitive words visible in the image.",
         "Review both the visible page and non-visible content. Some metadata and accessibility information may be needed for the document's intended use, so choose a sanitization policy that matches the disclosure requirements rather than blindly removing every useful property."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "Redaction is not the same as accessible reading order. For documents that must remain usable, see",
+          "anchor": "how to check PDF reading order",
+          "after": "and review the exported document's accessibility separately."
+        }
       ]
     },
     {
@@ -53,6 +62,39 @@
           "after": "and its sample findings and coverage limits."
         }
       ]
+    },
+    {
+      "heading": "Why a PDF can still contain hidden text after redaction",
+      "paragraphs": [
+        "I tested this with a synthetic one-page PDF using PyMuPDF 1.26.7. The page contained the fictional account reference DEMO-REF-001 and a separate public total of 100. I saved two copies: one with a black rectangle covering the reference and one with a redaction annotation applied to the text. I reopened both saved files and extracted their page text.",
+        "The black rectangle did not remove the reference from extracted text. The applied redaction removed that reference in this fixture, while the public total remained extractable. This test covers ordinary native page text only. It does not establish that scanned images, attachments, metadata or every PDF structure are safe.",
+        "If search still finds the sensitive reference in your own release copy, stop sharing that copy. Return to the original restricted file, apply actual redaction with a trusted editor, check repeated occurrences, sanitize hidden information as appropriate and verify the new saved file."
+      ],
+      "table": {
+        "caption": "Results of the synthetic native-text test",
+        "columns": [
+          "Saved PDF",
+          "Reference found in extracted text?",
+          "Public total preserved?"
+        ],
+        "rows": [
+          [
+            "Original",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "Black rectangle",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "Applied redaction",
+            "No",
+            "Yes"
+          ]
+        ]
+      }
     },
     {
       "heading": "How Developers Can Build a Safer PDF Release Workflow",
@@ -130,6 +172,6 @@
       "url": "https://www.fedcourt.gov.au/online-services/preparing-documents-for-the-court/guide-to-redacting-documents-in-electronic-form"
     }
   ],
-  "seoTitle": "How to Redact a PDF Permanently and Verify It",
-  "modified": "2026-12-02"
+  "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
+  "modified": "2026-12-06"
 }

@@ -67,6 +67,15 @@
         "Once you have a useful evaluation set, keep it as a regression test. Re-run it after changes to the embedding model, index, chunking or prompts. Include cases where the answer should be unknown and cases where a user must not retrieve documents they do not have permission to access.",
         "For a CV screening system, useful debugging information includes which passages were retrieved, which evidence IDs the LLM returned, and why a skill was marked unverified. Avoid logging raw resumes or other personal information unnecessarily. The ranking should remain an aid for human review, not an automatic hiring decision.",
         "The next time a RAG answer is wrong, open the retrieved passages before opening the model configuration. That small check can tell you where to spend your debugging time."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "When comparing changes to retrieval, prompts or models across releases, use",
+          "anchor": "a versioned LLM regression testing suite",
+          "after": "to keep important failure cases from disappearing into an aggregate score."
+        }
       ]
     },
     {
@@ -124,6 +133,6 @@
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
   ],
-  "modified": "2026-12-02",
+  "modified": "2026-12-06",
   "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }

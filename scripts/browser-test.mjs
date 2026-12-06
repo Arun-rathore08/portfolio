@@ -27,6 +27,13 @@ const server=createServer(async(req,res)=>{
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
 const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/projects/cohabi-crm/","/projects/playwright-mcp/","/projects/seo-keyword-research-mcp/","/projects/stemcut-stereo/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/blog/category/rag-llm-engineering/","/blog/category/document-engineering-privacy/","/blog/category/ai-engineering/","/about/","/research/","/contact/","/resume/","/privacy/"];
+// Audit every generated sitemap destination at both accessibility widths.
+// Retain the existing seven-width representative interaction suite.
+const sitemap=await readFile(resolve(dist,"sitemap.xml"),"utf8");
+const indexableRoutes=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{const parsed=new URL(url);assert.equal(parsed.origin,productionOrigin);return parsed.pathname;});
+assert.ok(indexableRoutes.length>0,"Sitemap must contain indexable pages");
+assert.equal(new Set(indexableRoutes).size,indexableRoutes.length,"Duplicate sitemap routes");
+const allAuditRoutes=[...new Set([...routes,...indexableRoutes,"/404.html"])];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -38,7 +45,7 @@ try{
   const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
   for(const width of widths){
    await page.setViewportSize({width,height:900});
-   for(const path of routes){
+   for(const path of ([390,1440].includes(width)?allAuditRoutes:routes)){
     const response=await page.goto(origin+path,{waitUntil:"load"});assert.equal(response.status(),200,path);
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
@@ -50,6 +57,20 @@ try{
     }
     if(path==="/"){const menu=page.locator("#menu-toggle"),navigation=page.locator("#site-navigation");if(width<768){await menu.waitFor({state:"visible"});assert.equal(await navigation.isVisible(),false,"Compact menu initially closed");await menu.click();assert.equal(await menu.getAttribute("aria-expanded"),"true");assert.equal(await navigation.isVisible(),true);await menu.press("Escape");assert.equal(await menu.getAttribute("aria-expanded"),"false");assert.equal(await navigation.isVisible(),false);assert.equal(await page.locator(".skill-disclosure[open]").count(),0);await page.locator(".skill-disclosure summary").first().click();assert.equal(await page.locator(".skill-disclosure[open]").count(),1);await page.locator(".skill-disclosure summary").first().click();}else{assert.equal(await navigation.isVisible(),true);assert.equal(await menu.isVisible(),false);assert.ok(await page.locator(".skill-disclosure[open]").count()>0);}await page.evaluate(()=>document.fonts.ready);assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==="Jost"&&f.status==="loaded")),"Local display font loaded");const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
     if([390,1440].includes(width)){
+     for(const block of await page.locator("main pre").all()){
+      assert.equal(await block.getAttribute("tabindex"),"0","Keyboard-accessible code block "+path);
+      assert.equal(await block.getAttribute("role"),"region");
+      assert.ok((await block.getAttribute("aria-label"))?.trim(),"Code block accessible name "+path);
+      if(await block.evaluate(el=>el.scrollWidth>el.clientWidth+2)){
+       await block.evaluate(el=>{el.scrollLeft=0});
+       await block.focus();
+       assert.equal(await block.evaluate(el=>document.activeElement===el),true,"Code block focus "+path);
+       await block.press("ArrowRight");
+       await block.evaluate(el=>new Promise((resolve,reject)=>{const start=performance.now();function check(){if(el.scrollLeft>0)return resolve();if(performance.now()-start>3000)return reject(Error("Keyboard did not scroll code block"));requestAnimationFrame(check)}check()}));
+       await block.press("Tab");
+       assert.equal(await block.evaluate(el=>document.activeElement===el),false,"Code block must not trap keyboard focus "+path);
+      }
+     }
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
      assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;
     }

@@ -79,6 +79,60 @@
           "after": "to test whether a switch preserves the same rows and results."
         }
       ]
+    },
+    {
+      "heading": "A worked CSV cleaning example",
+      "paragraphs": [
+        "Here is a small synthetic sales export you can reproduce in a spreadsheet or pandas. Assume identical repeated records are confirmed export duplicates, quantity must be numeric, and zero is valid. Read the identifiers as strings, remove only exact repeats, convert quantity to a number and flag missing or invalid quantities before computing totals.",
+        "I checked this six-row fixture with pandas 2.2.3. The result had three retained rows, one duplicate removed and two rows held for review. Order 0017 retained its leading zeros and both distinct line numbers. The retained total was 1,600 cents, or 16.00 in the same currency. This is a fixture result, not a production data-quality benchmark."
+      ],
+      "table": {
+        "caption": "Synthetic CSV input and cleaning decisions",
+        "columns": [
+          "Order / line",
+          "Quantity",
+          "Unit price (cents)",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "0017 / 1",
+            "2",
+            "500",
+            "Keep"
+          ],
+          [
+            "0017 / 1",
+            "2",
+            "500",
+            "Confirmed repeat: remove"
+          ],
+          [
+            "0017 / 2",
+            "0",
+            "800",
+            "Keep valid zero"
+          ],
+          [
+            "0018 / 1",
+            "Blank",
+            "900",
+            "Review: missing"
+          ],
+          [
+            "0019 / 1",
+            "two",
+            "400",
+            "Review: invalid"
+          ],
+          [
+            "0020 / 1",
+            "3",
+            "200",
+            "Keep"
+          ]
+        ]
+      }
     }
   ],
   "sources": [
@@ -106,5 +160,6 @@
       "title": "pandas: DataFrame merge, validation and indicators",
       "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
     }
-  ]
+  ],
+  "modified": "2026-12-06"
 }

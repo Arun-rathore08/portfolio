@@ -49,6 +49,15 @@
         "Separate an availability search from an appointment booking. Give the model a search tool with a bounded date range and a booking tool that accepts a server-issued slot identifier. The backend should check the caller's authority, validate dates and recheck the slot inside an atomic transaction before confirming the booking.",
         "For example, a caller asks for Friday afternoon. The agent searches, offers two actual available slots and asks the caller to choose. If the caller selects the second option, the server attempts the reservation using an idempotency key tied to this booking attempt. When a network timeout occurs, look up the previous attempt before repeating it. Otherwise a successful but unacknowledged request could produce a duplicate reservation.",
         "If the slot is no longer available, return that state explicitly and let the caller choose a new one. A short spoken acknowledgement can cover the wait, but it must not imply success. Keep credentials and tenant identifiers in trusted backend context rather than accepting them from model-generated arguments. Recording consent, contact permissions and appropriate human escalation belong in the application policy."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "For the service that receives structured tool requests, see",
+          "anchor": "building reliable AI APIs with FastAPI",
+          "after": "for validation, asynchronous calls and timeout boundaries."
+        }
       ]
     },
     {
@@ -89,5 +98,6 @@
       "title": "OpenAI: realtime conversations and interruption handling",
       "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
     }
-  ]
+  ],
+  "modified": "2026-12-06"
 }

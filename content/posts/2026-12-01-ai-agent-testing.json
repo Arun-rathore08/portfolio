@@ -4,7 +4,7 @@
   "seoTitle": "AI Agent Testing: Tool Calls, Workflows and Failures",
   "description": "Learn how to test AI agents with tool-call assertions, workflow evaluation, failure simulations and repeatable regression tests before production releases.",
   "date": "2026-12-01",
-  "modified": "2026-12-02",
+  "modified": "2026-12-06",
   "category": "AI agents & MCP",
   "projects": [
     "agent-workflow-qa"
@@ -161,6 +161,15 @@
         "Compare the candidate revision with a known baseline using the same dataset and controlled environment. Review per-case regressions as well as aggregate scores. A release gate might reject any unauthorized action and require a minimum task success rate, but the threshold must reflect the actual risk and the available sample size.",
         "Store relevant versions and sanitized traces so a failing case can be reproduced. Production monitoring can reveal new scenarios, but convert those into anonymized regression fixtures rather than copying private customer conversations into a test repository. The point of an evaluation loop is to prevent known failures from returning while continuing to discover new ones.",
         "For a small project, a Python test runner, fake tools and a versioned dataset are enough to begin. Add tracing and evaluation platforms when you need larger experiments, human annotation or comparisons across deployments. The engineering discipline matters more than the choice of dashboard."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For a release-focused comparison of two model or prompt revisions, see",
+          "anchor": "LLM regression testing with versioned cases",
+          "after": "for a practical way to catch failures hidden by an average score."
+        }
       ]
     }
   ],
