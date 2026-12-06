@@ -7,6 +7,27 @@ const cloned=x=>JSON.parse(JSON.stringify(x));
 const generate=(items,settings=assets)=>render(cloned(projects),cloned(items),cloned(services),settings,cloned(seo));
 const normal=generate(posts),repeat=generate(posts);
 assert.deepEqual(normal,repeat,"Rendering must be deterministic");
+ // Rehearse a hostname move in memory only; never change the production config.
+ const rehearsalOrigin="https://arunrathore.arunlabs.co.in";
+ const migrated=generate(posts,{...assets,siteOrigin:rehearsalOrigin});
+ const pathsOf=(output,origin)=>[...output["sitemap.xml"].matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{const u=new URL(url);assert.equal(u.origin,origin);return u.pathname;}).sort();
+ assert.deepEqual(Object.keys(migrated).sort(),Object.keys(normal).sort(),"Domain migration must preserve route set");
+ assert.deepEqual(pathsOf(migrated,rehearsalOrigin),pathsOf(normal,assets.siteOrigin),"Sitemap paths must survive a hostname move");
+ for(const [file,html] of Object.entries(migrated)){
+  if(!file.endsWith(".html"))continue;
+  const originalCanonical=normal[file].match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  assert.ok(originalCanonical,"Original canonical missing "+file);
+  const canonical=rehearsalOrigin+new URL(originalCanonical).pathname;
+  assert.ok(html.includes('<link rel="canonical" href="'+canonical+'">'),"Migrated canonical "+file);
+  assert.ok(html.includes('property="og:url" content="'+canonical+'"'),"Migrated OG URL "+file);
+  assert.ok(html.includes('data-site-origin="'+rehearsalOrigin+'"'),"Migrated analytics origin "+file);
+  assert.equal(html.match(/<meta name="robots" content="([^"]+)"/)?.[1],normal[file].match(/<meta name="robots" content="([^"]+)"/)?.[1],"Robots policy changed "+file);
+  const json=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  if(json){JSON.parse(json);if(assets.siteOrigin!==rehearsalOrigin)assert.ok(!json.includes(assets.siteOrigin+"/"),"Old structured-data host "+file);}
+ }
+ assert.ok(migrated["robots.txt"].includes("Sitemap: "+rehearsalOrigin+"/sitemap.xml"));
+ for(const p of posts)assert.ok(migrated["feed.xml"].includes(rehearsalOrigin+"/blog/"+p.slug+"/"),"Migrated RSS URL "+p.slug);
+
 const fallback=generate(posts,{...assets,profileResponsive:false});
 assert.deepEqual(Object.keys(normal),Object.keys(fallback));assert.equal(normal["sitemap.xml"],fallback["sitemap.xml"]);
 for(const key of Object.keys(normal).filter(k=>k!=="index.html"&&k!=="about/index.html"))assert.equal(normal[key],fallback[key],"Profile variant must not change "+key);
