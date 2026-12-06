@@ -498,7 +498,7 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 .stemcut-facts>div+div{border-left:1px solid var(--line)}
 .stemcut-facts dt{color:var(--accent);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}
 .stemcut-facts dd{color:var(--text);font-size:clamp(19px,2.2vw,27px);line-height:1.2;font-weight:650;margin:0;letter-spacing:-.025em}
-.stemcut-facts span{font-size:13px;color:var(--muted);line-height:1.5}
+.stemcut-facts dd>span{display:block;margin-top:5px;font-size:13px;font-weight:400;letter-spacing:normal;color:var(--muted);line-height:1.5}
 .stemcut-study .stemcut-jump{margin:24px 0 0;gap:8px 22px;padding:8px 0 17px;border-bottom:1px solid var(--line)}
 .stemcut-jump a{min-height:44px;text-decoration:none}
 .stemcut-jump a:hover{text-decoration:underline}
