@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {readFile,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
 import {createReleaseRequester} from "../lib/release-request.mjs";
 const require=createRequire(import.meta.url);
@@ -45,7 +46,7 @@ try{
  assert.deepEqual([...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),[...output["sitemap.xml"].matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]),"Sitemap lastmod");
  assert.equal((feed.match(/<item>/g)||[]).length,posts.length,"RSS item count");
  for(const p of posts)assert.ok(feed.includes(origin+"/blog/"+p.slug+"/"),"Missing RSS article "+p.slug);
- const allAssets=new Set(),social=new Set(),visualAssets=new Set(),titles=new Set(),descriptions=new Set();
+ const allAssets=new Set(),social=new Set(),visualAssets=new Set(),videoAssets=new Set(),titles=new Set(),descriptions=new Set();
  const pageErrors=await pool(urls,async url=>{
   const path=new URL(url).pathname,file=path==="/"? "index.html":path.slice(1)+"index.html",source=output[file];
   assert.ok(source,"Missing expected page");
@@ -68,6 +69,7 @@ try{
   assert.match(r.headers.get("content-security-policy-report-only")||"",/object-src 'none'/);
   for(const m of html.matchAll(/(?:href|src)="(\/(?:styles|enhance|analytics)\.[a-f0-9]{12}\.(?:css|js))"/g))allAssets.add(m[1]);
   for(const m of source.matchAll(/src="(\/evidence\/[a-z0-9-]+\.svg)"/g)){assert.ok(html.includes(m[0]),"Missing project visual "+m[1]);visualAssets.add(m[1]);}
+  for(const m of source.matchAll(/<source src="(\/videos\/[a-z0-9-]+\.mp4)" type="video\/mp4">/g)){assert.ok(html.includes(m[0])&&html.includes('<video controls playsinline preload="none"'),"Missing native video "+m[1]);videoAssets.add(m[1]);}
   const image=attr(html,/<meta property="og:image" content="([^"]+)"/);assert.ok(image?.startsWith(origin+"/"));social.add(image.slice(origin.length));
   report.pages.push({path,status:r.status,encoding:r.headers.get("content-encoding")||"not reported",cache:r.headers.get("cache-control")||"not reported"});
  });
@@ -85,6 +87,7 @@ try{
   if(visualAssets.has(path)){assert.match(type,/image\/svg\+xml/i);assert.ok(bytes<30000,"Evidence image size budget");}
   report.assets.push({path,bytes,type,cache,encoding:r.headers.get("content-encoding")||"not reported"});
  });assert.equal(report.assetErrors.length,0,JSON.stringify(report.assetErrors));
+ for(const p of require("../content/projects.json").filter(p=>p.conceptVideo)){const path="/videos/"+p.slug+".mp4";assert.ok(videoAssets.has(path),"Missing video source in production page");const r=await get(path);assert.match(r.headers.get("content-type")||"",/video\/mp4/i);const actual=Buffer.from(await r.arrayBuffer()),expectedBytes=await readFile(new URL("../site/videos/"+p.conceptVideo.file,import.meta.url));const hash=bytes=>createHash("sha256").update(bytes).digest("hex");assert.equal(hash(actual),hash(expectedBytes),"Published video differs from original upload");const partial=await fetch(origin+path,{headers:{Range:"bytes=0-15","Accept-Encoding":"identity"},redirect:"error",signal:AbortSignal.timeout(20000)});assert.equal(partial.status,206,"Video server must support byte ranges");assert.match(partial.headers.get("content-range")||"",/^bytes 0-15\//);assert.deepEqual(Buffer.from(await partial.arrayBuffer()),expectedBytes.subarray(0,16));report.assets.push({path,bytes:actual.length,type:r.headers.get("content-type"),sha256:hash(actual),rangeSupported:true});}
  for(const line of output["_redirects"].trim().split("\n")){
   const [from,to,code]=line.split(/\s+/),r=await request(from);
   assert.equal(r.status,Number(code),from);assert.equal(new URL(r.headers.get("location"),origin).href,origin+to,from);await r.body?.cancel();

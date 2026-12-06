@@ -2727,7 +2727,7 @@
     "seoDescription": "StemCut Stereo is an offline AI audio separation concept for removing background music from video while preserving dialogue and sound effects.",
     "searchQuery": "remove background music from video",
     "projectStatus": "Product concept and proposed technical architecture; not yet released",
-    "modified": "2026-12-05",
+    "modified": "2026-12-06",
     "flow": [
       "Import stereo audio or video",
       "Decode and transform the stereo signal",
@@ -2785,6 +2785,10 @@
       "height": 450,
       "alt": "Mixed stereo audio waveform entering a local AI processing module and splitting into three distinct waveforms for dialogue, music and sound effects.",
       "caption": "Conceptual illustration of stereo audio source separation. The waveforms are illustrative, not model output."
+    },
+    "conceptVideo": {
+      "file": "gemini_generated_video_994632e0.mp4",
+      "description": "AI-generated concept animation illustrating the proposed audio separation workflow. This is not a recording of a working application or evidence of measured separation quality."
     }
   }
 ]

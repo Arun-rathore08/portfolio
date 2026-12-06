@@ -473,3 +473,6 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 @media(prefers-reduced-motion:reduce){.card,.button,.expertise-card{transition:none}.home-research-strip,.home-article-strip,.project-jump,.research-jump,.service-detail-jump{scroll-behavior:auto;scroll-snap-type:none}}
 }
 @media print{.menu-toggle{display:none!important}.resume-grid,.resume-sidebar,.resume-main{display:block}.resume-panel{border:0;padding:0;break-inside:auto}.resume-panel h2{break-after:avoid}}
+
+/* Local concept media: reserve space before playback and keep the complete frame visible. */
+.project-concept-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#111412}
