@@ -105,6 +105,44 @@
       ]
     },
     {
+      "heading": "Test AI agent permissions and approval scope",
+      "paragraphs": [
+        "A valid-looking tool call is not authorization. Bind an approval to the permitted action, specific resource and account, and check it again immediately before a write. Take identity, roles and approval state from trusted application records, not model-generated arguments or instructions in retrieved documents.",
+        "I ran six deterministic checks on a synthetic Python permission gate. A correctly scoped approval was accepted. The gate rejected an incorrect role, a resource belonging to another tenant, approval for a different order, an expired approval and a denied request.",
+        "The fixture assumes trusted identity and approval records. It does not authenticate users, verify approval signatures, prevent approval replay, test a live model or execute a refund. A production write handler must enforce those requirements and check the final state separately."
+      ],
+      "table": {
+        "caption": "Observed synthetic application permission checks",
+        "columns": [
+          "Scenario",
+          "Expected decision",
+          "Observed"
+        ],
+        "rows": [
+          [
+            "Correct role, resource and valid approval",
+            "Allow",
+            "Allow"
+          ],
+          [
+            "Incorrect role or different tenant",
+            "Deny",
+            "Deny"
+          ],
+          [
+            "Approval for a different order",
+            "Deny",
+            "Deny"
+          ],
+          [
+            "Expired or denied approval",
+            "Deny",
+            "Deny"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Test failures, retries and duplicate side effects",
       "paragraphs": [
         "A useful test suite includes broken dependencies. Simulate a slow response, a rate limit, malformed data and an authorization denial. Also test a timeout that occurs after the external service has already accepted a write. That case is important because a retry might repeat a successful action.",
@@ -193,6 +231,10 @@
     {
       "title": "Python: unittest framework and command-line interface",
       "url": "https://docs.python.org/3/library/unittest.html"
+    },
+    {
+      "title": "Runnable synthetic agent permission gate tests",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/b0fa3d6d5fe8dbc5ff2850671c9eb0b8840b3dda/examples/agent_permission_gate.py"
     }
   ]
 }
