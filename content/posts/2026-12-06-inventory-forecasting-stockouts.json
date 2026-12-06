@@ -1,0 +1,113 @@
+{
+  "slug": "inventory-forecasting-stockouts",
+  "title": "Inventory Forecasting: What to Do When Stockouts Hide Demand",
+  "seoTitle": "Inventory Forecasting: How to Handle Stockouts",
+  "description": "Learn how stockouts bias inventory forecasting, how to separate lost sales from true zero demand, and how to backtest the resulting reorder decisions.",
+  "date": "2026-12-06",
+  "category": "AI engineering",
+  "projects": [
+    "stockzero"
+  ],
+  "sections": [
+    {
+      "heading": "Why sales history can understate demand",
+      "paragraphs": [
+        "A packaging wholesaler usually ships about 12 packs of takeaway lids a week. One week it ships four, then runs out on Tuesday. An inventory forecasting model that only sees invoices might read those four packs as a drop in demand and recommend less stock for the next order.",
+        "The four shipped packs are real. The orders that never happened because the lids were unavailable are not in the export. This is called censored demand: sales show what you could fulfill, not necessarily what customers wanted. A better algorithm cannot reconstruct the missing demand from sales alone. Start by recording when an item was available, not by replacing your forecast model."
+      ]
+    },
+    {
+      "heading": "Separate stockouts, true zeros and missing data",
+      "paragraphs": [
+        "Build a weekly record for each product and warehouse. Keep the original fulfilled quantity alongside availability, receipt dates and an explicit data-quality flag. If facilities transfer stock between locations, do not combine their availability histories just because the product code matches.",
+        "An end-of-week inventory count of zero is a warning, not proof the item was out all week. A dated stock movement or reliable availability record tells you more. Keep the difference visible in the data instead of assigning a precise stockout duration from a snapshot."
+      ],
+      "table": {
+        "caption": "How to classify illustrative weekly records",
+        "columns": [
+          "What the records show",
+          "What to carry into forecasting"
+        ],
+        "rows": [
+          [
+            "Zero sales, available all week",
+            "Keep a true observed zero."
+          ],
+          [
+            "Four packs shipped; item ran out Tuesday",
+            "Keep four observed packs and flag partial availability."
+          ],
+          [
+            "Zero sales, unavailable all week",
+            "Flag demand as unobserved, not zero."
+          ],
+          [
+            "No weekly export or no reliable stock history",
+            "Flag the missing input and lower confidence."
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-data-cleaning",
+          "before": "For the import step, use the",
+          "anchor": "CSV data cleaning checklist",
+          "after": "to keep missing records and real zeros separate."
+        }
+      ]
+    },
+    {
+      "heading": "Estimate missing demand without rewriting history",
+      "paragraphs": [
+        "For a regular seller, compare the flagged week with recent weeks when the item was available and trading conditions were similar. If those weeks suggest about 12 packs, you can test a 12-pack proxy while retaining the four observed packs. The other eight are an estimate, not confirmed lost sales. Do not overwrite the invoice data.",
+        "If weekdays sell at different rates, dividing by days in stock can mislead. A Tuesday stockout ahead of a weekend rush is not equivalent to a stockout on Friday night. Use comparable in-stock days where you have them. For a sporadic seller with little reliable history, use a range or manual review instead of filling every zero with the average."
+      ]
+    },
+    {
+      "heading": "Backtest the forecast on the ordering horizon",
+      "paragraphs": [
+        "Compare your adjusted forecast with the current ordering forecast and a simple baseline, such as a recent average. At each historical order date, use only information available on that date. That includes stockout adjustments: a later receipt or later sales cannot be used to repair an earlier forecast input. Roll the cutoff forward and repeat.",
+        "If delivery takes two weeks and you review orders every week, check cumulative demand over the three weeks the order policy is meant to cover, not just next week's error. Report error in units and signed bias on clearly in-stock periods; state how much data that excludes. Keep estimates for stockout periods separate. Percentage error is undefined when actual demand is zero."
+      ]
+    },
+    {
+      "heading": "Test the purchase decision separately",
+      "paragraphs": [
+        "Hold the ordering rules constant when comparing forecasts. A target of 80 packs minus 30 on hand and 24 confirmed to arrive in time leaves a gap of 26 packs, assuming no backorders. If the supplier sells only in 24-pack cartons and the rule is to cover the gap, the order would be 48 packs. That is an illustrative decision, not a forecast of 48 packs sold. An overdue receipt should not be counted as available before it arrives.",
+        "Compare simulated shortages and inventory held under the same receipt, shortage and cost assumptions. Review individual products as well as the overall total. If you only have sales data, say what the simulation assumes; it cannot verify customer savings. Start with one product, one warehouse and one supplier, then compare the recommendation with what the buyer would actually order."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "The",
+          "anchor": "StockZero forecast experiment",
+          "after": "shows how a rolling comparison and simulated inventory costs can be reported without treating them as real-world savings."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Oracle Retail: reviewing stockout adjustments and unconstrained demand",
+      "url": "https://docs.oracle.com/en/industries/retail/demand-forecasting/22.2.401.0/rdfcu/forecast-review-task.htm"
+    },
+    {
+      "title": "Demand forecasting under lost sales stock policies",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0169207023000961"
+    },
+    {
+      "title": "Forecasting: Principles and Practice, time series cross-validation and forecast accuracy",
+      "url": "https://otexts.com/fpp3/toolbox.html"
+    },
+    {
+      "title": "Microsoft Dynamics 365: replenishment quantity and order multiples",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/planning-optimization/replenishment-methods-quantity-modification"
+    },
+    {
+      "title": "StockZero: data needed for real-world replenishment validation",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/main/REAL_DATA_VALIDATION.md"
+    }
+  ]
+}
