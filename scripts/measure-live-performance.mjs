@@ -11,7 +11,7 @@ assert.match(expected,/^[a-f0-9]{40}$/,"Exact expected release SHA required");
 const dir=resolve(process.env.PERFORMANCE_REPORT_DIR||"performance-evidence");await mkdir(dir,{recursive:true});
 const binary=process.env.LIGHTHOUSE_BIN||"lighthouse";
 const paths=["/","/projects/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
-const report={expected,startedAt:new Date().toISOString(),result:"failed",method:"Lighthouse fresh navigation, one run per page/device; no consent interaction or field CWV claim",rows:[],errors:[]};
+const report={expected,startedAt:new Date().toISOString(),result:"failed",method:"Lighthouse fresh navigation, three mobile homepage runs and one run for every other page/device; no consent interaction or field CWV claim",rows:[],errors:[]};
 const marker=async()=>{const r=await fetch(origin+"/deployment.json",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200);return r.json()};
 try{
  let verified=false;
@@ -22,8 +22,10 @@ try{
  assert.ok(verified,"Live deployment did not match expected commit");
  for(const path of paths){
   for(const device of ["mobile","desktop"]){
+   const repetitions=path==="/"&&device==="mobile"?3:1;
+   for(let sample=1;sample<=repetitions;sample++){
    const name=(path==="/"?"home":path.replace(/^\/|\/$/g,"").replaceAll("/","-"))+"-"+device;
-   const file=resolve(dir,name+".json");
+   const file=resolve(dir,name+(sample===1?"":"-"+sample)+".json");
    try{
     const args=[origin+path,"--only-categories=performance,accessibility,seo","--output=json","--output-path="+file,"--quiet","--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage"];
     if(device==="desktop")args.push("--preset=desktop");
@@ -33,15 +35,23 @@ try{
     assert.ok(!lhr.runtimeError,"Lighthouse runtime error");assert.equal(lhr.finalDisplayedUrl||lhr.finalUrl,origin+path,"Unexpected final URL");
     const score=id=>{const v=lhr.categories[id]?.score;assert.ok(Number.isFinite(v),"Missing "+id+" score");return Math.round(v*100)};
     const metric=id=>{const v=lhr.audits[id]?.numericValue;assert.ok(Number.isFinite(v),"Missing "+id);return v};
-    const row={path,device,lighthouseVersion:lhr.lighthouseVersion,measuredAt:lhr.fetchTime,performance:score("performance"),accessibility:score("accessibility"),seo:score("seo"),lcpMs:Math.round(metric("largest-contentful-paint")),cls:Number(metric("cumulative-layout-shift").toFixed(4)),tbtMs:Math.round(metric("total-blocking-time")),fcpMs:Math.round(metric("first-contentful-paint"))};
+    const row={path,device,sample,lighthouseVersion:lhr.lighthouseVersion,measuredAt:lhr.fetchTime,performance:score("performance"),accessibility:score("accessibility"),seo:score("seo"),lcpMs:Math.round(metric("largest-contentful-paint")),cls:Number(metric("cumulative-layout-shift").toFixed(4)),tbtMs:Math.round(metric("total-blocking-time")),fcpMs:Math.round(metric("first-contentful-paint"))};
     row.review=row.performance<90||row.seo<90||row.accessibility<90||row.lcpMs>2500||row.cls>0.1||row.tbtMs>200;
+    const auditItems=id=>(lhr.audits[id]?.details?.items||[]).slice(0,8).map(item=>({url:typeof item.url==="string"?item.url.replace(/[?#].*$/,""):undefined,durationMs:Number.isFinite(item.duration)?Math.round(item.duration):undefined,totalMs:Number.isFinite(item.total)?Math.round(item.total):undefined,group:typeof item.group==="string"?item.group:undefined}));
+    if(row.review)row.diagnostics={longTasks:auditItems("long-tasks"),mainThread:auditItems("mainthread-work-breakdown"),bootup:auditItems("bootup-time")};
     report.rows.push(row);console.log(JSON.stringify(row));
-   }catch(e){const error={path,device,message:String(e.message||e)};report.errors.push(error);console.error(JSON.stringify(error));}
+   }catch(e){const error={path,device,sample,message:String(e.message||e)};report.errors.push(error);console.error(JSON.stringify(error));}
+   }
   }
  }
  assert.equal((await marker()).commit,expected,"Deployment changed during performance run");
  assert.equal(report.errors.length,0,"Some lab runs failed");
- assert.equal(report.rows.length,paths.length*2);
+ assert.equal(report.rows.length,paths.length*2+2);
+ const home=report.rows.filter(r=>r.path==="/"&&r.device==="mobile");
+ assert.equal(home.length,3);
+ const median=key=>home.map(r=>r[key]).sort((a,b)=>a-b)[1];
+ report.mobileHomepage={samples:home.length,flagged:home.filter(r=>r.review).length,medianPerformance:median("performance"),medianTbtMs:median("tbtMs"),medianLcpMs:median("lcpMs"),maxTbtMs:Math.max(...home.map(r=>r.tbtMs))};
+ console.log(JSON.stringify({mobileHomepage:report.mobileHomepage}));
  report.result=report.rows.some(r=>r.review)?"review":"pass";
 }catch(e){report.error=String(e.message||e);console.error(report.error);process.exitCode=1;}
 finally{
