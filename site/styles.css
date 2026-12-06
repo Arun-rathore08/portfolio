@@ -476,3 +476,75 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 
 /* Local concept media: reserve space before playback and keep the complete frame visible. */
 .project-concept-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#111412}
+
+
+/* StemCut concept study. Scoped to the project; uses the shared theme tokens. */
+.stemcut-study{--sc-soft:color-mix(in srgb,var(--accent) 7%,var(--surface));--sc-tint:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.stemcut-study .stemcut-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,56px);padding:18px 0 32px;border-bottom:0}
+.stemcut-study .stemcut-hero h1{font-size:clamp(34px,4.5vw,56px);line-height:1.08;letter-spacing:-.035em;text-wrap:balance;margin:14px 0 16px}
+.stemcut-study .stemcut-hero .lead{font-size:clamp(16px,1.55vw,19px);line-height:1.7}
+.stemcut-study .stemcut-status{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);background:var(--sc-tint);color:var(--accent);border-radius:999px;font-size:13px;font-weight:650;margin:16px 0 0}
+.stemcut-status::before{content:"";background:var(--accent);width:7px;height:7px;border-radius:50%;flex:none}
+.stemcut-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.stemcut-study .stemcut-signal{margin:0;min-width:0;padding:clamp(16px,2.4vw,26px);border:1px solid #365345;background:#142b22;color:#ecf6ef;border-radius:20px;box-shadow:0 20px 42px #142b221c}
+.stemcut-signal-head,.stemcut-track-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.05em;color:#c1d9ca}
+.stemcut-study .stemcut-signal h2{font-size:clamp(21px,2.1vw,28px);color:#f0f8f3;margin:13px 0 17px}
+.stemcut-track{margin-top:8px;padding:8px 12px 3px;border:1px solid #385548;background:#203b2e;border-radius:9px}
+.stemcut-track-label strong{color:#f0f8f3;font-weight:600;letter-spacing:0;font-size:13px}
+.stemcut-track svg{display:block;width:100%;height:auto;max-height:48px;margin-top:3px}
+.stemcut-signal figcaption{color:#c1d9ca;font-size:12px;line-height:1.5;margin-top:14px}
+.stemcut-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.stemcut-facts>div{display:grid;gap:5px;padding:clamp(14px,2vw,23px);min-width:0}
+.stemcut-facts>div+div{border-left:1px solid var(--line)}
+.stemcut-facts dt{color:var(--accent);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+.stemcut-facts dd{color:var(--text);font-size:clamp(19px,2.2vw,27px);line-height:1.2;font-weight:650;margin:0;letter-spacing:-.025em}
+.stemcut-facts span{font-size:13px;color:var(--muted);line-height:1.5}
+.stemcut-study .stemcut-jump{margin:24px 0 0;gap:8px 22px;padding:8px 0 17px;border-bottom:1px solid var(--line)}
+.stemcut-jump a{min-height:44px;text-decoration:none}
+.stemcut-jump a:hover{text-decoration:underline}
+.stemcut-study .case-study-content{max-width:none}
+.stemcut-section{padding:clamp(30px,5vw,58px) 0;border-bottom:1px solid var(--line);scroll-margin-top:24px}
+.stemcut-study .stemcut-section>.eyebrow{margin:0 0 10px}
+.stemcut-study .stemcut-section h2{font-size:clamp(24px,3vw,34px);line-height:1.23;margin:0 0 14px;letter-spacing:-.02em}
+.stemcut-study .stemcut-section h3{margin:12px 0 14px;font-size:20px}
+.stemcut-study .stemcut-section p{color:var(--muted);line-height:1.75}
+.stemcut-study .stemcut-section p.eyebrow{color:var(--accent)}
+.stemcut-prose{max-width:80ch}
+.stemcut-two,.stemcut-media{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(18px,3vw,36px);align-items:start}
+.stemcut-media{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.stemcut-media .project-evidence-visual,.stemcut-media .article-section{margin:0;max-width:none;min-width:0}
+.stemcut-media .article-section h2{font-size:20px;margin:0 0 10px}
+.stemcut-media .project-evidence-visual img,.stemcut-media video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.stemcut-panel{min-width:0;background:var(--sc-soft);border:1px solid var(--line);border-radius:15px;padding:clamp(18px,2.5vw,28px)}
+.stemcut-study .stemcut-panel h2{font-size:clamp(22px,2.4vw,27px)}
+.stemcut-study .stemcut-panel h2:not(:first-child){margin-top:25px}
+.stemcut-study .stemcut-panel p:last-child{margin-bottom:0}
+.stemcut-flow{list-style:none;margin:18px 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stemcut-study .stemcut-flow>li{position:relative;min-width:0;margin:0;padding:20px;display:grid;align-content:start;gap:8px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.stemcut-step-number{display:grid;place-items:center;background:var(--sc-tint);color:var(--accent);width:38px;height:34px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:5px}
+.stemcut-flow .eyebrow{margin:0;font-size:11px}
+.stemcut-flow strong{font-size:17px;line-height:1.4}
+.stemcut-study .stemcut-flow p{margin:0;font-size:14px;line-height:1.6}
+.stemcut-flow li:not(:last-child)::after{content:"›";position:absolute;top:24px;right:-15px;width:26px;height:26px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:50%;color:var(--accent);font-size:22px;line-height:1;z-index:1}
+.stemcut-flow li:nth-child(3n)::after{display:none}
+.stemcut-pipeline{margin:0;padding:clamp(16px,2.5vw,26px);background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.stemcut-pipeline figcaption{font-weight:650;margin-bottom:18px}
+.stemcut-nodes{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1.25fr);align-items:center;gap:8px;text-align:center}
+.stemcut-nodes>div:not(.stemcut-branches),.stemcut-branches>div{background:var(--sc-soft);border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}
+.stemcut-nodes small{display:block;color:var(--muted);font-size:13px}
+.stemcut-nodes>span{font-size:19px;color:var(--accent)}
+.stemcut-branches{display:grid;gap:7px;font-size:14px;font-weight:600}
+.stemcut-study .stemcut-pipeline p{font-size:13px;margin:14px 0 0}
+.stemcut-research-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.stemcut-research-metrics>div{padding:17px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.stemcut-research-metrics dt{font-size:13px;color:var(--muted)}
+.stemcut-research-metrics dd{font-size:clamp(16px,1.8vw,23px);line-height:1.35;font-weight:650;color:var(--accent);margin:6px 0 0}
+.stemcut-exports>div{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;border-top:1px solid var(--line);padding:15px 0}
+.stemcut-exports>div>span{display:grid;place-items:center;height:38px;background:var(--sc-tint);color:var(--accent);border-radius:9px;font-size:11px;font-weight:700}
+.stemcut-exports strong,.stemcut-exports small{display:block}
+.stemcut-exports small{color:var(--muted);font-size:13px}
+.stemcut-study .stemcut-exports>p{font-size:13px}
+@media(max-width:900px){.stemcut-study .stemcut-hero{gap:24px}.stemcut-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.stemcut-flow li:nth-child(n)::after{display:none}.stemcut-flow li:nth-child(odd):not(:last-child)::after{display:grid}.stemcut-two{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.stemcut-study .stemcut-hero,.stemcut-two,.stemcut-media{grid-template-columns:minmax(0,1fr)}.stemcut-study .stemcut-hero{padding:8px 0 24px}.stemcut-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.stemcut-facts>div:nth-child(3){border-left:0}.stemcut-facts>div:nth-child(n+3){border-top:1px solid var(--line)}.stemcut-study .stemcut-jump{gap:4px 17px}.stemcut-flow{grid-template-columns:1fr}.stemcut-study .stemcut-flow>li{grid-template-columns:38px minmax(0,1fr);gap:6px 12px;padding:16px}.stemcut-step-number{grid-row:1/4}.stemcut-flow li:nth-child(n)::after{display:none}.stemcut-flow li:not(:last-child)::after{display:grid;content:"↓";font-size:16px;top:auto;right:auto;bottom:-15px;left:22px}.stemcut-nodes{grid-template-columns:minmax(0,1fr)}.stemcut-nodes>span{transform:rotate(90deg);line-height:1}.stemcut-study .stemcut-signal{box-shadow:none}}
+@media(max-width:360px){.stemcut-actions a{width:100%}.stemcut-signal-head{font-size:10px}.stemcut-facts>div{padding:12px}.stemcut-research-metrics{grid-template-columns:1fr}}
+@media print{.stemcut-study .stemcut-actions,.stemcut-jump{display:none}.stemcut-study .stemcut-signal,.stemcut-facts,.stemcut-panel,.stemcut-flow li{break-inside:avoid;box-shadow:none}}
