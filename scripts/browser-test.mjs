@@ -27,6 +27,13 @@ const server=createServer(async(req,res)=>{
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
 const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/projects/cohabi-crm/","/projects/playwright-mcp/","/projects/seo-keyword-research-mcp/","/projects/stemcut-stereo/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/blog/category/rag-llm-engineering/","/blog/category/document-engineering-privacy/","/blog/category/ai-engineering/","/about/","/research/","/contact/","/resume/","/privacy/"];
+// Audit every generated sitemap destination at both accessibility widths.
+// Retain the existing seven-width representative interaction suite.
+const sitemap=await readFile(resolve(dist,"sitemap.xml"),"utf8");
+const indexableRoutes=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{const parsed=new URL(url);assert.equal(parsed.origin,productionOrigin);return parsed.pathname;});
+assert.ok(indexableRoutes.length>0,"Sitemap must contain indexable pages");
+assert.equal(new Set(indexableRoutes).size,indexableRoutes.length,"Duplicate sitemap routes");
+const allAuditRoutes=[...new Set([...routes,...indexableRoutes,"/404.html"])];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -38,7 +45,7 @@ try{
   const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
   for(const width of widths){
    await page.setViewportSize({width,height:900});
-   for(const path of routes){
+   for(const path of ([390,1440].includes(width)?allAuditRoutes:routes)){
     const response=await page.goto(origin+path,{waitUntil:"load"});assert.equal(response.status(),200,path);
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
