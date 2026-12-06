@@ -113,6 +113,43 @@
       ]
     },
     {
+      "heading": "Check hidden data separately from redacted page text",
+      "paragraphs": [
+        "A second synthetic test with PyMuPDF 1.26.7 placed a fictional account number on a page, another reference in the standard title metadata and a third inside a named embedded text file. Applying redaction to the account number removed it from extracted page text, but left both other references present.",
+        "I then removed the standard metadata and embedded file from a separate copy, saved it non-incrementally and reopened it. The fixture passed all three checks, while the public total remained readable. This illustrates why a successful text search is not sufficient evidence of privacy.",
+        "If the release document contains additional structures such as XMP metadata, OCR layers, forms or images, inspect those separately. This experiment does not cover those structures, raw forensic recovery or every PDF format."
+      ],
+      "table": {
+        "caption": "Observed results from a synthetic PDF with three information channels",
+        "columns": [
+          "Saved file",
+          "Page reference present",
+          "Metadata reference present",
+          "Attachment reference present"
+        ],
+        "rows": [
+          [
+            "Original",
+            "Yes",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "Page redaction only",
+            "No",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "After targeted cleanup",
+            "No",
+            "No",
+            "No"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "A practical release verification checklist",
       "paragraphs": [
         "Create a synthetic PDF containing a fictional reference such as DEMO-REF-001, and a comment containing a second fictional reference. Apply redaction to the visible content, remove unwanted hidden information and save a separate final file. Inspect the exact saved candidate before sharing it.",
@@ -170,6 +207,14 @@
     {
       "title": "Federal Court of Australia: Guide to redacting documents in electronic form",
       "url": "https://www.fedcourt.gov.au/online-services/preparing-documents-for-the-court/guide-to-redacting-documents-in-electronic-form"
+    },
+    {
+      "title": "Reproducible synthetic PDF hidden-channel test",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/fc4728dc20c45f57dac1585b9a2c9b7ddd9863c0/examples/pdf_hidden_channels.py"
+    },
+    {
+      "title": "PyMuPDF document methods and metadata",
+      "url": "https://pymupdf.readthedocs.io/en/latest/document.html"
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
