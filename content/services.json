@@ -347,7 +347,7 @@
         "Test duplicate events, invalid records, rate limits and service outages. Provide logs and visible failure states so operators can recover without losing work."
       ]
     ],
-    "evaluation": "Measure successful processing, duplicate and missed events, error recovery and handling time against a baseline. For AI classification or extraction, compare outputs with reviewed examples. Operational improvements depend on actual input quality and the systems being connected.",
+    "evaluation": "Measure successful processing, duplicate and missed events, error recovery and handling time against a baseline. For AI classification or extraction, compare outputs with reviewed examples. Operational improvements depend on actual input quality and the systems being connected. Include replayed webhooks, a failed transaction before commit, a lost acknowledgement after commit and conflicting payloads under the same event ID.",
     "requirements": "Examples of the current manual process, sample input data, integration documentation, business rules, approval requirements and known exception cases.",
     "faqs": [
       [
@@ -369,6 +369,10 @@
       [
         "Can you improve an existing n8n workflow instead of replacing it?",
         "Yes, if the workflow and representative failure cases can be shared safely. Start by reviewing trigger behavior, field mappings, retries and duplicate handling; retain existing components when they meet the requirements."
+      ],
+      [
+        "How do you prevent duplicate CRM records when a webhook is retried?",
+        "Use a stable identifier for the logical business event, validate its payload and protect the destination write with a unique constraint or a provider-supported idempotency key. If a response is lost after a write, reconcile the existing outcome before sending another request. A database transaction can protect local state, but an external CRM requires its own safe retry or reconciliation mechanism."
       ]
     ],
     "articles": [
