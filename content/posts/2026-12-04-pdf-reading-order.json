@@ -79,6 +79,35 @@
       ]
     },
     {
+      "heading": "Reproduce a two-column PDF extraction problem",
+      "paragraphs": [
+        "A small fixture makes the difference between visual layout and extraction order easier to see. I generated an untagged PDF with PyMuPDF 1.26.7. It places Eligibility, Rule A and Rule B on the left, and Application, Step 1 and Step 2 on the right. The text is inserted across each row, alternating columns.",
+        "The default extraction returned the six lines in insertion order. A second extraction grouped word coordinates into the two known columns before joining lines, giving the intended sequence. The fixture also confirms that the file has no document structure tree. A coordinate heuristic is useful for this controlled layout, but it cannot repair tags, determine arbitrary reading order or certify accessibility.",
+        "To reproduce the comparison, install PyMuPDF 1.26.7 in a virtual environment and run pdf_order_fixture.py from the linked source. For a real tagged PDF, still inspect the tags and listen with a screen reader; test keyboard order separately."
+      ],
+      "table": {
+        "caption": "Observed order in the untagged two-column fixture",
+        "columns": [
+          "Method",
+          "Returned sequence"
+        ],
+        "rows": [
+          [
+            "Default text extraction",
+            "Eligibility, Application, Rule A, Step 1, Rule B, Step 2"
+          ],
+          [
+            "Grouping the two known columns",
+            "Eligibility, Rule A, Rule B, Application, Step 1, Step 2"
+          ],
+          [
+            "Tag-tree or screen-reader test",
+            "Not performed; fixture has no structure tree"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Fix the source, then retest the exported file",
       "paragraphs": [
         "If you own the Word or layout file, fix headings, columns and object placement there first. Export a new tagged PDF so the repair survives future edits. If you only have the PDF, repair the affected tags in a copy and walk through each changed page to check that nothing was omitted or duplicated.",
@@ -110,6 +139,11 @@
     {
       "title": "ACL 2012: Technical background on extracting text streams from PDF",
       "url": "https://aclanthology.org/W12-3211.pdf#page=2"
+    },
+    {
+      "title": "Runnable two-column PDF extraction fixture (portfolio repository)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/28a11afaa84722e37c51788a19edbe5616236ac5/examples/pdf_order_fixture.py"
     }
-  ]
+  ],
+  "modified": "2026-12-06"
 }
