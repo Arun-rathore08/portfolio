@@ -58,6 +58,15 @@
         "Say one order has no warehouse ID and the warehouse lookup also has a blank ID. A pandas merge can match those missing keys to each other. A Polars join does not match null keys by default. If the lookup also contains two blank IDs, the pandas merge can duplicate the order, which can inflate the report total. A faster result is not a correct result if it changes the accounting.",
         "Decide the intended rule first. For this report, keep orders with no warehouse in an explicit Unassigned bucket and keep blank IDs out of the warehouse lookup. Assert that warehouse IDs in the lookup are unique. After the join, compare the number of unmatched orders, group totals and grand total against a small fixture you can verify by hand.",
         "Check other behaviors the old code may rely on. If a pandas index carries a date or identifier, turn it into an explicit column. Define how floating-point NaN and null values should be handled, and sort by the report keys if downstream code expects a particular order."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-data-cleaning",
+          "before": "Before benchmarking either library, use this guide to",
+          "anchor": "clean a CSV with pandas",
+          "after": "so identifiers, missing values and duplicate records have explicit rules."
+        }
       ]
     },
     {
@@ -119,5 +128,6 @@
       "title": "Polars: Migrating from pandas",
       "url": "https://docs.pola.rs/user-guide/migration/pandas/"
     }
-  ]
+  ],
+  "modified": "2026-12-06"
 }
