@@ -1,0 +1,110 @@
+{
+  "slug": "python-data-cleaning",
+  "title": "Python Data Cleaning: How to Clean a Messy CSV with pandas",
+  "seoTitle": "Python Data Cleaning: How to Clean a CSV with pandas",
+  "description": "Clean a messy CSV with pandas while preserving IDs, handling missing values and duplicates, and checking that the totals still make sense.",
+  "date": "2026-12-06",
+  "category": "AI engineering",
+  "projects": [
+    "supergpt"
+  ],
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Decide what one row represents",
+      "paragraphs": [
+        "Python data cleaning is not just making a file look tidy. It is deciding which records are trustworthy enough to use and explaining what happened to the rest. Start by writing down what one row is supposed to represent. In a sales export, one row might be an order line, not an entire order. Removing everything with a repeated order number would then throw away legitimate items.",
+        "Keep the original export unchanged. Record its row count, column names and export date before transforming it. In an illustrative sales file, each row has an order ID, line number, order date, quantity and unit price. The order ID and line number together should identify a record. Decide which fields are necessary for the report before treating every blank field as a problem."
+      ]
+    },
+    {
+      "heading": "Preserve identifiers and parse values explicitly",
+      "paragraphs": [
+        "Read identifiers such as 0017 as strings so the leading zeroes survive. Do not let a CSV reader guess what business identifiers mean. Check the configured missing-value markers too. If NA is a legitimate warehouse code, do not let a default import rule silently treat it as missing. Define markers by column when different fields use different conventions.",
+        "For dates, confirm the source format before parsing. A value like 04/05/2026 can mean April 5 or May 4. If the producer confirms day-month-year, use that format; if the export mixes formats, isolate the ambiguous records rather than guessing. Parse quantities and prices separately and retain the original values when parsing fails. In pandas, coercion can help identify failures, but a coerced missing value does not tell you whether the source was blank or invalid. Track those cases separately."
+      ]
+    },
+    {
+      "heading": "Separate missing values, invalid entries and genuine zeroes",
+      "paragraphs": [
+        "A blank quantity is unknown; a zero quantity is a recorded value. An invalid quantity such as two boxes in a field that expects a number is a different issue again. Filling all three with zero might let the report run, but it will misstate totals or hide a change to the export format. Use the report's rules to decide which rows to include, flag or hold for review.",
+        "Check unusual values against the business rules. A negative quantity might be a legitimate return, while a negative quantity on an ordinary sale might be an error. Do not drop every negative number or every large order just because it looks unusual. Store a reason with each flagged row so someone else can reproduce your decision."
+      ]
+    },
+    {
+      "heading": "Resolve duplicates by the record key",
+      "paragraphs": [
+        "Two rows with the same order ID can both be valid. Compare the full order-line key. If the key and the business values are identical and the export accidentally repeated that line, keep one copy and record the removal. If the same key has two different prices, treat that as a conflict. Use a confirmed source rule, such as a reliable update timestamp, or send both versions to review. Keeping whichever happened to appear last is not evidence that it is correct.",
+        "When you enrich the sales data with a product lookup, check the join separately. A repeated product key in the lookup can multiply sales rows. In pandas, a many-to-one merge validation can catch an unexpectedly non-unique lookup key, and the merge indicator can identify unmatched rows. Handle missing join keys deliberately: pandas can match null keys to each other, which is not the usual SQL behavior."
+      ],
+      "table": {
+        "caption": "Illustrative decisions for a sales export",
+        "columns": [
+          "What you find",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Order 0017, line 1 and line 2",
+            "Keep both. The line numbers identify different records."
+          ],
+          [
+            "Order 0017, line 1 repeated with the same values",
+            "Keep one after confirming the export repeated the line."
+          ],
+          [
+            "Order 0017, line 1 with two unit prices",
+            "Hold for review unless a trusted update rule resolves it."
+          ],
+          [
+            "Order 0018 has a product with no lookup match",
+            "Flag the missing match without dropping or multiplying the sales line."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Reconcile the result before trusting a dashboard",
+      "paragraphs": [
+        "Suppose the file started with 105 rows. You remove three confirmed duplicates and hold two invalid rows for review. The cleaned output should contain 100 rows, and the five exclusions should have distinct reasons. If the next step is a lookup that should preserve rows, check that you still have 100. Compare amounts at each step for the rows with valid prices and quantities, without pretending a row with an unknown price contributed zero.",
+        "Save the clean file, the flagged rows and a short reconciliation summary. Before rerunning the workflow on another export, check for missing required columns, unexpected duplicate keys, a rise in parse failures and changes to totals that you cannot account for. That makes the cleaning step reviewable, regardless of which library you use next."
+      ],
+      "reading": [
+        {
+          "slug": "pandas-vs-polars",
+          "before": "If this workflow has become slow, use the",
+          "anchor": "pandas vs Polars migration checklist",
+          "after": "to test whether a switch preserves the same rows and results."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pandas: Read a CSV file into a DataFrame",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+    },
+    {
+      "title": "pandas: Working with missing data",
+      "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+    },
+    {
+      "title": "pandas: Convert values to datetime",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+    },
+    {
+      "title": "pandas: Convert values to numeric types",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html"
+    },
+    {
+      "title": "pandas: Identify duplicate DataFrame rows",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html"
+    },
+    {
+      "title": "pandas: DataFrame merge, validation and indicators",
+      "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+    }
+  ]
+}
