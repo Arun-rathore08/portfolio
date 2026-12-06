@@ -548,3 +548,16 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 @media(max-width:700px){.stemcut-study .stemcut-hero,.stemcut-two,.stemcut-media{grid-template-columns:minmax(0,1fr)}.stemcut-study .stemcut-hero{padding:8px 0 24px}.stemcut-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.stemcut-facts>div:nth-child(3){border-left:0}.stemcut-facts>div:nth-child(n+3){border-top:1px solid var(--line)}.stemcut-study .stemcut-jump{gap:4px 17px}.stemcut-study .flow-diagram{grid-template-columns:1fr}.stemcut-study .flow-diagram>li{grid-template-columns:38px minmax(0,1fr);gap:6px 12px;padding:16px}.stemcut-step-number{grid-row:1/4}.stemcut-study .flow-diagram li:nth-child(n)::after{display:none}.stemcut-study .flow-diagram li:not(:last-child)::after{display:grid;content:"↓";font-size:16px;top:auto;right:auto;bottom:-15px;left:22px}.stemcut-nodes{grid-template-columns:minmax(0,1fr)}.stemcut-nodes>span{transform:rotate(90deg);line-height:1}.stemcut-study .stemcut-signal{box-shadow:none}}
 @media(max-width:360px){.stemcut-actions a{width:100%}.stemcut-signal-head{font-size:10px}.stemcut-facts>div{padding:12px}.stemcut-research-metrics{grid-template-columns:1fr}}
 @media print{.stemcut-study .stemcut-actions,.stemcut-jump{display:none}.stemcut-study .stemcut-signal,.stemcut-facts,.stemcut-panel,.stemcut-study .flow-diagram li{break-inside:avoid;box-shadow:none}}
+
+/* Homepage portfolio directory: native, keyboard-accessible disclosures. */
+.portfolio-directory{display:grid;gap:8px;max-width:100%}
+.portfolio-directory-group{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.portfolio-directory-group>summary{padding:13px 16px;min-height:48px;cursor:pointer;color:var(--text);font-weight:650;line-height:1.55;overflow-wrap:anywhere}
+.portfolio-directory-group>summary::marker{color:var(--accent)}
+.portfolio-directory-count{font-weight:500;color:var(--muted);font-size:14px}
+.portfolio-directory-group[open]>summary{border-bottom:1px solid var(--line)}
+.portfolio-directory-group>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 24px;list-style:disc;margin:0;padding:12px 22px 16px 36px}
+.portfolio-directory-group li{min-width:0;overflow-wrap:anywhere}
+.portfolio-directory-group li::marker{color:var(--accent)}
+.portfolio-directory-group a{display:inline-block;min-height:32px;padding-block:5px;font-size:15px;line-height:1.55;color:var(--accent);text-underline-offset:3px}
+@media(max-width:767px){.portfolio-directory-group>ul{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:30px 14px}.portfolio-directory-group a{min-height:44px;padding-block:10px}}
