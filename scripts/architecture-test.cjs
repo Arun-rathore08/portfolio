@@ -36,6 +36,24 @@ const expanded=generate(posts.concat(fixtures));assert.ok(expanded["blog/page/2/
 const archiveDescription=expanded["blog/page/2/index.html"].match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(archiveDescription&&archiveDescription.length>=110&&archiveDescription.length<=160,"Paginated archive must satisfy SEO description policy");
 assert.ok(expanded["sitemap.xml"].includes("/blog/page/2/"));assert.ok(expanded["feed.xml"].includes(fixtures[0].slug));
 assert.ok(!normal["sitemap.xml"].includes("internal-render-test-fixture-"),"Fixtures are never published");
+const planMove=require("./plan-domain-move.cjs");
+// Only test the old-host migration plan when the current origin is still the old host.
+if(assets.siteOrigin!==rehearsalOrigin){
+ const plan=planMove({origin:assets.siteOrigin,output:normal},rehearsalOrigin);
+ const futurePlan=planMove({origin:assets.siteOrigin,output:expanded},rehearsalOrigin);
+ assert.equal(plan.indexablePages,pathsOf(normal,assets.siteOrigin).length);
+ assert.equal(plan.rules.length,plan.indexablePages+8,"Canonical pages, four legacy aliases, four utility paths");
+ assert.ok(plan.rules.includes(assets.siteOrigin+"/work "+rehearsalOrigin+"/projects/ 301!"));
+ assert.ok(plan.rules.includes(assets.siteOrigin+"/blog/subscribe/ "+rehearsalOrigin+"/blog/subscribe/ 301!"));
+ for(const p of posts)assert.ok(plan.rules.includes(assets.siteOrigin+"/blog/"+p.slug+"/ "+rehearsalOrigin+"/blog/"+p.slug+"/ 301!"));
+ for(const p of fixtures)assert.ok(futurePlan.rules.includes(assets.siteOrigin+"/blog/"+p.slug+"/ "+rehearsalOrigin+"/blog/"+p.slug+"/ 301!"),"Automatically include new articles");
+ assert.ok(plan.rules.every(rule=>!rule.includes("*")&&!rule.includes("/api/")&&!rule.includes("/404.html")));
+ assert.throws(()=>planMove({origin:assets.siteOrigin,output:normal},assets.siteOrigin));
+ assert.throws(()=>planMove({origin:assets.siteOrigin,output:normal},"http://"+new URL(rehearsalOrigin).host));
+ assert.throws(()=>planMove({origin:assets.siteOrigin,output:{...normal,_redirects:"/old /nonexistent/ 301"}},rehearsalOrigin));
+ console.log(JSON.stringify({migrationDraftRules:plan.rules.length,migrationIndexablePages:plan.indexablePages,newArticleCoverage:"pass",activation:"none"}));
+}
+
 const updatedProjects=cloned(projects);
 updatedProjects[0].modified="2027-01-01";
 const updated=render(updatedProjects,cloned(posts),cloned(services),assets,cloned(seo));
