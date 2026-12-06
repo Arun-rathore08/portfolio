@@ -5,6 +5,10 @@ on:
     paths:
       - .nvmrc
       - scripts/check-external-links.mjs
+      - 'content/posts/**'
+      - content/projects.json
+      - content/services.json
+      - content/research.json
       - .github/workflows/external-reference-review.yml
   workflow_dispatch:
 permissions:
