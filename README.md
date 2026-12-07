@@ -18,7 +18,7 @@ Run `nvm install && nvm use` from the repository root when using nvm, then `npm 
 
 ## SEO after deploy
 
-Verify production URLs and HTTP status; submit https://arunrathore.netlify.app/sitemap.xml in Google Search Console after verifying ownership. Check mobile performance and indexed pages, not assumed SEO scores.
+Verify production URLs and HTTP status; submit https://arunrathore.arunlabs.co.in/sitemap.xml in Google Search Console after verifying ownership. Check mobile performance and indexed pages, not assumed SEO scores.
 
 ## V2.1
 
@@ -138,3 +138,7 @@ See [project visual evidence](docs/project-visual-evidence.md) for source proven
 ### Node.js security maintenance
 
 Use the exact `.nvmrc` release for local builds and GitHub Actions. Keep the Netlify `NODE_VERSION` setting, `package.json` and `package-lock.json` engine minimum in sync when applying a security patch. The contact function bundle targets Node 24; Netlify manages the serverless runtime's patch updates separately from the build version. Check the official Node.js security announcements at https://nodejs.org/en/blog/vulnerability and validate a fresh deployment after each update. The December 9, 2026 security release was announced but not available on December 5; apply its Node 24 patch once officially published.
+
+## Domain migration
+
+The canonical origin is now https://arunrathore.arunlabs.co.in. The old Netlify origin remains attached; generated host-specific permanent redirects preserve published paths and legacy aliases. Existing route slugs and editorial keyword targets are unchanged. See [domain migration checklist](docs/domain-migration.md). Verify the production release before submitting the new sitemap or changing account-level settings.
