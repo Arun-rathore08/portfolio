@@ -1,0 +1,104 @@
+{
+  "slug": "codex-vs-claude-code-vs-cursor",
+  "title": "Codex vs Claude Code vs Cursor: Choose the Right Workflow",
+  "seoTitle": "Codex vs Claude Code vs Cursor (Now Grok Build)",
+  "description": "Compare Codex, Claude Code and Cursor, now Grok Build. Choose between editor, terminal and cloud workflows and test all three on the same repository task.",
+  "date": "2026-12-07",
+  "category": "AI agents & MCP",
+  "projects": [],
+  "sections": [
+    {
+      "heading": "Start with where the work needs to happen",
+      "paragraphs": [
+        "If you are comparing Codex vs Claude Code vs Cursor, start with the work you want to hand off. Repairing a test while you watch the diff is different from sending a well-defined task to a cloud workspace and reviewing it later. All three can edit code and run commands. The useful question is where they run, what they can access, and how you review the result.",
+        "One naming update: Cursor announced on November 30 that its desktop app was becoming Grok Build. The company said the editor and existing agent sessions would continue to work. This comparison keeps the Cursor name so you can connect the tool you know with the current docs."
+      ]
+    },
+    {
+      "heading": "Editor, terminal or cloud: what to try first",
+      "paragraphs": [
+        "If your next step depends on an uncommitted reproduction or a locally running service, start with a local workspace. If a clean checkout and documented setup are enough, a cloud run can let you work on something else while the agent runs. Local tool execution does not automatically mean local model inference or offline processing."
+      ],
+      "table": {
+        "caption": "A starting point for each coding agent, not a feature ranking",
+        "columns": [
+          "Tool",
+          "Workflow to try first",
+          "What to verify"
+        ],
+        "rows": [
+          [
+            "Codex",
+            "Use the IDE or terminal for a local edit. Try Codex Cloud for a scoped task on a clean repository.",
+            "Confirm the environment can run your tests and review its changed files before opening a pull request."
+          ],
+          [
+            "Claude Code",
+            "Start in the terminal if you already work from logs, test commands and Git diffs. IDE, desktop and web options are also available.",
+            "Check permission rules and ask it to report which checks actually ran."
+          ],
+          [
+            "Cursor, now Grok Build",
+            "Use the desktop editor when you want to switch between reading code, steering an agent and reviewing edits in one place.",
+            "For a Cloud Agent, confirm repository access and inspect the separate branch and test evidence."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Give each tool the same small repository task",
+      "paragraphs": [
+        "Try a 30-minute comparison on a real but low-risk change. For example, a CSV import rejects rows whose product code contains a trailing space. Ask each tool to trim surrounding whitespace on that field only, preserve leading zeros, and add a regression test. Keep the export format and dependencies unchanged. Use the same starting commit, small fixture, existing test command, and time budget for every run.",
+        "Run each tool in a separate clean branch or copy. Record the model and run mode, because a cloud run and a local run may have different dependencies and tool access. If a test cannot run, record that as an environment limitation, not a pass. This is a proposed evaluation, not a benchmark I ran."
+      ]
+    },
+    {
+      "heading": "Measure the time to a change you would merge",
+      "paragraphs": [
+        "Read the diff before judging the result. Did the tool touch only the expected files? Does the new test fail on the old code and pass with the patch? Does it cover a product code such as 00123 without turning it into 123? Run the normal checks yourself, including unrelated tests that could catch a regression.",
+        "Record elapsed time and the time you spent reviewing, correcting and rerunning checks. Also note how many extra instructions it took to stay within scope. A patch that arrives quickly but needs fifteen minutes of cleanup is not necessarily the faster workflow. Before connecting a private repository, review workspace access, outbound network settings and data handling; use fixtures instead of production records."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For a repeatable comparison, borrow the paired-case approach from the",
+          "anchor": "LLM regression testing guide",
+          "after": "and keep the acceptance checks stable when you switch tools."
+        }
+      ]
+    },
+    {
+      "heading": "Pick the tool that fits your next task",
+      "paragraphs": [
+        "Start with Grok Build if you want the editor and the agent in the same app. Try Claude Code first if your workflow starts with a terminal and a test command. If you already use Codex, try its local mode for work that depends on your machine and its cloud mode for self-contained work that can be handed back as a diff. There is no need to subscribe to all three to make this decision. Compare the work you can verify, not the length of the feature list."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: Codex CLI",
+      "url": "https://learn.chatgpt.com/docs/codex/cli"
+    },
+    {
+      "title": "OpenAI: Codex Cloud workspaces and change review",
+      "url": "https://learn.chatgpt.com/docs/cloud"
+    },
+    {
+      "title": "Anthropic: Claude Code overview",
+      "url": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "title": "Anthropic: Claude Code permission rules",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Cursor: announcement of the Grok Build transition",
+      "url": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623"
+    },
+    {
+      "title": "Grok Build: Cloud Agent environments and branch handoff",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent"
+    }
+  ]
+}
