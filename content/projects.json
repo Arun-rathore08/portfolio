@@ -2880,14 +2880,6 @@
     "socialCard": true,
     "figures": [
       {
-        "file": "nexus-multimodal-conversation-analysis.svg",
-        "width": 960,
-        "height": 480,
-        "placement": "hero",
-        "alt": "Recorded audio and video entering six NEXUS analysis domains: voice, language, face, body, gaze and conversation dynamics, producing timestamped evidence.",
-        "caption": "Project overview: NEXUS connects six observation domains to a unified conversation review workflow."
-      },
-      {
         "file": "nexus-ai-system-architecture.svg",
         "width": 960,
         "height": 826,
