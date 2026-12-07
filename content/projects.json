@@ -2831,7 +2831,7 @@
     "slug": "nexus-behaviour-analysis",
     "title": "NEXUS: Multimodal AI Conversation and Behaviour Analysis",
     "category": "Conversational AI",
-    "summary": "Recorded conversation analysis combining speech, language, computer vision and timestamped evidence.",
+    "summary": "Multimodal AI conversation analysis with speech analytics, computer vision, structured reports and searchable session evidence.",
     "stack": "Python · FastAPI · React · Whisper · MediaPipe · PyTorch · PostgreSQL · pgvector · Redis · Neo4j",
     "problem": "A transcript captures what was said, but not the timing, acoustic variation or visible movements that can matter when reviewing a recorded conversation. Reviewing these channels separately is time-consuming and makes it difficult to trace a finding back to its source. The engineering challenge is to align observations across speakers and time without treating uncertain behavioural cues as facts about intent.",
     "contribution": "This case study presents the NEXUS project architecture and implementation documented in the December 2026 technical guide. It covers the analysis pipeline, model integration, structured signals, reporting and reliability decisions. Individual ownership of specific components is not separately established in the available project documentation.",
@@ -2846,19 +2846,26 @@
     ],
     "limitations": "Recording quality, overlapping speakers, occlusion and cultural or individual differences affect measurements. Confidence scores are rule-level indicators, not calibrated probabilities of truth or intent. No validated behaviour classification accuracy, customer outcome, production deployment or real-time throughput benchmark is claimed. Full tenant isolation is not implemented in the documented version. Use only with appropriate permissions and human review; do not use the system to determine honesty, suitability for employment or other consequential judgments about individuals.",
     "heading": "Speech, computer vision and conversation analytics in a single pipeline",
-    "description": "NEXUS is a documented multimodal AI system for reviewing recorded conversations. It aligns speech, language and visible movement with timestamps, combines observations across analysis channels and produces structured reports and searchable session knowledge.",
+    "description": "NEXUS brings recorded conversation analysis into a single review workflow. It combines audio, transcripts and visible movement, aligns observations on a shared timeline, and generates reports that reviewers can check against the available evidence.",
     "seoTitle": "Multimodal AI Conversation Analysis | NEXUS",
-    "seoDescription": "Explore NEXUS, a multimodal AI system combining speech analytics, computer vision, conversation dynamics and RAG for recorded conversation analysis.",
+    "seoDescription": "Explore NEXUS, a multimodal AI conversation analysis system using speech analytics, computer vision, cross-modal fusion and searchable reports.",
     "modified": "2026-12-07",
     "searchQuery": "multimodal AI conversation analysis",
     "projectStatus": "Documented development implementation, with research-audit changes in progress",
-    "achievement": "The documented implementation integrates five analysis services, six observation domains, a structured signal timeline, report generation, semantic session search and a knowledge graph. The guide records 231 passing and 15 failing tests; these are historical software test results, not model accuracy or a new test run.",
+    "achievement": "The documented implementation joins audio, text and video observations in a common session timeline, supports structured review reports, and makes stored session knowledge searchable. This establishes the implemented workflow, not measured user impact.",
     "detailSections": [
       {
         "heading": "Why multimodal conversation analysis matters",
         "paragraphs": [
           "A recorded discussion contains several kinds of evidence: spoken words, speech timing, acoustic measurements and visible movement. A useful review interface helps a person navigate these observations together instead of requiring repeated playback. NEXUS uses a shared signal representation to associate observations with a time range, analysis domain and speaker context.",
           "The project is intended for retrospective review of permitted recordings, rather than real-time monitoring or automated judgments about people. Its output helps locate passages worth reviewing; the original recording and context remain essential."
+        ]
+      },
+      {
+        "heading": "Project scope and design constraints",
+        "paragraphs": [
+          "The documented system accepts recorded meetings, calls, podcasts and other conversations rather than requiring a particular meeting platform. The upload workflow supports large files and configurable analysis settings. The same core pipeline is used across content types; labels and report context can vary.",
+          "The central engineering constraint is that audio, language and video have different timing, quality and availability. Audio-only sessions must remain useful without a camera feed. Video observations should be traceable to the recording, and a report should distinguish missing evidence from observed events."
         ]
       },
       {
@@ -2883,10 +2890,24 @@
         ]
       },
       {
+        "heading": "Conversation intelligence dashboard and review workflow",
+        "paragraphs": [
+          "The React and TypeScript dashboard presents a session list, processing progress, a speaker-labelled transcript, a swimlane timeline, a signal explorer and a formatted report. When an appropriately retained recording is available, the video player can display time-aligned overlay information. A reviewer can filter observations and return to the relevant segment instead of scanning the entire recording.",
+          "Potential applications include reviewing consented meeting recordings, podcast discussions and communication research. These are examples of possible use, not evidence of customer adoption or measured time savings. NEXUS differs from a transcript-only meeting summarizer because it preserves multiple observation channels and their timestamps."
+        ]
+      },
+      {
         "heading": "Retrieval-augmented generation and session knowledge",
         "paragraphs": [
           "The system stores structured observations alongside transcript segments and reports. Session knowledge is embedded for semantic retrieval using PostgreSQL and pgvector, while Neo4j provides a graph representation of sessions, topics and relationships. A chat interface supports exploration of stored session information.",
           "The narrative report is generated from analysis inputs and checked by a report guard. Retrieval and validation help constrain the information available to the language model, but do not guarantee that every generated statement is correct. Reports require review against the source evidence."
+        ]
+      },
+      {
+        "heading": "API integration and data lifecycle",
+        "paragraphs": [
+          "The documented REST API exposes session submission, processing progress, transcripts, signals and reports. A programmatic API supports API keys and signed completion or failure webhooks. The integration can therefore retrieve results after processing without keeping the upload request open.",
+          "The guide describes configurable media retention and role-based access. Raw recording deletion does not imply deletion of all derived records or embeddings. Full tenant isolation remains incomplete, and any external deployment needs explicit policies for recording consent, retention, access and deletion."
         ]
       },
       {
@@ -2969,7 +2990,61 @@
       {
         "title": "Speaker Diarization: A Review of Objectives and Methods",
         "url": "https://www.mdpi.com/2076-3417/15/4/2002"
+      },
+      {
+        "title": "Human Conversation Analysis Using Attentive Multimodal Networks with Hierarchical Encoder-Decoder",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7085889/"
+      },
+      {
+        "title": "Integrating Audio, Visual, and Semantic Information for Enhanced Multimodal Speaker Diarization (ACL 2025)",
+        "url": "https://aclanthology.org/2025.acl-long.977/"
       }
-    ]
+    ],
+    "socialCard": true,
+    "figures": [
+      {
+        "file": "nexus-multimodal-conversation-analysis.svg",
+        "width": 960,
+        "height": 480,
+        "placement": "hero",
+        "alt": "Recorded audio and video entering six NEXUS analysis domains: voice, language, face, body, gaze and conversation dynamics, producing timestamped evidence.",
+        "caption": "Concept illustration: six observation domains support a shared evidence timeline, structured report and session search. This is not a screenshot."
+      },
+      {
+        "file": "nexus-ai-system-architecture.svg",
+        "width": 960,
+        "height": 826,
+        "placement": "architecture",
+        "alt": "NEXUS FastAPI architecture with voice transcription, parallel language and video analysis, conversation and fusion services, report guard, Redis, PostgreSQL, pgvector and Neo4j.",
+        "caption": "Simplified architecture based on the December 2026 technical guide. Language and video stages run concurrently after transcription; conversation and fusion follow. Storage and progress tracking support multiple stages."
+      },
+      {
+        "file": "nexus-conversation-evidence-timeline.svg",
+        "width": 960,
+        "height": 552,
+        "placement": "example",
+        "alt": "Synthetic timeline from 10 to 30 seconds showing two speaker turns, a pause, a visible head movement and a highlighted review window.",
+        "caption": "Synthetic example of a timestamped evidence review. The waveform and markers are illustrative, not measured output or participant data."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Analysis services",
+        "value": "5"
+      },
+      {
+        "label": "Observation domains",
+        "value": "6"
+      },
+      {
+        "label": "Recorded software tests passed",
+        "value": "231"
+      },
+      {
+        "label": "Recorded software tests failed",
+        "value": "15"
+      }
+    ],
+    "metricsNote": "Architecture counts and historical test results from the December 2026 technical guide. The audit snapshot includes work in progress; these figures are not new test results, model accuracy, production performance or business outcomes."
   }
 ]
