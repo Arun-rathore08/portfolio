@@ -1,0 +1,113 @@
+{
+  "slug": "how-to-check-pdf-metadata",
+  "title": "How to Check PDF Metadata Before Sharing a File",
+  "seoTitle": "How to Check PDF Metadata: Author, Dates and XMP",
+  "description": "Learn how to check PDF metadata locally, compare document properties with XMP, and spot information left behind in the copy you plan to share.",
+  "date": "2026-12-07",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "Check the PDF you are actually sending",
+      "paragraphs": [
+        "You export a client report under a public title and blank out the Author field. The page previews look right. A second metadata viewer still shows the internal project name. Before sending another export, find out which parts of the file each viewer checked. Two viewers can disagree without either one inventing a value.",
+        "Start with the exact outgoing PDF, not the source document or an earlier export with the same filename. In Acrobat on Windows, open Menu, Document properties, then Description. On macOS, start under File. Review the title, author, subject, keywords and dates, then choose Additional Metadata and open Advanced. On sensitive work, use a local or approved tool rather than uploading the document just to inspect it."
+      ]
+    },
+    {
+      "heading": "Compare the Info dictionary with XMP",
+      "paragraphs": [
+        "A PDF can store basic properties in a document information dictionary, often just called Info. It can also carry Extensible Metadata Platform (XMP) records, stored in XML. The two can carry equivalent fields, different values or only one of the records. XMP may also appear on individual objects, such as images, not just on the document as a whole.",
+        "For a batch review, use a parser that exposes both document-level sources separately. For example, pypdf provides separate interfaces for regular metadata and XMP. Keep those results in separate columns or sections of the report. Otherwise, one nonempty value can overwrite another and hide the discrepancy you are trying to catch."
+      ],
+      "table": {
+        "caption": "An illustrative mismatch in an outgoing report",
+        "columns": [
+          "What the reviewer sees",
+          "What it means",
+          "Release decision"
+        ],
+        "rows": [
+          [
+            "Info Author is empty; XMP lists a staff name",
+            "One field was cleared; the other still carries a value",
+            "Hold if staff names are not approved"
+          ],
+          [
+            "PDF creation date differs from file-system creation date",
+            "The export timestamp and the local copy timestamp describe different events",
+            "Keep both labels; neither establishes when the text was written"
+          ],
+          [
+            "Both document-level records are empty",
+            "Those checks returned no values",
+            "Do not infer that images, comments or prior revisions were checked"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Treat author names and dates as clues, not proof",
+      "paragraphs": [
+        "Creator and Producer can describe different software: one that created the original content, and one that produced the PDF. Neither label identifies who wrote the text. The Author field may be a template default, and dates can be carried forward or edited. If authorship or timing matters, ask for an authoritative source rather than drawing a conclusion from metadata alone.",
+        "Compare raw timestamps or explicit offsets when two tools disagree about the hour. A time shown in a local time zone can look different from the stored value without representing a different event. If the value has no reliable offset, record it as reported instead of guessing."
+      ]
+    },
+    {
+      "heading": "A blank field does not prove the old value is gone",
+      "paragraphs": [
+        "Some PDF writers save an incremental update by appending changes rather than rewriting the earlier bytes. ExifTool documents that its PDF writing uses this technique. A viewer may show the new value while earlier data remains in the file. Do not use a field edit by itself as proof of removal.",
+        "When an internal value turns up, correct the source or use an approved sanitisation workflow, then inspect the newly exported file again. Keep separate checks for visible page text, searchable text, attachments, comments and form values if your release requires them. If a parser could not read a source, record it as unchecked, not empty."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "If your issue is recoverable text rather than document properties, see",
+          "anchor": "how to verify permanent PDF redaction",
+          "after": "for checks that go beyond metadata."
+        }
+      ]
+    },
+    {
+      "heading": "Record what you inspected before approving the copy",
+      "paragraphs": [
+        "For a handoff, record the outgoing filename or checksum, the tools and sources checked, and the result for each source: reviewed, finding present, or unchecked. For sensitive material, record the field and disposition without copying the sensitive value into the review log. Assign someone to decide whether an unchecked source needs a deeper review.",
+        "A practical release rule is to approve only the checks you actually ran. In the example above, a blank Info Author field is not enough; the XMP finding needs resolving first."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For a local inspection prototype that distinguishes findings from incomplete coverage, see the",
+          "anchor": "PDF Proof case study",
+          "after": "for its documented scope and limits."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe Acrobat: View document metadata",
+      "url": "https://helpx.adobe.com/in/acrobat/desktop/edit-documents/edit-pdf-properties/view-metadata.html"
+    },
+    {
+      "title": "PDF Association: Metadata structures in PDF",
+      "url": "https://pdfa.org/download-area/publications/Including-custom-metadata-structures-in-PDF.pdf"
+    },
+    {
+      "title": "pypdf: Regular metadata and XMP",
+      "url": "https://pypdf.readthedocs.io/en/stable/user/metadata.html"
+    },
+    {
+      "title": "ExifTool: PDF tags and incremental updates",
+      "url": "https://github.com/exiftool/exiftool/blob/master/html/TagNames/PDF.html"
+    },
+    {
+      "title": "PDF Association: File objects and incremental updates",
+      "url": "https://pdfa.org/files-inside-pdf"
+    }
+  ]
+}
