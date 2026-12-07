@@ -1,7 +1,7 @@
 {
   "title": "Research & Case Studies",
   "seoTitle": "AI Engineering Research & Case Studies",
-  "description": "Explore Arun Rathore’s AI engineering research, prototype evaluations, and case studies in resume screening, voice AI, and workflow reliability.",
+  "description": "Explore Arun Rathore’s AI engineering research and case studies in multimodal conversation analysis, resume screening, voice AI and workflow reliability.",
   "intro": "I use this page to document how I test ideas and build systems. Research entries explain the question and the evidence behind it. Case studies show how an implementation works, where it fits, and what it cannot establish.",
   "groups": [
     {
@@ -48,6 +48,12 @@
       "heading": "How the systems were built",
       "description": "Implementation notes and design decisions from software and AI workflows.",
       "items": [
+        {
+          "kind": "project",
+          "slug": "nexus-behaviour-analysis",
+          "title": "NEXUS: AI Conversation and Behaviour Analysis",
+          "summary": "How I independently built a multimodal AI platform that combines speech analytics, computer vision, conversation intelligence and searchable session reports."
+        },
         {
           "kind": "project",
           "slug": "ai-cv-ranking",
