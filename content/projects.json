@@ -2826,5 +2826,150 @@
       "file": "gemini_generated_video_994632e0.mp4",
       "description": "AI-generated concept animation illustrating the proposed audio separation workflow. This is not a recording of a working application or evidence of measured separation quality."
     }
+  },
+  {
+    "slug": "nexus-behaviour-analysis",
+    "title": "NEXUS: Multimodal AI Conversation and Behaviour Analysis",
+    "category": "Conversational AI",
+    "summary": "Recorded conversation analysis combining speech, language, computer vision and timestamped evidence.",
+    "stack": "Python · FastAPI · React · Whisper · MediaPipe · PyTorch · PostgreSQL · pgvector · Redis · Neo4j",
+    "problem": "A transcript captures what was said, but not the timing, acoustic variation or visible movements that can matter when reviewing a recorded conversation. Reviewing these channels separately is time-consuming and makes it difficult to trace a finding back to its source. The engineering challenge is to align observations across speakers and time without treating uncertain behavioural cues as facts about intent.",
+    "contribution": "This case study presents the NEXUS project architecture and implementation documented in the December 2026 technical guide. It covers the analysis pipeline, model integration, structured signals, reporting and reliability decisions. Individual ownership of specific components is not separately established in the available project documentation.",
+    "approach": "A modular FastAPI backend processes uploaded recordings through five in-process analysis services: voice, language, video, conversation and fusion. Transcription and speaker diarization establish the timeline; language and video processing can run concurrently. Conversation analysis and fusion combine available observations before generating a report. PostgreSQL stores structured session records, Redis-compatible Valkey tracks progress, pgvector supports semantic retrieval and Neo4j stores graph relationships.",
+    "url": "",
+    "decisions": [
+      "Replace the original seven-service design with a modular backend while retaining independent analysis service interfaces.",
+      "Initialize heavy models sequentially after concurrent model warm-up caused a PyTorch deadlock.",
+      "Run independent language and video stages concurrently and preserve partial results when nonessential stages fail.",
+      "Distinguish observable cues from interpretation; retain timestamps and cap rule confidence.",
+      "Use structured evidence and report checks rather than relying on unconstrained language-model summaries."
+    ],
+    "limitations": "Recording quality, overlapping speakers, occlusion and cultural or individual differences affect measurements. Confidence scores are rule-level indicators, not calibrated probabilities of truth or intent. No validated behaviour classification accuracy, customer outcome, production deployment or real-time throughput benchmark is claimed. Full tenant isolation is not implemented in the documented version. Use only with appropriate permissions and human review; do not use the system to determine honesty, suitability for employment or other consequential judgments about individuals.",
+    "heading": "Speech, computer vision and conversation analytics in a single pipeline",
+    "description": "NEXUS is a documented multimodal AI system for reviewing recorded conversations. It aligns speech, language and visible movement with timestamps, combines observations across analysis channels and produces structured reports and searchable session knowledge.",
+    "seoTitle": "Multimodal AI Conversation Analysis | NEXUS",
+    "seoDescription": "Explore NEXUS, a multimodal AI system combining speech analytics, computer vision, conversation dynamics and RAG for recorded conversation analysis.",
+    "modified": "2026-12-07",
+    "searchQuery": "multimodal AI conversation analysis",
+    "projectStatus": "Documented development implementation, with research-audit changes in progress",
+    "achievement": "The documented implementation integrates five analysis services, six observation domains, a structured signal timeline, report generation, semantic session search and a knowledge graph. The guide records 231 passing and 15 failing tests; these are historical software test results, not model accuracy or a new test run.",
+    "detailSections": [
+      {
+        "heading": "Why multimodal conversation analysis matters",
+        "paragraphs": [
+          "A recorded discussion contains several kinds of evidence: spoken words, speech timing, acoustic measurements and visible movement. A useful review interface helps a person navigate these observations together instead of requiring repeated playback. NEXUS uses a shared signal representation to associate observations with a time range, analysis domain and speaker context.",
+          "The project is intended for retrospective review of permitted recordings, rather than real-time monitoring or automated judgments about people. Its output helps locate passages worth reviewing; the original recording and context remain essential."
+        ]
+      },
+      {
+        "heading": "Speech analytics and speaker diarization",
+        "paragraphs": [
+          "The voice stage transcribes audio and identifies who spoke when. It extracts acoustic features such as pitch, loudness, speaking rate, pauses and fillers. Per-speaker baselines provide a reference for changes in the same recording, rather than assuming that every speaker has the same normal speaking style.",
+          "Language analysis processes transcript segments for linguistic features, questions and sentiment cues. Conversation analysis derives interaction measures such as turn-taking, interruptions and response latency. These measures describe the recording and should not be confused with personality or intent."
+        ]
+      },
+      {
+        "heading": "Computer vision and cross-modal alignment",
+        "paragraphs": [
+          "The video stage extracts visible facial movement, posture, gestures and gaze-related observations. Audio and visual timing must be aligned before observations can be meaningfully compared. Missing or low-quality visual evidence should reduce the available evidence rather than be interpreted as meaningful absence.",
+          "The fusion stage operates on structured signals from the available channels. The documented implementation contains 15 pairwise rules, 12 compound patterns and eight temporal patterns. These are implemented rule counts, not accuracy measurements. Conflicting cues are prompts for contextual review, not evidence of deception."
+        ]
+      },
+      {
+        "heading": "From distributed services to modular FastAPI",
+        "paragraphs": [
+          "The original architecture used seven services communicating over Redis Streams. The documented revision consolidates analysis services into a single backend with explicit service interfaces. This reduces orchestration complexity without eliminating the separation between analysis responsibilities.",
+          "Model startup is deliberately sequential because concurrent Whisper and DistilBERT initialization previously caused a PyTorch deadlock. Language and video analysis can run concurrently after transcription. If an optional stage fails, the pipeline can retain a partial result; transcription failure is treated as fatal because downstream analysis depends on it."
+        ]
+      },
+      {
+        "heading": "Retrieval-augmented generation and session knowledge",
+        "paragraphs": [
+          "The system stores structured observations alongside transcript segments and reports. Session knowledge is embedded for semantic retrieval using PostgreSQL and pgvector, while Neo4j provides a graph representation of sessions, topics and relationships. A chat interface supports exploration of stored session information.",
+          "The narrative report is generated from analysis inputs and checked by a report guard. Retrieval and validation help constrain the information available to the language model, but do not guarantee that every generated statement is correct. Reports require review against the source evidence."
+        ]
+      },
+      {
+        "heading": "Evaluation, confidence and responsible use",
+        "paragraphs": [
+          "The December 2026 guide reports 231 passing tests and 15 existing failures. It also describes tests for signal timing, rule bounds, shared interruption definitions and report wording. The guide includes uncommitted research-audit changes, so these results describe the documented development snapshot rather than a verified release.",
+          "Future evaluation should separately measure transcription error, diarization error, timestamp alignment, robustness to missing channels and factual support in reports. Rule confidence is not a substitute for external validation. Access restrictions, retention and consent must be reviewed before processing real participant recordings. No biometric data or participant recordings are published here."
+        ]
+      }
+    ],
+    "flagship": {
+      "focus": "Five analysis services and timestamped multimodal evidence",
+      "proof": "Documented development implementation",
+      "context": "Based on the December 2026 project guide, including changes in progress. No private recordings, code, screenshots or newly measured benchmarks are published.",
+      "nodes": [
+        [
+          "Recording upload",
+          "Accept a permitted audio or video recording."
+        ],
+        [
+          "Voice and transcription",
+          "Establish speaker-labelled transcript timing and acoustic measurements."
+        ],
+        [
+          "Language and video",
+          "Extract independent linguistic and visible observations."
+        ],
+        [
+          "Conversation and fusion",
+          "Combine available interaction and time-aligned signals."
+        ],
+        [
+          "Report and knowledge",
+          "Store structured results, generate a guarded narrative and index session knowledge."
+        ]
+      ],
+      "example": {
+        "title": "Illustrative timestamped review workflow",
+        "description": "Synthetic example showing the expected evidence format, not an actual recording, inference about a person or measured model output.",
+        "columns": [
+          "Observation",
+          "Illustrative evidence",
+          "Review action"
+        ],
+        "rows": [
+          [
+            "Speaking turn",
+            "Speaker A, 00:12 to 00:18",
+            "Check transcript and audio."
+          ],
+          [
+            "Pause",
+            "No speech at 00:18 to 00:20",
+            "Check audio quality and context."
+          ],
+          [
+            "Visual observation",
+            "Head movement visible at 00:20",
+            "Inspect the corresponding video segment."
+          ],
+          [
+            "Report",
+            "References available observations",
+            "Avoid unsupported conclusions about intent."
+          ]
+        ]
+      },
+      "checks": [
+        "Evaluate transcription and diarization on consented reference recordings.",
+        "Verify timestamp alignment and behaviour under missing or noisy channels.",
+        "Check report statements against recorded evidence and uncertainty disclosures.",
+        "Resolve existing failing tests and validate access controls and retention before production use."
+      ]
+    },
+    "sources": [
+      {
+        "title": "ConverSearch: multimodal conversational video exploration (research context)",
+        "url": "https://doi.org/10.1145/3709012"
+      },
+      {
+        "title": "Speaker Diarization: A Review of Objectives and Methods",
+        "url": "https://www.mdpi.com/2076-3417/15/4/2002"
+      }
+    ]
   }
 ]
