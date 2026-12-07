@@ -2834,7 +2834,7 @@
     "summary": "Multimodal AI conversation analysis with speech analytics, computer vision, structured reports and searchable session evidence.",
     "stack": "Python · FastAPI · React · Whisper · MediaPipe · PyTorch · PostgreSQL · pgvector · Redis · Neo4j",
     "problem": "A transcript captures what was said, but not the timing, acoustic variation or visible movements that can matter when reviewing a recorded conversation. Reviewing these channels separately is time-consuming and makes it difficult to trace a finding back to its source. The engineering challenge is to align observations across speakers and time without treating uncertain behavioural cues as facts about intent.",
-    "contribution": "This case study presents the NEXUS project architecture and implementation documented in the December 2026 technical guide. It covers the analysis pipeline, model integration, structured signals, reporting and reliability decisions. Individual ownership of specific components is not separately established in the available project documentation.",
+    "contribution": "As the sole developer and AI engineer behind NEXUS, I independently designed and developed the entire system, from architecture and research to implementation, testing and optimization. My work spans all five analysis agents, speech processing, natural language processing, computer vision, cross-modal fusion, the FastAPI backend, React dashboard, REST APIs, database architecture, retrieval-augmented generation (RAG), knowledge graph integration and evidence-based reporting. I also led the architectural transition from seven distributed services to a modular backend, resolving model initialization and pipeline reliability challenges.",
     "approach": "A modular FastAPI backend processes uploaded recordings through five in-process analysis services: voice, language, video, conversation and fusion. Transcription and speaker diarization establish the timeline; language and video processing can run concurrently. Conversation analysis and fusion combine available observations before generating a report. PostgreSQL stores structured session records, Redis-compatible Valkey tracks progress, pgvector supports semantic retrieval and Neo4j stores graph relationships.",
     "url": "",
     "decisions": [
@@ -2920,8 +2920,8 @@
     ],
     "flagship": {
       "focus": "Five analysis services and timestamped multimodal evidence",
-      "proof": "Documented development implementation",
-      "context": "Based on the December 2026 project guide, including changes in progress. No private recordings, code, screenshots or newly measured benchmarks are published.",
+      "proof": "Solo engineering implementation",
+      "context": "Independently designed and developed end to end by Arun Rathore, the sole developer and AI engineer. Based on the December 2026 project guide, including changes in progress. No private recordings, code, screenshots or newly measured benchmarks are published.",
       "nodes": [
         [
           "Recording upload",
