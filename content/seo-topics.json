@@ -53,7 +53,8 @@
       "intro": "Conversational workflows, lead qualification and follow-up routing.",
       "projects": [
         "voice-ai-agents",
-        "crm-automation"
+        "crm-automation",
+        "nexus-behaviour-analysis"
       ],
       "articles": [
         "real-time-ai-voice-agent"
@@ -112,7 +113,8 @@
       "projects": [
         "eyewear-classification",
         "hand-gesture-control",
-        "virtual-signature"
+        "virtual-signature",
+        "nexus-behaviour-analysis"
       ],
       "articles": [],
       "hub": true
@@ -242,7 +244,8 @@
       "agent-workflow-qa"
     ],
     "voice-ai-agents": [
-      "crm-automation"
+      "crm-automation",
+      "nexus-behaviour-analysis"
     ],
     "crm-automation": [
       "cohabi-crm",
@@ -279,6 +282,11 @@
     "stemcut-stereo": [
       "seo-keyword-research-mcp",
       "stockzero"
+    ],
+    "nexus-behaviour-analysis": [
+      "voice-ai-agents",
+      "eyewear-classification",
+      "ai-cv-ranking"
     ]
   }
 }
