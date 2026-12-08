@@ -1,0 +1,115 @@
+{
+  "slug": "ai-agent-approval-testing",
+  "title": "AI Agent Approval Testing: What Happens After the Pause?",
+  "seoTitle": "AI Agent Approval Testing: Stale Decisions and Restarts",
+  "description": "Test AI agent approvals after a pause. Catch stale drafts, competing reviewer decisions and duplicate resumes before an approved action takes effect.",
+  "date": "2026-12-08",
+  "category": "AI agents & MCP",
+  "projects": [
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Start with a draft that changes while someone is reviewing it",
+      "paragraphs": [
+        "An agent proposes publishing version 3 of a help-centre article. The editor opens the approval card and steps away. Meanwhile, another editor saves version 4. When the first editor returns and clicks Approve, what gets published? AI agent approval testing should answer that question by checking the publication record, not by trusting the agent's final message.",
+        "In this illustrative workflow, approval applies only to the exact draft shown. If the current draft is no longer version 3, publishing stops and the app requests a fresh review. That is a policy choice: an app that permits publishing immutable older drafts may decide differently. Either way, the button must make clear which version the editor is approving."
+      ]
+    },
+    {
+      "heading": "Give each approval a durable record",
+      "paragraphs": [
+        "Save the pending request before sending the notification. Give it a request ID, the article ID, the action, the draft version, a reference to the exact content shown and an expiry. Show the editor the target and what goes live. When the editor responds, the server checks the signed-in reviewer, the saved request and whether the draft and review are still current. A chat message saying yes is not a substitute for that check.",
+        "If any one authorized editor can decide, define the winner before building the page. One simple rule is that the first valid decision closes the request. Make that transition atomic, so two reviewers cannot both move a request out of pending. Under this rule, a later approval cannot reverse a rejection from another reviewer; reopening requires a new request."
+      ]
+    },
+    {
+      "heading": "Exercise the cases a happy-path test misses",
+      "paragraphs": [
+        "Run these scenarios in a test workspace with a fake help centre and a fixed clock you control. Start each case with one pending review. Capture both the approval record and the publication record so you can tell which part failed. Do not rely on text from the model to judge whether the article went live."
+      ],
+      "table": {
+        "caption": "Expected results for an illustrative asynchronous publishing review",
+        "columns": [
+          "Scenario",
+          "Approval record",
+          "Publication record"
+        ],
+        "rows": [
+          [
+            "Editor approves the unchanged draft",
+            "Approved for version 3",
+            "Version 3 published once"
+          ],
+          [
+            "Version 4 is saved while version 3 is under review",
+            "Version 3 request marked stale",
+            "Nothing published"
+          ],
+          [
+            "Approval arrives after expiry",
+            "Expired; no new decision",
+            "Nothing published"
+          ],
+          [
+            "Reject and approve arrive together",
+            "Only the first valid decision is recorded",
+            "One publish only if approve won"
+          ],
+          [
+            "Worker restarts before the review is resolved",
+            "Same pending request restored",
+            "Nothing published before decision"
+          ],
+          [
+            "The same approved callback arrives twice",
+            "Original decision remains recorded",
+            "One publish; no second update"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Separate a resumed workflow from a completed action",
+      "paragraphs": [
+        "In LangGraph, an interrupt saves state through a checkpointer. Resume with the same thread ID, and remember that the interrupted node starts again from its beginning. Keep the publish action out of the code that runs before the pause. In the OpenAI Agents SDK, a tool configured to require approval can return a pending interruption; the app records the decision and resumes from the saved run state. Neither pause mechanism tells you that a separate publishing service completed a write.",
+        "Test a crash after the publishing service accepts the request but before your worker saves the receipt. Use the same operation ID on an eligible retry if the destination can deduplicate it. If you cannot tell whether it accepted the action and it offers no safe retry, inspect the actual publication state before trying again. An approved request is permission to attempt the action, not proof of success."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agent-testing",
+          "before": "For a broader test plan, start with",
+          "anchor": "AI agent testing for tools and workflows",
+          "after": "and add these pause-and-resume cases to the workflows that write to another system."
+        }
+      ]
+    },
+    {
+      "heading": "Make stale and duplicate actions release blockers",
+      "paragraphs": [
+        "Start with one gated action and get the unchanged-draft case working. Then change the draft mid-review, race two decisions and restart the worker. Block release on an unintended publish, even if every other agent test passes. Keep enough evidence to tie each decision to a request and each write to an operation, without storing private draft text in your logs."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "LangGraph: Interrupts and rules for side effects",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "title": "OpenAI Agents SDK: Human-in-the-loop",
+      "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+    },
+    {
+      "title": "PostgreSQL: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "OpenAI Agents SDK: Testing recipe discussion",
+      "url": "https://github.com/openai/openai-agents-python/issues/6248"
+    }
+  ]
+}
