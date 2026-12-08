@@ -2,7 +2,7 @@
   "slug": "n8n-vs-python",
   "title": "n8n vs Python: Where Should Your Workflow Logic Live?",
   "seoTitle": "n8n vs Python for Workflow Automation: How to Choose",
-  "description": "Compare n8n, Python and a hybrid workflow. Use one enquiry example to decide where to put business rules, retries and the records that prevent duplicate work.",
+  "description": "Compare n8n vs Python for workflow automation, including development speed, hosting costs, scaling, error recovery and when a hybrid approach makes sense.",
   "date": "2026-12-08",
   "category": "AI engineering",
   "projects": [
@@ -15,15 +15,70 @@
     {
       "heading": "Start with the part that is hardest to change",
       "paragraphs": [
+        "n8n is a visual automation platform that connects applications, APIs and scheduled or webhook-triggered tasks. Python is a general-purpose programming language that lets you build the automation and its supporting services yourself. For straightforward integrations, n8n is often the faster starting point. For reusable business rules or complex data processing, Python gives you more control. A hybrid design works well when both needs exist.",
         "For a workflow that receives an enquiry, creates a CRM record and notifies a salesperson, start with n8n if the steps are mostly connections between existing apps. Use Python if the difficult part is deciding which action is allowed, keeping several data changes consistent or testing rules that change frequently. Use both if the routing is easy to read in n8n but the rules belong in application code.",
         "The distinction is not visual versus technical. n8n can run Python in a Code node. The decision is where your team wants to own a rule when it has to change it, test it and explain what happened last Tuesday."
       ]
     },
     {
+      "heading": "n8n vs Python vs hybrid: compare the trade-offs",
+      "paragraphs": [
+        "Choose based on the responsibility the workflow must carry, not the number of nodes or lines of code. The following comparison assumes the same enquiry intake task and no existing infrastructure advantage. Development effort and cost vary with the team, integrations and workload."
+      ],
+      "table": {
+        "caption": "Decision guide for three workflow automation approaches",
+        "columns": [
+          "Decision factor",
+          "n8n",
+          "Python",
+          "Hybrid"
+        ],
+        "rows": [
+          [
+            "Initial build",
+            "Visual integrations and triggers",
+            "Implement connectors and scheduling",
+            "Visual routing plus a focused service"
+          ],
+          [
+            "Testing",
+            "Test node inputs and execution paths",
+            "Unit and integration tests in code",
+            "Test API contracts and orchestration"
+          ],
+          [
+            "Maintenance",
+            "Workflow changes, credentials, platform upgrades",
+            "Dependency upgrades, deployments and operational ownership",
+            "Maintain two boundaries and a shared contract"
+          ],
+          [
+            "Scaling",
+            "Check execution limits and worker configuration",
+            "Tune processes, queues and databases",
+            "Scale routing and rule processing separately"
+          ],
+          [
+            "Cost drivers",
+            "Subscription or hosting and operations",
+            "Compute, storage and engineering time",
+            "Both sets of costs; justify the additional service"
+          ],
+          [
+            "Best fit",
+            "Routine cross-app automation",
+            "Shared rules and custom processing",
+            "Integration-heavy tasks with complex decisions"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Use n8n when the connections are the job",
       "paragraphs": [
         "In the enquiry example, a form sends an event, a workflow checks that required fields exist, a CRM integration creates or updates the record, and a notification goes to the right team. Keep the choices simple enough that someone can follow the workflow without opening a pile of hidden scripts. A short field transformation is a reasonable use of a Code node. Check the dependencies your environment allows before putting a Python library there.",
-        "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation."
+        "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation.",
+        "Native Python in n8n is supported through task runners. The Code node does not offer the same unrestricted environment as a standalone Python application: self-hosted deployments need the relevant packages installed and allowed in the runner, while Cloud has stricter import restrictions. For HTTP calls use the HTTP Request node. Check the current documentation before selecting a library-dependent approach."
       ]
     },
     {
@@ -37,6 +92,7 @@
       "heading": "In a hybrid workflow, give each side a clear job",
       "paragraphs": [
         "Let n8n receive the event and call the Python service over HTTP. Give the service a stable source event ID and the fields it needs, rather than handing it the entire webhook body. The service validates the payload, owns the routing rules and records a decision such as accepted, already seen or needs review. The workflow uses that decision to control what happens next.",
+        "Illustrative workflow: form webhook → n8n validation → authenticated Python API → database transaction and decision → n8n CRM update → notification. The Python service returns a stable event identifier and a decision; n8n routes based on that response. Keep a separate record of downstream actions so a retry does not blindly repeat a confirmed CRM update.",
         "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay."
       ],
       "table": {
@@ -63,7 +119,33 @@
             "Resume the notification step without writing the CRM record again"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "For the API boundary, see the",
+          "anchor": "FastAPI guide for AI services",
+          "after": "for request validation and service design considerations."
+        }
+      ]
+    },
+    {
+      "heading": "Hosting, cost and scalability in production",
+      "paragraphs": [
+        "For hosted n8n plans, estimate monthly workflow executions, concurrency and retention requirements before comparing subscription costs. For self-hosted n8n, include the server, database, backups, security patches and operational support. Python has no language subscription fee, but its application still needs compute, persistence, deployment and monitoring. A hybrid system adds an API boundary and may require separate scaling.",
+        "For example, 100 incoming enquiries per day would generate about 3,000 intake executions in a 30-day month if each enquiry starts one workflow. Scheduled jobs, separate workflows and replays may change the total. Compare the expected count with the current plan conditions; this is a planning example, not a measured workload or quoted bill.",
+        "For scaling, measure queue delay, processing latency, failed executions and database contention using representative traffic. Increasing worker concurrency cannot bypass a CRM rate limit or fix a race condition. Apply bounded retries, backpressure and durable records where required. Choose the least complex architecture that satisfies the workload and recovery requirements."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "ai-workflow-automation",
+          "before": "For implementation scope and acceptance criteria, explore",
+          "anchor": "AI workflow automation development",
+          "after": "to plan an integration around business requirements."
+        }
+      ]
     },
     {
       "heading": "Choose the smallest setup you can recover",
@@ -79,6 +161,15 @@
           "anchor": "Cohabi CRM case study",
           "after": "for how classification and review fit the workflow."
         }
+      ]
+    },
+    {
+      "heading": "Common questions about n8n and Python",
+      "paragraphs": [
+        "Is n8n better than Python for automation? For routine app integrations with straightforward branching, n8n can reduce development effort. Python is preferable when the rules need to be reused across applications or tested independently of the workflow.",
+        "Can n8n replace Python? It can replace some integration scripts, but a Python application may still be necessary for unsupported libraries, custom algorithms or shared transactional logic.",
+        "Can n8n and Python work together? Yes. A workflow can call a Python API through an HTTP Request node and use the returned decision to continue. Secure the endpoint, define a stable request contract and use an event identifier for retries.",
+        "Which option is cheaper? There is no universal answer. Compare subscription or infrastructure costs, engineering hours, execution volume and recovery effort for your actual workload rather than assuming a visual workflow or a script is always less expensive."
       ]
     }
   ],
@@ -102,6 +193,15 @@
     {
       "title": "PostgreSQL: Transactions",
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "n8n: Code node and native Python restrictions",
+      "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.code"
+    },
+    {
+      "title": "n8n: Current plan and execution pricing",
+      "url": "https://n8n.io/pricing/"
     }
-  ]
+  ],
+  "modified": "2026-12-08"
 }
