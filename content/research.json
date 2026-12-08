@@ -20,19 +20,19 @@
           "kind": "project",
           "slug": "stockzero",
           "title": "StockZero: testing inventory forecasts",
-          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer."
+          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer. In the three documented retail holdouts, TabICL had lower simulated cost than the cost-aware baseline in two and higher cost in one; the comparison does not establish customer savings."
         },
         {
           "kind": "article",
           "slug": "evaluate-rag-before-changing-models",
           "title": "Finding where a RAG pipeline fails",
-          "summary": "An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models."
+          "summary": "An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models. The worked retrieval example shows why answer accuracy alone can hide a missing evidence source."
         },
         {
           "kind": "project",
           "slug": "pdf-proof",
           "title": "PDF Proof: checking what a PDF exposes",
-          "summary": "A document inspection prototype with a sample report that states which checks ran and which were out of scope."
+          "summary": "A document inspection prototype with a sample report that states which checks ran and which were out of scope. A synthetic native-text report records completed checks separately from skipped OCR, object and accessibility stages."
         },
         {
           "kind": "project",

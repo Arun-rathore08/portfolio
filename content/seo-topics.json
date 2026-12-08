@@ -16,7 +16,10 @@
         "what-is-mcp-server",
         "ai-agents-vs-agentic-ai",
         "ai-agent-testing",
-        "langgraph-multi-agent-architecture"
+        "langgraph-multi-agent-architecture",
+        "mcp-vs-a2a",
+        "ai-agent-approval-testing",
+        "llm-regression-testing"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -29,7 +32,9 @@
         "ai-cv-ranking"
       ],
       "articles": [
-        "evaluate-rag-before-changing-models"
+        "evaluate-rag-before-changing-models",
+        "llm-regression-testing",
+        "fastapi-ai-api"
       ],
       "service": "rag-application-development",
       "hub": true
@@ -43,7 +48,10 @@
         "django-openai-chatbot"
       ],
       "articles": [
-        "run-local-llm-without-gpu"
+        "run-local-llm-without-gpu",
+        "natural-language-to-sql",
+        "fastapi-ai-api",
+        "llm-regression-testing"
       ],
       "hub": true
     },
@@ -57,7 +65,8 @@
         "nexus-behaviour-analysis"
       ],
       "articles": [
-        "real-time-ai-voice-agent"
+        "real-time-ai-voice-agent",
+        "n8n-vs-python"
       ],
       "service": "voice-ai-development",
       "hub": true
@@ -72,7 +81,10 @@
         "automated-presentations",
         "cohabi-crm"
       ],
-      "articles": [],
+      "articles": [
+        "n8n-vs-python",
+        "fastapi-ai-api"
+      ],
       "service": "ai-workflow-automation",
       "hub": true
     },
@@ -90,7 +102,11 @@
         "django-openai-chatbot",
         "supergpt"
       ],
-      "articles": [],
+      "articles": [
+        "fastapi-ai-api",
+        "natural-language-to-sql",
+        "n8n-vs-python"
+      ],
       "service": "python-backend-development",
       "hub": true
     },
@@ -102,7 +118,9 @@
         "pdf-proof"
       ],
       "articles": [
-        "how-to-redact-a-pdf-permanently"
+        "how-to-redact-a-pdf-permanently",
+        "how-to-check-pdf-metadata",
+        "pdf-reading-order"
       ],
       "hub": true
     },
@@ -128,7 +146,12 @@
         "supergpt",
         "deep-finance-research"
       ],
-      "articles": [],
+      "articles": [
+        "inventory-forecasting-stockouts",
+        "python-data-cleaning",
+        "pandas-vs-polars",
+        "natural-language-to-sql"
+      ],
       "hub": true
     },
     {
@@ -201,29 +224,104 @@
   },
   "articleRelated": {
     "evaluate-rag-before-changing-models": [
-      "run-local-llm-without-gpu"
+      "run-local-llm-without-gpu",
+      "llm-regression-testing",
+      "fastapi-ai-api"
     ],
     "run-local-llm-without-gpu": [
-      "evaluate-rag-before-changing-models"
+      "evaluate-rag-before-changing-models",
+      "fastapi-ai-api",
+      "llm-regression-testing"
     ],
     "what-is-mcp-server": [
       "ai-agents-vs-agentic-ai",
-      "ai-agent-testing"
+      "ai-agent-testing",
+      "mcp-vs-a2a"
     ],
     "ai-agents-vs-agentic-ai": [
       "what-is-mcp-server",
-      "ai-agent-testing"
+      "ai-agent-testing",
+      "mcp-vs-a2a",
+      "n8n-vs-python"
     ],
     "ai-agent-testing": [
       "langgraph-multi-agent-architecture",
       "what-is-mcp-server",
-      "ai-agents-vs-agentic-ai"
+      "ai-agents-vs-agentic-ai",
+      "ai-agent-approval-testing",
+      "llm-regression-testing"
     ],
-    "how-to-redact-a-pdf-permanently": [],
+    "how-to-redact-a-pdf-permanently": [
+      "how-to-check-pdf-metadata",
+      "pdf-reading-order"
+    ],
     "langgraph-multi-agent-architecture": [
       "ai-agent-testing",
       "ai-agents-vs-agentic-ai",
-      "what-is-mcp-server"
+      "what-is-mcp-server",
+      "ai-agent-approval-testing",
+      "llm-regression-testing"
+    ],
+    "real-time-ai-voice-agent": [
+      "fastapi-ai-api",
+      "n8n-vs-python",
+      "ai-agent-testing"
+    ],
+    "mcp-vs-a2a": [
+      "what-is-mcp-server",
+      "langgraph-multi-agent-architecture",
+      "ai-agent-testing"
+    ],
+    "natural-language-to-sql": [
+      "python-data-cleaning",
+      "pandas-vs-polars",
+      "fastapi-ai-api"
+    ],
+    "pandas-vs-polars": [
+      "python-data-cleaning",
+      "natural-language-to-sql",
+      "inventory-forecasting-stockouts"
+    ],
+    "pdf-reading-order": [
+      "how-to-redact-a-pdf-permanently",
+      "how-to-check-pdf-metadata"
+    ],
+    "fastapi-ai-api": [
+      "n8n-vs-python",
+      "real-time-ai-voice-agent",
+      "ai-agent-testing"
+    ],
+    "llm-regression-testing": [
+      "ai-agent-testing",
+      "evaluate-rag-before-changing-models",
+      "ai-agent-approval-testing"
+    ],
+    "inventory-forecasting-stockouts": [
+      "python-data-cleaning",
+      "pandas-vs-polars"
+    ],
+    "python-data-cleaning": [
+      "pandas-vs-polars",
+      "inventory-forecasting-stockouts",
+      "natural-language-to-sql"
+    ],
+    "codex-vs-claude-code-vs-cursor": [
+      "llm-regression-testing",
+      "ai-agent-testing"
+    ],
+    "how-to-check-pdf-metadata": [
+      "how-to-redact-a-pdf-permanently",
+      "pdf-reading-order"
+    ],
+    "ai-agent-approval-testing": [
+      "ai-agent-testing",
+      "langgraph-multi-agent-architecture",
+      "llm-regression-testing"
+    ],
+    "n8n-vs-python": [
+      "fastapi-ai-api",
+      "real-time-ai-voice-agent",
+      "ai-agent-testing"
     ]
   },
   "homepage": {

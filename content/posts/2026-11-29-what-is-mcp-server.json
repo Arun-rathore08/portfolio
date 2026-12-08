@@ -70,6 +70,13 @@
           "before": "For a broader explanation of how tools fit into autonomous workflows, see",
           "anchor": "AI agents vs agentic AI",
           "after": "for the distinction between a tool-using component and a system that can coordinate multiple steps."
+        },
+        {
+          "kind": "article",
+          "slug": "mcp-vs-a2a",
+          "before": "When the integration also delegates a task to another autonomous agent, compare",
+          "anchor": "MCP and A2A protocol responsibilities",
+          "after": "before selecting the interface."
         }
       ]
     },
@@ -89,6 +96,15 @@
         "For the example, check a known SKU, lowercase input, whitespace, an unknown SKU and invalid input types. At the workflow level, verify that the agent chooses the lookup tool when current stock is required, uses the requested SKU, distinguishes unavailable data from zero inventory, and reports the returned quantity accurately.",
         "Add failure cases: a denied request, a timeout and an ambiguous user query. Record the tool name, validated arguments with appropriate redaction, result status and duration. Avoid retaining sensitive tool payloads simply because tracing is available.",
         "When changing a schema, description, model or server version, run those same cases again. A useful regression report distinguishes an integration failure from a reasoning failure. That is more actionable than a single aggregate agent-success score."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "For a tool that waits for human permission before a write, see",
+          "anchor": "AI agent approval testing",
+          "after": "for stale decisions, authorization and duplicate execution checks."
+        }
       ]
     },
     {
@@ -158,6 +174,6 @@
       "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
     }
   ],
-  "modified": "2026-12-02",
+  "modified": "2026-12-08",
   "seoTitle": "What Is an MCP Server? How AI Agents Use Tools"
 }

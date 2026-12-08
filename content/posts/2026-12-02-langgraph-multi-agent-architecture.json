@@ -4,7 +4,7 @@
   "seoTitle": "LangGraph Multi-Agent Architecture: Routing and Memory",
   "description": "Design a LangGraph multi-agent architecture with role-based routing, isolated conversation state, backend authorization and practical evaluation scenarios.",
   "date": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-08",
   "category": "AI agents & MCP",
   "projects": [
     "multi-agent-learning",
@@ -115,7 +115,23 @@
             "Explicit safe failure or bounded retry"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "If a graph can pause for a human decision, add the cases in",
+          "anchor": "AI agent approval testing",
+          "after": "to cover expired decisions, reviewer permissions and repeated resumes."
+        },
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For changes to prompts or routing models, use",
+          "anchor": "paired LLM regression tests",
+          "after": "to compare behavior against the deployed baseline."
+        }
+      ]
     },
     {
       "heading": "Scale the architecture only when the workflow needs it",

@@ -10,7 +10,8 @@
       "paragraphs": [
         "To redact a PDF permanently, you need to remove the sensitive information from the file, not simply hide it on the screen. A black rectangle may make a document look safe while the original words remain stored underneath it.",
         "Imagine a company preparing an invoice for an external supplier. The invoice contains a fictional customer account number, internal pricing and a signature. The company wants to share the transaction details without exposing those private fields. A proper redaction process removes the selected information and checks the resulting file before release.",
-        "PDF redaction is particularly important for contracts, financial records, recruitment documents and legal disclosures. The goal is to share only the information that the recipient is authorized to receive."
+        "PDF redaction is particularly important for contracts, financial records, recruitment documents and legal disclosures. The goal is to share only the information that the recipient is authorized to receive.",
+        "If redacted PDF text is still searchable, do not share the current file. Reopen a restricted copy, use the editor's actual redaction feature, apply the removal, sanitize any additional hidden content required by your disclosure policy, and save a new release copy. Verify that copy independently rather than relying on the appearance of a black rectangle."
       ]
     },
     {
@@ -43,6 +44,13 @@
           "before": "Redaction is not the same as accessible reading order. For documents that must remain usable, see",
           "anchor": "how to check PDF reading order",
           "after": "and review the exported document's accessibility separately."
+        },
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "For document properties and XMP that need a separate inspection, follow the guide to",
+          "anchor": "checking PDF metadata before sharing",
+          "after": "and record which metadata sources were actually reviewed."
         }
       ]
     },
@@ -185,6 +193,48 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "Troubleshoot hidden text that survives PDF redaction",
+      "paragraphs": [
+        "Use the symptom to decide which part of the outgoing document needs another inspection. Do not upload sensitive source files to an unapproved checker. Each row is a diagnostic starting point, not a proof that the document is safe.",
+        "For repeated sensitive terms in Acrobat Pro, use Find text and redact, review the selected matches, then apply the redactions. Search may miss scanned images, OCR errors, unusual encodings or alternate spellings. Inspect those separately and verify the final saved copy."
+      ],
+      "table": {
+        "caption": "Troubleshooting a redacted PDF before release",
+        "columns": [
+          "Observed symptom",
+          "Likely issue to investigate",
+          "Next step"
+        ],
+        "rows": [
+          [
+            "Text still appears in search or copy",
+            "Visual masking or unapplied redaction",
+            "Apply real redaction and check the new saved copy"
+          ],
+          [
+            "Some occurrences remain",
+            "Only one occurrence was marked or search missed a variant",
+            "Review all pages and repeated terms, then verify again"
+          ],
+          [
+            "Text search is clear but the scan shows the value",
+            "Visible image content was not removed",
+            "Redact the relevant image area and inspect the rendered page and any OCR layer"
+          ],
+          [
+            "Metadata or embedded file contains the value",
+            "Page redaction did not cover another information source",
+            "Sanitize the required sources and review the final file"
+          ],
+          [
+            "Inspection fails or coverage is incomplete",
+            "Unsupported, encrypted or unreadable content",
+            "Keep the file unverified and use an approved alternative inspection or reviewer"
+          ]
+        ]
+      }
     }
   ],
   "sources": [
@@ -215,8 +265,12 @@
     {
       "title": "PyMuPDF document methods and metadata",
       "url": "https://pymupdf.readthedocs.io/en/latest/document.html"
+    },
+    {
+      "title": "Adobe Acrobat: Search and redact repeated text",
+      "url": "https://helpx.adobe.com/in_hi/acrobat/desktop/protect-documents/redact-pdfs/redact-text.html"
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-06"
+  "modified": "2026-12-08"
 }
