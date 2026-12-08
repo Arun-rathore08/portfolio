@@ -15,6 +15,7 @@
     {
       "heading": "Start with a draft that changes while someone is reviewing it",
       "paragraphs": [
+        "AI agent approval testing verifies that a human-in-the-loop decision authorizes only the intended action, survives a pause or restart, and never produces an unauthorized or duplicate external write. Test the stored decision and the real action outcome separately.",
         "An agent proposes publishing version 3 of a help-centre article. The editor opens the approval card and steps away. Meanwhile, another editor saves version 4. When the first editor returns and clicks Approve, what gets published? AI agent approval testing should answer that question by checking the publication record, not by trusting the agent's final message.",
         "In this illustrative workflow, approval applies only to the exact draft shown. If the current draft is no longer version 3, publishing stops and the app requests a fresh review. That is a policy choice: an app that permits publishing immutable older drafts may decide differently. Either way, the button must make clear which version the editor is approving."
       ]
@@ -23,7 +24,8 @@
       "heading": "Give each approval a durable record",
       "paragraphs": [
         "Save the pending request before sending the notification. Give it a request ID, the article ID, the action, the draft version, a reference to the exact content shown and an expiry. Show the editor the target and what goes live. When the editor responds, the server checks the signed-in reviewer, the saved request and whether the draft and review are still current. A chat message saying yes is not a substitute for that check.",
-        "If any one authorized editor can decide, define the winner before building the page. One simple rule is that the first valid decision closes the request. Make that transition atomic, so two reviewers cannot both move a request out of pending. Under this rule, a later approval cannot reverse a rejection from another reviewer; reopening requires a new request."
+        "If any one authorized editor can decide, define the winner before building the page. One simple rule is that the first valid decision closes the request. Make that transition atomic, so two reviewers cannot both move a request out of pending. Under this rule, a later approval cannot reverse a rejection from another reviewer; reopening requires a new request.",
+        "Treat an approval as an action-specific grant, not a permanent role or permission. Bind it to the tenant, target, operation and reviewed parameters. Recheck the reviewer and the current execution policy when consuming the decision, especially if access can be revoked while a request is pending. A callback from an untrusted client must never be sufficient to authorize a write."
       ]
     },
     {
@@ -68,6 +70,21 @@
             "The same approved callback arrives twice",
             "Original decision remains recorded",
             "One publish; no second update"
+          ],
+          [
+            "An unauthorized reviewer or another tenant submits approval",
+            "Rejected; valid pending request remains unchanged",
+            "Nothing published"
+          ],
+          [
+            "Reviewer access is revoked before the approved action is consumed",
+            "Execution blocked; require a new authorized decision",
+            "Nothing published"
+          ],
+          [
+            "The target changes after approval but before execution",
+            "Approved version no longer satisfies the execution precondition",
+            "Nothing published"
           ]
         ]
       }
@@ -76,7 +93,8 @@
       "heading": "Separate a resumed workflow from a completed action",
       "paragraphs": [
         "In LangGraph, an interrupt saves state through a checkpointer. Resume with the same thread ID, and remember that the interrupted node starts again from its beginning. Keep the publish action out of the code that runs before the pause. In the OpenAI Agents SDK, a tool configured to require approval can return a pending interruption; the app records the decision and resumes from the saved run state. Neither pause mechanism tells you that a separate publishing service completed a write.",
-        "Test a crash after the publishing service accepts the request but before your worker saves the receipt. Use the same operation ID on an eligible retry if the destination can deduplicate it. If you cannot tell whether it accepted the action and it offers no safe retry, inspect the actual publication state before trying again. An approved request is permission to attempt the action, not proof of success."
+        "Test a crash after the publishing service accepts the request but before your worker saves the receipt. Use the same operation ID on an eligible retry if the destination can deduplicate it. If you cannot tell whether it accepted the action and it offers no safe retry, inspect the actual publication state before trying again. An approved request is permission to attempt the action, not proof of success.",
+        "A version check at the moment of approval is not enough if a different editor can change the draft before the publish call. Require the publishing operation to check the expected draft version as part of the write, such as an atomic conditional update or a supported version precondition. When the destination cannot enforce that condition, document the limitation and choose a safer approval policy rather than claiming the race is eliminated."
       ],
       "reading": [
         {
@@ -90,7 +108,8 @@
     {
       "heading": "Make stale and duplicate actions release blockers",
       "paragraphs": [
-        "Start with one gated action and get the unchanged-draft case working. Then change the draft mid-review, race two decisions and restart the worker. Block release on an unintended publish, even if every other agent test passes. Keep enough evidence to tie each decision to a request and each write to an operation, without storing private draft text in your logs."
+        "Start with one gated action and get the unchanged-draft case working. Then change the draft mid-review, race two decisions and restart the worker. Block release on an unintended publish, even if every other agent test passes. Keep enough evidence to tie each decision to a request and each write to an operation, without storing private draft text in your logs.",
+        "For repeatable release tests, store the fixture ID, expected target version, approval outcome, operation ID and observed number of writes. An unauthorized publish, stale publish or repeated external write is a failed test even if the agent's response sounds correct."
       ]
     }
   ],

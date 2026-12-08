@@ -20,10 +20,52 @@
       ]
     },
     {
+      "heading": "n8n vs Python at a glance",
+      "paragraphs": [
+        "n8n is a workflow orchestration platform; Python is a programming language. Python does not supply a workflow dashboard, persistent execution history or managed retries by itself. Conversely, a visual workflow does not remove the need to design application rules, permissions and recovery. A hybrid approach can keep those responsibilities separate."
+      ],
+      "table": {
+        "caption": "Choosing where to implement an automation workflow",
+        "columns": [
+          "Decision factor",
+          "n8n",
+          "Python service"
+        ],
+        "rows": [
+          [
+            "Initial implementation",
+            "Connect supported apps and configure triggers visually",
+            "Write and test the integration and application logic"
+          ],
+          [
+            "Complex business rules",
+            "Best kept small and easy to inspect in the workflow",
+            "Reusable functions, explicit validation and independent tests"
+          ],
+          [
+            "Operations",
+            "Workflow execution history and configured error handling",
+            "Choose and maintain logging, scheduling, queues and monitoring as needed"
+          ],
+          [
+            "Scaling and cost",
+            "Consider hosting or plan limits, execution volume and concurrency",
+            "Consider compute, database, worker operations and engineering time"
+          ],
+          [
+            "Best fit",
+            "Integration-heavy routing and scheduled jobs",
+            "Shared domain logic and custom processing"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Use n8n when the connections are the job",
       "paragraphs": [
         "In the enquiry example, a form sends an event, a workflow checks that required fields exist, a CRM integration creates or updates the record, and a notification goes to the right team. Keep the choices simple enough that someone can follow the workflow without opening a pile of hidden scripts. A short field transformation is a reasonable use of a Code node. Check the dependencies your environment allows before putting a Python library there.",
-        "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation."
+        "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation.",
+        "Before choosing Python inside an n8n Code node, distinguish the managed environment from self-hosted task runners. Library availability and operational configuration can differ. If your workflow needs private dependencies, a separate Python service may make the boundary and its deployment easier to manage. Check the actual environment rather than assuming every Python package can be imported."
       ]
     },
     {
@@ -37,7 +79,8 @@
       "heading": "In a hybrid workflow, give each side a clear job",
       "paragraphs": [
         "Let n8n receive the event and call the Python service over HTTP. Give the service a stable source event ID and the fields it needs, rather than handing it the entire webhook body. The service validates the payload, owns the routing rules and records a decision such as accepted, already seen or needs review. The workflow uses that decision to control what happens next.",
-        "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay."
+        "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay.",
+        "Define the retry contract explicitly: the same source event ID must refer to the same logical request. If that ID is reused with different business data, reject the conflict or route it for review instead of silently returning the previous result. Authenticate the call to the Python service and avoid exposing customer data in workflow logs."
       ],
       "table": {
         "caption": "Acceptance cases for the illustrative enquiry workflow",
@@ -61,6 +104,10 @@
           [
             "The CRM write is confirmed but notification fails",
             "Resume the notification step without writing the CRM record again"
+          ],
+          [
+            "A repeated event ID has a different payload",
+            "Conflict flagged; existing enquiry is not overwritten"
           ]
         ]
       }
@@ -78,6 +125,12 @@
           "before": "For a separate example of routing incoming property enquiries, see the",
           "anchor": "Cohabi CRM case study",
           "after": "for how classification and review fit the workflow."
+        },
+        {
+          "slug": "fastapi-ai-api",
+          "before": "If the Python boundary needs a dedicated HTTP API, see",
+          "anchor": "building reliable AI APIs with FastAPI",
+          "after": "for request validation and failure contracts."
         }
       ]
     }
@@ -102,6 +155,10 @@
     {
       "title": "PostgreSQL: Transactions",
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "n8n: Task runners and deployment configuration",
+      "url": "https://docs.n8n.io/hosting/configuration/task-runners/"
     }
   ]
 }
