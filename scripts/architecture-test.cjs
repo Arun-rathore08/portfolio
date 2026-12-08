@@ -7,6 +7,8 @@ const cloned=x=>JSON.parse(JSON.stringify(x));
 const generate=(items,settings=assets)=>render(cloned(projects),cloned(items),cloned(services),settings,cloned(seo));
 const normal=generate(posts),repeat=generate(posts);
 assert.deepEqual(normal,repeat,"Rendering must be deterministic");
+for(const [slug,id] of [["evaluate-rag-before-changing-models","rag-retrieval"],["real-time-ai-voice-agent","voice-latency"],["inventory-forecasting-stockouts","reorder-point"]]){const html=normal["blog/"+slug+"/index.html"];assert.ok(html&&html.includes('data-article-utility="'+id+'" hidden')&&html.includes('data-utility-result')&&html.includes("<noscript>"),"Optional calculator and fallback "+slug);}
+
  // Rehearse a hostname move in memory only; never change the production config.
  const rehearsalOrigin=read("config/site.json").previousOrigin||"https://arunrathore.arunlabs.co.in";
  const migrated=generate(posts,{...assets,siteOrigin:rehearsalOrigin});
