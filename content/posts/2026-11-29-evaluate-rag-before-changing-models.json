@@ -59,6 +59,15 @@
         "Save the current evaluation results before making changes. If job requirements include exact names such as PostgreSQL or FastAPI, keyword search is worth testing alongside vector search. If a resume describes the same experience without using the exact terminology, embeddings may help find the relevant passage.",
         "Try changing one setting at a time. A smaller chunk might separate a technology name from the sentence describing how it was used. A larger chunk might add irrelevant material. Metadata filters can also silently exclude relevant documents, so check those before adding a reranker or increasing the context size.",
         "For each change, record retrieval recall, answer correctness, support for claims, response time and cost per request. Compare the results on the same test questions. A retrieval improvement that substantially increases latency may not be suitable for every application."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "If the retrieval system is exposed through an API, see",
+          "anchor": "building reliable AI APIs with FastAPI",
+          "after": "for independent request and failure testing."
+        }
       ]
     },
     {
@@ -89,7 +98,8 @@
       "heading": "A small worked example of retrieval recall",
       "paragraphs": [
         "Suppose a synthetic evaluation question requires two evidence passages, A and C. A retrieval system returns A, B and D. Recall at three is one relevant passage divided by the two expected passages, or 0.5. Precision at three is one relevant passage divided by the three returned passages, or approximately 0.33. These are calculated example values, not results from a production RAG system.",
-        "Record both metrics before changing the embedding model. If a correct manually supplied context still produces a wrong answer, evaluate the generation stage separately. Missing evidence and incorrect interpretation need different fixes."
+        "Record both metrics before changing the embedding model. If a correct manually supplied context still produces a wrong answer, evaluate the generation stage separately. Missing evidence and incorrect interpretation need different fixes.",
+        "For a collection of questions, deduplicate returned passage IDs before calculating the metrics. A query with no labeled relevant passages has undefined recall, not automatically 100% recall. Report no-answer cases separately, and state whether you average per question or combine counts across the evaluation set."
       ],
       "code": "expected = {'A', 'C'}\nretrieved = ['A', 'B', 'D']\nhits = len(expected.intersection(retrieved))\nrecall_at_3 = hits / len(expected)\nprecision_at_3 = hits / len(retrieved)\nassert recall_at_3 == 0.5\nassert round(precision_at_3, 2) == 0.33",
       "table": {
@@ -116,7 +126,8 @@
             "Retain as regression case"
           ]
         ]
-      }
+      },
+      "utility": "rag-retrieval"
     }
   ],
   "sources": [
@@ -133,6 +144,6 @@
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
     }
   ],
-  "modified": "2026-12-06",
+  "modified": "2026-12-08",
   "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }

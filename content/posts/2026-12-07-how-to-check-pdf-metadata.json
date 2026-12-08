@@ -84,8 +84,45 @@
           "before": "For a local inspection prototype that distinguishes findings from incomplete coverage, see the",
           "anchor": "PDF Proof case study",
           "after": "for its documented scope and limits."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "If the exported file must remain accessible, use",
+          "anchor": "the PDF reading-order guide",
+          "after": "to review tags and keyboard navigation separately."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Record the outgoing PDF inspection without exposing private values",
+        "columns": [
+          "Inspection source",
+          "Record",
+          "When to investigate"
+        ],
+        "rows": [
+          [
+            "Info and XMP",
+            "Separate result for each source",
+            "Values differ or a required source cannot be read"
+          ],
+          [
+            "Visible and searchable page content",
+            "Reviewed, finding present or unchecked",
+            "Unexpected text or incomplete extraction"
+          ],
+          [
+            "Attachments, annotations and forms",
+            "Scope and result for each",
+            "Unexpected items or unreadable structures"
+          ],
+          [
+            "Release decision",
+            "File version and reviewer",
+            "A required check is incomplete or a finding remains"
+          ]
+        ]
+      }
     }
   ],
   "sources": [
@@ -109,5 +146,6 @@
       "title": "PDF Association: File objects and incremental updates",
       "url": "https://pdfa.org/files-inside-pdf"
     }
-  ]
+  ],
+  "modified": "2026-12-08"
 }

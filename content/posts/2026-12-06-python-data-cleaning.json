@@ -23,7 +23,8 @@
       "heading": "Preserve identifiers and parse values explicitly",
       "paragraphs": [
         "Read identifiers such as 0017 as strings so the leading zeroes survive. Do not let a CSV reader guess what business identifiers mean. Check the configured missing-value markers too. If NA is a legitimate warehouse code, do not let a default import rule silently treat it as missing. Define markers by column when different fields use different conventions.",
-        "For dates, confirm the source format before parsing. A value like 04/05/2026 can mean April 5 or May 4. If the producer confirms day-month-year, use that format; if the export mixes formats, isolate the ambiguous records rather than guessing. Parse quantities and prices separately and retain the original values when parsing fails. In pandas, coercion can help identify failures, but a coerced missing value does not tell you whether the source was blank or invalid. Track those cases separately."
+        "For dates, confirm the source format before parsing. A value like 04/05/2026 can mean April 5 or May 4. If the producer confirms day-month-year, use that format; if the export mixes formats, isolate the ambiguous records rather than guessing. Parse quantities and prices separately and retain the original values when parsing fails. In pandas, coercion can help identify failures, but a coerced missing value does not tell you whether the source was blank or invalid. Track those cases separately.",
+        "A repeatable import records which encoding, delimiter and date convention were selected. If quoted fields contain line breaks, use a CSV-aware parser rather than splitting the text into lines manually. Preserve the original row identifiers in the rejected-record log so a correction can be traced back to the source."
       ]
     },
     {
@@ -132,7 +133,16 @@
             "Keep"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "For a forecasting example where a missing record is different from a true zero, see",
+          "anchor": "inventory forecasting when stockouts hide demand",
+          "after": "before replacing missing sales with zero."
+        }
+      ]
     }
   ],
   "sources": [
@@ -159,7 +169,11 @@
     {
       "title": "pandas: DataFrame merge, validation and indicators",
       "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+    },
+    {
+      "title": "Python CSV module: dialects, dictionary readers and newline handling",
+      "url": "https://docs.python.org/3/library/csv.html"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-08"
 }

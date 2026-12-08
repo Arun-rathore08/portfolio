@@ -73,7 +73,8 @@
       "heading": "Benchmark the job as it actually runs",
       "paragraphs": [
         "Time the read, transformation and write together on the same input snapshot. Pin library versions and record the worker's memory and CPU limits. Run more than once, label warm-cache runs separately, and compare elapsed time and peak process memory. If the next step needs pandas, include that conversion instead of stopping the timer at the Polars result.",
-        "Check output equality before comparing timings. For the warehouse report, compare totals in integer cents, schema, key counts and missing values. Try a normal week and the busiest week you can safely reproduce. A small input that fits in memory will not tell you what happens when the largest warehouse dominates a join. No speedup is claimed for this illustrative workload."
+        "Check output equality before comparing timings. For the warehouse report, compare totals in integer cents, schema, key counts and missing values. Try a normal week and the busiest week you can safely reproduce. A small input that fits in memory will not tell you what happens when the largest warehouse dominates a join. No speedup is claimed for this illustrative workload.",
+        "Use identical source files, filters, joins and output requirements for both implementations. Check that the results agree on row counts, key uniqueness, null handling and numeric tolerances before comparing time. Report cold-start and repeated-run timings separately and record library versions, CPU and peak process memory. These are benchmark instructions, not measured performance claims."
       ]
     },
     {
@@ -129,5 +130,5 @@
       "url": "https://docs.pola.rs/user-guide/migration/pandas/"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-08"
 }
