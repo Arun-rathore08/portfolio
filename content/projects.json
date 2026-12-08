@@ -58,9 +58,16 @@
           "Consider a fictional job requirement for Python API development and a resume passage describing Django endpoints. The assessment should retain the relevant job requirement, the actual candidate passage and a scoring explanation as distinct fields. If the response adds Kubernetes without supporting text, the validation stage has a concrete claim to reject or flag. This example illustrates the schema and evidence checks in the public ranking code; it is not a real candidate assessment.",
           "The engineering objective is traceability across a batch of CVs. A useful review record identifies the candidate context, retrieval results and scoring version without sharing personal information. This makes it possible to investigate why scores changed after adjusting retrieval or validation rules. Rank quality and fairness require labeled evaluations and recruiter review; schema validity alone is insufficient."
         ]
+      },
+      {
+        "heading": "Evidence review before comparing candidate scores",
+        "paragraphs": [
+          "For a reviewer, separate the source passage, matched requirement, evidence-validation outcome and score explanation. A resume parser may miss a table or a multi-column passage; if extraction is incomplete, record that coverage issue rather than interpreting it as a missing skill. This is a recommended review check, not a newly measured system result.",
+          "Compare a small human-reviewed batch against the same scoring version before changing retrieval thresholds. Keep unsupported evidence, missing evidence and genuine scoring disagreement separate. A ranking should support recruiter review rather than act as an automated hiring decision."
+        ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-08",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
     "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
@@ -262,9 +269,16 @@
           "The documented implementation includes a stateless voice-agent service integrated with a CRM and call triggering through Plivo. A stateless service can process call requests for different lead contexts without depending on a previous process's memory. I also worked on troubleshooting speech generation that was fast locally but slower when accessed over the network. That distinction is important because service transport time can dominate an otherwise fast model.",
           "An illustrative callback record contains a lead reference, an explicitly confirmed callback time, a timezone and a follow-up state. If the CRM update times out, the next step is to verify the existing record before scheduling another call. These are representative engineering checks, not published call logs or measured latency results. The project concerns call handling and follow-ups, not payment processing."
         ]
+      },
+      {
+        "heading": "Acceptance criteria for a confirmed callback",
+        "paragraphs": [
+          "A representative test should include a caller changing the requested time after an initial confirmation, a CRM timeout after the update, and a request to stop future calls. Compare the recorded outcome with the caller's final explicit request. Use a synthetic lead and a test destination so the exercise does not contact real customers.",
+          "Record caller-side response time and confirmed CRM outcomes separately. Successful speech generation is not proof of a completed CRM update, and a completed update is not evidence that the conversation was understood correctly. These are recommended acceptance checks, not a new performance measurement."
+        ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-08",
     "searchQuery": "AI voice agent for lead generation",
     "projectStatus": "CRM voice-agent workflow implementation",
     "flagship": {
@@ -1318,7 +1332,8 @@
       {
         "heading": "Security boundaries and current limitations",
         "paragraphs": [
-          "This is a local single-user prototype, not a remote enterprise authorization system. Content is stored in plaintext, and anyone with sufficient operating-system access can undermine local assumptions. Audit records are not tamper-evident. Retrieved content and handoff instructions must be treated as data rather than authorization. Multi-user isolation and production authentication require additional implementation and review."
+          "This is a local single-user prototype, not a remote enterprise authorization system. Content is stored in plaintext, and anyone with sufficient operating-system access can undermine local assumptions. Audit records are not tamper-evident. Retrieved content and handoff instructions must be treated as data rather than authorization. Multi-user isolation and production authentication require additional implementation and review.",
+          "These limitations describe the original local stdio foundation. The newer repository also contains experimental authenticated HTTP, task orchestration and local security controls; the original trusted local setup is still not a substitute for a production security review."
         ]
       },
       {
@@ -1334,9 +1349,17 @@
           "The newer public implementation adds optional local embedding-based search alongside literal SQLite search. Semantic retrieval records the context ID, exact revision and content hash. Stale or unindexed revisions are excluded, and membership is checked before embedding and again before returning results.",
           "The repository records a December 3 smoke test with Ollama 0.32.15 and all-minilm. Three contexts were embedded, a paraphrased account-recovery question ranked the expected context first, and revoking membership prevented retrieval. This is one documented local test, not a broad retrieval-quality benchmark or a demonstration that independent commercial AI hosts can share authorized context."
         ]
+      },
+      {
+        "heading": "From shared context to reviewed local task execution",
+        "paragraphs": [
+          "The current public README and implementation-status inventory describe optional local model generation, durable text tasks, explicit approval records, transactional outbox delivery and Temporal/LangGraph coordination. The local demonstration can pause for a fresh decision and reuse a completed parent result when the graph resumes. A bounded A2A adapter supports selected text-task operations; external conformance remains unverified.",
+          "The repository also documents payload-bound coding and connector approvals, local execution isolation, access-policy checks, credential-broker composition and recovery controls. These are implemented local or experimental capabilities with stated dependencies. The reviewed scenario is not evidence that Codex, Claude and other independent applications can exchange permission-controlled context in production.",
+          "For an integration review, distinguish a source-backed capability from a live provider acceptance test. Real identity-provider setup, independent assessment, production operations and cross-application verification are still outstanding."
+        ]
       }
     ],
-    "modified": "2026-12-06",
+    "modified": "2026-12-08",
     "searchQuery": "MCP shared context platform",
     "projectStatus": "Local MCP prototype with optional semantic memory and experimental authenticated HTTP integration",
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
@@ -1414,9 +1437,24 @@
           "title": "Semantic project memory and documented Ollama smoke test",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/semantic-memory.md",
           "description": "Local model configuration, observed retrieval and revocation test, revision checks and scalability limits."
+        },
+        {
+          "title": "Updated platform implementation status",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md",
+          "description": "Phase-by-phase local and experimental capabilities with deferred external acceptance gates."
+        },
+        {
+          "title": "Durable local tasks and remaining limits",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md",
+          "description": "Task lifecycle, approval, idempotency and delivery contract."
+        },
+        {
+          "title": "Local security and operations acceptance",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-local-acceptance.md",
+          "description": "Documented local controls and remaining production acceptance checks."
         }
       ],
-      "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, semantic search and tamper-evident audit are outside its verified scope."
+      "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
     }
   },
   {
@@ -1445,7 +1483,8 @@
       {
         "heading": "Backtesting and replenishment assumptions",
         "paragraphs": [
-          "The documented eight-week holdout is evaluated using observations available before each predicted week. A second baseline adds normal safety stock at the same critical ratio. The purchase-order estimate uses lead-time demand and a square-root buffer, which assumes independent weekly variability. The retail dataset provides observed sales rather than true demand, and assumed costs or stock levels are not observed facts."
+          "The documented eight-week holdout is evaluated using observations available before each predicted week. A second baseline adds normal safety stock at the same critical ratio. The purchase-order estimate uses lead-time demand and a square-root buffer, which assumes independent weekly variability. The retail dataset provides observed sales rather than true demand, and assumed costs or stock levels are not observed facts.",
+          "The square-root buffer described above belongs to the earlier comparison. The later weekly engine models cumulative demand directly, and the separate experimental Phase 2 planner uses dated demand and receipt scenarios. See the implementation update below for the newer scope; the historical results are retained for comparison."
         ]
       },
       {
@@ -1467,9 +1506,17 @@
           "The public validation notes now also compare lead-time-only and lead-time-plus-review inventory targets on three synthetic eight-week holdouts. The simulation accounts for open orders, backorders, lead times, weekly demand, immediate fill and assumed holding and shortage costs. In those scenarios the lead-plus-review target had higher immediate fill and lower simulated costs than the lead-only target, but also higher ending inventory.",
           "The comparison does not establish realized savings or a universally superior reorder policy. Its starting stock, demand, lead times and cost assumptions are synthetic, and the short holdout windows limit the conclusions. The repository distinguishes the forecast evaluation from policy simulations and documents additional closed-loop diagnostics."
         ]
+      },
+      {
+        "heading": "Experimental spreadsheet imports and supplier-constrained replenishment",
+        "paragraphs": [
+          "The December 7 Phase 2 completion report documents a shared local workflow for confirmed multi-table CSV, XLSX and XLS mapping, forecasts, dated purchase proposals, supplier constraints, operational replay and reviewed Excel exports. The original weekly TabICL workflow remains available. Import mapping preserves explicit unknowns, requires confirmation of business semantics and does not claim compatibility with every customer workbook.",
+          "The supplier engine uses exact integer quantities, purchase-unit conversions, minimum order quantities, pack multiples, calendars and explicit price tiers. Draft orders remain subject to review. One documented synthetic case shows that 12 pieces and 24 pieces can have the same total cost at a quantity discount, so a simple constant-price budget cap can incorrectly reject an affordable lot.",
+          "The repository reports 258 passing tests in its December 7 fresh-install regression. That is reported project evidence, not a suite rerun for this portfolio update. The FreshRetail comparison did not justify promoting the neural forecast over the empirical method. Real customer shadow operation, uncertain lead times, model calibration and broader platform assurance remain open. No automated purchasing or verified customer savings are claimed."
+        ]
       }
     ],
-    "modified": "2026-12-06",
+    "modified": "2026-12-08",
     "searchQuery": "inventory demand forecasting Python",
     "projectStatus": "CPU forecasting experiment with recorded synthetic and retail-transaction backtests",
     "evidence": {
@@ -1556,9 +1603,19 @@
           "title": "Updated periodic-review and closed-loop simulation notes",
           "url": "https://github.com/08arunrathore-debug/stockzero/blob/2a60e575dc576fed4861d942c054f5e7d0f596c1/VALIDATION.md",
           "description": "Documented inventory-policy diagnostic, calibration assumptions and limits of the synthetic and retail-transaction evaluations."
+        },
+        {
+          "title": "December 7 Phase 2 technical completion report",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/PHASE_2_FINAL_REPORT.md",
+          "description": "Recorded 258-test regression, supported import, planning and export scope, and unresolved release gates."
+        },
+        {
+          "title": "Replenishment and simulation validation",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/REPLENISHMENT_VALIDATION_REPORT.md",
+          "description": "Documented quantity discounts, dated receipts, scenario planning and independent synthetic arithmetic checks."
         }
       ],
-      "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied."
+      "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied. The later Phase 2 validation records a separate experimental planner and does not retroactively validate earlier forecast-only costs."
     }
   },
   {
@@ -1602,11 +1659,30 @@
           "The public repository was initialized to explore agent workflow quality assurance. A possible first fixture is a fictional read-only inventory task with a known expected answer and a deliberately unavailable tool. The fixture could record the initial input, allowed operations, observed tool calls, final response and whether the fallback was appropriate.",
           "Such a fixture would separate a correct final answer from an unauthorized or unnecessary tool action. This is a proposed evaluation contract, not implemented test infrastructure. The project remains explicitly labeled as a concept until source code and executed results establish a stronger status."
         ]
+      },
+      {
+        "heading": "How to evaluate the concept before implementation",
+        "paragraphs": [
+          "The public repository was rechecked on December 8 and still contains initialization, licensing and a README describing a proposed evaluation contract. It does not contain a runnable evaluation engine. The portfolio's AI agent testing and approval-testing articles include illustrative cases and separate synthetic fixtures; those should not be attributed to this repository.",
+          "A useful acceptance record would include a synthetic task identifier, permitted operations, expected outcome, observed tool calls and a final decision. Cases should distinguish a read-only lookup, an unauthorized action and a retry after a lost response. These are proposed checks, not completed product tests."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-08",
     "searchQuery": "AI agent workflow testing project",
-    "projectStatus": "Repository initialization and concept"
+    "projectStatus": "Repository initialization and concept",
+    "evidence": {
+      "heading": "Public concept scope and evidence boundary",
+      "intro": "The public README defines the intended workflow-testing contract and explicitly states that no evaluation runner or benchmark has been demonstrated.",
+      "sources": [
+        {
+          "title": "Current public project README",
+          "url": "https://github.com/08arunrathore-debug/agent-workflow-qa/blob/551cb3345a1143642f97fdeb10d229c431540adc/README.md",
+          "description": "Proposed synthetic evaluation fixture, development status and limitations."
+        }
+      ],
+      "note": "Repository inspection confirms a concept and documentation, not an implemented testing platform."
+    }
   },
   {
     "slug": "deep-finance-research",
@@ -2763,7 +2839,7 @@
     "seoDescription": "StemCut Stereo is an offline AI audio separation concept for removing background music from video while preserving dialogue and sound effects.",
     "searchQuery": "remove background music from video",
     "projectStatus": "Product concept and proposed technical architecture; not yet released",
-    "modified": "2026-12-06",
+    "modified": "2026-12-08",
     "flow": [
       "Import stereo audio or video",
       "Decode and transform the stereo signal",
@@ -2800,7 +2876,8 @@
         "heading": "User workflow and applications",
         "paragraphs": [
           "The intended workflow starts with importing a stereo audio or video file. After separation, the editor would preview the original mixture and the three reconstructed sources, listen for unwanted bleed and choose which tracks to export. Independent playback and volume controls would help the editor determine whether the resulting audio is suitable for the intended edit.",
-          "For a dubbing or localization workflow, music and effects could be combined into an M&E bed while a new voice track is recorded separately. For documentary editing, the dialogue stem could be used for speech cleanup or soundtrack replacement. For filmmakers revisiting older material, separately editable stems could help reconstruct a mix even when the original production audio is unavailable."
+          "For a dubbing or localization workflow, music and effects could be combined into an M&E bed while a new voice track is recorded separately. For documentary editing, the dialogue stem could be used for speech cleanup or soundtrack replacement. For filmmakers revisiting older material, separately editable stems could help reconstruct a mix even when the original production audio is unavailable.",
+          "For evaluation of a future implementation, keep a known original mixture and its reference stems separate from ordinary editor previews. Check time alignment, sample-rate preservation and audible cross-source leakage; compare against the original mix before exporting. The concept video illustrates the proposed user workflow, not a trained model result."
         ]
       }
     ],
@@ -2847,7 +2924,7 @@
     "description": "I built NEXUS to bring speech, language and computer vision together in one conversation intelligence platform. It turns recorded meetings, calls and discussions into searchable transcripts, synchronized timelines and structured reports, giving reviewers a single place to explore what happened in a conversation.",
     "seoTitle": "Multimodal AI Conversation Analysis | NEXUS",
     "seoDescription": "Explore NEXUS, a multimodal AI conversation analysis system using speech analytics, computer vision, cross-modal fusion and searchable reports.",
-    "modified": "2026-12-07",
+    "modified": "2026-12-08",
     "searchQuery": "multimodal AI conversation analysis",
     "projectStatus": "End-to-end development implementation",
     "achievement": "NEXUS brings audio, text and video processing, interactive conversation review, structured reporting and semantic search into one end-to-end application. The project demonstrates my ability to independently design and integrate multiple AI models, backend services, data stores and a user-facing interface into a cohesive system.",
@@ -2874,6 +2951,13 @@
         "heading": "Searchable knowledge and API integration",
         "paragraphs": [
           "I integrated retrieval-augmented generation (RAG) using PostgreSQL and pgvector so users can ask questions about stored session information. Neo4j represents connections between sessions, topics and observations. REST APIs and signed webhooks allow external applications to submit recordings and retrieve results after processing."
+        ]
+      },
+      {
+        "heading": "Reviewing observations against a recording",
+        "paragraphs": [
+          "When a reviewer opens a session report, the useful question is whether an observation can be traced to a specific recording segment and inspected in context. If video is missing or low quality, the review should distinguish unavailable visual evidence from an observed absence of a cue. Audio-only and multimodal sessions should not be interpreted as having identical evidence coverage.",
+          "A proposed acceptance review compares transcript timing, speaker boundaries, missing-signal indicators and the original recording. It does not use facial or acoustic signals to make reliable determinations about honesty or intent. Private session records are not reproduced here."
         ]
       }
     ],

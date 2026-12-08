@@ -357,13 +357,15 @@
     ],
     "agent-workflow-qa": [
       "unified-ai-system",
-      "multi-agent-learning"
+      "multi-agent-learning",
+      "playwright-mcp"
     ],
     "supergpt": [
       "stockzero"
     ],
     "stockzero": [
-      "supergpt"
+      "supergpt",
+      "deep-finance-research"
     ],
     "cohabi-crm": [
       "crm-automation",
@@ -385,6 +387,13 @@
       "voice-ai-agents",
       "eyewear-classification",
       "ai-cv-ranking"
+    ],
+    "ai-cv-ranking": [
+      "multi-agent-learning",
+      "supergpt"
+    ],
+    "pdf-proof": [
+      "virtual-signature"
     ]
   }
 }

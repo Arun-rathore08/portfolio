@@ -14,13 +14,13 @@
           "kind": "project",
           "slug": "stemcut-stereo",
           "title": "StemCut Stereo: Local AI Audio Separation",
-          "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack."
+          "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack. The existing concept video illustrates the proposed workflow; it is not a measured separation result."
         },
         {
           "kind": "project",
           "slug": "stockzero",
           "title": "StockZero: testing inventory forecasts",
-          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer. In the three documented retail holdouts, TabICL had lower simulated cost than the cost-aware baseline in two and higher cost in one; the comparison does not establish customer savings."
+          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer. In the three documented retail holdouts, TabICL had lower simulated cost than the cost-aware baseline in two and higher cost in one; the comparison does not establish customer savings. The newer Phase 2 report documents confirmed multi-table imports and supplier-constrained draft orders; customer acceptance remains open."
         },
         {
           "kind": "article",
@@ -38,7 +38,7 @@
           "kind": "project",
           "slug": "unified-ai-system",
           "title": "Shared context across AI tools",
-          "summary": "An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations."
+          "summary": "An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations. The current repository also documents approved local tasks and experimental orchestration, with real provider acceptance deferred."
         }
       ]
     },
@@ -58,13 +58,13 @@
           "kind": "project",
           "slug": "ai-cv-ranking",
           "title": "AI résumé screening with evidence checks",
-          "summary": "How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review."
+          "summary": "How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review. Review the public evidence schema alongside the requirement-level example; neither proves ranking accuracy or fairness."
         },
         {
           "kind": "project",
           "slug": "voice-ai-agents",
           "title": "PropertyCRM: voice AI for lead qualification",
-          "summary": "How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it."
+          "summary": "How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it. The case study distinguishes a confirmed callback from an illustrative test and does not claim a measured latency benchmark."
         },
         {
           "kind": "project",
