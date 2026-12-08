@@ -1,0 +1,107 @@
+{
+  "slug": "n8n-vs-python",
+  "title": "n8n vs Python: Where Should Your Workflow Logic Live?",
+  "seoTitle": "n8n vs Python for Workflow Automation: How to Choose",
+  "description": "Compare n8n, Python and a hybrid workflow. Use one enquiry example to decide where to put business rules, retries and the records that prevent duplicate work.",
+  "date": "2026-12-08",
+  "category": "AI engineering",
+  "projects": [
+    "cohabi-crm"
+  ],
+  "services": [
+    "ai-workflow-automation"
+  ],
+  "sections": [
+    {
+      "heading": "Start with the part that is hardest to change",
+      "paragraphs": [
+        "For a workflow that receives an enquiry, creates a CRM record and notifies a salesperson, start with n8n if the steps are mostly connections between existing apps. Use Python if the difficult part is deciding which action is allowed, keeping several data changes consistent or testing rules that change frequently. Use both if the routing is easy to read in n8n but the rules belong in application code.",
+        "The distinction is not visual versus technical. n8n can run Python in a Code node. The decision is where your team wants to own a rule when it has to change it, test it and explain what happened last Tuesday."
+      ]
+    },
+    {
+      "heading": "Use n8n when the connections are the job",
+      "paragraphs": [
+        "In the enquiry example, a form sends an event, a workflow checks that required fields exist, a CRM integration creates or updates the record, and a notification goes to the right team. Keep the choices simple enough that someone can follow the workflow without opening a pile of hidden scripts. A short field transformation is a reasonable use of a Code node. Check the dependencies your environment allows before putting a Python library there.",
+        "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation."
+      ]
+    },
+    {
+      "heading": "Move the decision to Python when it needs its own tests",
+      "paragraphs": [
+        "Now suppose one branch can assign an enquiry only if the property is active, the region matches and the caller has not opted out. If the same decision is needed by a form, an email intake and an admin screen, keep one implementation in the application. Test the rule with known inputs and expected decisions independently of the apps that deliver the enquiry.",
+        "If a database record and its processing state must change together, put those writes in one database transaction. The application can enforce a unique key for each source event, so two workers cannot independently create the same record. That constraint does not cover a separate CRM or mail provider; use a supported destination key or reconcile the outcome before attempting that external action again."
+      ]
+    },
+    {
+      "heading": "In a hybrid workflow, give each side a clear job",
+      "paragraphs": [
+        "Let n8n receive the event and call the Python service over HTTP. Give the service a stable source event ID and the fields it needs, rather than handing it the entire webhook body. The service validates the payload, owns the routing rules and records a decision such as accepted, already seen or needs review. The workflow uses that decision to control what happens next.",
+        "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay."
+      ],
+      "table": {
+        "caption": "Acceptance cases for the illustrative enquiry workflow",
+        "columns": [
+          "Input or failure",
+          "Expected outcome"
+        ],
+        "rows": [
+          [
+            "The same source event arrives twice",
+            "One enquiry record; both requests resolve to the same decision"
+          ],
+          [
+            "The property cannot be matched confidently",
+            "Needs review; no automatic assignment"
+          ],
+          [
+            "A response is lost after the enquiry was stored",
+            "Retry with the same ID; no second record"
+          ],
+          [
+            "The CRM write is confirmed but notification fails",
+            "Resume the notification step without writing the CRM record again"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Choose the smallest setup you can recover",
+      "paragraphs": [
+        "Start by writing the expected owner and recovery action for each failure in the table. If the destination handles repeat requests and the branching is simple, keep the workflow in n8n. If the same rule is needed outside the workflow or two handlers can disagree about the result, moving the rule to Python gives you one place to fix and test it.",
+        "A second service adds deployment, authentication and monitoring. Use the hybrid design when the testability or shared business rules justify owning that extra boundary, not just because the workflow has a Code node."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "cohabi-crm",
+          "before": "For a separate example of routing incoming property enquiries, see the",
+          "anchor": "Cohabi CRM case study",
+          "after": "for how classification and review fit the workflow."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "n8n: Using the Code node",
+      "url": "https://docs.n8n.io/build/code-in-n8n/using-the-code-node"
+    },
+    {
+      "title": "n8n: Handle errors gracefully",
+      "url": "https://docs.n8n.io/build/flow-logic/handle-errors-gracefully"
+    },
+    {
+      "title": "n8n: HTTP Request node",
+      "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest"
+    },
+    {
+      "title": "PostgreSQL: INSERT and ON CONFLICT",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    },
+    {
+      "title": "PostgreSQL: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ]
+}
