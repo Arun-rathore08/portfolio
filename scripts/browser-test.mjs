@@ -108,8 +108,15 @@ try{
  assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),false);
  await page.getByText("Browse topics",{exact:true}).click();
  assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),true);
+ const archiveCount=await page.locator("[data-filter-grid] article[data-filter]:visible").count();
+ const articleCount=indexableRoutes.filter(p=>/^\/blog\/(?!category\/|page\/|subscribe\/)[^/]+\/$/.test(p)).length;
+ const extraTitle=await page.locator("template[data-blog-search-extra]").evaluate(el=>el.content.querySelector("h2 a")?.textContent);
+ assert.ok(articleCount>=archiveCount);
  await page.locator("#blog-query").fill("real-time ai voice agent");
- assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible a[href=\"/blog/real-time-ai-voice-agent/\"]").count(),1);
+ if(extraTitle){await page.locator("#blog-query").fill(extraTitle);assert.ok(await page.getByRole("link",{name:extraTitle,exact:true}).isVisible(),"Search finds off-page articles");assert.equal(await page.locator("nav.pager").isVisible(),false);}
+ await page.locator("#blog-query").fill("nonexistent-article-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
+ await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),archiveCount);if(extraTitle)assert.equal(await page.locator("nav.pager").isVisible(),true);
  await page.goto(origin+"/blog/");
  const feedRequests=[];page.on("request",r=>{if(new URL(r.url()).pathname==="/feed.xml")feedRequests.push(r.url());});
  await page.getByRole("link",{name:"Follow via RSS",exact:true}).click();await page.waitForURL(origin+"/blog/subscribe/");

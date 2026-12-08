@@ -39,11 +39,24 @@ async function waitForProduction(expected){
   }
   return false;
 }
-async function submit(urls){
+async function submit(urls,{request=fetch,pause=sleep}={}){
   const payload={host:new URL(origin).host,key,keyLocation:origin+'/'+key+'.txt',urlList:urls};
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000),redirect:'error'});
-  if(r.status!==200&&r.status!==202)throw Error('IndexNow returned HTTP '+r.status+'; consult https://www.indexnow.org/documentation');
-  console.log('[IndexNow] '+urls.length+' URL(s) accepted, HTTP '+r.status+(r.status===202?' (key validation pending)':'')+'. Acceptance is not indexing.');
+  for(let attempt=0;attempt<3;attempt++){
+    let r;
+    try{r=await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000),redirect:'error'});}
+    catch(err){if(attempt===2)throw err;console.warn('[IndexNow] Transient request failure; retry '+(attempt+1));await pause(1000*2**attempt);continue;}
+    if(r.status===200||r.status===202){
+      const reference=r.headers?.get('x-msedge-ref');
+      console.log('[IndexNow] '+urls.length+' URL(s) accepted, HTTP '+r.status+(r.status===202?' (key validation pending)':'')+(reference?' ref='+reference:'')+'. Acceptance is not indexing.');
+      return r.status;
+    }
+    const transient=r.status===408||r.status===429||r.status>=500&&r.status<=599;
+    if(!transient||attempt===2)throw Error('IndexNow returned HTTP '+r.status+'; consult https://www.indexnow.org/documentation');
+    const retryAfter=r.headers?.get('retry-after'),seconds=retryAfter!==null&&retryAfter!==undefined&&/^\d+$/.test(retryAfter)?Number(retryAfter):null;
+    const wait=seconds!==null?seconds*1000:retryAfter?Math.max(0,Date.parse(retryAfter)-Date.now()):1000*2**attempt;
+    if(Number.isFinite(wait)&&wait>15000)throw Error('IndexNow retry deferred: HTTP '+r.status+' Retry-After exceeds build budget');
+    console.warn('[IndexNow] HTTP '+r.status+'; retry '+(attempt+1));await pause(Number.isFinite(wait)?Math.max(wait,1000*2**attempt):1000*2**attempt);
+  }
 }
 async function remember(utils,manifest){
   try{await fs.writeFile(stateFile,JSON.stringify(manifest));await utils.cache.save(stateFile);}
@@ -65,8 +78,11 @@ async function onSuccess({constants,utils}){
     const urls=diff(previous,current);
     if(!urls.length){console.log('[IndexNow] No new, updated or removed URLs.');return;}
     await remember(utils,previous||{version:1,pages:{}});
-    for(let i=0;i<urls.length;i+=10000)await submit(urls.slice(i,i+10000));
+    const accepted={version:1,pages:{...(previous?.pages||{})}};
+    for(let i=0;i<urls.length;i+=10000){const batch=urls.slice(i,i+10000);await submit(batch);for(const url of batch){if(Object.hasOwn(current.pages,url))accepted.pages[url]=current.pages[url];else delete accepted.pages[url];}await remember(utils,accepted);}
     await remember(utils,current);
   }catch(err){console.warn('[IndexNow] Notification not completed: '+err.message);}
 }
 module.exports={onPreBuild,onSuccess};
+// Non-enumerable test hooks keep the Netlify lifecycle export surface unchanged.
+Object.defineProperty(module.exports,"_test",{value:{submit,diff,validManifest}});

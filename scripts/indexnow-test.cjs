@@ -1,0 +1,9 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {submit,diff,validManifest}=require("../plugins/netlify-plugin-indexnow")._test;
+const {origin}=require("../site/indexnow.json"),url=origin+"/",another=origin+"/blog/";
+const response=(status,retryAfter=null)=>({status,headers:{get:k=>k==="retry-after"?retryAfter:null}});
+test("successful 200 and pending 202 are accepted",async()=>{for(const status of [200,202])assert.equal(await submit([url],{request:async(endpoint,options)=>{const payload=JSON.parse(options.body);assert.equal(payload.host,new URL(origin).host);assert.deepEqual(payload.urlList,[url]);assert.equal(payload.keyLocation,origin+"/"+payload.key+".txt");return response(status)},pause:async()=>assert.fail("Unexpected retry")}),status)});
+test("retries network and transient HTTP errors",async()=>{let calls=0;const waits=[];assert.equal(await submit([url],{request:async()=>{calls++;if(calls===1)throw Error("network");return response(calls===2?503:200)},pause:async ms=>waits.push(ms)}),200);assert.equal(calls,3);assert.deepEqual(waits,[1000,2000])});
+test("permanent errors and long Retry-After are not retried",async()=>{for(const status of [400,403,422,429]){let calls=0;await assert.rejects(submit([url],{request:async()=>{calls++;return response(status,status===429?"60":null)},pause:async()=>assert.fail("Unexpected retry")}));assert.equal(calls,1)}});
+test("transient failures are bounded and unchanged URLs are skipped",async()=>{let calls=0;await assert.rejects(submit([url],{request:async()=>{calls++;return response(503)},pause:async()=>{}}));assert.equal(calls,3);const a={version:1,pages:{[url]:"a".repeat(64)}},b={version:1,pages:{[another]:"b".repeat(64)}};assert.ok(validManifest(a));assert.deepEqual(diff(a,a),[]);assert.deepEqual(diff(a,b),[url,another].sort());assert.equal(validManifest({version:1,pages:{"https://other.example/":"a".repeat(64)}}),null)});
