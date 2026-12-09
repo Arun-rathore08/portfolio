@@ -16,15 +16,17 @@
       "heading": "Answer the call and find out what the caller needs",
       "paragraphs": [
         "An AI receptionist answers an inbound business call, works out what the caller needs and either handles it or routes it to a person. Take a fictional bike repair shop. A caller wants a brake inspection on Friday afternoon. The receptionist can ask which Friday, check real availability and try to book a slot. It cannot tell whether the bike is safe to ride or invent a mechanic's availability.",
-        "The phone system connects the call to the voice agent. One common design turns speech into text, lets a model decide whether to answer or call a business tool, and then turns the reply into speech. Some systems process audio directly. In either design, the schedule and business rules live outside the conversation. The agent can explain holiday hours from an approved source, but a booking tool has to confirm whether a slot can actually be reserved."
+        "The phone system connects the call to the voice agent. One common design turns speech into text, lets a model decide whether to answer or call a business tool, and then turns the reply into speech. Some systems process audio directly. In either design, the schedule and business rules live outside the conversation. The agent can explain holiday hours from an approved source, but a booking tool has to confirm whether a slot can actually be reserved.",
+        "For a caller, the process is simple: dial the business number, explain the request, answer any follow-up questions and hear the next step. Behind the call, the system listens, interprets the request, looks up approved information or uses a connected tool, then responds aloud. It repeats that loop as the conversation continues. If it cannot complete a task, it should say so and offer a suitable alternative."
       ]
     },
     {
       "heading": "Offer a slot, then verify that it was booked",
       "paragraphs": [
-        "Suppose the calendar shows 2:30 p.m. Friday. The receptionist offers it, repeats the service and date, and asks the caller to confirm. A free/busy lookup reports availability at the time of the check. It does not hold the slot. Google Calendar, for example, provides separate operations for checking free/busy and creating an event.",
-        "Two people may say yes to the same time. If the business allows only one inspection per mechanic, use a booking system that enforces that rule when it saves the appointment. Checking the calendar again reduces stale offers, but a check followed by an independent write does not settle simultaneous requests. The receptionist can say booked only after the scheduling system confirms the write and returns the booking reference.",
-        "If the write times out, it may already have succeeded. The app should look up the request or use a retry that the booking system can safely deduplicate. Until it knows the result, it should tell the caller it cannot confirm the appointment yet. Do not create a second booking just to get a response."
+        "Suppose the calendar shows 2:30 p.m. Friday. The receptionist offers it, repeats the service and date, and asks the caller to confirm. A free/busy lookup checks whether the calendar is open at that moment. It does not hold the slot. Google Calendar, for example, provides separate operations for checking free/busy and creating an event.",
+        "Two people may say yes to the same time. If the business allows only one inspection per mechanic, use a booking system that enforces that rule when it saves the appointment. Checking again helps avoid outdated offers, but two callers can still accept the same slot before either booking is saved. The receptionist can say booked only after the scheduling system confirms the write and returns the booking reference.",
+        "If the write times out, it may already have succeeded. The app should look up the original request or retry in a way that prevents duplicate bookings. Until it knows the result, it should tell the caller it cannot confirm the appointment yet. Do not create a second booking just to get a response.",
+        "The same care applies to rescheduling and cancellations. Confirm which booking the caller means and check that they are authorized to change it before updating the record. For a caller in another timezone, repeat the appointment time with the relevant timezone instead of assuming both sides mean the same time."
       ]
     },
     {
@@ -35,9 +37,68 @@
       ]
     },
     {
+      "heading": "AI receptionist vs voicemail, phone menus and human receptionists",
+      "paragraphs": [
+        "An AI phone answering service can be useful when a small business misses calls during busy periods or after hours. It can answer routine questions, collect a message or help with a booking if the right tools are connected. It does not replace every receptionist task, and availability depends on the service and its configuration."
+      ],
+      "table": {
+        "caption": "Choosing an answering method for the caller's task",
+        "columns": [
+          "Method",
+          "Useful for",
+          "Important limitation"
+        ],
+        "rows": [
+          [
+            "Voicemail",
+            "Taking a message when staff are unavailable",
+            "Usually needs a later response"
+          ],
+          [
+            "Traditional phone menu (IVR)",
+            "Routing a caller to a known department",
+            "Caller follows predefined choices"
+          ],
+          [
+            "AI receptionist",
+            "Conversational questions and supported booking tasks",
+            "Can misunderstand requests or lose access to tools"
+          ],
+          [
+            "Human receptionist",
+            "Exceptions, judgment and sensitive conversations",
+            "Coverage depends on staffing"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What a small business needs before setting up an AI receptionist",
+      "paragraphs": [
+        "Start with the calls that are straightforward and frequent. Write down opening hours, service types, booking rules, information the receptionist can share, and the cases that need staff. Decide whether the existing business number forwards all calls or only unanswered and after-hours calls. Keep an alternative contact route available if the voice service is down.",
+        "Connect the actual scheduling system and, if needed, the customer relationship management (CRM) system. Restrict which records the receptionist can read or change. Decide who receives callbacks, when staff are available and what a successful booking looks like. Begin with test calls and a small approved scope before expanding coverage."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "voice-ai-agents",
+          "before": "For a related engineering case study, see the",
+          "anchor": "voice AI lead qualification and CRM workflow",
+          "after": "which documents callback handling and the limits of available evaluation evidence."
+        },
+        {
+          "slug": "n8n-vs-python",
+          "before": "For the business integration behind the call, compare",
+          "anchor": "n8n and Python workflow automation",
+          "after": "to decide where validation and retry logic belong."
+        }
+      ]
+    },
+    {
       "heading": "Test the outcome, not just the voice",
       "paragraphs": [
-        "Before sending live calls to the agent, test in a staging workspace and check the actual calendar and transfer records. Start with the four cases below. Log bookings, callbacks and unconfirmed attempts separately so a friendly conversation does not count as a completed appointment."
+        "Before sending live calls to the agent, test in a staging workspace and check the actual calendar and transfer records. Start with the four cases below. Log bookings, callbacks and unconfirmed attempts separately so a friendly conversation does not count as a completed appointment.",
+        "Measure the proportion of eligible calls that end in a confirmed booking, the proportion that need a human, and the number of unconfirmed or duplicate actions. Review a small sample of calls for misunderstandings and record whether the promised follow-up actually happened. Use measured results rather than assuming that answering more calls automatically creates more sales."
       ],
       "table": {
         "caption": "Acceptance cases for the fictional repair shop",
@@ -61,6 +122,14 @@
           [
             "Receptionist tries to transfer and nobody answers",
             "Callback or message offered; no claim that the transfer connected"
+          ],
+          [
+            "Caller changes the appointment request",
+            "Only the final authorized change is recorded"
+          ],
+          [
+            "Calendar service is unavailable",
+            "No invented availability; approved fallback offered"
           ]
         ]
       },
@@ -95,5 +164,6 @@
       "title": "ElevenLabs: AI receptionist overview",
       "url": "https://elevenlabs.io/docs/reception-ai/receptionist/overview"
     }
-  ]
+  ],
+  "modified": "2026-12-09"
 }

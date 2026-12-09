@@ -66,7 +66,8 @@
       ],
       "articles": [
         "real-time-ai-voice-agent",
-        "n8n-vs-python"
+        "n8n-vs-python",
+        "how-ai-receptionists-work"
       ],
       "service": "voice-ai-development",
       "hub": true
@@ -322,6 +323,10 @@
       "fastapi-ai-api",
       "real-time-ai-voice-agent",
       "ai-agent-testing"
+    ],
+    "how-ai-receptionists-work": [
+      "real-time-ai-voice-agent",
+      "n8n-vs-python"
     ]
   },
   "homepage": {
