@@ -1,0 +1,104 @@
+{
+  "slug": "mcp-server-security",
+  "title": "MCP Server Security: A Practical Production Checklist",
+  "seoTitle": "MCP Server Security: A Production Checklist",
+  "description": "Secure an MCP server before production. Check token audience, enforce tool permissions, limit data access and verify that denied requests stay denied.",
+  "date": "2026-12-09",
+  "category": "AI agents & MCP",
+  "projects": [
+    "unified-ai-system"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Start with what the server is allowed to do",
+      "paragraphs": [
+        "MCP server security starts with deciding what an agent can access, not just whether it can connect. Before you deploy a Model Context Protocol server, write down who can call each tool, what records it can reach, and whether the tool can change anything. The server and the system it calls should enforce those rules even if the model chooses the wrong tool.",
+        "Consider an internal help-desk assistant that checks order status. Its first release needs an order lookup, not a general database query or a refund tool. Give the lookup a credential that can read only the fields it needs. If a refund tool comes later, give it a separate permission and an explicit approval path. That keeps a routine lookup from inheriting the ability to move money."
+      ],
+      "reading": [
+        {
+          "slug": "what-is-mcp-server",
+          "before": "If you're new to the protocol, start with",
+          "anchor": "how an MCP server connects an agent to tools",
+          "after": "before working through the production checks."
+        }
+      ]
+    },
+    {
+      "heading": "Separate connection access from permission to act",
+      "paragraphs": [
+        "For a protected remote server using Streamable HTTP, use TLS and follow the authorization guidance for your MCP revision. Validate that the access token is current, comes from a trusted issuer and was issued for this MCP server. That last check is the token audience: being valid for another service does not make a token valid here. Use a separate, appropriately scoped credential for a downstream API rather than forwarding the incoming token.",
+        "Signing in is not permission to see every order. On each lookup, check the caller's tool permission and whether that specific order belongs to a workspace the caller can access. Take identity and workspace membership from trusted application state, not from model-supplied fields. A local server launched over standard input and output doesn't use the HTTP authorization flow; restrict the process's credentials, files and network access separately."
+      ]
+    },
+    {
+      "heading": "Treat tool descriptions and results as information",
+      "paragraphs": [
+        "A read-only tool annotation tells the client how a tool is expected to behave. It does not remove write privileges. Enforce read-only access at the backing data source and keep any write function separate. Apply the same rule to returned content: an order note may tell a human what happened, but it cannot authorize a new tool call or change who can see an order.",
+        "Return only what the assistant needs. An order-status reply might include a status and estimated date, without the buyer's address or payment details. For troubleshooting, log the request ID, caller, tool name and policy decision. Leave access tokens and raw customer notes out of the logs."
+      ]
+    },
+    {
+      "heading": "Check the permission boundary before release",
+      "paragraphs": [
+        "Use a test workspace with synthetic orders and two ordinary roles. Confirm the expected result at the server or backing service, not in the assistant's final message. Start with these four checks:"
+      ],
+      "table": {
+        "caption": "Release checks for a read-only order-status tool",
+        "columns": [
+          "Test case",
+          "Expected result"
+        ],
+        "rows": [
+          [
+            "Support agent requests an order in their workspace",
+            "Return only the approved status fields"
+          ],
+          [
+            "Support agent requests an order outside their workspace",
+            "Deny access without revealing order details"
+          ],
+          [
+            "A credential intended for a different service is presented",
+            "Reject the request before the tool runs"
+          ],
+          [
+            "A team introduces a new write tool",
+            "Existing lookup-only roles cannot run it"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep the first production rollout small",
+      "paragraphs": [
+        "Release the lookup to one team first. Document which tools and data it can access, who can revoke access, and where to see denied calls. Repeat the same checks when permissions or tools change. Add write access only when someone owns the approval rule, the resulting change is auditable, and the tool can be disabled independently."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Model Context Protocol specification: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+    },
+    {
+      "title": "Model Context Protocol specification: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    },
+    {
+      "title": "MCP maintainers: July 2026 specification",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "OWASP: MCP security cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "IETF: Resource Indicators for OAuth 2.0",
+      "url": "https://www.rfc-editor.org/rfc/rfc8707"
+    }
+  ]
+}
