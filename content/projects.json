@@ -1027,18 +1027,18 @@
     "slug": "pdf-proof",
     "title": "PDF Proof: PDF Privacy & Accessibility Inspection",
     "category": "Independent project",
-    "summary": "Local PDF inspection preview with offline reports and explicit coverage limits.",
-    "stack": "Python · PDFium · CLI · JSON/HTML reports",
+    "summary": "Local PDF inspection with a browser interface, optional OCR and reports that show what was and wasn’t checked.",
+    "stack": "Python · PDFium · pikepdf · CLI · Local browser UI · JSON/HTML",
     "problem": "PDFs can contain text or metadata that remains extractable even when its visible appearance suggests otherwise. Accessibility checks also require understanding document structure and reading order, not just checking that text exists.",
-    "contribution": "I developed an early local PDF inspection CLI that checks selected native text, document metadata, annotations, form values and supported structural text sources. It supports exact and normalized term matching and offline JSON and HTML reports with explicit coverage.",
-    "approach": "Inspect files locally, process each document separately with bounded resources, report findings and explicit coverage, then allow a human to review the output. The documented preview supports exact and normalized term matching for selected sources and deliberately reports incomplete coverage.",
+    "contribution": "I built a local CLI and browser preview to check selected PDF text, metadata, annotations and form values. It supports exact and normalized term matching and exports reports without including the matched sensitive terms.",
+    "approach": "Inspect files on the same machine, run only the requested checks, and report what was completed, skipped or left unresolved. The browser interface and reports work locally without uploading the PDF to a cloud service.",
     "url": "https://github.com/08arunrathore-debug/pdf-proof",
     "decisions": [
       "Report partial or failed inspection rather than imply that an unchecked source is safe.",
       "Use synthetic fixtures and document-local finding locations.",
       "Avoid placing matched sensitive term values in reports."
     ],
-    "limitations": "OCR, complete accessibility validation and general release-policy checks remain incomplete. Constrained baseline comparisons and optional veraPDF validation do not establish full accessibility; human screen-reader agreement remains pending. Process isolation is not a security sandbox.",
+    "limitations": "Optional English OCR is limited to 25 pages and is for review only; the repository’s corpus run verified OCR on Linux. Embedded file contents and previous PDF revisions are outside scope. Selected accessibility checks do not establish PDF/UA conformance or replace screen-reader review. Process isolation is not a security sandbox.",
     "flow": [
       "Local PDF",
       "Bounded inspection",
@@ -1047,9 +1047,9 @@
       "Human review"
     ],
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
-    "description": "An early-stage Python CLI for inspecting selected PDF text and metadata sources for sensitive information and preliminary accessibility findings. The local tool provides offline reports and explicitly identifies incomplete coverage.",
+    "description": "PDF Proof inspects selected PDF text, metadata, forms and reading order through a local CLI or browser interface. Optional OCR helps reviewers inspect scanned pages within a bounded scope.",
     "seoTitle": "PDF Proof: Local PDF Privacy Inspection",
-    "seoDescription": "Explore a local PDF privacy checker that inspects native text, metadata, annotations and form fields, with scoped reports and accessibility limitations.",
+    "seoDescription": "Inspect PDF text, metadata and form fields locally with PDF Proof. Review optional OCR, preliminary accessibility findings and explicit coverage limits.",
     "repoDate": "2026-11-28",
     "detailSections": [
       {
@@ -1061,13 +1061,13 @@
       {
         "heading": "Coverage-aware inspection and accessibility",
         "paragraphs": [
-          "PDF reading order is determined by document structure as well as visible layout. The repository contains probes for selected tagged content and coordinate transformations; these are not a general PDF parser. The inspection records failed or partial coverage so an unchecked source is not mistaken for a clean result. JSON and standalone HTML reports are intended for local review."
+          "The local browser interface and CLI produce JSON and standalone HTML reports. Reviewers can see which sources completed, which were skipped and which are unresolved. Reading-order checks compare selected tagged content, including supported form widgets, and report ambiguity instead of declaring that the order is unchanged."
         ]
       },
       {
         "heading": "Verification limits and use cases",
         "paragraphs": [
-          "A document reviewer can use this preview to investigate a known sensitive identifier in a synthetic or authorized PDF. Absence of matches does not certify secure redaction. Scanned image text requires OCR, which is not implemented in the documented preview. PDF/UA conformance and security sandboxing are also outside its verified scope. Use manual review and appropriate release controls."
+          "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses Tesseract English and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release."
         ]
       },
       {
@@ -1081,13 +1081,13 @@
         "heading": "Reading-order regression checks and explicit coverage",
         "paragraphs": [
           "The public Phase 4 verification notes document a constrained comparison of tagged content against a reviewer-approved baseline. Synthetic fixtures include visually identical pages with swapped tags, a two-column layout with a sidebar, and ambiguous duplicate blocks. In the installed-wheel smoke check, the swapped-tag fixture reports an order-change finding while the corrected fixture does not.",
-          "The documented resolver rejects unresolved structural mappings instead of declaring the order unchanged. Optional veraPDF validation covers selected PDF/UA-1 machine checks. The accessibility workflow still exits with status 2 because general coverage and human screen-reader agreement are incomplete. The findings are review signals, not a certificate of PDF/UA conformance."
+          "Optional veraPDF covers selected PDF/UA-1 machine checks. Unresolved mappings and missing human screen-reader agreement still limit the accessibility findings. Treat them as review signals, not a certificate of PDF/UA conformance."
         ]
       }
     ],
-    "modified": "2026-12-06",
+    "modified": "2026-12-09",
     "searchQuery": "PDF privacy checker",
-    "projectStatus": "Early local CLI preview",
+    "projectStatus": "Early local CLI and browser preview",
     "evidence": {
       "heading": "PDF privacy checker: sample report and validation evidence",
       "intro": "The repository includes a generated native-text sample report and documented comparisons against public PDF/UA corpus fixtures. These artifacts illustrate the difference between a finding, an incomplete check and a scoped policy result.",
@@ -1167,9 +1167,19 @@
           "title": "Phase 4 verification and unresolved reading-order mappings",
           "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/803c924043c1d8b808569e2e4f13132ad332d169/docs/phase-four-accessibility.md",
           "description": "Installed-wheel fixtures, swapped-tag detection, validator coverage and the pending human review gate."
+        },
+        {
+          "title": "Public PDF corpus audit",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/efa0c9f27332b57d05dd6803108506d912a3583b/docs/public-corpus-audit.md",
+          "description": "Robustness audit covering 3,033 public PDF entries, not a count of unique files or a measure of detection accuracy."
+        },
+        {
+          "title": "Packaged CLI and browser preview verification",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/efa0c9f27332b57d05dd6803108506d912a3583b/docs/phase-five-integration.md",
+          "description": "Fresh-wheel verification for the CLI and browser preview. Package tests do not establish customer acceptance."
         }
       ],
-      "note": "The sample report is a scoped native-text result, not a certificate of secure redaction or PDF/UA conformance. The repository records a Linux corpus test; this portfolio update did not rerun the validator or establish cross-platform test results."
+      "note": "The sample preserves its original native-text scope: OCR and accessibility did not run in that sample. The larger corpus audit is evidence about robustness, not proof of complete redaction, accessibility conformance or detection accuracy."
     }
   },
   {
@@ -1463,15 +1473,15 @@
     "repoDate": "2026-11-29",
     "category": "Independent project",
     "stack": "Python · TabICL · PyTorch · Streamlit · Excel",
-    "summary": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
-    "problem": "Small inventory teams need a way to compare forecasts and replenishment assumptions without relying on a GPU.",
-    "contribution": "I developed a forecasting pipeline, synthetic workbook generator, retail dataset adapter and local Streamlit interface.",
-    "approach": "Compare rolling weekly forecasts against four-week average baselines and estimate lead-time demand under explicit inventory assumptions.",
-    "limitations": "Observed retail sales are not uncensored demand. Synthetic and retail-based cost simulations are not verified savings. The purchase-order policy has been explored through limited simulations, not validated in real inventory operations; general hardware requirements remain unvalidated.",
+    "summary": "Local inventory planning prototype that turns mapped sales and stock exports into draft orders for buyer review.",
+    "problem": "Small inventory teams need to decide what to reorder and how much, without losing track of existing stock, incoming orders or supplier pack sizes.",
+    "contribution": "I built a local workflow to map sales and stock spreadsheets, forecast demand, apply supplier rules and export draft orders for human review. The original weekly TabICL forecasting workflow remains available.",
+    "approach": "Confirm how each source file maps to the planner, review dated stock and incoming orders, then generate a proposal that accounts for lead times, pack sizes and minimum order quantities. A buyer checks the result before exporting the draft to Excel.",
+    "limitations": "Observed retail sales can understate demand during stockouts, and simulated costs are not measured savings. The local planner does not transmit orders or connect to a live ERP. No customer shadow pilot or purchasing sign-off has been completed.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
-    "description": "CPU-oriented weekly inventory demand forecasting experiment with workbook inputs and backtesting.",
+    "description": "StockZero uses mapped sales and stock spreadsheets to help buyers decide what to reorder. The local prototype accounts for dated receipts and supplier rules, then exports a draft Excel order for review.",
     "seoTitle": "StockZero: Inventory Demand Forecasting in Python",
-    "seoDescription": "Explore inventory demand forecasting with Python and TabICL, weekly sales data, rolling backtests, simulated cost comparisons and a Streamlit interface.",
+    "seoDescription": "See how StockZero combines inventory demand forecasting, mapped spreadsheets and supplier constraints to produce reviewable Excel reorder drafts.",
     "heading": "Inventory Demand Forecasting with Python: StockZero",
     "detailSections": [
       {
@@ -1510,15 +1520,15 @@
       {
         "heading": "Experimental spreadsheet imports and supplier-constrained replenishment",
         "paragraphs": [
-          "The December 7 Phase 2 completion report documents a shared local workflow for confirmed multi-table CSV, XLSX and XLS mapping, forecasts, dated purchase proposals, supplier constraints, operational replay and reviewed Excel exports. The original weekly TabICL workflow remains available. Import mapping preserves explicit unknowns, requires confirmation of business semantics and does not claim compatibility with every customer workbook.",
+          "The current experimental planner accepts confirmed mappings across CSV, XLSX and XLS files. It checks whether the inputs are ready, forecasts demand, and combines dated stock, expected receipts and supplier rules to propose quantities. The buyer reviews the result before exporting a draft Excel order. StockZero does not send an order to a supplier.",
           "The supplier engine uses exact integer quantities, purchase-unit conversions, minimum order quantities, pack multiples, calendars and explicit price tiers. Draft orders remain subject to review. One documented synthetic case shows that 12 pieces and 24 pieces can have the same total cost at a quantity discount, so a simple constant-price budget cap can incorrectly reject an affordable lot.",
-          "The repository reports 258 passing tests in its December 7 fresh-install regression. That is reported project evidence, not a suite rerun for this portfolio update. The FreshRetail comparison did not justify promoting the neural forecast over the empirical method. Real customer shadow operation, uncertain lead times, model calibration and broader platform assurance remain open. No automated purchasing or verified customer savings are claimed."
+          "The December 9 release records 331 tests, with CI passing on Linux, Windows and macOS. Native spreadsheet verification covered LibreOffice on Linux, not Windows Excel or the macOS spreadsheet interface. The forecast comparison did not justify replacing the empirical method with the neural forecast. The next evidence gate is a customer shadow pilot that compares reviewed drafts with actual purchasing decisions without placing orders."
         ]
       }
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-09",
     "searchQuery": "inventory demand forecasting Python",
-    "projectStatus": "CPU forecasting experiment with recorded synthetic and retail-transaction backtests",
+    "projectStatus": "Local replenishment planner; customer validation pending",
     "evidence": {
       "heading": "Python inventory demand forecasting: backtesting and evaluation",
       "intro": "StockZero's validation document records an eight-week rolling holdout on a 40-SKU, 104-week synthetic dataset, plus three eight-week windows from UCI Online Retail II transaction data. Forecast inputs use observations available before each prediction. The model's purchase-order policy is not validated by this forecast backtest.",
@@ -1605,9 +1615,9 @@
           "description": "Documented inventory-policy diagnostic, calibration assumptions and limits of the synthetic and retail-transaction evaluations."
         },
         {
-          "title": "December 7 Phase 2 technical completion report",
-          "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/PHASE_2_FINAL_REPORT.md",
-          "description": "Recorded 258-test regression, supported import, planning and export scope, and unresolved release gates."
+          "title": "December 9 local planner release",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/fd3ec6b9d71b2871bd07a15e8045421f78b1c1d3/PHASE_2_RELEASE.md",
+          "description": "Records the 331-test release, local import-to-export workflow and the outstanding customer pilot."
         },
         {
           "title": "Replenishment and simulation validation",
