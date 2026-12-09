@@ -19,7 +19,8 @@
         "langgraph-multi-agent-architecture",
         "mcp-vs-a2a",
         "ai-agent-approval-testing",
-        "llm-regression-testing"
+        "llm-regression-testing",
+        "mcp-server-security"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -237,7 +238,8 @@
     "what-is-mcp-server": [
       "ai-agents-vs-agentic-ai",
       "ai-agent-testing",
-      "mcp-vs-a2a"
+      "mcp-vs-a2a",
+      "mcp-server-security"
     ],
     "ai-agents-vs-agentic-ai": [
       "what-is-mcp-server",
@@ -271,7 +273,8 @@
     "mcp-vs-a2a": [
       "what-is-mcp-server",
       "langgraph-multi-agent-architecture",
-      "ai-agent-testing"
+      "ai-agent-testing",
+      "mcp-server-security"
     ],
     "natural-language-to-sql": [
       "python-data-cleaning",
@@ -317,7 +320,8 @@
     "ai-agent-approval-testing": [
       "ai-agent-testing",
       "langgraph-multi-agent-architecture",
-      "llm-regression-testing"
+      "llm-regression-testing",
+      "mcp-server-security"
     ],
     "n8n-vs-python": [
       "fastapi-ai-api",
@@ -327,6 +331,12 @@
     "how-ai-receptionists-work": [
       "real-time-ai-voice-agent",
       "n8n-vs-python"
+    ],
+    "mcp-server-security": [
+      "what-is-mcp-server",
+      "mcp-vs-a2a",
+      "ai-agent-approval-testing",
+      "fastapi-ai-api"
     ]
   },
   "homepage": {

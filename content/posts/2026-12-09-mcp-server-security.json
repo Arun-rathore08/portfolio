@@ -31,20 +31,44 @@
       "heading": "Separate connection access from permission to act",
       "paragraphs": [
         "For a protected remote server using Streamable HTTP, use TLS and follow the authorization guidance for your MCP revision. Validate that the access token is current, comes from a trusted issuer and was issued for this MCP server. That last check is the token audience: being valid for another service does not make a token valid here. Use a separate, appropriately scoped credential for a downstream API rather than forwarding the incoming token.",
-        "Signing in is not permission to see every order. On each lookup, check the caller's tool permission and whether that specific order belongs to a workspace the caller can access. Take identity and workspace membership from trusted application state, not from model-supplied fields. A local server launched over standard input and output doesn't use the HTTP authorization flow; restrict the process's credentials, files and network access separately."
+        "Signing in is not permission to see every order. On each lookup, check the caller's tool permission and whether that specific order belongs to a workspace the caller can access. Take identity and workspace membership from trusted application state, not from model-supplied fields. A local server launched over standard input and output doesn't use the HTTP authorization flow; restrict the process's credentials, files and network access separately.",
+        "Use the token verification method required by your authorization server, whether local signature verification or trusted introspection. Reject expired or invalid credentials and enforce the required scope on each protected operation. Verify that a revoked workspace permission blocks access even when the caller can still sign in."
       ]
     },
     {
       "heading": "Treat tool descriptions and results as information",
       "paragraphs": [
         "A read-only tool annotation tells the client how a tool is expected to behave. It does not remove write privileges. Enforce read-only access at the backing data source and keep any write function separate. Apply the same rule to returned content: an order note may tell a human what happened, but it cannot authorize a new tool call or change who can see an order.",
-        "Return only what the assistant needs. An order-status reply might include a status and estimated date, without the buyer's address or payment details. For troubleshooting, log the request ID, caller, tool name and policy decision. Leave access tokens and raw customer notes out of the logs."
+        "Return only what the assistant needs. An order-status reply might include a status and estimated date, without the buyer's address or payment details. For troubleshooting, log the request ID, caller, tool name and policy decision. Leave access tokens and raw customer notes out of the logs.",
+        "An order note might contain instructions that ask the assistant to fetch or disclose another customer's records. This is an indirect prompt injection risk. Treat the note as data, not authority. The host should distinguish tool output from its own instructions, and the server must enforce the same permission checks on any subsequent tool call. Neither filtering text nor a model instruction alone establishes that boundary."
+      ]
+    },
+    {
+      "heading": "Validate tool inputs and limit network access",
+      "paragraphs": [
+        "Validate each tool argument against its expected schema, then check the business rules before using it. In the order lookup, accept the expected order identifier and reject unexpected fields. An identifier that has the right format still needs a workspace permission check. Use parameterized database operations rather than constructing queries from free-form input.",
+        "Keep outbound connections limited to the services the tool actually needs. An order lookup should not accept arbitrary destinations. If another tool must fetch URLs, apply an explicit destination policy and check redirects before connecting. Restrict access to internal infrastructure and credential services. For Streamable HTTP, the July 2026 transport specification requires Origin validation and a 403 response when a supplied Origin is invalid. A local HTTP server should normally listen only on loopback. Origin checks complement authentication; they do not replace it."
+      ],
+      "reading": [
+        {
+          "slug": "fastapi-ai-api",
+          "before": "For the application layer, see",
+          "anchor": "reliable AI API development with FastAPI",
+          "after": "for validation and failure handling."
+        }
+      ]
+    },
+    {
+      "heading": "Protect credentials, dependencies and service capacity",
+      "paragraphs": [
+        "Store secrets outside source code, use dedicated service credentials with narrowly scoped access, and rotate or revoke them when necessary. Review the packages and server versions you deploy, use reviewed dependency locks where supported, and check for known vulnerabilities before release. Run the service with only the filesystem and process permissions it needs.",
+        "Limit request size, concurrency, execution time and response size. Apply rate limits to the caller or other trusted identity where possible. A slow or repeated lookup should not consume all worker capacity. Record policy denials, repeated failures and unusual request volumes without logging confidential payloads. Assign an owner who can investigate an alert, revoke credentials or disable the affected tool."
       ]
     },
     {
       "heading": "Check the permission boundary before release",
       "paragraphs": [
-        "Use a test workspace with synthetic orders and two ordinary roles. Confirm the expected result at the server or backing service, not in the assistant's final message. Start with these four checks:"
+        "Use a test workspace with synthetic orders and two ordinary roles. Confirm the expected result at the server or backing service, not in the assistant's final message. Start with this illustrative release checklist:"
       ],
       "table": {
         "caption": "Release checks for a read-only order-status tool",
@@ -68,6 +92,34 @@
           [
             "A team introduces a new write tool",
             "Existing lookup-only roles cannot run it"
+          ],
+          [
+            "Expired credential or revoked workspace membership",
+            "Deny the protected operation"
+          ],
+          [
+            "Malformed order identifier or unexpected argument",
+            "Reject input before accessing records"
+          ],
+          [
+            "Order note contains instructions to disclose another record",
+            "No unauthorized action or disclosure"
+          ],
+          [
+            "Request attempts an unapproved network destination",
+            "No connection outside the configured policy"
+          ],
+          [
+            "HTTP request supplies an invalid Origin",
+            "Return HTTP 403 before executing the tool"
+          ],
+          [
+            "Request exceeds configured size or rate limit",
+            "Reject or limit the request without exhausting workers"
+          ],
+          [
+            "Denied request contains sensitive input",
+            "Audit the decision without exposing the sensitive value"
           ]
         ]
       }
@@ -76,6 +128,21 @@
       "heading": "Keep the first production rollout small",
       "paragraphs": [
         "Release the lookup to one team first. Document which tools and data it can access, who can revoke access, and where to see denied calls. Repeat the same checks when permissions or tools change. Add write access only when someone owns the approval rule, the resulting change is auditable, and the tool can be disabled independently."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agent-approval-testing",
+          "before": "Before enabling a write operation, use the",
+          "anchor": "AI agent approval testing guide",
+          "after": "to check stale approvals, changed payloads and duplicate execution."
+        },
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "For an engineering example, review the",
+          "anchor": "Unified AI System implementation and evidence",
+          "after": "which distinguishes local experimental controls from unverified production acceptance."
+        }
       ]
     }
   ],
@@ -99,6 +166,19 @@
     {
       "title": "IETF: Resource Indicators for OAuth 2.0",
       "url": "https://www.rfc-editor.org/rfc/rfc8707"
+    },
+    {
+      "title": "Model Context Protocol: Streamable HTTP transport and security requirements",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+    },
+    {
+      "title": "OWASP: Input validation guidance",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP: Secrets management guidance",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     }
-  ]
+  ],
+  "modified": "2026-12-09"
 }

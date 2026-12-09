@@ -39,7 +39,8 @@
     {
       "heading": "AI receptionist vs voicemail, phone menus and human receptionists",
       "paragraphs": [
-        "An AI phone answering service can be useful when a small business misses calls during busy periods or after hours. It can answer routine questions, collect a message or help with a booking if the right tools are connected. It does not replace every receptionist task, and availability depends on the service and its configuration."
+        "An AI phone answering service can be useful when a small business misses calls during busy periods or after hours. It can answer routine questions, collect a message or help with a booking if the right tools are connected. It does not replace every receptionist task, and availability depends on the service and its configuration.",
+        "The same approach can help a salon arrange appointments, a property office route enquiries or a repair company collect service requests. Keep the scope specific to the business. A request that needs professional judgment should go to a qualified person."
       ],
       "table": {
         "caption": "Choosing an answering method for the caller's task",
@@ -76,7 +77,8 @@
       "heading": "What a small business needs before setting up an AI receptionist",
       "paragraphs": [
         "Start with the calls that are straightforward and frequent. Write down opening hours, service types, booking rules, information the receptionist can share, and the cases that need staff. Decide whether the existing business number forwards all calls or only unanswered and after-hours calls. Keep an alternative contact route available if the voice service is down.",
-        "Connect the actual scheduling system and, if needed, the customer relationship management (CRM) system. Restrict which records the receptionist can read or change. Decide who receives callbacks, when staff are available and what a successful booking looks like. Begin with test calls and a small approved scope before expanding coverage."
+        "Connect the actual scheduling system and, if needed, the customer relationship management (CRM) system. Restrict which records the receptionist can read or change. Decide who receives callbacks, when staff are available and what a successful booking looks like. Begin with test calls and a small approved scope before expanding coverage.",
+        "Operating costs depend on call volume, call duration, phone charges, speech processing and model usage. Some providers bundle these into a per-minute fee; others bill components separately. Include any monthly subscription, phone number, transfer and integration charges that apply. Compare the cost of handling a real call with the cost per successfully completed booking or other useful outcome, rather than relying on a headline minute rate."
       ],
       "reading": [
         {
@@ -97,7 +99,7 @@
     {
       "heading": "Test the outcome, not just the voice",
       "paragraphs": [
-        "Before sending live calls to the agent, test in a staging workspace and check the actual calendar and transfer records. Start with the four cases below. Log bookings, callbacks and unconfirmed attempts separately so a friendly conversation does not count as a completed appointment.",
+        "Before sending live calls to the agent, test in a staging workspace and check the actual calendar and transfer records. Start with the six cases below. Log bookings, callbacks and unconfirmed attempts separately so a friendly conversation does not count as a completed appointment.",
         "Measure the proportion of eligible calls that end in a confirmed booking, the proportion that need a human, and the number of unconfirmed or duplicate actions. Review a small sample of calls for misunderstandings and record whether the promised follow-up actually happened. Use measured results rather than assuming that answering more calls automatically creates more sales."
       ],
       "table": {
@@ -163,6 +165,10 @@
     {
       "title": "ElevenLabs: AI receptionist overview",
       "url": "https://elevenlabs.io/docs/reception-ai/receptionist/overview"
+    },
+    {
+      "title": "Twilio: Conversational AI solutions pricing and billing models",
+      "url": "https://www.twilio.com/en-us/products/conversational-ai/pricing"
     }
   ],
   "modified": "2026-12-09"
