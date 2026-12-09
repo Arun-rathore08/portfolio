@@ -1,0 +1,99 @@
+{
+  "slug": "how-ai-receptionists-work",
+  "title": "How Do AI Receptionists Work? From Incoming Call to Confirmed Booking",
+  "seoTitle": "How Do AI Receptionists Work? Calls, Bookings and Handoffs",
+  "description": "Follow one inbound call to see how an AI receptionist checks availability, confirms a booking, and hands off when the call needs a person.",
+  "date": "2026-12-09",
+  "category": "AI engineering",
+  "projects": [
+    "voice-ai-agents"
+  ],
+  "services": [
+    "voice-ai-development"
+  ],
+  "sections": [
+    {
+      "heading": "Answer the call and find out what the caller needs",
+      "paragraphs": [
+        "An AI receptionist answers an inbound business call, works out what the caller needs and either handles it or routes it to a person. Take a fictional bike repair shop. A caller wants a brake inspection on Friday afternoon. The receptionist can ask which Friday, check real availability and try to book a slot. It cannot tell whether the bike is safe to ride or invent a mechanic's availability.",
+        "The phone system connects the call to the voice agent. One common design turns speech into text, lets a model decide whether to answer or call a business tool, and then turns the reply into speech. Some systems process audio directly. In either design, the schedule and business rules live outside the conversation. The agent can explain holiday hours from an approved source, but a booking tool has to confirm whether a slot can actually be reserved."
+      ]
+    },
+    {
+      "heading": "Offer a slot, then verify that it was booked",
+      "paragraphs": [
+        "Suppose the calendar shows 2:30 p.m. Friday. The receptionist offers it, repeats the service and date, and asks the caller to confirm. A free/busy lookup reports availability at the time of the check. It does not hold the slot. Google Calendar, for example, provides separate operations for checking free/busy and creating an event.",
+        "Two people may say yes to the same time. If the business allows only one inspection per mechanic, use a booking system that enforces that rule when it saves the appointment. Checking the calendar again reduces stale offers, but a check followed by an independent write does not settle simultaneous requests. The receptionist can say booked only after the scheduling system confirms the write and returns the booking reference.",
+        "If the write times out, it may already have succeeded. The app should look up the request or use a retry that the booking system can safely deduplicate. Until it knows the result, it should tell the caller it cannot confirm the appointment yet. Do not create a second booking just to get a response."
+      ]
+    },
+    {
+      "heading": "Have a plan when a transfer does not connect",
+      "paragraphs": [
+        "Transfer when the caller asks for a person or needs judgment the agent cannot provide. Give the staff member a short handoff note if the workflow supports it. A transfer attempt is not the same as reaching someone. For example, Twilio reports outcomes including busy and no answer, so the workflow can return to the caller and offer an approved callback or message instead.",
+        "Tell callers they are speaking with an automated receptionist. Collect only the contact and appointment details the next step needs. Recording a call is a separate choice, not a requirement for answering one. If the business records calls, use its approved notice and retention policy rather than storing transcripts by default."
+      ]
+    },
+    {
+      "heading": "Test the outcome, not just the voice",
+      "paragraphs": [
+        "Before sending live calls to the agent, test in a staging workspace and check the actual calendar and transfer records. Start with the four cases below. Log bookings, callbacks and unconfirmed attempts separately so a friendly conversation does not count as a completed appointment."
+      ],
+      "table": {
+        "caption": "Acceptance cases for the fictional repair shop",
+        "columns": [
+          "Test call",
+          "Expected record"
+        ],
+        "rows": [
+          [
+            "Caller confirms an available time",
+            "One booking with the right service, date and time"
+          ],
+          [
+            "Two callers accept the last slot",
+            "One confirmed booking; the other caller gets another option"
+          ],
+          [
+            "Booking response is lost after the write",
+            "Existing booking reconciled; no duplicate event"
+          ],
+          [
+            "Receptionist tries to transfer and nobody answers",
+            "Callback or message offered; no claim that the transfer connected"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "slug": "real-time-ai-voice-agent",
+          "before": "For the audio pipeline behind the receptionist, see the",
+          "anchor": "real-time AI voice agent guide",
+          "after": "for streaming, interruptions and latency trade-offs."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Twilio: Voice AI agent reference architecture",
+      "url": "https://www.twilio.com/en-us/blog/developers/best-practices/voice-ai-agent-reference-architecture"
+    },
+    {
+      "title": "Google Calendar API: Free/busy query",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query"
+    },
+    {
+      "title": "Google Calendar API: Create an event",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events/insert"
+    },
+    {
+      "title": "Twilio Voice: Dial and transfer outcomes",
+      "url": "https://www.twilio.com/docs/voice/twiml/dial"
+    },
+    {
+      "title": "ElevenLabs: AI receptionist overview",
+      "url": "https://elevenlabs.io/docs/reception-ai/receptionist/overview"
+    }
+  ]
+}
