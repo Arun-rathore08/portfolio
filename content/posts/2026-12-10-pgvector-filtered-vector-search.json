@@ -13,23 +13,58 @@
       "heading": "First check how many rows could match",
       "paragraphs": [
         "A document search asks for ten passages from the current product manual but returns only three. Before changing the embedding model, check the query plan. In pgvector filtered vector search, a PostgreSQL query using an approximate HNSW index can stop with fewer results than its limit even when enough eligible passages exist.",
-        "In a test copy of the data, count rows that meet the exact same filters, under the same database role. Include any conditions that exclude unusable embeddings. If only three rows qualify, three results are expected. If hundreds qualify and an exact query returns ten, you've isolated the shortfall to the way the approximate query finds candidates."
+        "In a test copy of the data, count rows that meet the exact same filters, under the same database role. Include any conditions that exclude unusable embeddings. If only three rows qualify, three results are expected. If hundreds qualify and an exact query returns ten, you've isolated the shortfall to the way the approximate query finds candidates.",
+        "The key distinction is between a genuinely small eligible set and an incomplete approximate search. With cosine distance, exclude zero vectors as well as missing embeddings when establishing the indexable population. Check whether row-level security or a join excludes rows, and use the same permissions for every comparison. A result that disappears because the user cannot access it is not a retrieval failure."
       ]
     },
     {
       "heading": "Why HNSW can run out of candidates",
       "paragraphs": [
         "HNSW, short for Hierarchical Navigable Small World, is a graph-based index that looks for nearby vectors without scoring every row. When PostgreSQL uses it for a query with a metadata filter, such as a manual version, the filter is applied to the candidates delivered by the index scan. The SQL limit is a maximum number of rows to return, not a guarantee that the index will find that many eligible candidates.",
-        "For example, imagine the initial search considers 40 candidates and only four belong to the current manual. The other 36 are excluded, even if a longer search would find six more eligible passages. Four is an illustration, not a predicted result: nearby vectors may be concentrated in the current manual or clustered in older versions. A filter that keeps 10% of the table does not necessarily keep 10% of a given query's nearest neighbors."
+        "For example, imagine the initial search considers 40 candidates and only four belong to the current manual. The other 36 are excluded, even if a longer search would find six more eligible passages. Four is an illustration, not a predicted result: nearby vectors may be concentrated in the current manual or clustered in older versions. A filter that keeps 10% of the table does not necessarily keep 10% of a given query's nearest neighbors.",
+        "There is a second failure mode: the query returns all ten rows but they are not the ten closest eligible vectors. Metadata filtering, result count and nearest-neighbor recall need separate checks. Increasing the result limit passed to the language model will not reliably fix either problem."
       ]
     },
     {
       "heading": "Choose exact search or give the index room to look",
       "paragraphs": [
         "Start with exact search when the filter leaves a small set. A regular B-tree index on the manual ID, or a multicolumn index on the product and version where appropriate, can help PostgreSQL find that set efficiently. Then it can score every eligible vector. Check the actual plan to confirm it takes this route rather than using the HNSW index.",
-        "If the eligible set is large and exact search is too slow, compare a higher HNSW search setting, called ef_search, with an iterative scan. A higher setting gives the initial search more room. Iterative scans, available since pgvector 0.8.0, can keep looking for qualifying rows until enough are found or a scan limit is reached. Strict ordering keeps returned candidates in distance order; it does not make the search exact. Relaxed ordering may improve recall, but sort the returned candidates again if you need exact ordering within that set.",
+        "If the eligible set is large and exact search is too slow, compare changes to hnsw.ef_search with iterative index scans. Check the installed pgvector extension version before tuning. Versions 0.8.x support iterative scans but need them enabled when not already configured; the upstream 1.0 upgrade notes say HNSW enables them by default. In either case, confirm the effective settings in the actual query session rather than assuming defaults. Strict ordering maintains distance order among returned candidates, not exact nearest-neighbor recall. Relaxed ordering may improve recall; re-sort the returned set before passing it downstream if ordering matters.",
         "For a few stable filter values that show up frequently, a partial vector index can cover just those rows. Each added index costs storage and maintenance. Start with the common filter shapes before multiplying indexes, and keep the filter in the database query rather than dropping it to fill the result list."
       ]
+    },
+    {
+      "heading": "Troubleshoot pgvector HNSW settings in the right order",
+      "paragraphs": [
+        "First inspect the query shape. A vector index needs an ascending distance-operator order and a limit, with the distance operator matching the index's operator class. Sorting a transformed similarity score can prevent an index scan. Verify the index chosen by PostgreSQL rather than assuming every vector query uses HNSW.",
+        "Change one search setting at a time in a test transaction. Compare the existing ef_search value with a higher value, then test iterative scanning and its tuple and memory budgets. If increasing the initial search effort produces no improvement, check whether the planner switched to exact search, whether the additional scan hit its budget, or whether the filter excludes almost all nearby candidates. Connection pools make session-wide tuning risky; keep experimental settings transaction-scoped.",
+        "For a strict tenant boundary, never remove the tenant filter to fill the requested list. An exact fallback must enforce the same authorization and metadata constraints. Where eligible sets are large but a few filter values dominate traffic, evaluate partial indexes; for many groups, investigate partition pruning and index maintenance before committing to a design."
+      ],
+      "table": {
+        "caption": "HNSW troubleshooting decisions",
+        "columns": [
+          "Observed symptom",
+          "Next action"
+        ],
+        "rows": [
+          [
+            "The plan uses a sequential scan",
+            "Check distance operator, ordering, limit and planner cost; exact search may be appropriate."
+          ],
+          [
+            "Enough eligible rows, but too few HNSW results",
+            "Check iterative-scan mode and increase initial search effort experimentally."
+          ],
+          [
+            "Iterative search still returns too few",
+            "Inspect hnsw.max_scan_tuples and scan memory; consider exact search or a more selective index design."
+          ],
+          [
+            "Full result list but low recall",
+            "Compare nearest-neighbor IDs with exact results and tune against a recall target."
+          ]
+        ]
+      }
     },
     {
       "heading": "Measure missing rows and missed neighbors separately",
@@ -70,6 +105,14 @@
           "after": "before replacing an embedding or language model."
         }
       ]
+    },
+    {
+      "heading": "A practical release checklist for filtered vector search",
+      "paragraphs": [
+        "Build a small evaluation set using representative product versions, document categories and permission scopes. Include a common filter, a rare filter, an empty eligible set and a query whose nearest vectors mainly belong to an excluded group. Keep the query embeddings fixed while testing configuration changes.",
+        "Use the exact query as the reference. Record the returned count, recall against the reference, query plan and latency before and after each change. For example, if only six passages qualify and five of the six reference IDs are retrieved, recall against the eligible baseline is five divided by six, or about 83%. The example is arithmetic, not a measured database benchmark. With no eligible rows, report recall as not applicable.",
+        "Choose the least expensive configuration that meets your application's retrieval and latency requirements on the evaluation set. Repeat the checks after changes to the index, dataset distribution or extension version. If you cannot fill a result list within the latency budget, return the available authorized evidence and let the answer layer acknowledge missing context instead of silently relaxing a filter."
+      ]
     }
   ],
   "sources": [
@@ -92,6 +135,14 @@
     {
       "title": "PostgreSQL documentation: multicolumn indexes",
       "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+    },
+    {
+      "title": "pgvector upstream upgrade notes: HNSW iterative scan defaults",
+      "url": "https://github.com/pgvector/pgvector#upgrade-notes"
+    },
+    {
+      "title": "pgvector documentation: HNSW query options",
+      "url": "https://github.com/pgvector/pgvector#query-options"
     }
   ]
 }
