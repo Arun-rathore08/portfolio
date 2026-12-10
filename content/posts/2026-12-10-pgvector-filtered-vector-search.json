@@ -1,0 +1,97 @@
+{
+  "slug": "pgvector-filtered-vector-search",
+  "title": "pgvector Filtered Vector Search: Why HNSW Returns Fewer Results",
+  "seoTitle": "pgvector Filtered Vector Search: Fix Missing Results",
+  "description": "When pgvector filtered vector search returns too few rows, check the query plan, compare with exact search, and tune HNSW against a recall baseline.",
+  "date": "2026-12-10",
+  "category": "AI engineering",
+  "services": [
+    "rag-application-development"
+  ],
+  "sections": [
+    {
+      "heading": "First check how many rows could match",
+      "paragraphs": [
+        "A document search asks for ten passages from the current product manual but returns only three. Before changing the embedding model, check the query plan. In pgvector filtered vector search, a PostgreSQL query using an approximate HNSW index can stop with fewer results than its limit even when enough eligible passages exist.",
+        "In a test copy of the data, count rows that meet the exact same filters, under the same database role. Include any conditions that exclude unusable embeddings. If only three rows qualify, three results are expected. If hundreds qualify and an exact query returns ten, you've isolated the shortfall to the way the approximate query finds candidates."
+      ]
+    },
+    {
+      "heading": "Why HNSW can run out of candidates",
+      "paragraphs": [
+        "HNSW, short for Hierarchical Navigable Small World, is a graph-based index that looks for nearby vectors without scoring every row. When PostgreSQL uses it for a query with a metadata filter, such as a manual version, the filter is applied to the candidates delivered by the index scan. The SQL limit is a maximum number of rows to return, not a guarantee that the index will find that many eligible candidates.",
+        "For example, imagine the initial search considers 40 candidates and only four belong to the current manual. The other 36 are excluded, even if a longer search would find six more eligible passages. Four is an illustration, not a predicted result: nearby vectors may be concentrated in the current manual or clustered in older versions. A filter that keeps 10% of the table does not necessarily keep 10% of a given query's nearest neighbors."
+      ]
+    },
+    {
+      "heading": "Choose exact search or give the index room to look",
+      "paragraphs": [
+        "Start with exact search when the filter leaves a small set. A regular B-tree index on the manual ID, or a multicolumn index on the product and version where appropriate, can help PostgreSQL find that set efficiently. Then it can score every eligible vector. Check the actual plan to confirm it takes this route rather than using the HNSW index.",
+        "If the eligible set is large and exact search is too slow, compare a higher HNSW search setting, called ef_search, with an iterative scan. A higher setting gives the initial search more room. Iterative scans, available since pgvector 0.8.0, can keep looking for qualifying rows until enough are found or a scan limit is reached. Strict ordering keeps returned candidates in distance order; it does not make the search exact. Relaxed ordering may improve recall, but sort the returned candidates again if you need exact ordering within that set.",
+        "For a few stable filter values that show up frequently, a partial vector index can cover just those rows. Each added index costs storage and maintenance. Start with the common filter shapes before multiplying indexes, and keep the filter in the database query rather than dropping it to fill the result list."
+      ]
+    },
+    {
+      "heading": "Measure missing rows and missed neighbors separately",
+      "paragraphs": [
+        "Use the same query vector, distance metric, filters and data snapshot for the approximate run and the exact baseline. In a test environment, use PostgreSQL's EXPLAIN ANALYZE to check which scan actually ran and whether the filter removed rows. If distance ties occur at the cutoff, account for them before treating a different row ID as a retrieval error.",
+        "Imagine the exact search returns ten eligible passages and the approximate search returns ten as well, with only seven in common. That is 70% recall at ten against the exact baseline, despite a full result list. On queries with fewer than ten eligible rows, compare against the smaller baseline and track empty eligible sets separately. Neither measure tells you whether the passages answer the user's question."
+      ],
+      "table": {
+        "caption": "What to measure before changing a filtered search",
+        "columns": [
+          "Check",
+          "What it tells you"
+        ],
+        "rows": [
+          [
+            "Eligible row count",
+            "Whether ten matches are even possible"
+          ],
+          [
+            "Short-result rate when enough rows qualify",
+            "How often the search fails to fill the requested list"
+          ],
+          [
+            "Agreement with exact search",
+            "Whether a full result list still misses closer matches"
+          ],
+          [
+            "95th-percentile latency by filter",
+            "Whether the fix slows common searches or only narrow ones"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "Once the database returns the expected candidates, use this guide to",
+          "anchor": "evaluate whether retrieved passages support the answer",
+          "after": "before replacing an embedding or language model."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pgvector documentation: filtering nearest-neighbor queries",
+      "url": "https://github.com/pgvector/pgvector#filtering"
+    },
+    {
+      "title": "pgvector 0.8.0 release: iterative index scans",
+      "url": "https://github.com/pgvector/pgvector/releases/tag/v0.8.0"
+    },
+    {
+      "title": "pgvector documentation: iterative scan order and limits",
+      "url": "https://github.com/pgvector/pgvector#iterative-index-scans"
+    },
+    {
+      "title": "PostgreSQL documentation: reading an EXPLAIN plan",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    },
+    {
+      "title": "PostgreSQL documentation: multicolumn indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+    }
+  ]
+}
