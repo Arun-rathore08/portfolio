@@ -102,6 +102,22 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "From local LLM inference to a bounded application gateway",
+      "paragraphs": [
+        "The Unified AI Interoperability Platform includes an optional local Ollama model gateway. Its documented December 3 smoke test used LiteLLM and an installed llama3.2 model to return READY and check model revocation. This verifies a local inference integration under the recorded setup, not CPU-only throughput or model accuracy. The gateway does not automatically download models or fall back to a paid cloud provider.",
+        "The gateway pins model digests, accepts bounded text requests and limits concurrent generation. It starts a worker with a restricted environment and enforces a deadline; that worker is not an operating-system sandbox. For a CPU-only application, separately measure memory pressure, concurrency and end-to-end response times. A local model can be usable for single requests but become too slow under parallel workloads."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Unified AI Platform case study",
+          "after": " describes the local model gateway and experimental boundaries."
+        }
+      ]
     }
   ],
   "sources": [
@@ -140,6 +156,10 @@
     {
       "title": "Runnable local timing harness and offline self-tests (portfolio repository)",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/1b0be8203bbef1c58a61d50d38701247d4d9b16c/examples/ollama_timing.py"
+    },
+    {
+      "title": "Unified AI Platform: local model gateway and smoke test",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-model-gateway.md"
     }
   ],
   "services": [
@@ -147,5 +167,5 @@
     "python-backend-development"
   ],
   "seoTitle": "How to Run a Local LLM Without a Dedicated GPU",
-  "modified": "2026-12-06"
+  "modified": "2026-12-10"
 }

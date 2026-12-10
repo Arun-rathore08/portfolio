@@ -41,7 +41,6 @@
         "Measure the interval between the caller's last audible speech and the first audible reply at the playback device. Measuring only the time until the language model starts returning text misses speech detection, synthesis and playback delay.",
         "For an illustrative serial critical path, allocate 300 milliseconds to endpointing, 350 to the first usable model phrase, 250 to initial speech synthesis and 150 to transport and playback. That totals 1,050 milliseconds before any blocking tool call. A 700-millisecond database request on that path would increase the example to 1,750 milliseconds. These numbers are design assumptions, not observed provider performance or a guarantee.",
         "Keep connections open between turns, keep model instructions concise and stream text into speech once a meaningful phrase is ready. Run independent read-only operations concurrently when appropriate. Avoid speaking a factual answer before the relevant tool result arrives. Measure the actual critical path because stages can overlap and adding all provider-reported durations can double-count work.",
-        "Measure the interval from the end of the caller's speech to the first audible response at the caller's side. Record speech-end detection, first model output, first synthesized audio and playback timestamps where the providers expose them. Streaming recognition, generation and synthesis can overlap, so adding provider timings is not necessarily the same as the actual end-to-end delay. Report p50 and p95 across representative test calls, including interruptions and silence, and label any excluded or failed calls.",
         "A latency budget is useful when choosing a pipeline, but it is not a benchmark. Use the optional sequential estimator below to see which stages consume the most time; then measure the actual caller-side interval and replace estimated values with observations from the intended deployment."
       ],
       "utility": "voice-latency"
@@ -87,6 +86,23 @@
         "Track median and 95th-percentile end-to-end response latency, turn detection errors, critical entity accuracy, interrupted audio that continues playing, booking success and false confirmations. Word error rate can help compare speech recognition models, but a wrong time or phone number can matter more than several harmless filler-word errors. AssemblyAI's evaluation documentation distinguishes transcription and endpointing metrics for this reason.",
         "Start with read-only tools and test state changes against a sandbox. Set an acceptable latency and error budget for the task, then profile slow turns before switching providers. Expand to real calls only after verifying authorization, consent handling, retry behavior and recovery. The goal is a conversation that is both responsive and correct, not merely an impressive first audio response."
       ]
+    },
+    {
+      "heading": "Debug voice agent latency using per-turn measurements",
+      "paragraphs": [
+        "Separate the time spent establishing a connection from the time spent responding to each turn. A persistent speech connection may be ready before the caller finishes speaking. A cold connection or an intermittent network failure can nevertheless add delay to selected calls. Record the speech-end timestamp, final transcript, first usable model phrase, first audio received and first audio played under one turn identifier.",
+        "When callers interrupt, distinguish a true new turn from a short acknowledgement such as 'mm-hm'. Test that canceled audio cannot resume when a late packet arrives. Retain what the caller actually heard rather than treating the entire generated answer as delivered. If a tool already committed an external change, reconcile that outcome separately from playback cancellation.",
+        "Recent AssemblyAI production latency guidance distinguishes per-turn timing from session setup. Use provider timing fields where available, but compare them with caller-side measurements; a provider's first audio timestamp does not include all playback delays. The portfolio's CRM voice-agent work is described separately, and no public source or measured latency benchmark is available to validate additional implementation claims."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "voice-ai-agents",
+          "before": "See the ",
+          "anchor": "CRM voice agent project",
+          "after": " for its documented workflow and limitations."
+        }
+      ]
     }
   ],
   "sources": [
@@ -109,7 +125,15 @@
     {
       "title": "OpenAI: realtime conversations and interruption handling",
       "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+    },
+    {
+      "title": "AssemblyAI: monitoring voice agent latency in production",
+      "url": "https://www.assemblyai.com/blog/monitor-voice-agent-latency-production"
+    },
+    {
+      "title": "AssemblyAI: streaming output and barge-in cancellation",
+      "url": "https://www.assemblyai.com/blog/stream-llm-output-to-tts"
     }
   ],
-  "modified": "2026-12-08"
+  "modified": "2026-12-10"
 }
