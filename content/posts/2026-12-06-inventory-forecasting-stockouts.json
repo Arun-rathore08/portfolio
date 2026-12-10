@@ -88,6 +88,24 @@
         }
       ],
       "utility": "reorder-point"
+    },
+    {
+      "heading": "StockZero example: forecasting from censored sales without inventing demand",
+      "paragraphs": [
+        "StockZero's December 9 update adds an experimental adaptive level forecast. Where reliable coverage identifies a stockout, observed sales can act as a lower-bound observation rather than an exact demand label. The method can update its level upward from that bound but does not insert a fabricated lost-sales quantity. Unknown coverage is not treated as a zero or a lower-bound update. This is a heuristic, not a reconstruction of actual unmet demand.",
+        "The implementation also corrects multi-step uncertainty estimation. Instead of combining consecutive one-step errors that benefited from intermediate observations, it forms complete error vectors from forecasts made at fixed historical origins. Missing or censored target observations invalidate that vector. When fewer than eight complete vectors support the adaptive forecast, the documented planner blocks service-target purchasing rather than treating an unsupported uncertainty estimate as reliable.",
+        "Compare this method with historical averages, empirical cumulative demand and other eligible methods on matched, uncensored observations. In the repository's additional public-data cohort, adaptive point accuracy regressed and coverage limitations remained. The new method is therefore experimental, not a promoted default. Results from synthetic simulations and public observed sales cannot establish customer inventory savings.",
+        "Forecast evaluation and order evaluation should remain separate. An improved point estimate may still produce a worse replenishment policy if supplier constraints or uncertainty estimates change. Use confirmed stock and dated receipts, compare policies under identical assumptions, and require a reviewer before generating a purchase draft. Do not interpret a target quantile as guaranteed fill rate. The implementation supports local reviewed drafts, not automatic supplier orders."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "For the separate ordering trigger, read ",
+          "anchor": "the reorder point formula in Excel",
+          "after": " and check when incoming stock actually arrives."
+        }
+      ]
     }
   ],
   "sources": [
@@ -114,7 +132,15 @@
     {
       "title": "StockZero: Phase 2 technical completion and limitations",
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/PHASE_2_FINAL_REPORT.md"
+    },
+    {
+      "title": "StockZero: adaptive forecast fixes and recorded limitations",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/ADAPTIVE_FORECAST_FIXES.md"
+    },
+    {
+      "title": "StockZero: recorded model comparisons",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/FORECAST_MODEL_COMPARISON.md"
     }
   ],
-  "modified": "2026-12-08"
+  "modified": "2026-12-10"
 }

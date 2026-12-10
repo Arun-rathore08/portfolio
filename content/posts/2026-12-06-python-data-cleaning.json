@@ -143,6 +143,23 @@
           "after": "before replacing missing sales with zero."
         }
       ]
+    },
+    {
+      "heading": "Python data cleaning for repeated Excel and CSV imports",
+      "paragraphs": [
+        "A reusable cleaning pipeline needs to know whether an incoming file still means the same thing as the previous one. A quantity column measured in individual items may change to cartons without changing its header. A saved mapping is convenient, but blindly applying it can multiply inventory values or sales totals.",
+        "StockZero's local import workflow accepts confirmed CSV, XLSX and XLS table mappings. Its profile format 2.1 records header structure, mapping transformations, sampled type categories, units and interpretation rules. Detected profile drift requires explicit review. Hidden rows, columns and sheets are handled using declared rules rather than being silently interpreted as absent. The importer records accepted, rejected, excluded and trusted-ID duplicate rows with source coordinates and reconciliation totals.",
+        "This is a practical extension of the CSV example: maintain raw records, map fields using explicit business rules, reject ambiguous dates and distinguish unquantified missing quantities from measured zero. StockZero does not execute workbook formulas or automatically merge fuzzy entities. XLSX formula values must already have a saved cache. Even a matching profile fingerprint cannot establish that business semantics are unchanged, so reviewers must still confirm source changes."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "See the ",
+          "anchor": "StockZero inventory planning project",
+          "after": " for a documented local data import and review workflow."
+        }
+      ]
     }
   ],
   "sources": [
@@ -173,7 +190,11 @@
     {
       "title": "Python CSV module: dialects, dictionary readers and newline handling",
       "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "StockZero: confirmed mappings, import reconciliation and profile drift",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/IMPORT_GUIDE.md"
     }
   ],
-  "modified": "2026-12-08"
+  "modified": "2026-12-10"
 }
