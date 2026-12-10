@@ -1,0 +1,165 @@
+{
+  "slug": "reorder-point-formula",
+  "title": "Reorder Point Formula: When to Reorder Stock in Excel",
+  "seoTitle": "Reorder Point Formula: When to Reorder Stock in Excel",
+  "description": "Use the reorder point formula in Excel to set stock alerts, account for safety stock and check whether incoming orders will arrive before you run out.",
+  "date": "2026-12-10",
+  "category": "AI engineering",
+  "projects": [
+    "stockzero"
+  ],
+  "sections": [
+    {
+      "heading": "Reorder point formula: lead-time demand plus safety stock",
+      "paragraphs": [
+        "The reorder point formula is average daily demand × lead time in days + safety stock. For an item that sells 20 units a day, takes four days to replenish and has a 30-unit buffer, the reorder point is 110 units. In a continuously reviewed system, reaching or falling below that threshold is a signal to review replenishment. It does not mean you should buy 110 units.",
+        "A spreadsheet can calculate that threshold correctly and still give you the wrong buying signal. Comparing it with shelf stock alone may count a product as short even when a confirmed delivery is on its way. Adding every open order without looking at its due date can hide a stockout. The Excel example below shows how to catch both mistakes.",
+        "Start with one product at one warehouse. Use the same unit throughout, such as individual containers rather than a mixture of containers and cartons. Use the same calendar for demand and lead time. If you measure demand per calendar day, count calendar days until the stock is ready to sell. If customer demand continues on weekends but your supplier ships only on weekdays, don't assume that demand also stops over the weekend."
+      ],
+      "utility": "reorder-point"
+    },
+    {
+      "heading": "Build the Excel row for one product",
+      "paragraphs": [
+        "In row 2, put the product code in A2; average daily demand in B2; lead time in days in C2; safety stock in D2; physical usable stock in E2; confirmed outstanding units in F2; and backordered units in G2. Count only unreceived units in F2. If an order for 100 units has already delivered 40 and those units are in E2, the amount still on order is 60, not 100.",
+        "Enter =ROUNDUP(B2*C2+D2,0) in H2 to calculate the reorder point in whole units. In I2 enter =E2+F2-G2 to calculate inventory position. In J2 enter =IF(I2<=H2,\"Review reorder\",\"Above threshold\") for the first-pass alert. This row compares inventory position with the trigger. It does not check delivery dates. Keep dated receipts on a separate tab, especially if one item has more than one open order.",
+        "Before copying the formulas down, validate the input cells. A blank lead time is not the same as immediate delivery, and an unknown stock count is not zero. If your stock export already subtracts the same backorders or reservations, don't subtract them again. Keep demand and backorders separate too: the example treats today's overdue orders as already due, and the 20 units per day represent additional demand."
+      ],
+      "table": {
+        "caption": "Illustrative Excel inputs and outputs for one packaging item",
+        "columns": [
+          "Cell",
+          "Meaning",
+          "Example"
+        ],
+        "rows": [
+          [
+            "B2 / C2 / D2",
+            "Daily demand / lead time / safety stock",
+            "20 units / 4 days / 30 units"
+          ],
+          [
+            "E2 / F2 / G2",
+            "Usable on hand / outstanding confirmed stock / backorders",
+            "70 / 60 / 10 units"
+          ],
+          [
+            "H2",
+            "Reorder point",
+            "110 units"
+          ],
+          [
+            "I2",
+            "Inventory position before checking arrival dates",
+            "120 units"
+          ],
+          [
+            "J2",
+            "First-pass result",
+            "Above threshold"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Check when open purchase orders actually arrive",
+      "paragraphs": [
+        "Suppose the 60 outstanding units are expected at the start of day two. After allocating 10 units to overdue customers, you start with 60 available. You end day one with 40. On day two the delivery lifts the balance to 100 before the next 20 units of demand. You end day four with 40 units. If you had looked only at the 70 units physically on hand and placed another order, you might have bought stock you didn't need.",
+        "Now move the same delivery to the start of day five. The position in I2 stays at 120, but you're down to zero by the end of day three. By the end of day four, the projected balance is minus 20. That isn't negative physical stock. It means 20 units of demand go unfilled before the supplier delivery. A regular replenishment order placed today would also miss day four if it takes four full days and is available at the start of day five.",
+        "Add a dated check to the review. For each day, start from yesterday's projected balance, add only receipts expected to be available that day and subtract the new demand due that day. The table assumes receipts are usable before demand occurs on their arrival day. If they arrive after dispatch, check the balance before the receipt too. Flag the first day below safety stock separately from the first day below zero. The first points to a buffer breach; the second points to an expected shortage.",
+        "If a delivery would arrive too late, confirm the date first. You may need to expedite the existing order, transfer stock or agree a later dispatch instead of issuing a duplicate purchase order. Leave late orders in the list; they can still affect what you need after they arrive.",
+        "For a partial or split shipment, give each receipt its own row with the remaining quantity and usable date. A supplier's promise to ship half on Tuesday and half on Thursday is not a Tuesday receipt for the full quantity. If the date is unknown, mark it as uncertain and check the scenario without it before relying on that stock."
+      ],
+      "table": {
+        "caption": "Same inventory position, different delivery dates",
+        "columns": [
+          "End of day",
+          "60 units arrive on day 2",
+          "60 units arrive on day 5"
+        ],
+        "rows": [
+          [
+            "1",
+            "40",
+            "40"
+          ],
+          [
+            "2",
+            "80",
+            "20"
+          ],
+          [
+            "3",
+            "60",
+            "0"
+          ],
+          [
+            "4",
+            "40",
+            "−20"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Set a safety stock buffer you can explain",
+      "paragraphs": [
+        "The 30 units in this example are a planning assumption, not an industry benchmark or a promise that stock will always be available. At 20 units per day, they represent a day and a half of typical demand. That gives the buyer something concrete to discuss: does that buffer cover the kinds of delays and demand spikes this item sees, or are we holding space for stock we rarely need?",
+        "Review recent orders from purchase approval to stock becoming usable, not just supplier dispatch. Set aside unusual periods such as promotions, warehouse closures and known stockouts before choosing a representative rate. If the item reliably sells 140 units in a full seven-day week, that supports 20 units per calendar day as a starting assumption. A week with only 40 units shipped because the shelf was empty is not evidence that demand fell to 40.",
+        "If you move to a statistical buffer, choose what you want to protect: the chance of getting through a replenishment cycle without a stockout is not the same as the share of units you can fill. A formula that assumes a stable daily rate and constant lead time can understate risk for irregular products, promotions or unreliable suppliers. Where you lack enough history, write down the assumption and review it when real order and receipt data arrive."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "If availability is distorting the sales history, see ",
+          "anchor": "how stockouts hide demand in inventory forecasts",
+          "after": " before treating shipments as expected demand."
+        }
+      ]
+    },
+    {
+      "heading": "Separate the reorder trigger from order size",
+      "paragraphs": [
+        "Once a reorder is justified, decide how much to buy under a separate policy, such as a fixed order quantity or a target stock level. If that policy calls for 26 more containers and the supplier sells cartons of 24 with a minimum of 36 containers per order, the smallest valid purchase is 48 containers. That rounding applies to an already justified order; it should not turn a zero requirement into a 48-unit purchase.",
+        "The 110-unit trigger also assumes you can act when you see it. If your team only orders once a week, an item can cross the threshold between reviews and need replenishment before the next order can arrive. A periodic review policy typically works toward a target that covers the interval between reviews plus supplier lead time, with a buffer. With demand of 20 per day, a seven-day review interval and a four-day lead time, a simple target with the same illustrative buffer is 250 units. That's an order-up-to target under those assumptions, not the new reorder point. In practice, the longer horizon may need a different buffer.",
+        "Before putting the sheet into use, try three rows: one exactly at 110 units, one with a partial receipt and one with a late receipt. Check that the first triggers review, the second doesn't count received stock twice and the third shows the shortage on the correct day. Save the purchase order number and review date when a buyer acts on the alert. The next person should be able to tell whether the alert still needs action or a delivery is already on the way."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "For a separate example of a local planning workflow, see the ",
+          "anchor": "StockZero project",
+          "after": " and how it handles dated receipts, supplier constraints and buyer-reviewed draft orders."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Oracle NetSuite: Inventory optimization calculations",
+      "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0702045810.html"
+    },
+    {
+      "title": "Oracle Fusion Cloud SCM: Replenishment policy assignment sets",
+      "url": "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faurp/policy-assignment-sets.html"
+    },
+    {
+      "title": "NC State University: Periodic review inventory model",
+      "url": "https://scm.ncsu.edu/scm-articles/article/periodic-review-system-inventory-management-models-a-tutorial"
+    },
+    {
+      "title": "NC State University: Reorder point, cycle service level and fill rate",
+      "url": "https://scm.ncsu.edu/scm-articles/article/reorder-point-formula-inventory-management-models-a-tutorial"
+    },
+    {
+      "title": "Microsoft Excel: ROUNDUP function",
+      "url": "https://support.microsoft.com/en-us/excel/functions/roundup-function"
+    },
+    {
+      "title": "Microsoft Excel: Conditional logic with IF",
+      "url": "https://support.microsoft.com/en-us/excel/using-if-with-and-or-and-not-functions-in-excel"
+    }
+  ]
+}
