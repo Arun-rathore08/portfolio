@@ -151,6 +151,14 @@
           "after": " documents the local task and delivery boundary."
         }
       ]
+    },
+    {
+      "heading": "Make the retry and recovery contract visible to both systems",
+      "paragraphs": [
+        "Suppose a form submission is delivered twice. The intake key should identify the source event, not merely a new workflow execution. Both deliveries should refer to the same accepted record when their business payloads agree. A different payload with the same source key should be rejected or explicitly reviewed. If the downstream notification is a separate action, give it its own operation identity and record the delivery outcome.",
+        "Distinguish a validation error that requires correcting input, a temporary network error eligible for bounded retry, and an unknown write outcome that requires reconciliation. An error workflow can alert the operator and include the relevant execution reference, but it cannot determine whether a separate service committed a write without evidence from that service.",
+        "The n8n idempotency guide discusses delivery identifiers and retry-safe outbound calls. Apply the same contract whether deduplication lives in a visual workflow or a Python service. Choose a durable store and atomic uniqueness rule when two executions can race; a lookup followed by an unprotected insert can still produce duplicates."
+      ]
     }
   ],
   "sources": [
@@ -185,6 +193,10 @@
     {
       "title": "n8n: fault tolerance and workflow recovery",
       "url": "https://blog.n8n.io/fault-tolerance/"
+    },
+    {
+      "title": "n8n: building retry-safe workflows with API idempotency",
+      "url": "https://blog.n8n.io/idempotency-api/"
     }
   ],
   "modified": "2026-12-10"

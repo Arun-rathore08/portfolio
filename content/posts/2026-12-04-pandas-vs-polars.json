@@ -132,6 +132,14 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "A small migration acceptance test with known totals",
+      "paragraphs": [
+        "Use a fixture with three order rows: warehouse A sells 12 and 8 units, while an order with no warehouse sells 5. Give the warehouse lookup one valid A row and two missing-key rows. The intended result is 20 units in A and 5 in Unassigned, with exactly three order records retained. If missing identifiers match both lookup rows, the five-unit order can appear twice and the total becomes 30 rather than 25. This is an illustrative calculation, not an executed timing test.",
+        "Clean the lookup before joining, declare its expected key uniqueness, and explicitly route missing order identifiers to the agreed bucket. Run the same checks after writing and reopening the exported file. The release criteria should include preservation of identifiers, amounts, group labels and row counts, not just a faster query.",
+        "For a larger benchmark, add skewed groups and enough Parquet partitions to exercise the lazy scan. Compare the time from opening the files to producing the identical report. The Polars migration guide explains the lazy and streaming engines, but neither changes the need to verify output semantics against the existing pipeline."
+      ]
     }
   ],
   "sources": [

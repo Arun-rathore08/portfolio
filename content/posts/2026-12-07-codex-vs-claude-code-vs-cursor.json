@@ -127,6 +127,14 @@
           "after": " documents the limited host-compatibility evidence."
         }
       ]
+    },
+    {
+      "heading": "How to choose a coding agent for a real development task",
+      "paragraphs": [
+        "A comparison becomes more useful when the expected handoff is explicit. For a developer investigating a bug in a running local service, access to the reproducible environment may matter more than remote task parallelism. For a self-contained test fix, a clean cloud workspace can be appropriate if the dependencies and test commands are reproducible. For a review-heavy feature, the ability to inspect individual changes and control tool permissions may dominate.",
+        "Before using any of these tools on a private repository, confirm which files and environment variables the selected mode can access, where model requests are processed, and whether network operations require approval. Local execution does not by itself establish offline inference. Use a sandbox or a disposable branch with synthetic data for the first comparison.",
+        "Research comparing coding-agent pull requests has also separated tasks by type rather than treating every accepted patch as equivalent. Such observational results depend on the repositories, models, task mix and selection process; they are not a controlled benchmark of your current subscription or environment. Keep the original task, tests and review criteria consistent when deciding which agent works best for your own projects."
+      ]
     }
   ],
   "sources": [
@@ -161,6 +169,10 @@
     {
       "title": "Universal AI Platform: provider compatibility smoke tests",
       "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/provider-compatibility.md"
+    },
+    {
+      "title": "Comparing AI coding agents: task-stratified pull request acceptance research",
+      "url": "https://arxiv.org/abs/2602.08915"
     }
   ],
   "modified": "2026-12-10"

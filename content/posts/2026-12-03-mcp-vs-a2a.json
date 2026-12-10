@@ -130,6 +130,14 @@
           "after": " for the documented implementation scope."
         }
       ]
+    },
+    {
+      "heading": "MCP vs A2A: compare failure recovery before choosing",
+      "paragraphs": [
+        "Imagine a supplier-status tool returns a temporary network error. The calling application still owns the original request and can retry an eligible read within its deadline. In contrast, a delegated investigation may already have created work in a remote agent even if its first response never reaches the caller. Persist the remote task identifier when available and distinguish a failed transport from a failed investigation.",
+        "For an interface contract, decide which party owns the task state, which operations are safe to repeat and which evidence proves completion. Test a successful handoff, an unsupported capability, a permission denial and a lost response. The receiving agent must enforce its own access policy rather than inherit authority merely from a discovered Agent Card. When the result arrives, verify its scope before letting it influence a separate write.",
+        "For the current local Unified AI Platform prototype, the limited A2A adapter and MCP tools are separate interfaces. The adapter's version and disabled capabilities must be considered when selecting a client. Do not assume a newer client can use streaming or resume operations that this implementation does not expose."
+      ]
     }
   ],
   "sources": [
@@ -160,6 +168,10 @@
     {
       "title": "A2A 0.3.0 specification",
       "url": "https://a2a-protocol.org/v0.3.0/specification/"
+    },
+    {
+      "title": "Google Cloud: A2A protocol and Agent Card overview",
+      "url": "https://docs.cloud.google.com/agent-registry/a2a-protocol"
     }
   ],
   "modified": "2026-12-10"

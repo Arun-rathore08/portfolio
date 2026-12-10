@@ -144,6 +144,14 @@
           "after": " and test those boundaries before release."
         }
       ]
+    },
+    {
+      "heading": "Repeat nondeterministic cases and calibrate the grader",
+      "paragraphs": [
+        "When a model behaves differently across calls, a single pass on a critical case can conceal instability. Choose a small repeated-run subset before testing. For each case, record the number of attempts, valid responses, behavior failures and incomplete runs. Keep the same repeat budget for the baseline and candidate, and avoid changing the scoring rule after seeing the outputs.",
+        "Suppose a fictional baseline completes a case correctly in four of five attempts while the candidate completes three of five. That is a useful warning about the observed sample, not proof of a population-level decline. Investigate the failed attempts, check whether retrieval or tool availability changed, and retain the raw case-level outcomes alongside any aggregate.",
+        "If an LLM judge scores answer quality, give it human-reviewed examples of correct, incomplete and unsupported answers. Test its agreement with those examples and examine cases where it disagrees. A grader that is unavailable should produce an incomplete evaluation; it must not silently grant a pass. This complements deterministic release blockers for permissions and external writes."
+      ]
     }
   ],
   "sources": [

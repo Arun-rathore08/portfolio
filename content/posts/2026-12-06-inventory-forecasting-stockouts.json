@@ -106,6 +106,14 @@
           "after": " and check when incoming stock actually arrives."
         }
       ]
+    },
+    {
+      "heading": "Choose forecast accuracy metrics that match the available evidence",
+      "paragraphs": [
+        "For an illustrative comparison, take two fully available weeks with sales of 10 and 20 units and forecasts of 12 and 18. The mean absolute error is 2 units and weighted absolute percentage error is 4 divided by 30, or about 13.3%. The signed total error is zero even though both weeks are wrong. If a third week sold only 4 units because availability was limited, do not treat that 4 as a fully observed demand label when calculating the same accuracy metric.",
+        "Report the number of scored weeks, the number excluded by stockouts and the method used to identify availability. Compare candidate forecasts on the same eligible rows and horizons. When all observed quantities sum to zero, the weighted percentage error denominator is zero; use a clearly defined alternative rather than inventing a percentage.",
+        "The FreshRetailNet-50K research dataset is useful because it includes stockout annotations, unlike a typical invoice export. Those labels help identify censored observations but do not magically reveal every missed sale. StockZero's documented public-data experiments retain exclusions and report limitations rather than claiming that an adaptive method is universally superior."
+      ]
     }
   ],
   "sources": [
@@ -140,6 +148,10 @@
     {
       "title": "StockZero: recorded model comparisons",
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/FORECAST_MODEL_COMPARISON.md"
+    },
+    {
+      "title": "FreshRetailNet-50K: stockout-annotated censored demand research dataset",
+      "url": "https://arxiv.org/abs/2505.16319"
     }
   ],
   "modified": "2026-12-10"

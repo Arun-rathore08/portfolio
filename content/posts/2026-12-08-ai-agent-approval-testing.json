@@ -128,6 +128,14 @@
           "after": " for the scope of its local approval controls."
         }
       ]
+    },
+    {
+      "heading": "Test competing decisions and revocation as separate races",
+      "paragraphs": [
+        "Make the test deliberately coordinate two workers instead of hoping a timing problem appears during normal use. Start with one pending request and two authenticated reviewers under a policy that accepts only the first valid decision. Submit both decisions against the same expected revision. Exactly one transition should win. The other should receive a conflict or closed-state result, and the stored decision should identify the winning reviewer.",
+        "A second test pauses after approval but before execution. Revoke the requesting principal's permission, then attempt the write. The handler must not run if current policy denies the action. A third test simulates a response lost after a successful write. Inspect the destination or use its supported idempotency contract before deciding whether a retry is safe.",
+        "LangGraph's interrupt documentation explains that a resumed node starts again, so test anything that happens before the interrupt as well as the subsequent action. A persisted checkpoint helps recover graph state but does not establish that a remote service committed exactly one effect. Use synthetic records and count actual writes in the test destination."
+      ]
     }
   ],
   "sources": [
