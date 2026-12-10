@@ -235,6 +235,14 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "What a local PDF redaction checker can inspect",
+      "paragraphs": [
+        "PDF Proof's current privacy preview supports known-term checks across native page text and selected hidden sources, including document information, supported annotation and form values, document XMP text and attributes, selected attachment filenames and descriptions, and link URI actions. Normalized matching handles selected case, whitespace and Unicode variations. Native-text email and phone pattern checks are heuristic review signals, not exhaustive detection.",
+        "The reports distinguish completed, partial and failed stages and omit supplied matched term values. Use an authorized local copy of the exact release candidate and keep the term list private. Embedded file contents, previous revisions and unsupported structures cannot be assumed safe because a term search returns no matches.",
+        "PDF Proof inspects documents; it does not permanently remove sensitive content. Apply redaction using an approved editor and independently verify the saved output. These source-reviewed capabilities are not a new detection-accuracy benchmark or privacy certification."
+      ]
     }
   ],
   "sources": [
@@ -269,8 +277,12 @@
     {
       "title": "Adobe Acrobat: Search and redact repeated text",
       "url": "https://helpx.adobe.com/in_hi/acrobat/desktop/protect-documents/redact-pdfs/redact-text.html"
+    },
+    {
+      "title": "PDF Proof: privacy inspection scope and limitations",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-08"
+  "modified": "2026-12-10"
 }

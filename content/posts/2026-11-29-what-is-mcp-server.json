@@ -146,6 +146,23 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "An MCP server example: revision-aware project context",
+      "paragraphs": [
+        "The Universal AI Interoperability Platform implements a local stdio MCP server backed by SQLite. Registered tools publish and retrieve context, exchange bounded artifacts and create handoffs referencing exact context revisions. The server does not need to host a language model to provide these capabilities.",
+        "Ordinary context search is literal; optional semantic indexing and search are available when an embedder is configured. The local audit tool records selected successful writes rather than every access or denial. The prototype uses a trusted local identity, and these capabilities do not establish production remote authorization, universal client compatibility or tamper-evident audit.",
+        "To evaluate an integration like this, inspect the advertised schemas and test a successful read, a missing revision and a rejected operation. Distinguish a transport or permission failure from an inaccurate answer generated after a successful tool call."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "mcp-server-security",
+          "before": "For deployment controls, read ",
+          "anchor": "the MCP server security checklist",
+          "after": " before enabling sensitive operations."
+        }
+      ]
     }
   ],
   "sources": [
@@ -172,8 +189,16 @@
     {
       "title": "MCP maintainers: tool annotations and risk",
       "url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/"
+    },
+    {
+      "title": "Universal AI Platform: actual local MCP tools",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/platform_core/mcp_server.py"
+    },
+    {
+      "title": "Model Context Protocol: server concepts",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/docs/2026-07-28/learn/server-concepts.mdx"
     }
   ],
-  "modified": "2026-12-08",
+  "modified": "2026-12-10",
   "seoTitle": "What Is an MCP Server? How AI Agents Use Tools"
 }

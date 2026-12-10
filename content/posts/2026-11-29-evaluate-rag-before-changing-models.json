@@ -128,6 +128,22 @@
         ]
       },
       "utility": "rag-retrieval"
+    },
+    {
+      "heading": "RAG evaluation metrics in a resume screening implementation",
+      "paragraphs": [
+        "The public CV ranking code selects CV chunks by cosine similarity to the job description and restores their original document order before returning them. A job-description-level query may miss evidence for an individual requirement, so evaluate retrieval recall per requirement as well as per candidate. Check whether missed evidence was lost during extraction, chunking or search.",
+        "The implementation also checks evidence using exact, fuzzy or semantic matching. Its manual correction routine retains skill matches only when CV and job-description evidence both pass validation. Semantic similarity does not prove experience: measure unsupported claims that survive validation and supported claims rejected by it separately. These are proposed evaluation checks, not measured accuracy or fairness results."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pgvector-filtered-vector-search",
+          "before": "For database-backed retrieval, see ",
+          "anchor": "pgvector filtered vector search troubleshooting",
+          "after": " before changing your language model."
+        }
+      ]
     }
   ],
   "sources": [
@@ -142,8 +158,16 @@
     {
       "title": "Microsoft Learn: Retrieval-augmented generation and indexes",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+    },
+    {
+      "title": "Public CV ranking retrieval and evidence validation",
+      "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/2b9c00bdb7c74d24a9d43963715b612ec8442e2a/cv_ranker.py"
+    },
+    {
+      "title": "MLflow: RAG retrieval and generation evaluation",
+      "url": "https://www.mlflow.org/articles/catch-regressions-early-with-rag-evaluation-and-mlflow-for-engineers/"
     }
   ],
-  "modified": "2026-12-08",
+  "modified": "2026-12-10",
   "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }

@@ -107,6 +107,23 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "Agentic AI example: a bounded planner and reviewer",
+      "paragraphs": [
+        "The Universal AI Interoperability Platform includes a documented local LangGraph review coordinator. It runs an already approved parent task, submits a reviewer child and stops at that child's separate approval gate. A failed parent creates no reviewer request. Re-entry reuses the completed result and idempotent child submission instead of repeating inference.",
+        "The delegation API checks project access, agent capabilities and model availability, and limits delegation depth, task count and reserved output tokens. The repository documents a December 4, 2026 local Ollama demonstration in which a planner and reviewer completed their calls and a separately approved isolated coding action ran. Scripted approvals demonstrate the gate, not an independent human review or production deployment.",
+        "The example shows why agentic AI need not mean unrestricted autonomy. Application logic controls permitted actions even when a model proposes the next step. Use a deterministic validation rule instead of another model call when that rule can reliably decide the outcome."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "Explore the ",
+          "anchor": "Universal AI Platform prototype",
+          "after": " for its implementation scope and limitations."
+        }
+      ]
     }
   ],
   "sources": [
@@ -121,8 +138,16 @@
     {
       "title": "OpenAI developer learning track: Building agents",
       "url": "https://developers.openai.com/tracks/building-agents"
+    },
+    {
+      "title": "Universal AI Platform: bounded delegation and local reviewer demo",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-delegation.md"
+    },
+    {
+      "title": "Microsoft: What is agentic AI?",
+      "url": "https://www.microsoft.com/en-us/copilot/ai-knowledge/what-is-agentic-ai"
     }
   ],
-  "modified": "2026-12-01",
+  "modified": "2026-12-10",
   "seoTitle": "AI Agents vs Agentic AI: Key Differences and Examples"
 }
