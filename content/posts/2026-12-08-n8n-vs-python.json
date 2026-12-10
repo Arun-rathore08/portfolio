@@ -133,6 +133,24 @@
           "after": "for request validation and failure contracts."
         }
       ]
+    },
+    {
+      "heading": "Where n8n automation should stop and durable Python state should begin",
+      "paragraphs": [
+        "A useful hybrid architecture separates event delivery from the business record. The workflow can receive a webhook, validate the envelope and call a Python service. The service can store a request and its idempotency key, commit a state change, and record a pending event in the same transaction. A separate delivery worker publishes that event and acknowledges it only after the receiver has durably accepted it.",
+        "The Unified AI Platform documents a local task store and transactional outbox using this pattern. Delivery is at least once, so a crash between publish and acknowledgement can produce a repeated event. Consumers deduplicate by event ID and reject stale revisions. The repository also documents a fixture-based signed n8n workflow leading to approved planning and a mocked business effect; it does not establish live third-party connector acceptance.",
+        "For a hybrid CRM intake, test a successful request, a repeated delivery, an invalid signature and an ambiguous timeout after the service saves the record. Distinguish the intake event ID from the later notification or business action ID. A completed intake cannot prove that a separate email or CRM write completed. Store each external outcome and route unknown outcomes for reconciliation rather than retrying everything indiscriminately.",
+        "The Cohabi CRM and related automation case studies describe professional workflow integration, but their private source code is not available for independent verification here. This article uses the local outbox example as a separate reference implementation and does not claim that the same architecture is already deployed in that CRM."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Unified AI Platform prototype",
+          "after": " documents the local task and delivery boundary."
+        }
+      ]
     }
   ],
   "sources": [
@@ -159,6 +177,15 @@
     {
       "title": "n8n: Task runners and deployment configuration",
       "url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/deploy/host-n8n/configure-n8n/set-up-task-runners.md"
+    },
+    {
+      "title": "Unified AI Platform: transactional outbox and recovery",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
+    },
+    {
+      "title": "n8n: fault tolerance and workflow recovery",
+      "url": "https://blog.n8n.io/fault-tolerance/"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

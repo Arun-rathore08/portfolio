@@ -111,6 +111,23 @@
         "Start with one gated action and get the unchanged-draft case working. Then change the draft mid-review, race two decisions and restart the worker. Block release on an unintended publish, even if every other agent test passes. Keep enough evidence to tie each decision to a request and each write to an operation, without storing private draft text in your logs.",
         "For repeatable release tests, store the fixture ID, expected target version, approval outcome, operation ID and observed number of writes. An unauthorized publish, stale publish or repeated external write is a failed test even if the agent's response sounds correct."
       ]
+    },
+    {
+      "heading": "A concrete approval-testing implementation: payload-bound actions",
+      "paragraphs": [
+        "The Unified AI Platform implements a local approved-action lifecycle that stores a canonical payload, its SHA-256 digest, requester, revision, approver and result. Submissions are idempotent within the requester and project scope. A positive decision queues the exact stored action; rejection cancels it. The worker atomically claims the approved revision before calling a project-bound handler.",
+        "The source documents a recovery boundary that matters for real integrations: a failed or interrupted external operation is marked unknown because the destination may have accepted it. Unknown actions are not automatically retried. A trusted operator can fence a crashed claim, and a late worker cannot overwrite the recovery state. This is not a guarantee of exactly-once delivery across independent services.",
+        "Add cases for changing an input after approval, reusing an idempotency key with a different payload, revoking membership before execution and two workers claiming the same action. Verify the stored digest, revision, handler invocation count and actual destination outcome. The repository documents tests of these controls and an isolated coding demonstration. It does not establish production connector reliability or require two different people to approve and execute."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "See the ",
+          "anchor": "Unified AI Platform implementation",
+          "after": " for the scope of its local approval controls."
+        }
+      ]
     }
   ],
   "sources": [
@@ -129,6 +146,15 @@
     {
       "title": "OpenAI Agents SDK: Testing recipe discussion",
       "url": "https://github.com/openai/openai-agents-python/issues/6248"
+    },
+    {
+      "title": "Unified AI Platform: payload-bound coding and connector approvals",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-approved-actions.md"
+    },
+    {
+      "title": "Unified AI Platform: task revisions and recovery",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

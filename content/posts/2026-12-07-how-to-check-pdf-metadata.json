@@ -123,6 +123,61 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "How to check hidden PDF metadata in a repeatable review",
+      "paragraphs": [
+        "A useful PDF metadata checklist distinguishes a field that is absent, a present empty value and a source that could not be inspected. Consider a fictional report whose Info title reads Public Report while the document XMP still contains Internal Draft. Report those two observations separately. Do not let the newer-looking title overwrite the older value in a combined summary.",
+        "Before sharing the file, check which document properties are required for its intended use and which reveal unnecessary internal information. Review the title, author, subject, keywords, creator, producer, creation date and modification date as appropriate. Inspect XMP properties separately, including custom fields within the scope supported by your tool. Additional metadata on individual objects may require a different inspection.",
+        "After approved sanitization, reopen the newly saved release candidate and repeat the same checks. Record the filename or hash, inspection tool and version, and whether each source completed. Do not store the original confidential values in an unrestricted review log. An unreadable field is not evidence that the field has been removed."
+      ],
+      "table": {
+        "caption": "PDF metadata review checklist",
+        "columns": [
+          "Source",
+          "Check",
+          "Important limitation"
+        ],
+        "rows": [
+          [
+            "Document Info",
+            "Title, author and other properties",
+            "May differ from XMP"
+          ],
+          [
+            "Document XMP",
+            "XML fields and attributes",
+            "Object-specific metadata may be separate"
+          ],
+          [
+            "Prior file revisions",
+            "Consider incremental-save history",
+            "Current values do not prove prior bytes are removed"
+          ],
+          [
+            "Other document objects",
+            "Comments, form values and attachment references",
+            "Not all content is metadata or covered by one parser"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Local PDF metadata inspection with PDF Proof",
+      "paragraphs": [
+        "PDF Proof supports supplied-term checks in document information strings and document XMP text and attributes, along with selected annotations, form values and attachment filenames or descriptions. The implementation bounds XML decoding and rejects unsupported metadata representations rather than silently treating them as clean. The local report records source coverage and findings without reproducing supplied sensitive terms.",
+        "For a small verification exercise, make a synthetic PDF with different invented values in Info and XMP. Inspect both sources and compare the expected findings with the report. Then save a separate sanitized candidate and inspect it again. This is a recommended fixture design, not a newly executed benchmark.",
+        "PDF Proof does not guarantee inspection of every object metadata stream, embedded file content or previous revision. A successful check is limited to the requested supported sources. The tool is an inspection preview, not a forensic sanitizer or a certification that all private information has been removed."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See the ",
+          "anchor": "PDF Proof case study",
+          "after": " for its documented coverage and limitations."
+        }
+      ]
     }
   ],
   "sources": [
@@ -145,7 +200,11 @@
     {
       "title": "PDF Association: File objects and incremental updates",
       "url": "https://pdfa.org/files-inside-pdf"
+    },
+    {
+      "title": "PDF Proof: supported metadata sources and privacy boundaries",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
     }
   ],
-  "modified": "2026-12-08"
+  "modified": "2026-12-10"
 }
