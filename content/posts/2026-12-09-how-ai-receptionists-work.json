@@ -143,6 +143,23 @@
           "after": "for streaming, interruptions and latency trade-offs."
         }
       ]
+    },
+    {
+      "heading": "How an AI receptionist records a call outcome in a CRM",
+      "paragraphs": [
+        "A receptionist that cannot book an appointment can still collect a verified callback request. For example, a caller asks for an urgent repair outside business hours. The agent checks the business's service rules, confirms a contact number and saves the request with the stated issue. It must not promise that a technician will attend until the business confirms availability.",
+        "Keep confirmed facts separate from inferred facts in the CRM. Record the caller's requested time window, the actual booking reference if one exists, and the follow-up state. If the caller declines a time or corrects a number, the latest confirmed value should replace the rejected one. A call that disconnects before confirmation should be marked incomplete rather than converted into a successful booking.",
+        "The portfolio's voice-agent case study documents lead qualification, structured information extraction and follow-up scheduling as a related workflow. Its private implementation and measured outcomes are not publicly available for independent verification. Treat the receptionist scenario here as an illustrative design, not a claim of an additional deployed booking system."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "crm-automation",
+          "before": "For the downstream handoff, see ",
+          "anchor": "CRM workflow automation",
+          "after": " and distinguish intake from confirmed external actions."
+        }
+      ]
     }
   ],
   "sources": [
@@ -171,5 +188,5 @@
       "url": "https://www.twilio.com/en-us/products/conversational-ai/pricing"
     }
   ],
-  "modified": "2026-12-09"
+  "modified": "2026-12-10"
 }

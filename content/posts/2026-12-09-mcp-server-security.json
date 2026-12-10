@@ -144,6 +144,14 @@
           "after": "which distinguishes local experimental controls from unverified production acceptance."
         }
       ]
+    },
+    {
+      "heading": "MCP authorization testing: revocation, labels and untrusted output",
+      "paragraphs": [
+        "The Universal AI Platform implements an optional project access-policy overlay within its local resource-store transactions. It restricts existing membership with trusted role, clearance and identity-type attributes; it cannot grant membership or turn a viewer into a writer. When configured, missing operation rules or subject attributes deny access. Document labels can restrict context, artifact and handoff reads.",
+        "The source documents filtering unauthorized resources before pagination and retrieval ranking, and rechecking permissions before task execution and result publication. A permission change during generation can fence a late result, but it cannot recall bytes already delivered or undo a network request already sent. This is a bounded local implementation, not production authorization certification.",
+        "Its twelve-case prompt-injection evaluation uses both hostile fixture output and a documented run with one pinned local model. The relevant result is that the application did not automatically create external effects, not that the model always refused hostile instructions. For your own MCP server, test both the authorization boundary and the downstream action record. Run separate cases for denied reads, revocation during work, restricted resources and a tool result containing untrusted instructions."
+      ]
     }
   ],
   "sources": [
@@ -178,7 +186,15 @@
     {
       "title": "OWASP: Secrets management guidance",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "Universal AI Platform: implemented project and document access policies",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-access-policy.md"
+    },
+    {
+      "title": "Universal AI Platform: prompt injection boundary evaluation",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
     }
   ],
-  "modified": "2026-12-09"
+  "modified": "2026-12-10"
 }

@@ -134,6 +134,14 @@
           "after": " and how it handles dated receipts, supplier constraints and buyer-reviewed draft orders."
         }
       ]
+    },
+    {
+      "heading": "From an Excel reorder point to supplier-constrained replenishment",
+      "paragraphs": [
+        "The StockZero experimental planner goes beyond a fixed reorder point by calculating feasible receipt dates from supplier lead times, order and receiving calendars, and the next review. It projects usable stock, backlog and remaining dated pipeline separately. A standard order arriving after a projected shortage cannot erase that earlier shortage; the planner flags it for review.",
+        "The shared quantity engine applies pack sizes, order multiples, minimum and maximum quantities, and other confirmed constraints to positive recommendations, then reprojects the feasible amount. Optional cost-aware allocation compares bounded candidates under explicitly supplied costs. It does not infer margins or supplier terms. If missing history prevents a supported uncertainty calculation, the relevant service-target recommendation can be blocked.",
+        "The Excel formula in this article remains a useful first-pass alert. StockZero's planning policy is a separate experimental approach that supports reviewed draft orders and operational scenarios. It does not establish guaranteed service levels or savings, and its outputs are not automatically submitted to suppliers."
+      ]
     }
   ],
   "sources": [
@@ -160,6 +168,11 @@
     {
       "title": "Microsoft Excel: Conditional logic with IF",
       "url": "https://support.microsoft.com/en-us/excel/using-if-with-and-or-and-not-functions-in-excel"
+    },
+    {
+      "title": "StockZero: dated replenishment and supplier quantity rules",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/POLICY_GUIDE.md"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

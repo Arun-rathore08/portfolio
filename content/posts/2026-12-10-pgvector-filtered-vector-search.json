@@ -113,6 +113,14 @@
         "Use the exact query as the reference. Record the returned count, recall against the reference, query plan and latency before and after each change. For example, if only six passages qualify and five of the six reference IDs are retrieved, recall against the eligible baseline is five divided by six, or about 83%. The example is arithmetic, not a measured database benchmark. With no eligible rows, report recall as not applicable.",
         "Choose the least expensive configuration that meets your application's retrieval and latency requirements on the evaluation set. Repeat the checks after changes to the index, dataset distribution or extension version. If you cannot fill a result list within the latency budget, return the available authorized evidence and let the answer layer acknowledge missing context instead of silently relaxing a filter."
       ]
+    },
+    {
+      "heading": "Distinguish metadata filters from distance thresholds",
+      "paragraphs": [
+        "A metadata predicate such as a document version decides which records belong to the eligible set. A distance threshold instead rejects records that are too far from the query vector. If both conditions are present, a short result list can be intentional: the eligible set may contain many vectors, but only a few meet the chosen distance cutoff.",
+        "The pgvector upstream documentation recommends a materialized common table expression for distance filtering, with the distance condition outside the inner nearest-neighbor query. Its upgrade notes also call attention to this query shape when upgrading to version 1.0. Keep metadata and authorization filters within the inner candidate query; moving a tenant restriction outside that query would change the security and retrieval boundary.",
+        "Compare the exact and approximate result sets under the same threshold and permissions. Measure short results caused by genuinely insufficient neighbors separately from missed eligible neighbors. The upstream recommendation is a query-planning technique, not a measured improvement for this portfolio's workloads. No public repository is being presented here as a deployed pgvector benchmark."
+      ]
     }
   ],
   "sources": [
@@ -143,6 +151,11 @@
     {
       "title": "pgvector documentation: HNSW query options",
       "url": "https://github.com/pgvector/pgvector#query-options"
+    },
+    {
+      "title": "PostgreSQL: materialized common table expressions",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-CTE-MATERIALIZATION"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }
