@@ -47,6 +47,6 @@ These sums describe only the returned historical Bing rows, not current monthly 
 ## Implementation
 - Case-study content: d8eb36e7dabf14b15dbac003a16a38482c0a46ba.
 - Internal linking: b28186107749978680f9defd14910a935797588d.
-- Stored indexing baseline: all three not indexed in earlier inspection; no new URL inspections or indexing submissions performed.
+- Stored indexing baseline, reconciled against Page Indexing - Arunlabs: Polygon Quote Research and Virtual Signature were unknown to Google on December 11; Hand Gesture Control was submitted and indexed (stored inspection December 9). No new URL inspections or indexing submissions performed.
 - No project application changes, no new product runtime tests, and no spreadsheet changes.
 - Follow-up: release verification, browser/accessibility checks, keyword tracker reconciliation and fresh page inspections.
