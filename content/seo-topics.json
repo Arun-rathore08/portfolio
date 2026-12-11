@@ -241,6 +241,18 @@
     ],
     "mcp-server-security": [
       "playwright-mcp"
+    ],
+    "langgraph-multi-agent-architecture": [
+      "multi-agent-learning"
+    ],
+    "inventory-forecasting-stockouts": [
+      "stockzero"
+    ],
+    "reorder-point-formula": [
+      "stockzero"
+    ],
+    "mcp-vs-a2a": [
+      "unified-ai-system"
     ]
   },
   "articleRelated": {
