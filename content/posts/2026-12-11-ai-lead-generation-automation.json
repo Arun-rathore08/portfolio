@@ -96,6 +96,15 @@
       "paragraphs": [
         "A perfectly qualified enquiry can still be ineligible for a particular channel or campaign. Store how the person contacted you, any explicit preference they supplied and the current permission state in fields separate from qualification. An explicit request for one callback should not be reused as permission for unrelated messages. If permission is unknown, contradictory or has changed, hold the external action and show a reviewer why.",
         "Treat the CRM handoff and prospect message as separate operations. An internal queue can receive the enquiry even when an external notification is blocked. If your process allows sending a reviewed reply, check the current preference, suppression state, owner and approval immediately before sending. If the underlying draft or recipient changes, do not inherit a stale approval. Apply your organisation’s policy and applicable rules; the workflow itself does not determine legal permission."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-ai-receptionists-work",
+          "before": "For a related inbound calling workflow, see",
+          "anchor": "how AI receptionists handle incoming calls",
+          "after": "before defining the handoff and confirmation rules."
+        }
       ]
     },
     {
@@ -138,5 +147,6 @@
       "title": "HubSpot Developers: Upsert CRM objects by unique property",
       "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/objects/batch/upsert-objects"
     }
-  ]
+  ],
+  "modified": "2026-12-11"
 }

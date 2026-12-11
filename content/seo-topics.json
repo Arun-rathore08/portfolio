@@ -69,6 +69,7 @@
         "nexus-behaviour-analysis"
       ],
       "articles": [
+        "ai-lead-generation-automation",
         "real-time-ai-voice-agent",
         "n8n-vs-python",
         "how-ai-receptionists-work"
@@ -87,6 +88,7 @@
         "cohabi-crm"
       ],
       "articles": [
+        "ai-lead-generation-automation",
         "n8n-vs-python",
         "fastapi-ai-api"
       ],
@@ -96,7 +98,7 @@
     {
       "id": "backend",
       "title": "Python backend development and APIs",
-      "intro": "Django, FastAPI, WebSockets, data integration and database-backed applications.",
+      "intro": "Django, FastAPI, WebSockets, data integration and database-backed applications, including a local workplace planning prototype.",
       "projects": [
         "realtime-lms",
         "shuledirect",
@@ -105,7 +107,8 @@
         "user-task-assignment",
         "django-todo",
         "django-openai-chatbot",
-        "supergpt"
+        "supergpt",
+        "heatops"
       ],
       "articles": [
         "fastapi-ai-api",
@@ -165,7 +168,6 @@
       "title": "Frontend and responsive web development",
       "intro": "Historical web interface experiments and responsive design.",
       "projects": [
-        "heatops",
         "netflix-homepage-clone",
         "javascript-todo",
         "frontend-car-team-pages",
@@ -225,6 +227,7 @@
       "pdf-proof"
     ],
     "run-local-llm-without-gpu": [
+      "unified-ai-system",
       "stemcut-stereo"
     ],
     "how-to-check-pdf-metadata": [
@@ -234,17 +237,20 @@
       "pdf-proof"
     ],
     "ai-agent-testing": [
-      "agent-workflow-qa"
+      "agent-workflow-qa",
+      "unified-ai-system"
     ],
     "ai-agent-approval-testing": [
       "agent-workflow-qa"
     ],
     "mcp-server-security": [
+      "unified-ai-system",
       "playwright-mcp",
       "seo-keyword-research-mcp"
     ],
     "langgraph-multi-agent-architecture": [
       "multi-agent-learning",
+      "agent-workflow-qa",
       "shuledirect"
     ],
     "inventory-forecasting-stockouts": [
@@ -283,20 +289,32 @@
       "user-task-assignment"
     ],
     "fastapi-ai-api": [
+      "ai-cv-ranking",
+      "shuledirect",
       "heatops"
     ],
     "llm-regression-testing": [
+      "agent-workflow-qa",
       "deep-finance-research",
       "django-openai-chatbot"
+    ],
+    "codex-vs-claude-code-vs-cursor": [
+      "unified-ai-system"
+    ],
+    "pgvector-filtered-vector-search": [
+      "ai-cv-ranking"
+    ],
+    "ai-lead-generation-automation": [
+      "cohabi-crm",
+      "crm-automation",
+      "voice-ai-agents"
     ]
   },
   "articleRelated": {
     "evaluate-rag-before-changing-models": [
       "hybrid-search-rag",
       "run-local-llm-without-gpu",
-      "llm-regression-testing",
-      "fastapi-ai-api",
-      "pgvector-filtered-vector-search"
+      "llm-regression-testing"
     ],
     "run-local-llm-without-gpu": [
       "evaluate-rag-before-changing-models",
@@ -306,23 +324,17 @@
     "what-is-mcp-server": [
       "ai-agents-vs-agentic-ai",
       "ai-agent-testing",
-      "mcp-vs-a2a",
-      "mcp-server-security"
+      "mcp-vs-a2a"
     ],
     "ai-agents-vs-agentic-ai": [
       "what-is-mcp-server",
       "ai-agent-testing",
-      "mcp-vs-a2a",
-      "n8n-vs-python",
-      "langgraph-multi-agent-architecture"
+      "mcp-vs-a2a"
     ],
     "ai-agent-testing": [
       "langgraph-multi-agent-architecture",
       "what-is-mcp-server",
-      "ai-agents-vs-agentic-ai",
-      "ai-agent-approval-testing",
-      "llm-regression-testing",
-      "codex-vs-claude-code-vs-cursor"
+      "ai-agents-vs-agentic-ai"
     ],
     "how-to-redact-a-pdf-permanently": [
       "how-to-check-pdf-metadata",
@@ -331,21 +343,17 @@
     "langgraph-multi-agent-architecture": [
       "ai-agent-testing",
       "ai-agents-vs-agentic-ai",
-      "what-is-mcp-server",
-      "ai-agent-approval-testing",
-      "llm-regression-testing"
+      "what-is-mcp-server"
     ],
     "real-time-ai-voice-agent": [
-      "fastapi-ai-api",
-      "n8n-vs-python",
-      "ai-agent-testing",
-      "how-ai-receptionists-work"
+      "how-ai-receptionists-work",
+      "ai-lead-generation-automation",
+      "fastapi-ai-api"
     ],
     "mcp-vs-a2a": [
       "what-is-mcp-server",
       "langgraph-multi-agent-architecture",
-      "ai-agent-testing",
-      "mcp-server-security"
+      "ai-agent-testing"
     ],
     "natural-language-to-sql": [
       "python-data-cleaning",
@@ -392,29 +400,27 @@
     "ai-agent-approval-testing": [
       "ai-agent-testing",
       "langgraph-multi-agent-architecture",
-      "llm-regression-testing",
-      "mcp-server-security"
+      "llm-regression-testing"
     ],
     "n8n-vs-python": [
+      "ai-lead-generation-automation",
       "fastapi-ai-api",
-      "real-time-ai-voice-agent",
       "ai-agent-testing"
     ],
     "how-ai-receptionists-work": [
       "real-time-ai-voice-agent",
+      "ai-lead-generation-automation",
       "n8n-vs-python"
     ],
     "mcp-server-security": [
       "what-is-mcp-server",
       "mcp-vs-a2a",
-      "ai-agent-approval-testing",
-      "fastapi-ai-api"
+      "ai-agent-approval-testing"
     ],
     "pgvector-filtered-vector-search": [
       "hybrid-search-rag",
       "evaluate-rag-before-changing-models",
-      "fastapi-ai-api",
-      "llm-regression-testing"
+      "fastapi-ai-api"
     ],
     "reorder-point-formula": [
       "inventory-forecasting-stockouts",
@@ -424,6 +430,11 @@
       "pgvector-filtered-vector-search",
       "evaluate-rag-before-changing-models",
       "llm-regression-testing"
+    ],
+    "ai-lead-generation-automation": [
+      "n8n-vs-python",
+      "how-ai-receptionists-work",
+      "real-time-ai-voice-agent"
     ]
   },
   "homepage": {
@@ -446,6 +457,7 @@
     ],
     "voice-ai-agents": [
       "crm-automation",
+      "cohabi-crm",
       "nexus-behaviour-analysis"
     ],
     "crm-automation": [
@@ -464,11 +476,11 @@
       "playwright-mcp"
     ],
     "supergpt": [
-      "stockzero"
+      "stockzero",
+      "deep-finance-research"
     ],
     "stockzero": [
-      "supergpt",
-      "deep-finance-research"
+      "supergpt"
     ],
     "cohabi-crm": [
       "crm-automation",
@@ -487,15 +499,13 @@
     ],
     "nexus-behaviour-analysis": [
       "voice-ai-agents",
-      "eyewear-classification",
-      "ai-cv-ranking",
-      "stemcut-stereo"
+      "stemcut-stereo",
+      "eyewear-classification"
     ],
     "ai-cv-ranking": [
-      "multi-agent-learning",
-      "supergpt",
       "automated-presentations",
-      "hr-data-migration"
+      "hr-data-migration",
+      "multi-agent-learning"
     ],
     "pdf-proof": [
       "virtual-signature"
@@ -509,10 +519,12 @@
       "virtual-signature"
     ],
     "automated-presentations": [
-      "ai-cv-ranking"
+      "ai-cv-ranking",
+      "hr-data-migration"
     ],
     "hr-data-migration": [
-      "ai-cv-ranking"
+      "ai-cv-ranking",
+      "automated-presentations"
     ],
     "realtime-lms": [
       "shuledirect",
@@ -575,6 +587,7 @@
     "early-personal-website": [
       "frontend-car-team-pages",
       "django-todo"
-    ]
+    ],
+    "heatops": []
   }
 }

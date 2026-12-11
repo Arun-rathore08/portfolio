@@ -109,6 +109,13 @@
           "before": "See the ",
           "anchor": "CRM voice agent project",
           "after": " for its documented workflow and limitations."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-lead-generation-automation",
+          "before": "For the business workflow after an enquiry, see",
+          "anchor": "AI lead generation automation and CRM handoff",
+          "after": "for qualification, permissions and recovery considerations."
         }
       ]
     }

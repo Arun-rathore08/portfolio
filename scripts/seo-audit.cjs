@@ -123,7 +123,7 @@ assert.ok(pages.get("/blog/").includes('class="related topic-hub"'),"Missing top
 for(const p of blogRecords){
   const route="/blog/"+p.slug+"/",h=pages.get(route);
   assert.ok(h&&included.has(origin+route),"Article missing or not indexable "+route);
-  const expected=p.projects??seoTopics.articleProjects[p.slug];
+  const expected=seoTopics.articleProjects[p.slug]??p.projects;
   if(expected)for(const id of expected.slice(0,3))assert.ok(h.includes('href="/projects/'+id+'/"'),"Missing curated article project link "+route+" "+id);
 }
 for(const p of projectRecords)assert.ok(included.has(origin+"/projects/"+p.slug+"/"),"Project not indexable "+p.slug);
@@ -204,3 +204,19 @@ const curated=require("../content/seo-topics.json");
 for(const slug of curated.homepage.researchProjects)assert.ok(home.includes('href="/projects/'+slug+'/"'),"Research project missing from homepage: "+slug);
 for(const slug of curated.homepage.featuredArticles)assert.ok(home.includes('href="/blog/'+slug+'/"'),"Featured article missing from homepage: "+slug);
 for(const [source,targets] of Object.entries(curated.projectRelated))for(const slug of targets)assert.ok(pages.get("/projects/"+source+"/").includes('href="/projects/'+slug+'/"'),"Curated project link missing: "+source+" -> "+slug);
+
+// Phase 4: curated relationships must be visible, not merely present in JSON.
+for(const p of blogRecords){
+ const html=pages.get("/blog/"+p.slug+"/"),block=html.split('<div class="related contextual-links">')[1]?.split("</div>")[0]||"";
+ for(const id of (curated.articleProjects[p.slug]??p.projects??[]).slice(0,3))assert.ok(block.includes('href="/projects/'+id+'/"'),"Curated article project not rendered "+p.slug+" -> "+id);
+ for(const id of (curated.articleRelated[p.slug]??[]).slice(0,3))assert.ok(block.includes('href="/blog/'+id+'/"'),"Curated article relation not rendered "+p.slug+" -> "+id);
+}
+for(const p of projectRecords){
+ if(!Object.hasOwn(curated.projectRelated,p.slug))continue;
+ const html=pages.get("/projects/"+p.slug+"/"),block=html.split('<div class="related contextual-links">')[1]?.split("</div>")[0]||"";
+ const actual=[...block.matchAll(/href="\/projects\/([^/"]+)\/"/g)].map(m=>m[1]);
+ assert.deepEqual(actual,curated.projectRelated[p.slug],"Unexpected related project fallback "+p.slug);
+}
+const contextInbound=new Map([...projectRecords.map(p=>"/projects/"+p.slug+"/"),...articleRoutes].map(r=>[r,new Set()]));
+for(const [route,html] of pages){if(!/^\/(projects|blog)\/[^/]+\/$/.test(route)&&!/^\/services\/[^/]+\/$/.test(route)&&route!=="/research/"&&route!=="/")continue;const main=html.split('<main id="main"')[1]?.split("</main>")[0]||"";for(const m of main.matchAll(/href="(\/[^"#?]*)"/g)){if(route!==m[1]&&contextInbound.has(m[1]))contextInbound.get(m[1]).add(route);}}
+console.log(JSON.stringify({contextualContentPages:contextInbound.size,withoutDetailOrResearchInbound:[...contextInbound].filter(([,s])=>!s.size).map(([r])=>r),curatedArticleProjectMaps:Object.keys(curated.articleProjects).length,curatedArticleRelations:Object.keys(curated.articleRelated).length,curatedProjectRelations:Object.keys(curated.projectRelated).length}));

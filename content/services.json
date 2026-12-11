@@ -77,15 +77,15 @@
     ],
     "articles": [
       "what-is-mcp-server",
-      "ai-agents-vs-agentic-ai",
       "langgraph-multi-agent-architecture",
       "ai-agent-testing",
-      "llm-regression-testing",
-      "fastapi-ai-api",
       "ai-agent-approval-testing",
-      "mcp-vs-a2a"
+      "mcp-server-security",
+      "mcp-vs-a2a",
+      "llm-regression-testing",
+      "ai-agents-vs-agentic-ai"
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
@@ -179,11 +179,13 @@
     ],
     "articles": [
       "evaluate-rag-before-changing-models",
-      "run-local-llm-without-gpu",
+      "hybrid-search-rag",
+      "pgvector-filtered-vector-search",
       "llm-regression-testing",
-      "fastapi-ai-api"
+      "fastapi-ai-api",
+      "run-local-llm-without-gpu"
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams that need an assistant to answer from approved documents, compare evidence, or search internal knowledge. Suitable for organizations that can provide representative documents and define who is permitted to access them.",
       "checks": [
@@ -278,10 +280,12 @@
     ],
     "articles": [
       "real-time-ai-voice-agent",
-      "fastapi-ai-api",
-      "n8n-vs-python"
+      "how-ai-receptionists-work",
+      "ai-lead-generation-automation",
+      "n8n-vs-python",
+      "fastapi-ai-api"
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams with a defined telephone or voice workflow, such as qualifying enquiries and recording follow-up actions. A successful implementation needs an agreed call purpose, lawful contact permissions and clear escalation rules.",
       "checks": [
@@ -380,12 +384,13 @@
       ]
     ],
     "articles": [
-      "ai-agents-vs-agentic-ai",
-      "ai-agent-testing",
+      "ai-lead-generation-automation",
       "n8n-vs-python",
+      "ai-agent-approval-testing",
+      "ai-agent-testing",
       "fastapi-ai-api"
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [
