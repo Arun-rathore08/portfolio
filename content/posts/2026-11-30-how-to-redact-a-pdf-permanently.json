@@ -242,7 +242,8 @@
         "PDF Proof's current privacy preview supports known-term checks across native page text and selected hidden sources, including document information, supported annotation and form values, document XMP text and attributes, selected attachment filenames and descriptions, and link URI actions. Normalized matching handles selected case, whitespace and Unicode variations. Native-text email and phone pattern checks are heuristic review signals, not exhaustive detection.",
         "The reports distinguish completed, partial and failed stages and omit supplied matched term values. Use an authorized local copy of the exact release candidate and keep the term list private. Embedded file contents, previous revisions and unsupported structures cannot be assumed safe because a term search returns no matches.",
         "PDF Proof inspects documents; it does not permanently remove sensitive content. Apply redaction using an approved editor and independently verify the saved output. These source-reviewed capabilities are not a new detection-accuracy benchmark or privacy certification.",
-        "A reproducible synthetic corpus now tests seven marker channels independently and in combination: page text, Info metadata, document XMP, annotations, form values, attachment filenames and link URIs. Nine files passed all 63 expected presence-or-absence assertions using PyMuPDF 1.26.7, with public text preserved. The form widget appearance also appeared in extracted page text. This validates the reference fixtures, not PDF Proof's detection accuracy or permanent removal of sensitive data. The generator and recorded scope are available in the references."
+        "A reproducible synthetic corpus now tests seven marker channels independently and in combination: page text, Info metadata, document XMP, annotations, form values, attachment filenames and link URIs. Nine files passed all 63 expected presence-or-absence assertions using PyMuPDF 1.26.7, with public text preserved. The form widget appearance also appeared in extracted page text. This validates the reference fixtures, not PDF Proof's detection accuracy or permanent removal of sensitive data. The generator and recorded scope are available in the references.",
+        "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
       ]
     }
   ],
@@ -290,8 +291,15 @@
     {
       "title": "Recorded PDF and DataFrame evidence and limitations",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "PDF Proof corpus: verified CI run",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-11"
+  "modified": "2026-12-11",
+  "downloads": [
+    "pdf-inspection-corpus"
+  ]
 }

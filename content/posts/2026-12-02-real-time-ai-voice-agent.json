@@ -99,7 +99,8 @@
       "paragraphs": [
         "Separate the time spent establishing a connection from the time spent responding to each turn. A persistent speech connection may be ready before the caller finishes speaking. A cold connection or an intermittent network failure can nevertheless add delay to selected calls. Record the speech-end timestamp, final transcript, first usable model phrase, first audio received and first audio played under one turn identifier.",
         "When callers interrupt, distinguish a true new turn from a short acknowledgement such as 'mm-hm'. Test that canceled audio cannot resume when a late packet arrives. Retain what the caller actually heard rather than treating the entire generated answer as delivered. If a tool already committed an external change, reconcile that outcome separately from playback cancellation.",
-        "Recent AssemblyAI production latency guidance distinguishes per-turn timing from session setup. Use provider timing fields where available, but compare them with caller-side measurements; a provider's first audio timestamp does not include all playback delays. The portfolio's CRM voice-agent work is described separately, and no public source or measured latency benchmark is available to validate additional implementation claims."
+        "Recent AssemblyAI production latency guidance distinguishes per-turn timing from session setup. Use provider timing fields where available, but compare them with caller-side measurements; a provider's first audio timestamp does not include all playback delays. The portfolio's CRM voice-agent work is described separately, and no public source or measured latency benchmark is available to validate additional implementation claims.",
+        "A synthetic asyncio timing and interruption fixture now tests the generation-state guard with no external service calls. Thirty normal turns and thirty interrupted turns passed locally and in GitHub Actions; every interrupted turn suppressed the late playback attempt. On the local Python 3.13.5 run, configured stage delays of 10, 15 and 10 milliseconds yielded median simulated playback of 35.456 ms and nearest-rank p95 of 35.854 ms. This measures a timer-driven local state machine, not speech recognition, model response, speech synthesis, audio-device or real network latency. Use real provider and caller-side instrumentation before drawing conclusions about live call response time."
       ],
       "reading": [
         {
@@ -140,6 +141,14 @@
     {
       "title": "AssemblyAI: streaming output and barge-in cancellation",
       "url": "https://www.assemblyai.com/blog/stream-llm-output-to-tts"
+    },
+    {
+      "title": "Runnable synthetic voice turn timing and interruption fixture",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/ce72d933cf74bb019f69d31ee9ab1485fe9f5017/examples/voice_turn_fixture.py"
+    },
+    {
+      "title": "Voice fixture CI evidence",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48698902485"
     }
   ],
   "modified": "2026-12-11"

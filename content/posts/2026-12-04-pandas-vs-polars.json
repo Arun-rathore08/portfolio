@@ -139,7 +139,8 @@
         "Use a fixture with three order rows: warehouse A sells 12 and 8 units, while an order with no warehouse sells 5. Give the warehouse lookup one valid A row and two missing-key rows. The intended result is 20 units in A and 5 in Unassigned, with exactly three order records retained. If missing identifiers match both lookup rows, the five-unit order can appear twice and the total becomes 30 rather than 25. This is an illustrative calculation, not an executed timing test.",
         "Clean the lookup before joining, declare its expected key uniqueness, and explicitly route missing order identifiers to the agreed bucket. Run the same checks after writing and reopening the exported file. The release criteria should include preservation of identifiers, amounts, group labels and row counts, not just a faster query.",
         "For a larger benchmark, add skewed groups and enough Parquet partitions to exercise the lazy scan. Compare the time from opening the files to producing the identical report. The Polars migration guide explains the lazy and streaming engines, but neither changes the need to verify output semantics against the existing pipeline.",
-        "A reproducible CSV aggregation workload now supplies a measured pandas baseline. A deterministic 100,000-row file was filtered to active records and grouped by 97 warehouse keys. All three pandas 2.2.3 subprocess runs matched independently calculated totals of 959,968 units. Median read, filter and group time was 19.9 milliseconds; peak process RSS was about 105.1 MiB. The run used Python 3.13.5 on Linux, with imports excluded from timing, thread caps requested and filesystem cache uncontrolled. Polars was unavailable, so the Polars branch of the harness remains unexecuted. These are local baseline observations, not a measured speed advantage or a Parquet benchmark."
+        "A reproducible CSV aggregation workload now supplies a measured pandas baseline. A deterministic 100,000-row file was filtered to active records and grouped by 97 warehouse keys. All three pandas 2.2.3 subprocess runs matched independently calculated totals of 959,968 units. Median read, filter and group time was 19.9 milliseconds; peak process RSS was about 105.1 MiB. The run used Python 3.13.5 on Linux, with imports excluded from timing, thread caps requested and filesystem cache uncontrolled. Polars was unavailable, so the Polars branch of the harness remains unexecuted. These are local baseline observations, not a measured speed advantage or a Parquet benchmark.",
+        "The missing Polars comparison was subsequently completed in one GitHub Actions job using Python 3.13.18 on Linux. Three trials per engine processed the same 100,000-row CSV; all six matched the independent expected 97 groups and 959,968 included units. Median read, filter and aggregation time was 25.26 ms for pandas 2.2.3 and 13.12 ms for Polars 1.35.2, about 1.92 times faster for Polars in this workload. Maximum observed peak process RSS was 83.9 MiB for pandas and 89.2 MiB for Polars. Imports were excluded from timing but included in process memory, thread caps were requested and filesystem cache was not controlled. No universal speed or memory advantage, join result or Parquet benchmark is inferred."
       ]
     }
   ],
@@ -183,6 +184,10 @@
     {
       "title": "Recorded PDF and DataFrame evidence and limitations",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "Same-run pandas and Polars comparison evidence",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48698902485"
     }
   ],
   "modified": "2026-12-11"
