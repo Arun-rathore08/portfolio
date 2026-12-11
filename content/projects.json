@@ -1496,7 +1496,7 @@
         "heading": "AI e-learning platform backend with Django REST Framework",
         "paragraphs": [
           "The documented ShuleDirect work includes backend services for students, teachers and parents. Learning resources, assessments, progress records and community features have different access and lifecycle requirements. Django REST Framework provides a way to define API contracts, and Docker packaging can make development environments easier to reproduce.",
-          "The public Shule Direct platform describes digital learning resources for students, teachers and parents, including quizzes and AI-assisted learning. This provides context for my documented backend contribution. It does not establish that I built every feature of the current platform. The private API source and current deployment were not independently inspected."
+          "My contribution focused on the educational backend, including learning resources, role-specific services and AI-assisted learning features. This case study describes that contribution rather than the entire platform. Private API source and deployment details are not published."
         ]
       },
       {
@@ -1524,13 +1524,13 @@
         "heading": "Learning progress analytics and backend integration",
         "paragraphs": [
           "Progress records and generated practice questions serve different purposes. A practice question may be regenerated without changing an existing assessment result. A progress summary should retain the relevant course and reporting period. A missing assessment must not be silently interpreted as a zero score. The precise production data model is not available for review.",
-          "My documented work includes progress analytics, community features, Docker packaging and API testing. A backend acceptance review should check schemas, permissions and failure responses. The public platform describes a broader education service; this case study focuses on my reported backend work rather than claiming ownership of the entire service."
+          "My documented work includes progress analytics, community features, Docker packaging and API testing. A backend acceptance review should check schemas, permissions and failure responses. This case study focuses on my backend work rather than claiming ownership of the entire service."
         ]
       },
       {
         "heading": "Implementation evidence and educational validation",
         "paragraphs": [
-          "The public description supports the learning-platform context and the portfolio documents my contributions. The private source, assessment-validation results and production load tests are not available. No measured learning outcomes, grading accuracy or accessibility certification are claimed.",
+          "This case study documents my contributions to the learning-platform backend. The private source, assessment-validation results and production load tests are not available. No measured learning outcomes, grading accuracy or accessibility certification are claimed.",
           "A future test set could include generated questions with missing answers, unsupported course context and a failed model response. Review generated content with qualified educators. Check that the existing progress record stays unchanged when generation fails. These scenarios describe acceptance requirements rather than executed application tests."
         ]
       }
