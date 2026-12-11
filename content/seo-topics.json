@@ -266,7 +266,17 @@
       "voice-ai-agents"
     ],
     "n8n-vs-python": [
-      "cohabi-crm"
+      "cohabi-crm",
+      "crm-automation"
+    ],
+    "natural-language-to-sql": [
+      "supergpt"
+    ],
+    "pandas-vs-polars": [
+      "supergpt"
+    ],
+    "python-data-cleaning": [
+      "supergpt"
     ]
   },
   "articleRelated": {
@@ -475,6 +485,13 @@
     ],
     "pdf-proof": [
       "virtual-signature"
+    ],
+    "eyewear-classification": [
+      "hand-gesture-control",
+      "nexus-behaviour-analysis"
+    ],
+    "hand-gesture-control": [
+      "eyewear-classification"
     ]
   }
 }
