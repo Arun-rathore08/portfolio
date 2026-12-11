@@ -7,8 +7,8 @@ Route: /projects/shuledirect/
 Primary: AI e-learning platform Django backend.
 Secondary: Django REST Framework education API; AI quiz generation; learning chatbot; student progress analytics; role-specific learning APIs; educational backend development; personalized learning assessments; Docker education backend.
 Intent: professional backend implementation case study, not an alternative learning portal or general LangGraph tutorial.
-Research: https://www.shuledirect.co.tz/ ; https://shuledirect.org/our-products/ ; https://www.khanacademy.org/khan-labs ; https://www.edwisely.com/ ; https://www.edutorapp.com/ . Existing platforms provide learning content, quizzes and AI assistance. Distinguish documented developer contribution from current public platform capabilities; do not claim ownership or measured learning gains.
-Evidence: existing portfolio record and public Shule Direct site. Searches under both GitHub accounts returned no matching repository. Private backend, actual grading controls, security and production scale remain unverified. New acceptance scenarios are proposed, not executed.
+Research: https://www.khanacademy.org/khan-labs ; https://www.edwisely.com/ ; https://www.edutorapp.com/ . Existing platforms provide learning content, quizzes and AI assistance. Distinguish documented developer contribution from broader platform capabilities; do not claim ownership or measured learning gains.
+Evidence: existing portfolio record. Searches under both GitHub accounts returned no matching repository. Private backend, actual grading controls, security and production scale remain unverified. New acceptance scenarios are proposed, not executed.
 Headings: backend architecture; quizzes and chatbot; role-specific access; separate assessment and progress; learning analytics; educational validation.
 
 ## HeatOps
