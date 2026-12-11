@@ -2696,37 +2696,39 @@
     "limitations": "The exercises are independent learning tasks, not production applications.",
     "url": "https://github.com/Arun-rathore08/OIBSIP",
     "description": "Internship exercises covering a BMI calculator, assistant, password and weather-related tasks.",
-    "seoTitle": "Python Beginner Projects: Internship Exercises",
-    "seoDescription": "Explore a collection of early Python exercises covering BMI calculations, assistant functionality, password-related tasks and weather practice.",
+    "seoTitle": "Python Beginner Projects: Tkinter and Internship Exercises",
+    "seoDescription": "Explore early Python internship projects covering Tkinter desktop interfaces, numeric calculations, password generation and command-based voice interaction.",
     "heading": "Python Beginner Projects: Internship Practice Exercises",
     "detailSections": [
       {
-        "heading": "A collection of small Python exercises",
+        "heading": "Python projects for beginners and internship practice",
         "paragraphs": [
-          "The OIBSIP repository identifies its contents as Oasis Infobyte internship projects. Its structure separates a BMI calculator script from assistant, password and weather-related directories. The collection is a record of learning through several small tasks rather than one integrated application."
+          "The Oasis Infobyte internship repository groups several independent exercises from 2023. It includes a BMI calculator, password generator, voice assistant script and browser weather page. The first two exercises use Tkinter. The weather exercise uses HTML and JavaScript rather than Python. Together they document practice with input handling, interfaces and external services."
         ]
       },
       {
-        "heading": "Practicing input and output boundaries",
+        "heading": "Tkinter calculator and password generator",
         "paragraphs": [
-          "Small Python programs are useful for understanding how an input becomes a calculation or a returned result. A BMI calculator, for example, should define expected measurement units and handle invalid numeric input. A weather-related program needs to account for unavailable data if it uses an external service. These are evaluation considerations, not claims about uninspected exercise internals."
+          "The calculator reads numeric entries, performs a calculation and updates two output labels. The interface identifies kilograms and metres as its input units. The reviewed function does not catch invalid numbers or division by zero. It is a programming exercise, not a medical assessment tool.",
+          "The password generator accepts a length and selects letters and digits using Python's random module. A button callback displays the generated string. This illustrates iteration and string construction. The ordinary random module is not designed for cryptographic password generation. Input validation and secure randomness would need review before practical use."
         ]
       },
       {
-        "heading": "Learning scope",
+        "heading": "Command-based Python voice assistant",
         "paragraphs": [
-          "The exercises should be assessed independently. A password-related exercise does not establish cryptographic security, and an assistant exercise does not establish modern agent capabilities. The public repository is a useful historical record of Python practice."
+          "The voice script combines speech recognition, text-to-speech and keyword-based command dispatch. Its branches include greetings, weather, news, reference lookups and an email routine. These branches depend on external services and configuration. Some calls use incompatible or incomplete interfaces, and the weather and reference lookups need correction before reuse.",
+          "This is a historical command-based experiment, not a modern autonomous agent or a verified working communication service. No microphone, external provider or email operation was used during this review."
         ]
       },
       {
-        "heading": "A concrete example from the BMI exercise",
+        "heading": "Independent exercise validation and learning scope",
         "paragraphs": [
-          "The inspected bmiCal.py script reads weight and height inputs, converts them to numeric values and branches on the calculated BMI using threshold conditions. This demonstrates a simple input-calculation-output workflow in a small Python application.",
-          "The appropriate software checks include invalid numeric input and zero height. The exercise is a programming example, not a medical assessment tool. Its calculation and categories should not be treated as personalized health advice or evidence that every other internship exercise has been tested."
+          "The internship weather document contains a city-search interface and weather display functions. It overlaps with the separate Weather Site project. This collection focuses on beginner programming techniques, while the standalone weather case study explains browser API integration.",
+          "Proposed checks include invalid numeric entries, a missing response and an unsupported command. Evaluate each script separately instead of treating the collection as one working system. No runtime, security or accessibility certification is claimed."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Python projects for beginners",
     "projectStatus": "Collection of internship exercises",
     "evidence": {
@@ -2755,37 +2757,39 @@
     "limitations": "External service availability, credential restrictions and timezone handling need review.",
     "url": "https://github.com/Arun-rathore08/Weather-Site",
     "description": "Early static weather-themed website project.",
-    "seoTitle": "JavaScript Weather App with OpenWeatherMap",
-    "seoDescription": "Explore a browser weather app using JavaScript and OpenWeatherMap, with city search, API response parsing, conditions and sunrise and sunset times.",
+    "seoTitle": "JavaScript Weather App with OpenWeatherMap City Search",
+    "seoDescription": "Explore an early JavaScript weather app with OpenWeatherMap city search, asynchronous requests, JSON rendering, sunrise and sunset display.",
     "heading": "JavaScript Weather App with OpenWeatherMap API",
     "detailSections": [
       {
-        "heading": "Fetching weather data from a city search",
+        "heading": "JavaScript weather app with OpenWeatherMap API",
         "paragraphs": [
-          "The HTML document includes a city input and JavaScript functions that request current conditions from the OpenWeatherMap API. The response is parsed to obtain weather conditions, temperature, sunrise and sunset timestamps. The application also displays the current date and time and attempts to choose a city-related background image."
+          "The HTML page contains a labelled city input, a submit button and separate weather and background containers. An event listener prevents ordinary form submission and starts an asynchronous request. The script fetches current weather data and parses the JSON response. This documents browser API integration practice, not a verified operational weather service."
         ]
       },
       {
-        "heading": "Asynchronous browser requests",
+        "heading": "Rendering weather conditions and local timestamps",
         "paragraphs": [
-          "An asynchronous request allows the browser interface to remain responsive while weather data is fetched. City names must be encoded correctly and an unsuccessful response should not be treated as a valid weather result. API keys should not be treated as private when shipped in client-side code; a production integration should use appropriate restrictions and avoid exposing unrestricted credentials."
+          "The display function reads the condition and temperature from the returned object. It converts sunrise and sunset Unix timestamps into formatted times. The date and clock use the viewer's current device time. The script does not explicitly convert the displayed times to the searched city's timezone.",
+          "A separate function attempts to select a city-related background image. That image service is an external dependency, not evidence of weather accuracy. The reviewed interface displays current conditions rather than a multi-day forecast."
         ]
       },
       {
-        "heading": "Historical project limitations",
+        "heading": "Fetch response handling and external dependencies",
         "paragraphs": [
-          "External service availability, credential configuration and image endpoint behavior can change. Timestamp display requires attention to the weather location's timezone rather than blindly relying on the viewer's local time. The repository demonstrates API integration practice, not a verified operational weather service."
+          "The fetch helper parses a response without checking its HTTP success status first. An error response may not contain the expected weather fields. The surrounding catch block logs exceptions to the console, but it does not provide a visible error message in the page. A useful improvement would distinguish loading, success and failure states.",
+          "The historical page contains a client-side API credential assignment. Browser-delivered credentials are visible to users. Review the credential configuration, permitted usage and provider compatibility before reuse. No credential value is published in this case study."
         ]
       },
       {
-        "heading": "Reviewing the external API boundary",
+        "heading": "Proposed browser API tests and project boundaries",
         "paragraphs": [
-          "The inspected HTML includes a displayWeatherData function and weather condition rendering. It also defines a separate background-photo function. These are concrete indications that the application distinguishes retrieved weather data from presentation changes.",
-          "A fictional city search can be used to compare a valid weather response, a missing city and an unavailable external service. The historical page's current credentials, external dependencies and timezone behavior have not been validated. No live weather API request or credential value is reproduced here."
+          "Use fictional response fixtures to check valid weather data, an unknown city, missing fields and a failed network request. Include a city in a different timezone and check the expected units. Review keyboard submission, text labels and understandable error feedback without relying on background images.",
+          "The internship collection contains a similar weather exercise. This page focuses on the standalone browser integration. No live weather request, image service call or original application browser test was performed."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "JavaScript weather app OpenWeatherMap",
     "projectStatus": "Historical browser API integration"
   },
@@ -2802,37 +2806,39 @@
     "limitations": "Review object-level authorization and dependency compatibility before reuse.",
     "url": "https://github.com/Arun-rathore08/TODO-Application",
     "description": "Early task-list web application using Django.",
-    "seoTitle": "Django To-Do App with User Authentication",
-    "seoDescription": "Explore a Python Django to-do application with signup, login, protected task views and task status changes, including links to the historical source.",
+    "seoTitle": "Django To-Do App with Authentication and Task Priorities",
+    "seoDescription": "Explore an early Django to-do application with user authentication, SQLite task records, ModelForms, priority ordering and status changes.",
     "heading": "Django To-Do App with User Authentication",
     "detailSections": [
       {
-        "heading": "Task management using Django models and forms",
+        "heading": "Django to-do app with user authentication",
         "paragraphs": [
-          "The application source imports a TODO model, TODOForm and Django authentication forms. Its views include signup, login, logout, task creation, deletion and status changes. The home and add_todo views are marked login-required. This is an early example of server-rendered application development with a database-backed task model."
+          "The 2022 application uses Django's account forms and authentication helpers. Its home view requires login and filters task records by the signed-in user. The add view also requires login. It validates a TODOForm and associates the saved task with the current user. This demonstrates server-rendered forms and database-backed task creation."
         ]
       },
       {
-        "heading": "Authentication versus authorization",
+        "heading": "Task model, priority ordering and persistence",
         "paragraphs": [
-          "Authentication identifies a signed-in user; authorization determines which task records that user may read or modify. A task action that receives an identifier must independently verify ownership before changing the record. The presence of login protection on some views does not prove that all object-level authorization is implemented."
+          "The TODO model stores a title, pending or completed status, a user relationship, creation date and priority. The form exposes title, status and priority. The home view orders tasks by the priority field. Unlike the separate JavaScript To-Do exercise, the Django design persists records in a database.",
+          "The priority field stores text values from one to ten. Sorting text is not the same as numeric sorting, so the intended order needs verification. The user relationship uses cascade deletion. Its retention behavior should match the intended account-deletion policy."
         ]
       },
       {
-        "heading": "Practical testing",
+        "heading": "Task ownership and authorization boundaries",
         "paragraphs": [
-          "Exercise signup validation, task creation, status changes and access to another user's task identifier in an authorized test environment. Check invalid identifiers and the behavior of unauthenticated requests. Current Django version compatibility and security have not been independently tested."
+          "The inspected deletion and status-change functions look up records by their identifiers. They lack the user-scoped lookup and login decorators used for the home and creation views. This is a source-level authorization concern. Review access control and safe request methods before making the application available to users.",
+          "The status-change path also assigns a supplied status without explicit choice validation in the view. The historical signup code logs submitted form data. Remove sensitive request logging before reuse. These findings do not establish the behavior of a live deployment."
         ]
       },
       {
-        "heading": "Checking task ownership separately from login",
+        "heading": "Historical implementation and acceptance testing",
         "paragraphs": [
-          "The source exposes task creation, deletion and status-change functions and includes login-required views. A representative test creates tasks for two fictional users, then checks whether one user's request can affect the other's task. This is a separate requirement from confirming a valid login session.",
-          "The case study identifies this authorization check as an outstanding review requirement, not a confirmed vulnerability or security guarantee. Historical framework compatibility also needs to be established before deploying the application today."
+          "A future local test should use two fictional accounts to confirm task isolation. Check that signed-out requests and disallowed task changes are rejected. Test numeric priority ordering, invalid form input, status validation and record persistence.",
+          "This is a historical Django learning project. No application deployment, database mutation, authentication attempt or security test was performed for this update. The source and framework dependencies need modernization before production use."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Django to do app with user authentication",
     "projectStatus": "Historical Django learning project",
     "evidence": {
