@@ -369,37 +369,54 @@
       "Response"
     ],
     "heading": "LangGraph Multi-Agent System for E-Learning",
-    "description": "A role-based multi-agent system built with Python, LangGraph and LangChain, with dedicated agent workflows and conversational context for students, teachers and parents.",
+    "description": "A role-based LangGraph multi-agent system for e-learning, built with Python and LangChain. Dedicated student, teacher and parent workflows separate responsibilities and conversational context.",
     "seoTitle": "LangGraph Multi-Agent System for E-Learning",
-    "seoDescription": "Explore a Python multi-agent learning system built with LangGraph, separate student, teacher and parent workflows, and role-specific conversation context.",
+    "seoDescription": "Explore a role-based LangGraph AI learning assistant with separate student, teacher and parent workflows, session memory and access-control boundaries.",
     "detailSections": [
       {
-        "heading": "Role-based agent orchestration with LangGraph",
+        "heading": "LangGraph multi-agent architecture for education",
         "paragraphs": [
-          "The project uses separate graph entry points for students, teachers and parents. Instead of asking a model to infer a user's role from their wording, application context selects the graph associated with the role. A compiled graph can then run the relevant agent with its own prompt and conversation context. This is a different design from a supervisor agent that dynamically delegates among unrestricted tools: the role is already known at the application boundary."
+          "The project uses separate graph entry points for students, teachers and parents. Instead of asking a model to infer a user's role from their wording, application context selects the graph associated with the role. A compiled graph can then run the relevant agent with its own prompt and conversation context. This is a different design from a supervisor agent that dynamically delegates among unrestricted tools: the role is already known at the application boundary.",
+          "The documented design uses three specialized role entry points. Graph selection happens before the language model interprets a question. This makes the path predictable when the application already knows the user's role. A shared orchestration layer can still reuse common services, but the prompt and permitted context must match the selected role."
         ]
       },
       {
-        "heading": "Managing memory and learning context",
+        "heading": "Role-specific conversation memory and learning context",
         "paragraphs": [
-          "A student might ask about a course or scorecard, whereas a teacher may need information about an assessment. These are examples of role-specific inputs, not claims that every record is available. Conversation history can make follow-up questions understandable, but it is not the authoritative source of grades or access rights. User and session identifiers must scope both memory and backend queries."
+          "A student might ask about a course or scorecard, whereas a teacher may need information about an assessment. These are examples of role-specific inputs, not claims that every record is available. Conversation history can make follow-up questions understandable, but it is not the authoritative source of grades or access rights. User and session identifiers must scope both memory and backend queries.",
+          "Separate conversational state from current learning records. For example, a follow-up question can refer to an assessment mentioned earlier, but the actual score should come from an authorized backend lookup. A previous message is not evidence that the user still has access. Session history should be scoped to the authenticated user and role, with a clear policy for expiration or reset. These are design requirements, not verified storage or retention features."
         ]
       },
       {
-        "heading": "Testing a multi-agent learning assistant",
+        "heading": "Testing a role-based AI learning assistant",
         "paragraphs": [
-          "Check that each graph handles its intended tasks, rejects out-of-role data access and isolates concurrent sessions. Compare answers with authoritative learning records and verify behavior when context is absent. The architecture helps organize responsibilities, but a separate backend authorization layer is required to protect educational information."
+          "Check that each graph handles its intended tasks, rejects out-of-role data access and isolates concurrent sessions. Compare answers with authoritative learning records and verify behavior when context is absent. The architecture helps organize responsibilities, but a separate backend authorization layer is required to protect educational information.",
+          "An illustrative test matrix should cover a known role, an unsupported role, missing learning context and two simultaneous sessions. Check the chosen graph, the records requested and the resulting response independently. A response can sound correct even when a backend lookup is inappropriate. A failed or unauthorized lookup should produce an explicit limitation instead of an invented grade. No executed private-system acceptance results are available for this case study."
         ]
       },
       {
-        "heading": "Separating application roles from model decisions",
+        "heading": "Student, teacher and parent agent boundaries",
         "paragraphs": [
           "In the documented role-based architecture, the graph selected for a student is distinct from the graph selected for a teacher or parent. A request about recent assessments can therefore arrive at a role-specific agent without asking the model to guess the user's identity. The design is useful when the application already knows the role and needs predictable routing.",
           "For example, two fictional students can ask the same question about their scorecards while receiving different permitted context. A regression case would run both sessions, then send a parent request without an authorized student association. Expected behavior is separate memory and an access-controlled lookup, not just a reassuring answer from the model. These examples describe the required boundary; they do not establish that the private system has passed a security audit."
         ]
+      },
+      {
+        "heading": "Engineering trade-offs in educational agent orchestration",
+        "paragraphs": [
+          "A role-based graph is a good fit when the application has reliable role information. It avoids spending a model call merely to decide whether a request is from a student or teacher. A supervisor architecture is more useful when a task genuinely requires multiple specialists to collaborate. Neither pattern provides authorization by itself. Keep role selection, graph state and backend permissions separate so each can be tested.",
+          "Three role graphs also create maintenance costs. Shared prompt conventions and common data contracts can reduce duplication, while separate agent responsibilities help prevent a change for one role from silently changing the others. These are design considerations for maintaining the described system, not evidence of measured latency improvements."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and remaining validation",
+        "paragraphs": [
+          "The case study documents my work on dedicated LangGraph workflows and matching role prompts with relevant conversational inputs. The source is not publicly available, so the exact graph definitions, model configuration, memory persistence and concurrency results cannot be independently inspected. The diagrams describe the documented design rather than a verified production topology.",
+          "For a stronger acceptance record, the next evidence would be sanitized graph definitions, a role-to-operation matrix and a reproducible concurrent-session test using fictional educational records. Backend authorization, student-data handling and human review of educational answers remain essential. The current page does not claim improved learning outcomes, certified data isolation or a completed security audit."
+        ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-11",
     "searchQuery": "LangGraph multi-agent system",
     "projectStatus": "Role-based agent implementation",
     "achievement": "Dedicated LangGraph workflows separate student, teacher and parent responsibilities and conversational context.",
@@ -1359,54 +1376,70 @@
       "Local write audit"
     ],
     "heading": "MCP Shared Context Platform for AI Agent Interoperability",
-    "description": "A local MCP prototype for sharing project context and artifacts across compatible AI hosts, with explicit revisions, handoffs and local audit metadata.",
-    "seoTitle": "MCP Shared Context Platform for AI Agents",
-    "seoDescription": "Explore a local Model Context Protocol (MCP) prototype in Python and SQLite for shared AI context, artifacts and revision-aware handoffs.",
+    "description": "A local Model Context Protocol (MCP) prototype for AI agent interoperability. It shares project context, artifacts and revision-aware handoffs, with optional semantic memory and experimental authenticated task workflows.",
+    "seoTitle": "MCP Shared Context and AI Agent Interoperability Platform",
+    "seoDescription": "Explore a Python MCP shared context prototype with SQLite, revision-aware handoffs, local semantic memory and experimental approved agent task execution.",
     "repoDate": "2026-11-30",
     "detailSections": [
       {
-        "heading": "Sharing context across AI tools with MCP",
+        "heading": "MCP shared context platform for AI agents",
         "paragraphs": [
           "The public implementation provides a local standard-input/output MCP server configured for one project and fixed local identity. Compatible hosts can publish and retrieve context, exchange artifacts and create handoffs. A handoff refers to the exact revision of the context it depends on, rather than assuming the latest text is identical to what the sending agent reviewed."
         ]
       },
       {
-        "heading": "Context storage and discovery",
+        "heading": "Versioned context storage, artifacts and discovery",
         "paragraphs": [
-          "SQLite stores revisions and local write audit metadata. The documented search is literal and unindexed rather than semantic. Discovery tools provide paginated lists, and artifact exchange is bounded to one MiB without accepting arbitrary caller-provided paths. Two trusted hosts can use the same configured store, although compatibility is not established for every client."
+          "SQLite stores context revisions and local write audit metadata. The original context search remains literal and unindexed. Optional semantic memory is a separate bounded retrieval path. Discovery tools provide paginated lists, and artifact exchange is bounded to one MiB without accepting arbitrary caller-provided paths. Two trusted hosts can be configured to use the same store, but independent cross-application compatibility remains unverified."
         ]
       },
       {
-        "heading": "Security boundaries and current limitations",
+        "heading": "Trusted local MCP and experimental authenticated HTTP",
         "paragraphs": [
           "This is a local single-user prototype, not a remote enterprise authorization system. Content is stored in plaintext, and anyone with sufficient operating-system access can undermine local assumptions. Audit records are not tamper-evident. Retrieved content and handoff instructions must be treated as data rather than authorization. Multi-user isolation and production authentication require additional implementation and review.",
-          "These limitations describe the original local stdio foundation. The newer repository also contains experimental authenticated HTTP, task orchestration and local security controls; the original trusted local setup is still not a substitute for a production security review."
+          "These limitations describe the original local stdio foundation. The newer repository also contains experimental authenticated HTTP, task orchestration and local security controls; the original trusted local setup is still not a substitute for a production security review.",
+          "The experimental Streamable HTTP MCP factory is separate from the original standard-input/output server. SDK tests use a simulated identity provider and explicit trusted configuration. A configured public endpoint, real authorization-server integration and external provider acceptance have not been demonstrated. The existence of the HTTP factory does not mean a production remote service is available."
         ]
       },
       {
-        "heading": "Why a handoff references a specific revision",
+        "heading": "Revision-aware agent handoffs and artifact exchange",
         "paragraphs": [
           "A compatible host can publish a project context entry and then publish an updated version. If a handoff refers only to the context key, a receiving host may read a later revision than the one the sender used. The documented prototype addresses this by associating handoffs with explicit revision references.",
           "A representative integration test creates two revisions of a fictional requirement and checks which revision the handoff points to. Local identity and project membership still constrain access. The repository's local tests and individual host smoke checks are evidence of a local foundation, not proof of remote multi-tenant security or independent applications sharing the same context in production."
         ]
       },
       {
-        "heading": "Local semantic memory and access revocation",
+        "heading": "Local semantic memory and permission-aware retrieval",
         "paragraphs": [
           "The newer public implementation adds optional local embedding-based search alongside literal SQLite search. Semantic retrieval records the context ID, exact revision and content hash. Stale or unindexed revisions are excluded, and membership is checked before embedding and again before returning results.",
-          "The repository records a December 3 smoke test with Ollama 0.32.15 and all-minilm. Three contexts were embedded, a paraphrased account-recovery question ranked the expected context first, and revoking membership prevented retrieval. This is one documented local test, not a broad retrieval-quality benchmark or a demonstration that independent commercial AI hosts can share authorized context."
+          "The repository records a December 3 smoke test with Ollama 0.32.15 and all-minilm. Three contexts were embedded, a paraphrased account-recovery question ranked the expected context first, and revoking membership prevented retrieval. This is one documented local test, not a broad retrieval-quality benchmark or a demonstration that independent commercial AI hosts can share authorized context.",
+          "The documented semantic implementation chunks text, pins the embedding model digest and excludes stale revisions until reindexed. Retrieval checks current membership before embedding and before results are returned. Its bounded SQLite scan refuses collections beyond its configured limits. Similarity scores are not probabilities of correctness, and embedding storage requires the same private-host protections as source context."
         ]
       },
       {
-        "heading": "From shared context to reviewed local task execution",
+        "heading": "Approved agent tasks with Temporal, LangGraph and A2A",
         "paragraphs": [
           "The current public README and implementation-status inventory describe optional local model generation, durable text tasks, explicit approval records, transactional outbox delivery and Temporal/LangGraph coordination. The local demonstration can pause for a fresh decision and reuse a completed parent result when the graph resumes. A bounded A2A adapter supports selected text-task operations; external conformance remains unverified.",
           "The repository also documents payload-bound coding and connector approvals, local execution isolation, access-policy checks, credential-broker composition and recovery controls. These are implemented local or experimental capabilities with stated dependencies. The reviewed scenario is not evidence that Codex, Claude and other independent applications can exchange permission-controlled context in production.",
           "For an integration review, distinguish a source-backed capability from a live provider acceptance test. Real identity-provider setup, independent assessment, production operations and cross-application verification are still outstanding."
         ]
+      },
+      {
+        "heading": "MCP versus A2A in the interoperability design",
+        "paragraphs": [
+          "MCP connects a compatible host to context and tool capabilities. Agent2Agent (A2A) describes communication with other agents across application boundaries. In this prototype, revision-aware context and artifacts belong to the shared MCP foundation, while the bounded A2A adapter exposes selected text-task operations. The documented adapter targets A2A 0.3.0; streaming, continuation and external conformance remain deferred.",
+          "An illustrative workflow is a planner publishing a reviewed requirement, followed by a second task referencing that exact revision. The receiving task should not treat the requirement text as permission to execute an external action. Approval, current access and task identity must be evaluated separately. The local reviewed-execution demonstration is evidence of a constrained scenario, not independent AI applications collaborating in production."
+        ]
+      },
+      {
+        "heading": "Local execution security, operational controls and remaining gates",
+        "paragraphs": [
+          "The public implementation-status record describes local controls for project access policy, credential handling, signed action admission, isolated execution and recovery. Recorded tests include local inference and a reviewed coding action using an isolated Linux runtime. Separate connector fixtures demonstrate the intended business-action approval flow. These checks are limited to the stated dependencies and configurations.",
+          "A production platform would still need independently validated identity-provider integration, credential rotation and distributed recovery, operational monitoring and cross-host acceptance. Local SQLite write metadata is not a tamper-evident audit system. The project remains a prototype with explicit external gates; the public documentation should be consulted before relying on any particular deployment assumption."
+        ]
       }
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "searchQuery": "MCP shared context platform",
     "projectStatus": "Local MCP prototype with optional semantic memory and experimental authenticated HTTP integration",
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
@@ -1452,15 +1485,15 @@
           ],
           [
             "FastAPI foundation",
-            "Experimental app factory and mocked identity introspection."
+            "Experimental app factory, authenticated routes and mocked identity introspection."
           ],
           [
             "Cross-application context exchange",
             "Not yet demonstrated across independent AI applications."
           ],
           [
-            "Remote MCP endpoint",
-            "Not implemented."
+            "Remote MCP HTTP factory",
+            "Experimental Streamable HTTP with mocked identity provider; no configured public deployment or real-provider validation."
           ]
         ]
       },
@@ -1499,6 +1532,11 @@
           "title": "Local security and operations acceptance",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-local-acceptance.md",
           "description": "Documented local controls and remaining production acceptance checks."
+        },
+        {
+          "title": "Current implementation status and deferred production gates",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/main/docs/implementation-status.md",
+          "description": "Documents the experimental HTTP MCP factory, local task execution, A2A adapter and phased security work."
         }
       ],
       "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
@@ -1516,55 +1554,76 @@
     "approach": "Confirm how each source file maps to the planner, review dated stock and incoming orders, then generate a proposal that accounts for lead times, pack sizes and minimum order quantities. A buyer checks the result before exporting the draft to Excel.",
     "limitations": "Observed retail sales can understate demand during stockouts, and simulated costs are not measured savings. The local planner does not transmit orders or connect to a live ERP. No customer shadow pilot or purchasing sign-off has been completed.",
     "url": "https://github.com/08arunrathore-debug/stockzero",
-    "description": "StockZero uses mapped sales and stock spreadsheets to help buyers decide what to reorder. The local prototype accounts for dated receipts and supplier rules, then exports a draft Excel order for review.",
-    "seoTitle": "StockZero: Inventory Demand Forecasting in Python",
-    "seoDescription": "See how StockZero combines inventory demand forecasting, mapped spreadsheets and supplier constraints to produce reviewable Excel reorder drafts.",
-    "heading": "Inventory Demand Forecasting with Python: StockZero",
+    "description": "StockZero is a local inventory replenishment planning prototype. It maps sales and stock spreadsheets, forecasts demand and applies dated receipts and supplier rules to prepare draft Excel orders for buyer review.",
+    "seoTitle": "StockZero: Inventory Replenishment and Demand Forecasting",
+    "seoDescription": "Explore StockZero's local inventory replenishment planner: mapped Excel and CSV imports, demand forecasts, supplier constraints and reviewed order drafts.",
+    "heading": "Inventory Replenishment Planning and Demand Forecasting with Python",
     "detailSections": [
       {
-        "heading": "Weekly inventory forecasting with TabICL",
+        "heading": "Inventory demand forecasting with Python and TabICL",
         "paragraphs": [
           "StockZero includes a synthetic Excel generator, a forecasting engine, a UCI Online Retail II adapter and a local Streamlit interface. The synthetic workbook deliberately contains mixed date formats to exercise input preparation. The forecasting pipeline uses weekly observations and compares rolling one-week forecasts against a four-week moving-average baseline. Model weights must be available for local inference."
         ]
       },
       {
-        "heading": "Backtesting and replenishment assumptions",
+        "heading": "Forecast backtesting and replenishment assumptions",
         "paragraphs": [
           "The documented eight-week holdout is evaluated using observations available before each predicted week. A second baseline adds normal safety stock at the same critical ratio. The purchase-order estimate uses lead-time demand and a square-root buffer, which assumes independent weekly variability. The retail dataset provides observed sales rather than true demand, and assumed costs or stock levels are not observed facts.",
           "The square-root buffer described above belongs to the earlier comparison. The later weekly engine models cumulative demand directly, and the separate experimental Phase 2 planner uses dated demand and receipt scenarios. See the implementation update below for the newer scope; the historical results are retained for comparison."
         ]
       },
       {
-        "heading": "Interpreting inventory forecasts",
+        "heading": "Forecast accuracy versus inventory policy performance",
         "paragraphs": [
           "Forecast quality and inventory policy quality are distinct. A lower prediction error does not guarantee lower stockout costs. Evaluate forecast error, uncertainty and service outcomes under realistic lead times, open orders and backorders before deploying a replenishment policy. The CPU memory target remains unverified, and simulated costs are not validated savings."
         ]
       },
       {
-        "heading": "Reading a rolling forecast comparison",
+        "heading": "Rolling forecast results on retail transaction data",
         "paragraphs": [
           "The published validation uses weekly observations and an eight-week rolling holdout. A forecast should be compared with a baseline under the same cost assumptions and information cutoff. The documented August window is useful because TabICL did not beat the cost-aware average; the model's advantage is not uniform across the three retail windows.",
           "A reader evaluating the experiment should keep forecast quality, quantile calibration and simulated inventory cost separate. Observed sales may be constrained by stock availability, and the simulation does not establish the cost of a real purchasing policy. The recorded values remain useful as reproducible experimental evidence within those boundaries."
         ]
       },
       {
-        "heading": "Testing the inventory policy separately from forecast accuracy",
+        "heading": "Inventory policy simulation and service-level trade-offs",
         "paragraphs": [
           "The public validation notes now also compare lead-time-only and lead-time-plus-review inventory targets on three synthetic eight-week holdouts. The simulation accounts for open orders, backorders, lead times, weekly demand, immediate fill and assumed holding and shortage costs. In those scenarios the lead-plus-review target had higher immediate fill and lower simulated costs than the lead-only target, but also higher ending inventory.",
           "The comparison does not establish realized savings or a universally superior reorder policy. Its starting stock, demand, lead times and cost assumptions are synthetic, and the short holdout windows limit the conclusions. The repository distinguishes the forecast evaluation from policy simulations and documents additional closed-loop diagnostics."
         ]
       },
       {
-        "heading": "Experimental spreadsheet imports and supplier-constrained replenishment",
+        "heading": "Excel inventory planning and supplier-constrained order quantities",
         "paragraphs": [
           "The current experimental planner accepts confirmed mappings across CSV, XLSX and XLS files. It checks whether the inputs are ready, forecasts demand, and combines dated stock, expected receipts and supplier rules to propose quantities. The buyer reviews the result before exporting a draft Excel order. StockZero does not send an order to a supplier.",
           "The supplier engine uses exact integer quantities, purchase-unit conversions, minimum order quantities, pack multiples, calendars and explicit price tiers. Draft orders remain subject to review. One documented synthetic case shows that 12 pieces and 24 pieces can have the same total cost at a quantity discount, so a simple constant-price budget cap can incorrectly reject an affordable lot.",
           "The December 9 release records 331 tests, with CI passing on Linux, Windows and macOS. Native spreadsheet verification covered LibreOffice on Linux, not Windows Excel or the macOS spreadsheet interface. The forecast comparison did not justify replacing the empirical method with the neural forecast. The next evidence gate is a customer shadow pilot that compares reviewed drafts with actual purchasing decisions without placing orders."
         ]
+      },
+      {
+        "heading": "Confirmed spreadsheet mapping and dated replenishment planning",
+        "paragraphs": [
+          "The experimental Phase 2 import workflow accepts confirmed multi-table CSV, XLSX and XLS mappings. A buyer reviews the selected ranges, units, date interpretation and source semantics before planning. The importer preserves explicit missingness rather than treating every absent period as zero demand. Saved mapping profiles support reviewed reuse, but an arbitrary workbook is not automatically understood or certified safe.",
+          "A dated plan distinguishes stock on hand, reservations, backorders and incoming receipts. A shipment arriving after a shortage cannot retroactively satisfy earlier lost sales. The quantity engine applies purchase-unit conversions, minimum order quantities, pack multiples, supplier calendars and explicit price tiers. Draft proposals retain the assumptions used for the calculation and require review before export."
+        ]
+      },
+      {
+        "heading": "Operational replay, forecast monitoring and recovery",
+        "paragraphs": [
+          "The current release documents historical purchase-order amendments and cancellation reversals, paired transfer reconciliation and forecast monitoring against matured, covered observations. Replay and live pipeline calculations use effective-time ordering, so an early-known future cancellation does not change today's available supply. Scenario planning can compare alternatives while retaining the assumptions and limits of the chosen policy.",
+          "The local history workflow includes checksummed backup and restore into a separate directory, plus explicit migration of the supported legacy weekly workbook format. Backups are not encrypted and should be handled as private operational data. These controls help a buyer review changes without sending an order or changing a live ERP record."
+        ]
+      },
+      {
+        "heading": "Release evidence and customer acceptance",
+        "paragraphs": [
+          "The December 9 technical release records 331 tests passing on each of Linux, Windows and macOS, and 22 unchanged regression inputs. Native LibreOffice checks passed on Linux. The repository also reports a nine-state and viewport browser audit. These results establish the tested local scope, not certification for arbitrary spreadsheets or native Windows Excel and macOS spreadsheet interfaces.",
+          "The experimental neural forecasting methods remain unpromoted. The documented FreshRetail comparison does not support replacing the empirical method with a neural default. Reliable service targets and genuine purchasing savings require representative demand, confirmed business rules and prospective shadow cycles. No live customer purchasing approval or operational savings are claimed."
+        ]
       }
     ],
-    "modified": "2026-12-09",
-    "searchQuery": "inventory demand forecasting Python",
+    "modified": "2026-12-11",
+    "searchQuery": "inventory replenishment software",
     "projectStatus": "Local replenishment planner; customer validation pending",
     "evidence": {
       "heading": "Python inventory demand forecasting: backtesting and evaluation",
@@ -1660,6 +1719,16 @@
           "title": "Replenishment and simulation validation",
           "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/REPLENISHMENT_VALIDATION_REPORT.md",
           "description": "Documented quantity discounts, dated receipts, scenario planning and independent synthetic arithmetic checks."
+        },
+        {
+          "title": "Current Phase 2 technical completion report",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/main/PHASE_2_FINAL_REPORT.md",
+          "description": "Separates current implementation, historical evidence, calibration failures and external acceptance."
+        },
+        {
+          "title": "Cross-platform release test run",
+          "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48213231524",
+          "description": "Recorded 331-test CI run across three desktop operating systems; native spreadsheet verification is separately scoped."
         }
       ],
       "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied. The later Phase 2 validation records a separate experimental planner and does not retroactively validate earlier forecast-only costs."
