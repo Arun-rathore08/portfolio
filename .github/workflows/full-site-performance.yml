@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/full-site-performance.yml
+      - scripts/audit-live-content.mjs
   workflow_dispatch:
 permissions:
   contents: read
