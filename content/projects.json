@@ -2331,37 +2331,38 @@
     "limitations": "This API is distinct from the current portfolio contact integration. Review validation and abuse protection before deployment.",
     "url": "https://github.com/Arun-rathore08/Contact-form-api",
     "description": "Django backend with contact models, serializers and API views.",
-    "seoTitle": "Django REST Framework Contact Form API",
-    "seoDescription": "Explore a historical Django REST Framework contact API with POST submission handling, serializer validation and a database-backed contact model.",
+    "seoTitle": "Django REST Framework Contact Form API with Python",
+    "seoDescription": "Explore a Django REST Framework contact form API with POST requests, ModelSerializer validation, database persistence and HTTP response handling.",
     "heading": "Django REST Framework Contact Form API",
     "detailSections": [
       {
-        "heading": "Contact submission endpoint",
+        "heading": "Django REST Framework contact form API",
         "paragraphs": [
-          "The contact application contains models, serializers, URLs and views. Its submit_contact function is declared as a POST endpoint using Django REST Framework. The serializer is the appropriate boundary for checking submitted fields before writing a contact record, rather than trusting arbitrary browser input."
+          "The contact application defines a POST-only submission handler. It passes request data to ContactSerializer and calls is_valid before saving. A successful save returns HTTP 201 with a confirmation message. Invalid submitted fields return HTTP 400 with serializer errors. These branches are present in the historical source; no live request was submitted."
         ]
       },
       {
-        "heading": "Separating frontend and backend",
+        "heading": "ModelSerializer validation and contact data model",
         "paragraphs": [
-          "A contact form can send a structured request to the backend and display success or validation feedback based on the response. The separation allows the interface and data-handling rules to change independently. This historical repository predates the current portfolio contact form and does not describe its Netlify and Apps Script implementation."
+          "The serializer exposes four fields: name, email, contact and message. The model sets the name limit to 100 characters and contact limit to 15 characters. It uses EmailField for email and TextField for the message. The contact field is text rather than a validated telephone number. The source does not define custom telephone validation or a message length limit.",
+          "Model-based validation checks field constraints before saving. It does not prove that a submitted email belongs to the sender. The inspected handler stores the contact record but contains no email delivery operation. A confirmation response should not be presented as proof of email delivery."
         ]
       },
       {
-        "heading": "Production considerations",
+        "heading": "Frontend integration and HTTP response handling",
         "paragraphs": [
-          "Check missing required fields, malformed email addresses, excessive input lengths and duplicate submissions. A public form also needs rate limits, appropriate retention and abuse protection. The presence of a serializer does not establish that all such protections exist or that the historical endpoint is deployed."
+          "A frontend can send the form data and use the response status to display a confirmation or field errors. Keep labels and feedback accessible to keyboard and screen-reader users. These are proposed interface practices, not a verified audit of the historical UI. This repository is separate from my current portfolio's Netlify and Apps Script contact workflow."
         ]
       },
       {
-        "heading": "The request boundary in Django REST Framework",
+        "heading": "API acceptance checks and deployment boundaries",
         "paragraphs": [
-          "The inspected view exposes a POST handler through Django REST Framework and uses a contact serializer. This separates incoming fields from persistence through a model-oriented interface. The historical repository is distinct from the current portfolio's Netlify and Apps Script contact implementation.",
-          "A small API fixture can compare a valid payload with missing or invalid fields and inspect the HTTP response and saved record. The source reference establishes the handler and serializer relationship, not the results of a newly executed integration test."
+          "Useful tests would submit fictional valid data, omit a required field, use an invalid email and exceed the declared field limits. The expected result is one stored record for an accepted request and no new record for rejected input. The test should also distinguish database failure from validation failure.",
+          "The inspected handler does not implement explicit duplicate detection or rate limiting. Global framework configuration was not reviewed for those controls. Public deployment requires abuse prevention, appropriate retention and secure transport. No current deployment, integration test or security certification is claimed."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Django REST Framework contact form API",
     "projectStatus": "Historical Django API project",
     "evidence": {
@@ -2390,37 +2391,39 @@
     "limitations": "The public code establishes the application structure and export workflow; object-level permissions need review.",
     "url": "https://github.com/Arun-rathore08/User_Task_assignment",
     "description": "Django task assignment project with a dedicated UserTask application.",
-    "seoTitle": "Django User Task Assignment and Excel Export",
-    "seoDescription": "Explore a Django task assignment backend with user and task forms, paginated record views and Excel export functionality implemented with Pandas.",
+    "seoTitle": "Django Task Assignment System with Pandas Excel Export",
+    "seoDescription": "Explore a historical Django task assignment project with user and task models, ModelForms, paginated lists and a Pandas Excel export workflow.",
     "heading": "Django User Task Assignment and Excel Export",
     "detailSections": [
       {
-        "heading": "User and task management in Django",
+        "heading": "Django user task assignment and data relationships",
         "paragraphs": [
-          "The UserTask application defines views for creating users and tasks and listing those records. Its views import separate UserForm and TaskForm classes, User and Task models, Django's Paginator and Pandas. The export_to_excel function indicates that spreadsheet output is part of the repository's intended workflow."
+          "The UserTask application defines separate User and Task models. A user record stores basic contact details and a nullable foreign key to a task. The task model stores a short description and a pending or done status. This is a simple assignment model, not a many-to-many scheduling system or a complete project management platform.",
+          "Both ModelForms expose the model fields. The create views validate submitted forms before saving. The inspected model uses cascade deletion for the task relationship, so deleting a referenced task may also delete associated user records. That behavior needs review against the intended retention policy."
         ]
       },
       {
-        "heading": "Task lists and export design",
+        "heading": "Paginated task and user lists",
         "paragraphs": [
-          "Pagination helps keep list responses manageable when the number of records grows. An export is a separate operation from displaying a page, because its scope may be the entire dataset or an explicitly selected subset. For a task assignment system, the relationship between a task and its assigned user is important to preserve in both interface and export."
+          "The separate list views use Django Paginator with ten records per page. For example, 23 fictional records would require three pages containing ten, ten and three records. This arithmetic illustrates the configured capacity, not an executed database test. The views query all records without an explicit ordering. Stable ordering and permitted record scope should be established before relying on page boundaries."
         ]
       },
       {
-        "heading": "Validation considerations",
+        "heading": "Pandas Excel export and implementation limits",
         "paragraphs": [
-          "Test invalid form submissions, empty lists, page boundaries and whether export records correspond to the requested scope. Access control and safe handling of user information are separate requirements. The repository does not establish a complete authorization model or a production deployment."
+          "The export function queries users and tasks independently. It creates DataFrames and writes two worksheets named Users and Tasks. Unlike the paginated views, the export queries the full datasets. The inspected code writes to a fixed local path and opens the workbook in text mode when constructing the HTTP response. A binary Excel file should be returned as binary data. The current download behavior needs correction and testing.",
+          "A shared output filename may also cause collisions when multiple users export concurrently. The source does not establish that access to the full dataset is authorized. These are implementation limitations rather than claims of a working production reporting feature."
         ]
       },
       {
-        "heading": "Following a task from a view to a report",
+        "heading": "Validation and historical project scope",
         "paragraphs": [
-          "The source declares user and task list views, Django pagination and an Excel export function. These represent different presentation paths for records: a browser listing and a downloadable report. A fictional set of tasks spread across pages makes it possible to check whether the export scope matches the intended record selection.",
-          "The existence of a Pandas export function does not establish authorization or correctness for all records. An evaluation should compare expected exported columns and row counts with the permitted dataset rather than assuming the browser page and export are identical."
+          "A future acceptance check should use fictional records to compare page membership and exported rows. Verify the task relationship, empty lists and invalid form input. Test the generated workbook with a spreadsheet reader and check that only authorized fields and records are exported.",
+          "The reviewed source demonstrates Django models, forms, list views and a spreadsheet export attempt. No actual export, production deployment or permission audit was performed for this update."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Django user task assignment project",
     "projectStatus": "Historical Django backend project",
     "evidence": {
@@ -2449,37 +2452,39 @@
     "limitations": "Current SDK compatibility, authentication boundaries and credential handling need review before reuse.",
     "url": "https://github.com/Arun-rathore08/ChatBot",
     "description": "Early chatbot combining Django web application components and OpenAI.",
-    "seoTitle": "Django OpenAI Chatbot with Python",
-    "seoDescription": "Explore an early Python chatbot built with Django and OpenAI, including user authentication, chat models and a backend conversation workflow.",
+    "seoTitle": "Django OpenAI Chatbot with User-Specific Chat History",
+    "seoDescription": "Explore a historical Django OpenAI chatbot prototype with account authentication, user-specific chat records, JSON responses and SDK compatibility limits.",
     "heading": "Django OpenAI Chatbot with Python",
     "detailSections": [
       {
-        "heading": "Connecting Django to an LLM",
+        "heading": "Django OpenAI chatbot architecture with Python",
         "paragraphs": [
-          "The myAI application includes views, templates, forms, models and URL configuration. The source includes registration, login and logout functions, a login-protected chat view and an ask_openai helper. This structure separates ordinary application requests and authentication from language-model interaction."
+          "The myAI application separates account registration, login, logout and a login-protected chat view. The chat view reads a submitted message and calls the ask_openai helper. It attempts to save the message and generated response in a Chat record, then returns both as JSON. This is the source-level request path, not a verified working integration."
         ]
       },
       {
-        "heading": "Managing conversational requests",
+        "heading": "User authentication and stored chat history",
         "paragraphs": [
-          "A chatbot needs to receive a user's message, request a model response and return the output through the interface. The Chat model indicates a persistence component in the application. Conversation storage and retrieval should be scoped to the authenticated user; retaining every message without limits can create privacy and cost concerns."
+          "The Chat model links each record to a Django authentication user. The chat view filters saved records by the current user. Each record includes message text, response text and a creation timestamp. Stored history is displayed through the chat template, but the model request in the inspected helper contains only a system instruction and the current user message. Saving previous messages does not by itself provide multi-turn model context.",
+          "The registration function checks duplicate usernames and email addresses and matching passwords. It activates the new user and returns a redirect before the email confirmation code. Email verification therefore is not established by this path. Authentication and record isolation require separate acceptance testing."
         ]
       },
       {
-        "heading": "Historical implementation and modernization",
+        "heading": "Historical OpenAI integration and failure handling",
         "paragraphs": [
-          "The project dates to 2024, so current OpenAI SDK compatibility should be reviewed before reuse. Handle unavailable model services, timeouts and rejected input explicitly. Protect credentials outside tracked source and avoid placing user text in uncontrolled logs. No current API version compatibility or security audit is claimed."
+          "The helper uses a historical mixture of SDK call conventions. Current compatibility is not verified. It catches provider exceptions and converts them to response text, rather than returning a distinct error status. The chat view also imports timezone from Python's datetime module while attempting to call timezone.now. This needs review before the persistence path can be considered functional.",
+          "A modernized implementation should load credentials from a protected environment, validate message inputs, separate provider errors from successful answers and check the current supported SDK interface. Keep user messages private and avoid exposing raw provider errors. These are proposed improvements, not changes made to the chatbot itself."
         ]
       },
       {
-        "heading": "The historical request and response path",
+        "heading": "Chatbot acceptance checks and development boundaries",
         "paragraphs": [
-          "The inspected Django views include registration, login, chat rendering, an ask_openai function and a JSON response containing the submitted message and model response. These are identifiable implementation components rather than an assumption about modern chatbot architecture.",
-          "A representative review would distinguish user authentication, model-provider calls and stored chat history. An invalid session or unavailable model provider should be checked separately from an ordinary answer. The original code is historical and its current provider compatibility, credentials handling and access boundaries need review before reuse."
+          "Use a mocked model response to check the request and database record without making a paid provider call. Include a signed-out request, two fictional users, an empty message and a provider failure. Test that one user cannot retrieve another user's saved conversation. A separate integration test would establish current provider compatibility.",
+          "This is an early 2024 Django chatbot prototype. No model request, credential validation, deployment or end-to-end execution was performed for this case-study update."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Django OpenAI chatbot Python",
     "projectStatus": "Historical Django chatbot prototype",
     "evidence": {
