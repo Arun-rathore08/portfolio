@@ -34,10 +34,11 @@ Reviewed 2026-12-02. Candidate queries describe target intent, not proven high s
 | /projects/heatops/ | responsive web application design | Implementation case study |
 | /projects/shuledirect/ | AI e-learning platform Django backend | Implementation case study |
 | /projects/unified-ai-system/ | MCP shared context platform | Implementation case study |
-| /projects/cohabi-crm/ | AI-powered real estate CRM | Implementation case study |
+| /projects/cohabi-crm/ | HMO property sales CRM | Implementation case study |
 | /projects/playwright-mcp/ | Playwright MCP browser automation server | Implementation case study |
 | /projects/seo-keyword-research-mcp/ | SEO keyword research MCP server | Implementation case study |
-| /projects/stemcut-stereo/ | remove background music from video | Product concept and technical design |
+| /projects/nexus-behaviour-analysis/ | multimodal AI conversation analysis | Implementation case study |
+| /projects/stemcut-stereo/ | cinematic audio source separation | Product concept and technical design |
 | /projects/stockzero/ | inventory replenishment software | Implementation case study |
 | /projects/agent-workflow-qa/ | AI agent workflow testing project | Implementation case study |
 | /projects/deep-finance-research/ | AI financial research assistant | Implementation case study |
