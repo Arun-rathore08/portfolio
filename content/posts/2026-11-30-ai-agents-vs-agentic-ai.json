@@ -52,6 +52,15 @@
         "The main benefit is flexibility. Agents can handle tasks where inputs vary, information is incomplete or several tools may be needed. Useful applications include customer support, software development, document research and internal data analysis.",
         "The trade-off is that each extra decision or tool call can introduce errors, delays and costs. An agent can misunderstand a request, select the wrong tool or repeat an unsuccessful action. More agents do not automatically improve reliability.",
         "Test the system on normal requests, missing records, conflicting information and unauthorized requests. Measure correct answers, tool failures, response time and cost per completed task. Set limits on tool calls and time, and require human approval for important changes. These are suggested evaluation criteria, not reported benchmark results."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "Before deploying an autonomous workflow, use the",
+          "anchor": "AI agent testing guide",
+          "after": "to define observable success and failure cases."
+        }
       ]
     },
     {
@@ -122,6 +131,13 @@
           "before": "Explore the ",
           "anchor": "Universal AI Platform prototype",
           "after": " for its implementation scope and limitations."
+        },
+        {
+          "kind": "article",
+          "slug": "langgraph-multi-agent-architecture",
+          "before": "For an implementation-oriented follow-up, read the",
+          "anchor": "LangGraph multi-agent architecture guide",
+          "after": "to compare routing, handoffs and memory."
         }
       ]
     }
@@ -148,6 +164,6 @@
       "url": "https://www.microsoft.com/en-us/copilot/ai-knowledge/what-is-agentic-ai"
     }
   ],
-  "modified": "2026-12-10",
+  "modified": "2026-12-11",
   "seoTitle": "AI Agents vs Agentic AI: Key Differences and Examples"
 }

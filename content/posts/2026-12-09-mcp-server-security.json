@@ -24,6 +24,13 @@
           "before": "If you're new to the protocol, start with",
           "anchor": "how an MCP server connects an agent to tools",
           "after": "before working through the production checks."
+        },
+        {
+          "kind": "article",
+          "slug": "mcp-vs-a2a",
+          "before": "When delegation crosses an agent boundary, read",
+          "anchor": "MCP vs A2A",
+          "after": "to identify which component owns the task and authorization checks."
         }
       ]
     },
@@ -196,5 +203,5 @@
       "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

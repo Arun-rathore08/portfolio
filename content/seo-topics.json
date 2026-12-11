@@ -20,7 +20,8 @@
         "mcp-vs-a2a",
         "ai-agent-approval-testing",
         "llm-regression-testing",
-        "mcp-server-security"
+        "mcp-server-security",
+        "codex-vs-claude-code-vs-cursor"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -35,7 +36,8 @@
       "articles": [
         "evaluate-rag-before-changing-models",
         "llm-regression-testing",
-        "fastapi-ai-api"
+        "fastapi-ai-api",
+        "pgvector-filtered-vector-search"
       ],
       "service": "rag-application-development",
       "hub": true
@@ -152,7 +154,8 @@
         "inventory-forecasting-stockouts",
         "python-data-cleaning",
         "pandas-vs-polars",
-        "natural-language-to-sql"
+        "natural-language-to-sql",
+        "reorder-point-formula"
       ],
       "hub": true
     },
@@ -228,7 +231,8 @@
     "evaluate-rag-before-changing-models": [
       "run-local-llm-without-gpu",
       "llm-regression-testing",
-      "fastapi-ai-api"
+      "fastapi-ai-api",
+      "pgvector-filtered-vector-search"
     ],
     "run-local-llm-without-gpu": [
       "evaluate-rag-before-changing-models",
@@ -245,14 +249,16 @@
       "what-is-mcp-server",
       "ai-agent-testing",
       "mcp-vs-a2a",
-      "n8n-vs-python"
+      "n8n-vs-python",
+      "langgraph-multi-agent-architecture"
     ],
     "ai-agent-testing": [
       "langgraph-multi-agent-architecture",
       "what-is-mcp-server",
       "ai-agents-vs-agentic-ai",
       "ai-agent-approval-testing",
-      "llm-regression-testing"
+      "llm-regression-testing",
+      "codex-vs-claude-code-vs-cursor"
     ],
     "how-to-redact-a-pdf-permanently": [
       "how-to-check-pdf-metadata",
@@ -268,7 +274,8 @@
     "real-time-ai-voice-agent": [
       "fastapi-ai-api",
       "n8n-vs-python",
-      "ai-agent-testing"
+      "ai-agent-testing",
+      "how-ai-receptionists-work"
     ],
     "mcp-vs-a2a": [
       "what-is-mcp-server",
@@ -302,7 +309,8 @@
     ],
     "inventory-forecasting-stockouts": [
       "python-data-cleaning",
-      "pandas-vs-polars"
+      "pandas-vs-polars",
+      "reorder-point-formula"
     ],
     "python-data-cleaning": [
       "pandas-vs-polars",
@@ -337,6 +345,15 @@
       "mcp-vs-a2a",
       "ai-agent-approval-testing",
       "fastapi-ai-api"
+    ],
+    "pgvector-filtered-vector-search": [
+      "evaluate-rag-before-changing-models",
+      "fastapi-ai-api",
+      "llm-regression-testing"
+    ],
+    "reorder-point-formula": [
+      "inventory-forecasting-stockouts",
+      "python-data-cleaning"
     ]
   },
   "homepage": {

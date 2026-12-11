@@ -59,6 +59,13 @@
           "before": "For the service that receives structured tool requests, see",
           "anchor": "building reliable AI APIs with FastAPI",
           "after": "for validation, asynchronous calls and timeout boundaries."
+        },
+        {
+          "kind": "article",
+          "slug": "how-ai-receptionists-work",
+          "before": "For an example focused on the caller and business outcome, read",
+          "anchor": "how AI receptionists work",
+          "after": "from enquiry through confirmed booking."
         }
       ]
     },
@@ -135,5 +142,5 @@
       "url": "https://www.assemblyai.com/blog/stream-llm-output-to-tts"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

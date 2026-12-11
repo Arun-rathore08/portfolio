@@ -134,7 +134,8 @@
       "paragraphs": [
         "Make the test deliberately coordinate two workers instead of hoping a timing problem appears during normal use. Start with one pending request and two authenticated reviewers under a policy that accepts only the first valid decision. Submit both decisions against the same expected revision. Exactly one transition should win. The other should receive a conflict or closed-state result, and the stored decision should identify the winning reviewer.",
         "A second test pauses after approval but before execution. Revoke the requesting principal's permission, then attempt the write. The handler must not run if current policy denies the action. A third test simulates a response lost after a successful write. Inspect the destination or use its supported idempotency contract before deciding whether a retry is safe.",
-        "LangGraph's interrupt documentation explains that a resumed node starts again, so test anything that happens before the interrupt as well as the subsequent action. A persisted checkpoint helps recover graph state but does not establish that a remote service committed exactly one effect. Use synthetic records and count actual writes in the test destination."
+        "LangGraph's interrupt documentation explains that a resumed node starts again, so test anything that happens before the interrupt as well as the subsequent action. A persisted checkpoint helps recover graph state but does not establish that a remote service committed exactly one effect. Use synthetic records and count actual writes in the test destination.",
+        "A new runnable synthetic SQLite fixture tests the competing-reviewer case directly. Two independent connections race to update a pending revision. In 30 local races (60 decision attempts), every race had exactly one successful transition; all 30 stale decisions changed zero rows. The stored reviewer and revision matched the winning update. The run used Python 3.13.5 and SQLite 3.46.1. This tests a local atomic update, not authentication, remote writes or distributed deployment."
       ]
     }
   ],
@@ -162,7 +163,15 @@
     {
       "title": "Unified AI Platform: task revisions and recovery",
       "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
+    },
+    {
+      "title": "Runnable approval race fixture (standard-library Python)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/examples/approval_race_fixture.py"
+    },
+    {
+      "title": "Recorded fixture results and scope",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/docs/article-fixture-evidence.md"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

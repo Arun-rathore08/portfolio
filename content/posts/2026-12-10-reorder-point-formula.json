@@ -68,7 +68,8 @@
         "Now move the same delivery to the start of day five. The position in I2 stays at 120, but you're down to zero by the end of day three. By the end of day four, the projected balance is minus 20. That isn't negative physical stock. It means 20 units of demand go unfilled before the supplier delivery. A regular replenishment order placed today would also miss day four if it takes four full days and is available at the start of day five.",
         "Add a dated check to the review. For each day, start from yesterday's projected balance, add only receipts expected to be available that day and subtract the new demand due that day. The table assumes receipts are usable before demand occurs on their arrival day. If they arrive after dispatch, check the balance before the receipt too. Flag the first day below safety stock separately from the first day below zero. The first points to a buffer breach; the second points to an expected shortage.",
         "If a delivery would arrive too late, confirm the date first. You may need to expedite the existing order, transfer stock or agree a later dispatch instead of issuing a duplicate purchase order. Leave late orders in the list; they can still affect what you need after they arrive.",
-        "For a partial or split shipment, give each receipt its own row with the remaining quantity and usable date. A supplier's promise to ship half on Tuesday and half on Thursday is not a Tuesday receipt for the full quantity. If the date is unknown, mark it as uncertain and check the scenario without it before relying on that stock."
+        "For a partial or split shipment, give each receipt its own row with the remaining quantity and usable date. A supplier's promise to ship half on Tuesday and half on Thursday is not a Tuesday receipt for the full quantity. If the date is unknown, mark it as uncertain and check the scenario without it before relying on that stock.",
+        "A runnable standard-library Python fixture now reproduces both receipt scenarios. It asserts the same 110-unit reorder point and 120-unit initial inventory position, then compares five daily net balances. With the day-two receipt, the minimum balance is 20; with the day-five receipt, the minimum is minus 20, representing a backlog of 20 before delivery. All assertions passed locally using Python 3.13.5. This is a fixed-demand ledger test, not a StockZero execution or measured savings result."
       ],
       "table": {
         "caption": "Same inventory position, different delivery dates",
@@ -172,7 +173,15 @@
     {
       "title": "StockZero: dated replenishment and supplier quantity rules",
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/POLICY_GUIDE.md"
+    },
+    {
+      "title": "Runnable dated receipt timing fixture",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/examples/reorder_receipt_fixture.py"
+    },
+    {
+      "title": "Recorded fixture results and scope",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/docs/article-fixture-evidence.md"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

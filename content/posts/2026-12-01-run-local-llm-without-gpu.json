@@ -53,6 +53,15 @@
         "Record available RAM before loading, memory while generating, time until the first visible token, total response time and whether the answer meets the expected format. Separate the first request after loading a model from later requests when it is already warm. When comparing generation speed, keep the output length, input text and settings consistent.",
         "A model that produces the correct category in a short response can be more useful than a larger one that writes a lengthy explanation. For a document assistant, measure retrieval quality and whether answers are supported by the supplied text, not just generation speed. The existing RAG evaluation guide on this portfolio discusses how to separate retrieval errors from generation errors.",
         "Do not choose a model from a universal tokens-per-second table alone. Processor architecture, memory bandwidth, thread settings, context size and thermal limits can change the result."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "If the application retrieves documents, use the",
+          "anchor": "RAG pipeline evaluation guide",
+          "after": "to distinguish retrieval errors from model errors."
+        }
       ]
     },
     {
@@ -116,6 +125,13 @@
           "before": "The ",
           "anchor": "Unified AI Platform case study",
           "after": " describes the local model gateway and experimental boundaries."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "When exposing local inference as a service, follow the",
+          "anchor": "FastAPI AI backend guide",
+          "after": "for request validation and resource limits."
         }
       ]
     }
@@ -167,5 +183,5 @@
     "python-backend-development"
   ],
   "seoTitle": "How to Run a Local LLM Without a Dedicated GPU",
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

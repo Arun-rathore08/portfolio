@@ -78,6 +78,13 @@
           "before": "If this workflow has become slow, use the",
           "anchor": "pandas vs Polars migration checklist",
           "after": "to test whether a switch preserves the same rows and results."
+        },
+        {
+          "kind": "article",
+          "slug": "natural-language-to-sql",
+          "before": "For a conversational analytics interface, read the",
+          "anchor": "natural language to SQL guide",
+          "after": "to carry the same data-quality rules into query validation."
         }
       ]
     },
@@ -196,5 +203,5 @@
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/IMPORT_GUIDE.md"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

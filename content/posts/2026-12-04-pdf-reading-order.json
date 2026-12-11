@@ -75,6 +75,13 @@
           "before": "For an example of local PDF inspection with limited accessibility coverage, see the",
           "anchor": "PDF Proof project case study",
           "after": "before interpreting a partial check as a pass."
+        },
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "For confidential documents, follow the",
+          "anchor": "permanent PDF redaction verification guide",
+          "after": "because correct reading order does not prove sensitive text was removed."
         }
       ]
     },
@@ -112,6 +119,15 @@
       "paragraphs": [
         "If you own the Word or layout file, fix headings, columns and object placement there first. Export a new tagged PDF so the repair survives future edits. If you only have the PDF, repair the affected tags in a copy and walk through each changed page to check that nothing was omitted or duplicated.",
         "For a release record, save the PDF revision, pages reviewed, viewer and screen reader used, and any untested areas. Mark reading order separately from keyboard order and text extraction. This is a focused check, not proof that the PDF meets every accessibility requirement."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "For a separate document-property review, see",
+          "anchor": "how to check PDF metadata",
+          "after": "without treating reading order as a privacy check."
+        }
       ]
     },
     {
@@ -161,5 +177,5 @@
       "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/tests/test_phase_four_accessibility.py"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }

@@ -4,7 +4,7 @@
   "seoTitle": "AI Agent Testing: Tool Calls, Workflows and Failures",
   "description": "Learn how to test AI agents with tool-call assertions, workflow evaluation, failure simulations and repeatable regression tests before production releases.",
   "date": "2026-12-01",
-  "modified": "2026-12-10",
+  "modified": "2026-12-11",
   "category": "AI agents & MCP",
   "projects": [
     "agent-workflow-qa"
@@ -140,7 +140,16 @@
             "Deny"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "For a focused test suite covering delayed decisions and competing reviewers, see",
+          "anchor": "AI agent approval testing",
+          "after": "and verify the actual write rather than the model's answer."
+        }
+      ]
     },
     {
       "heading": "Test failures, retries and duplicate side effects",
@@ -207,6 +216,13 @@
           "before": "For a release-focused comparison of two model or prompt revisions, see",
           "anchor": "LLM regression testing with versioned cases",
           "after": "for a practical way to catch failures hidden by an average score."
+        },
+        {
+          "kind": "article",
+          "slug": "codex-vs-claude-code-vs-cursor",
+          "before": "For development tools that change source code, use the",
+          "anchor": "coding-agent comparison guide",
+          "after": "to define the same acceptance tests before evaluating tools."
         }
       ]
     },
