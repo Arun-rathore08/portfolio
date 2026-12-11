@@ -65,41 +65,23 @@ Reviewed 2026-12-11. Candidate queries describe target intent, not proven high s
 | /blog/ai-agent-testing/ | AI agent testing for tool calls and workflows | Informational |
 | /blog/langgraph-multi-agent-architecture/ | LangGraph multi-agent routing and memory | Informational |
 | /blog/real-time-ai-voice-agent/ | real-time AI voice agent architecture | Informational |
-
 | /blog/mcp-vs-a2a/ | MCP vs A2A protocol | Informational |
-
 | /blog/natural-language-to-sql/ | natural language to SQL validation | Informational |
-
 | /blog/pandas-vs-polars/ | pandas vs Polars | Informational |
-
 | /blog/pdf-reading-order/ | how to check PDF reading order | Informational |
-
 | /blog/fastapi-ai-api/ | building AI APIs with FastAPI | Informational |
-
 | /blog/llm-regression-testing/ | LLM regression testing | Informational |
-
 | /blog/inventory-forecasting-stockouts/ | inventory forecasting when stockouts hide demand | Informational |
-
 | /blog/python-data-cleaning/ | clean a messy CSV with pandas | Informational |
-
 | /blog/codex-vs-claude-code-vs-cursor/ | Codex vs Claude Code vs Cursor | Informational |
-
 | /blog/how-to-check-pdf-metadata/ | how to check PDF metadata | Informational |
-
 | /blog/ai-agent-approval-testing/ | AI agent approval testing | Informational |
-
 | /blog/n8n-vs-python/ | n8n vs Python workflow logic | Informational |
-
 | /blog/how-ai-receptionists-work/ | how do AI receptionists work | Informational |
-
 | /blog/mcp-server-security/ | MCP server security checklist | Informational |
-
 | /blog/pgvector-filtered-vector-search/ | pgvector filtered vector search | Informational |
-
 | /blog/reorder-point-formula/ | reorder point formula in Excel | Informational |
-
 | /blog/hybrid-search-rag/ | hybrid search in RAG | Informational |
-
 | /blog/ai-lead-generation-automation/ | AI lead generation automation | Informational |
 
 ## Publishing rules
