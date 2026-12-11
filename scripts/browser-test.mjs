@@ -73,6 +73,25 @@ try{
      }
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
      assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;
+     if(path==="/"){
+      const directory=page.locator("#portfolio-directory"),groups=directory.locator("details");
+      assert.ok(await groups.count()>0,"Homepage directory missing");
+      assert.equal(await directory.locator("details[open]").count(),0,"Directory initially compact");
+      for(const group of await groups.all()){const summary=group.locator("summary"),link=group.locator("a").first();assert.equal(await link.isVisible(),false,"Collapsed directory link");await summary.press("Enter");assert.equal(await group.getAttribute("open"),"","Keyboard opens native disclosure");assert.equal(await link.isVisible(),true,"Expanded directory link");}
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,"Expanded directory overflow "+colorScheme+" "+width);
+      // Measure targets with each link centered, outside sticky navigation and viewport clipping.
+      for(const link of await directory.locator("details[open] a").all()){
+       const target=await link.evaluate(async el=>{el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=el.getBoundingClientRect(),s=getComputedStyle(el),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {href:el.getAttribute("href"),width:r.width,height:r.height,display:s.display,minHeight:s.minHeight,hit:hit===el||el.contains(hit)};});
+       assert.ok(target.width>=24&&target.height>=44&&target.hit,"Directory link must be full-size and reachable "+engine+" "+colorScheme+" "+width+" "+JSON.stringify(target));
+      }
+      // Restore a stable viewport before the whole-page audit rather than leaving a
+      // partially clipped target underneath the sticky header after the geometry loop.
+      await page.evaluate(async()=>{window.scrollTo({top:0,behavior:"instant"});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+      const expandedAudit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+      assert.deepEqual(expandedAudit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),[],"Expanded directory accessibility "+colorScheme+" "+width);axeCount++;
+      for(const group of await groups.all()){await group.locator("summary").press("Enter");}
+      assert.equal(await directory.locator("details[open]").count(),0,"Keyboard closes directory");
+     }
     }
     count++;
    }
