@@ -87,6 +87,57 @@
         "If one team owns the whole workflow and only needs a stable endpoint for order status, start with that endpoint. Add MCP when several AI hosts need to discover and reuse the same tools or context. Add A2A when an independently operated agent needs to accept the goal and manage its own work. Use both only when those two integration needs actually exist.",
         "This example is a reference design, not a claim about deployed features. The related Universal AI Interoperability Platform case study covers a local MCP prototype for shared context and handoffs, which is a different scope from running a production A2A service."
       ]
+    },
+    {
+      "heading": "A real MCP and A2A implementation: what is supported?",
+      "paragraphs": [
+        "The Universal AI Interoperability Platform on this portfolio implements a local MCP server for context, artifacts and handoffs. It also contains an optional A2A adapter exposing a fixed, operator-configured project and local agent. The adapter implements a deliberately limited A2A 0.3.0 JSON-RPC profile, not the newer 1.0 protocol. Do not infer compatibility between those versions from the name alone.",
+        "The adapter publishes an Agent Card, accepts text messages, exposes task status and supports cancellation. A submitted message creates a task awaiting explicit approval. It does not give the remote caller permission to approve the task or choose arbitrary upstream agents. The message ID acts as a requester- and project-scoped idempotency key. Polling a completed task can retrieve its text artifact.",
+        "The repository documents tests for repeated submissions, approval enforcement, cancellation, membership revocation and unsupported inputs. Streaming, push delivery, task continuation and independent client conformance remain outside its verified profile. This is useful evidence for choosing between a small tool interface and a larger task contract, but not proof of production interoperability.",
+        "Before adding A2A to an MCP application, test an actual cross-boundary handoff. Record the submitted message identifier, returned task identifier, approval state and artifact. Repeat the same logical request after a simulated connection failure and check whether the service creates duplicate work. A successful Agent Card fetch or tool discovery call is only the start of this test. Compare the deployed implementations and supported protocol versions before selecting optional features."
+      ],
+      "table": {
+        "caption": "Choosing the integration boundary",
+        "columns": [
+          "Requirement",
+          "Starting point"
+        ],
+        "rows": [
+          [
+            "Read one authorized record",
+            "MCP tool or existing API"
+          ],
+          [
+            "Delegate a goal with task status",
+            "A2A task contract"
+          ],
+          [
+            "Delegate a task that needs data tools",
+            "A2A at the delegation boundary, MCP within the receiving agent"
+          ],
+          [
+            "Connect two fixed internal components",
+            "A documented application API may be sufficient"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "See the ",
+          "anchor": "Universal AI Platform prototype",
+          "after": " for the documented implementation scope."
+        }
+      ]
+    },
+    {
+      "heading": "MCP vs A2A: compare failure recovery before choosing",
+      "paragraphs": [
+        "Imagine a supplier-status tool returns a temporary network error. The calling application still owns the original request and can retry an eligible read within its deadline. In contrast, a delegated investigation may already have created work in a remote agent even if its first response never reaches the caller. Persist the remote task identifier when available and distinguish a failed transport from a failed investigation.",
+        "For an interface contract, decide which party owns the task state, which operations are safe to repeat and which evidence proves completion. Test a successful handoff, an unsupported capability, a permission denial and a lost response. The receiving agent must enforce its own access policy rather than inherit authority merely from a discovered Agent Card. When the result arrives, verify its scope before letting it influence a separate write.",
+        "For the current local Unified AI Platform prototype, the limited A2A adapter and MCP tools are separate interfaces. The adapter's version and disabled capabilities must be considered when selecting a client. Do not assume a newer client can use streaming or resume operations that this implementation does not expose."
+      ]
     }
   ],
   "sources": [
@@ -109,6 +160,19 @@
     {
       "title": "Google Codelabs: connecting agents and tools with MCP and A2A",
       "url": "https://codelabs.developers.google.com/getting-started-mcp-a2a-adk"
+    },
+    {
+      "title": "Universal AI Platform: implemented A2A 0.3.0 adapter and limitations",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-a2a.md"
+    },
+    {
+      "title": "A2A 0.3.0 specification",
+      "url": "https://a2a-protocol.org/v0.3.0/specification/"
+    },
+    {
+      "title": "Google Cloud: A2A protocol and Agent Card overview",
+      "url": "https://docs.cloud.google.com/agent-registry/a2a-protocol"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

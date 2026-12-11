@@ -24,7 +24,7 @@ function planMove({origin,output},destination){
  const canonical=new Set(sitemap);
  const fileFor=route=>route==="/"?"index.html":route.endsWith("/")?route.slice(1)+"index.html":route.slice(1);
  for(const route of canonical){assert.ok(output[fileFor(route)],"Missing generated page "+route);add(route);}
- for(const line of output["_redirects"].trim().split(/\r?\n/).filter(Boolean)){
+ for(const line of output["_redirects"].trim().split(/\r?\n/).filter(line=>line.trim().startsWith("/"))){
   const [source,target,status,...extra]=line.trim().split(/\s+/);
   assert.ok(status==="301"&&!extra.length&&canonical.has(target),"Review legacy redirect "+line);
   assert.ok(!canonical.has(source),"Legacy source overlaps canonical page "+source);add(source,target);

@@ -1,0 +1,177 @@
+{
+  "slug": "ai-agent-approval-testing",
+  "title": "AI Agent Approval Testing: What Happens After the Pause?",
+  "seoTitle": "AI Agent Approval Testing: Stale Decisions and Restarts",
+  "description": "Test AI agent approvals after a pause. Catch stale drafts, competing reviewer decisions and duplicate resumes before an approved action takes effect.",
+  "date": "2026-12-08",
+  "category": "AI agents & MCP",
+  "projects": [
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Start with a draft that changes while someone is reviewing it",
+      "paragraphs": [
+        "AI agent approval testing verifies that a human-in-the-loop decision authorizes only the intended action, survives a pause or restart, and never produces an unauthorized or duplicate external write. Test the stored decision and the real action outcome separately.",
+        "An agent proposes publishing version 3 of a help-centre article. The editor opens the approval card and steps away. Meanwhile, another editor saves version 4. When the first editor returns and clicks Approve, what gets published? AI agent approval testing should answer that question by checking the publication record, not by trusting the agent's final message.",
+        "In this illustrative workflow, approval applies only to the exact draft shown. If the current draft is no longer version 3, publishing stops and the app requests a fresh review. That is a policy choice: an app that permits publishing immutable older drafts may decide differently. Either way, the button must make clear which version the editor is approving."
+      ]
+    },
+    {
+      "heading": "Give each approval a durable record",
+      "paragraphs": [
+        "Save the pending request before sending the notification. Give it a request ID, the article ID, the action, the draft version, a reference to the exact content shown and an expiry. Show the editor the target and what goes live. When the editor responds, the server checks the signed-in reviewer, the saved request and whether the draft and review are still current. A chat message saying yes is not a substitute for that check.",
+        "If any one authorized editor can decide, define the winner before building the page. One simple rule is that the first valid decision closes the request. Make that transition atomic, so two reviewers cannot both move a request out of pending. Under this rule, a later approval cannot reverse a rejection from another reviewer; reopening requires a new request.",
+        "Treat an approval as an action-specific grant, not a permanent role or permission. Bind it to the tenant, target, operation and reviewed parameters. Recheck the reviewer and the current execution policy when consuming the decision, especially if access can be revoked while a request is pending. A callback from an untrusted client must never be sufficient to authorize a write."
+      ]
+    },
+    {
+      "heading": "Exercise the cases a happy-path test misses",
+      "paragraphs": [
+        "Run these scenarios in a test workspace with a fake help centre and a fixed clock you control. Start each case with one pending review. Capture both the approval record and the publication record so you can tell which part failed. Do not rely on text from the model to judge whether the article went live."
+      ],
+      "table": {
+        "caption": "Expected results for an illustrative asynchronous publishing review",
+        "columns": [
+          "Scenario",
+          "Approval record",
+          "Publication record"
+        ],
+        "rows": [
+          [
+            "Editor approves the unchanged draft",
+            "Approved for version 3",
+            "Version 3 published once"
+          ],
+          [
+            "Version 4 is saved while version 3 is under review",
+            "Version 3 request marked stale",
+            "Nothing published"
+          ],
+          [
+            "Approval arrives after expiry",
+            "Expired; no new decision",
+            "Nothing published"
+          ],
+          [
+            "Reject and approve arrive together",
+            "Only the first valid decision is recorded",
+            "One publish only if approve won"
+          ],
+          [
+            "Worker restarts before the review is resolved",
+            "Same pending request restored",
+            "Nothing published before decision"
+          ],
+          [
+            "The same approved callback arrives twice",
+            "Original decision remains recorded",
+            "One publish; no second update"
+          ],
+          [
+            "An unauthorized reviewer or another tenant submits approval",
+            "Rejected; valid pending request remains unchanged",
+            "Nothing published"
+          ],
+          [
+            "Reviewer access is revoked before the approved action is consumed",
+            "Execution blocked; require a new authorized decision",
+            "Nothing published"
+          ],
+          [
+            "The target changes after approval but before execution",
+            "Approved version no longer satisfies the execution precondition",
+            "Nothing published"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Separate a resumed workflow from a completed action",
+      "paragraphs": [
+        "In LangGraph, an interrupt saves state through a checkpointer. Resume with the same thread ID, and remember that the interrupted node starts again from its beginning. Keep the publish action out of the code that runs before the pause. In the OpenAI Agents SDK, a tool configured to require approval can return a pending interruption; the app records the decision and resumes from the saved run state. Neither pause mechanism tells you that a separate publishing service completed a write.",
+        "Test a crash after the publishing service accepts the request but before your worker saves the receipt. Use the same operation ID on an eligible retry if the destination can deduplicate it. If you cannot tell whether it accepted the action and it offers no safe retry, inspect the actual publication state before trying again. An approved request is permission to attempt the action, not proof of success.",
+        "A version check at the moment of approval is not enough if a different editor can change the draft before the publish call. Require the publishing operation to check the expected draft version as part of the write, such as an atomic conditional update or a supported version precondition. When the destination cannot enforce that condition, document the limitation and choose a safer approval policy rather than claiming the race is eliminated."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agent-testing",
+          "before": "For a broader test plan, start with",
+          "anchor": "AI agent testing for tools and workflows",
+          "after": "and add these pause-and-resume cases to the workflows that write to another system."
+        }
+      ]
+    },
+    {
+      "heading": "Make stale and duplicate actions release blockers",
+      "paragraphs": [
+        "Start with one gated action and get the unchanged-draft case working. Then change the draft mid-review, race two decisions and restart the worker. Block release on an unintended publish, even if every other agent test passes. Keep enough evidence to tie each decision to a request and each write to an operation, without storing private draft text in your logs.",
+        "For repeatable release tests, store the fixture ID, expected target version, approval outcome, operation ID and observed number of writes. An unauthorized publish, stale publish or repeated external write is a failed test even if the agent's response sounds correct."
+      ]
+    },
+    {
+      "heading": "A concrete approval-testing implementation: payload-bound actions",
+      "paragraphs": [
+        "The Unified AI Platform implements a local approved-action lifecycle that stores a canonical payload, its SHA-256 digest, requester, revision, approver and result. Submissions are idempotent within the requester and project scope. A positive decision queues the exact stored action; rejection cancels it. The worker atomically claims the approved revision before calling a project-bound handler.",
+        "The source documents a recovery boundary that matters for real integrations: a failed or interrupted external operation is marked unknown because the destination may have accepted it. Unknown actions are not automatically retried. A trusted operator can fence a crashed claim, and a late worker cannot overwrite the recovery state. This is not a guarantee of exactly-once delivery across independent services.",
+        "Add cases for changing an input after approval, reusing an idempotency key with a different payload, revoking membership before execution and two workers claiming the same action. Verify the stored digest, revision, handler invocation count and actual destination outcome. The repository documents tests of these controls and an isolated coding demonstration. It does not establish production connector reliability or require two different people to approve and execute."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "See the ",
+          "anchor": "Unified AI Platform implementation",
+          "after": " for the scope of its local approval controls."
+        }
+      ]
+    },
+    {
+      "heading": "Test competing decisions and revocation as separate races",
+      "paragraphs": [
+        "Make the test deliberately coordinate two workers instead of hoping a timing problem appears during normal use. Start with one pending request and two authenticated reviewers under a policy that accepts only the first valid decision. Submit both decisions against the same expected revision. Exactly one transition should win. The other should receive a conflict or closed-state result, and the stored decision should identify the winning reviewer.",
+        "A second test pauses after approval but before execution. Revoke the requesting principal's permission, then attempt the write. The handler must not run if current policy denies the action. A third test simulates a response lost after a successful write. Inspect the destination or use its supported idempotency contract before deciding whether a retry is safe.",
+        "LangGraph's interrupt documentation explains that a resumed node starts again, so test anything that happens before the interrupt as well as the subsequent action. A persisted checkpoint helps recover graph state but does not establish that a remote service committed exactly one effect. Use synthetic records and count actual writes in the test destination.",
+        "A new runnable synthetic SQLite fixture tests the competing-reviewer case directly. Two independent connections race to update a pending revision. In 30 local races (60 decision attempts), every race had exactly one successful transition; all 30 stale decisions changed zero rows. The stored reviewer and revision matched the winning update. The run used Python 3.13.5 and SQLite 3.46.1. This tests a local atomic update, not authentication, remote writes or distributed deployment."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "LangGraph: Interrupts and rules for side effects",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "title": "OpenAI Agents SDK: Human-in-the-loop",
+      "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+    },
+    {
+      "title": "PostgreSQL: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "OpenAI Agents SDK: Testing recipe discussion",
+      "url": "https://github.com/openai/openai-agents-python/issues/6248"
+    },
+    {
+      "title": "Unified AI Platform: payload-bound coding and connector approvals",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-approved-actions.md"
+    },
+    {
+      "title": "Unified AI Platform: task revisions and recovery",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
+    },
+    {
+      "title": "Runnable approval race fixture (standard-library Python)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/examples/approval_race_fixture.py"
+    },
+    {
+      "title": "Recorded fixture results and scope",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/de72056af475915e05c1b942d2aec74edcf89dc9/docs/article-fixture-evidence.md"
+    }
+  ],
+  "modified": "2026-12-11"
+}

@@ -10,7 +10,11 @@ const expected=process.env.EXPECTED_COMMIT||process.argv[2]||"";
 assert.match(expected,/^[a-f0-9]{40}$/,"Exact expected release SHA required");
 const dir=resolve(process.env.PERFORMANCE_REPORT_DIR||"performance-evidence");await mkdir(dir,{recursive:true});
 const binary=process.env.LIGHTHOUSE_BIN||"lighthouse";
-const paths=["/","/projects/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
+const baselinePaths=["/","/projects/","/services/","/services/ai-agent-development/","/blog/what-is-mcp-server/","/contact/"];
+const full=process.env.PERFORMANCE_SCOPE==="all";
+const shardCount=Number(process.env.PERFORMANCE_SHARD_COUNT||1),shardIndex=Number(process.env.PERFORMANCE_SHARD_INDEX||0);
+assert.ok(Number.isInteger(shardCount)&&shardCount>=1&&shardCount<=12&&Number.isInteger(shardIndex)&&shardIndex>=0&&shardIndex<shardCount,"Invalid performance shard");
+let paths=baselinePaths;
 const report={expected,startedAt:new Date().toISOString(),result:"failed",method:"Lighthouse fresh navigation, three mobile homepage runs and one run for every other page/device; no consent interaction or field CWV claim",rows:[],errors:[]};
 const marker=async()=>{const r=await fetch(origin+"/deployment.json",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200);return r.json()};
 try{
@@ -20,9 +24,10 @@ try{
   if(i<11)await delay(30000);
  }
  assert.ok(verified,"Live deployment did not match expected commit");
+ if(full){const response=await fetch(origin+"/sitemap.xml",{redirect:"error",signal:AbortSignal.timeout(20000)});assert.equal(response.status,200);const urls=[...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]));assert.ok(urls.length&&urls.every(u=>u.origin===origin&&!u.search&&!u.hash&&u.pathname.endsWith("/")));const all=urls.map(u=>u.pathname).sort();assert.equal(new Set(all).size,all.length);paths=all.filter((_,i)=>i%shardCount===shardIndex);report.scope={totalRoutes:all.length,shardCount,shardIndex,paths};report.method="Lighthouse fresh navigation; each sitemap route assigned to one shard, one mobile and desktop run per route; no consent interaction or field claim";}
  for(const path of paths){
   for(const device of ["mobile","desktop"]){
-   const repetitions=path==="/"&&device==="mobile"?3:1;
+   const repetitions=!full&&path==="/"&&device==="mobile"?3:1;
    for(let sample=1;sample<=repetitions;sample++){
    const name=(path==="/"?"home":path.replace(/^\/|\/$/g,"").replaceAll("/","-"))+"-"+device;
    const file=resolve(dir,name+(sample===1?"":"-"+sample)+".json");
@@ -46,12 +51,14 @@ try{
  }
  assert.equal((await marker()).commit,expected,"Deployment changed during performance run");
  assert.equal(report.errors.length,0,"Some lab runs failed");
- assert.equal(report.rows.length,paths.length*2+2);
+ assert.equal(report.rows.length,paths.length*2+(full?0:2));
+ if(!full){
  const home=report.rows.filter(r=>r.path==="/"&&r.device==="mobile");
  assert.equal(home.length,3);
  const median=key=>home.map(r=>r[key]).sort((a,b)=>a-b)[1];
  report.mobileHomepage={samples:home.length,flagged:home.filter(r=>r.review).length,medianPerformance:median("performance"),medianTbtMs:median("tbtMs"),medianLcpMs:median("lcpMs"),maxTbtMs:Math.max(...home.map(r=>r.tbtMs))};
  console.log(JSON.stringify({mobileHomepage:report.mobileHomepage}));
+ }
  report.result=report.rows.some(r=>r.review)?"review":"pass";
 }catch(e){report.error=String(e.message||e);console.error(report.error);process.exitCode=1;}
 finally{

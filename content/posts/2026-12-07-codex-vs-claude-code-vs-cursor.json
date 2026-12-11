@@ -143,14 +143,21 @@
         "An agent that can run commands has more power than an assistant that only suggests code. Before the first session, decide which directories it may read, which commands it may execute and whether it needs network access. Codex documents workspace sandboxing and approval policies. Claude Code supports explicit tool permissions and shell sandboxing. Grok Build exposes execution modes and sandbox controls for its editor and separate terminal interface.",
         "Do not assume that a permission prompt makes a command safe, or that a cloud environment can access only the files you expect. Review connected repositories, environment variables, installed MCP servers and organization policies. A third-party tool can have permissions outside the coding agent's own sandbox. Use disposable test accounts and synthetic records when verifying integrations.",
         "The right choice for a private application may depend more on your team's data handling requirements than on coding speed. Confirm retention settings, allowed model providers and source-control access before sharing proprietary code. Automated review can reduce interruptions but cannot replace application-level authorization or a human review of sensitive changes."
+      ]
+    },
+    {
+      "heading": "MCP integrations and actual compatibility evidence",
+      "paragraphs": [
+        "The Universal AI Platform repository contains a local MCP integration with documented Claude Code connection and Codex app-server tool-call smoke tests. These establish narrow integration behavior, not shared-context exchange across independent hosts or a ranking of coding-agent quality. Its bounded CLI adapters have fixture-tested request and response contracts, but authenticated Codex and Claude provider workers are not operationally verified.",
+        "For your own coding workflow, test repository read access, a single approved command, a deliberately denied action and the ability to inspect a diff before merging. If an agent can call MCP tools, check their schemas and permissions independently of the coding model. Verify the exact app and provider configuration you intend to use; editor integration and terminal compatibility do not establish identical behavior across every mode."
       ],
       "reading": [
         {
           "kind": "project",
           "slug": "unified-ai-system",
-          "before": "For a related design example, see the",
-          "anchor": "Unified AI Platform case study",
-          "after": "on scoped tool access and shared context."
+          "before": "The ",
+          "anchor": "Universal AI Platform project",
+          "after": " documents the limited host-compatibility evidence."
         }
       ]
     },
@@ -216,7 +223,9 @@
       "heading": "Measure the time to a change you would merge",
       "paragraphs": [
         "Do not choose a winner on the first successful-looking response. Compare each generated diff with the task requirements. Verify that the regression test would have failed on the original code and that unrelated checks still pass. Check whether the agent introduced unnecessary dependencies, modified unrelated files or weakened a validation rule just to make a test pass.",
-        "Measure wall-clock time from the instruction to a reviewed patch, including setup, retries and corrections. Track active human review time separately. A fast initial answer can be less useful than a slower patch that needs fewer corrections. If you have enough usage, repeat each run to observe variation instead of treating one small experiment as proof of superiority."
+        "Measure wall-clock time from the instruction to a reviewed patch, including setup, retries and corrections. Track active human review time separately. A fast initial answer can be less useful than a slower patch that needs fewer corrections. If you have enough usage, repeat each run to observe variation instead of treating one small experiment as proof of superiority.",
+        "For the CSV task described above, compare a second class of work as well: a small multi-file change with an existing contract test. A tool that makes an effective single-file patch may behave differently when it must understand several dependencies. Review the change for unrelated edits, added packages, security regressions and test manipulation. The fastest generated diff is not necessarily the fastest mergeable change.",
+        "Research comparing coding-agent pull requests has also separated tasks by type rather than treating every accepted patch as equivalent. Such observational results depend on the repositories, models, task mix and selection process; they are not a controlled benchmark of your current subscription or environment. Keep the original task, tests and review criteria consistent when deciding which agent works best for your own projects."
       ],
       "table": {
         "caption": "Scorecard for a future controlled comparison",
@@ -314,6 +323,18 @@
       "url": "https://docs.grok.com/build/agents-window/cloud-agent"
     },
     {
+      "title": "Universal AI Platform: provider compatibility and implementation status",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md"
+    },
+    {
+      "title": "Universal AI Platform: provider compatibility smoke tests",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/provider-compatibility.md"
+    },
+    {
+      "title": "Comparing AI coding agents: task-stratified pull request acceptance research",
+      "url": "https://arxiv.org/abs/2602.08915"
+    },
+    {
       "title": "OpenAI: Codex pricing and usage",
       "url": "https://learn.chatgpt.com/docs/pricing"
     },
@@ -362,5 +383,5 @@
       "url": "https://github.com/Arun-rathore08/portfolio/blob/3b212ff3407d614a306aeb8c04f489ec4879e062/examples/coding_agent_csv_check.py"
     }
   ],
-  "modified": "2026-12-07"
+  "modified": "2026-12-11"
 }

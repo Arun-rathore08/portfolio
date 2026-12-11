@@ -548,3 +548,8 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 @media(max-width:700px){.stemcut-study .stemcut-hero,.stemcut-two,.stemcut-media{grid-template-columns:minmax(0,1fr)}.stemcut-study .stemcut-hero{padding:8px 0 24px}.stemcut-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.stemcut-facts>div:nth-child(3){border-left:0}.stemcut-facts>div:nth-child(n+3){border-top:1px solid var(--line)}.stemcut-study .stemcut-jump{gap:4px 17px}.stemcut-study .flow-diagram{grid-template-columns:1fr}.stemcut-study .flow-diagram>li{grid-template-columns:38px minmax(0,1fr);gap:6px 12px;padding:16px}.stemcut-step-number{grid-row:1/4}.stemcut-study .flow-diagram li:nth-child(n)::after{display:none}.stemcut-study .flow-diagram li:not(:last-child)::after{display:grid;content:"↓";font-size:16px;top:auto;right:auto;bottom:-15px;left:22px}.stemcut-nodes{grid-template-columns:minmax(0,1fr)}.stemcut-nodes>span{transform:rotate(90deg);line-height:1}.stemcut-study .stemcut-signal{box-shadow:none}}
 @media(max-width:360px){.stemcut-actions a{width:100%}.stemcut-signal-head{font-size:10px}.stemcut-facts>div{padding:12px}.stemcut-research-metrics{grid-template-columns:1fr}}
 @media print{.stemcut-study .stemcut-actions,.stemcut-jump{display:none}.stemcut-study .stemcut-signal,.stemcut-facts,.stemcut-panel,.stemcut-study .flow-diagram li{break-inside:avoid;box-shadow:none}}
+
+/* Detailed technical diagrams remain legible on small screens. */
+.project-figure-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+.project-figure-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+@media(max-width:640px){.project-figure-scroll img{min-width:640px;max-width:none;}.project-figure-scroll{scrollbar-width:auto;}}

@@ -4,7 +4,7 @@
   "seoTitle": "AI Agent Testing: Tool Calls, Workflows and Failures",
   "description": "Learn how to test AI agents with tool-call assertions, workflow evaluation, failure simulations and repeatable regression tests before production releases.",
   "date": "2026-12-01",
-  "modified": "2026-12-06",
+  "modified": "2026-12-11",
   "category": "AI agents & MCP",
   "projects": [
     "agent-workflow-qa"
@@ -140,7 +140,16 @@
             "Deny"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "For a focused test suite covering delayed decisions and competing reviewers, see",
+          "anchor": "AI agent approval testing",
+          "after": "and verify the actual write rather than the model's answer."
+        }
+      ]
     },
     {
       "heading": "Test failures, retries and duplicate side effects",
@@ -207,6 +216,30 @@
           "before": "For a release-focused comparison of two model or prompt revisions, see",
           "anchor": "LLM regression testing with versioned cases",
           "after": "for a practical way to catch failures hidden by an average score."
+        },
+        {
+          "kind": "article",
+          "slug": "codex-vs-claude-code-vs-cursor",
+          "before": "For development tools that change source code, use the",
+          "anchor": "coding-agent comparison guide",
+          "after": "to define the same acceptance tests before evaluating tools."
+        }
+      ]
+    },
+    {
+      "heading": "AI agent testing example: verify durable task recovery",
+      "paragraphs": [
+        "The documented Unified AI Platform prototype provides a concrete workflow-testing boundary: a completed parent task can submit a reviewer child, but that child starts at an independent approval gate. A failed parent must not create a child, and re-entering the graph must reuse the completed parent result and idempotent reviewer submission. The repository documents tests of approval barriers, claim fencing, unknown outcomes and graph re-entry.",
+        "A useful regression fixture records the parent task ID, child task ID, approval state and number of model invocations. Restart the coordinator after the parent completes and check that the same child is returned rather than a duplicate. Reject a changed request using the same idempotency key. These are suggested assertions derived from the documented contract, not newly executed tests.",
+        "The separate Agent Workflow QA repository remains a concept with no runnable evaluation engine verified. Do not confuse the portfolio's synthetic tests or the Unified AI Platform's local tests with functionality implemented in that separate repository."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "See the ",
+          "anchor": "Unified AI Platform prototype",
+          "after": " for documented local orchestration evidence."
         }
       ]
     }
@@ -235,6 +268,14 @@
     {
       "title": "Runnable synthetic agent permission gate tests",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/b0fa3d6d5fe8dbc5ff2850671c9eb0b8840b3dda/examples/agent_permission_gate.py"
+    },
+    {
+      "title": "Unified AI Platform: bounded delegation and recovery tests",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-delegation.md"
+    },
+    {
+      "title": "OpenAI Agents SDK: deterministic workflow testing",
+      "url": "https://openai.github.io/openai-agents-python/testing/"
     }
   ]
 }

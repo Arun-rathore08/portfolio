@@ -52,6 +52,15 @@
         "The main benefit is flexibility. Agents can handle tasks where inputs vary, information is incomplete or several tools may be needed. Useful applications include customer support, software development, document research and internal data analysis.",
         "The trade-off is that each extra decision or tool call can introduce errors, delays and costs. An agent can misunderstand a request, select the wrong tool or repeat an unsuccessful action. More agents do not automatically improve reliability.",
         "Test the system on normal requests, missing records, conflicting information and unauthorized requests. Measure correct answers, tool failures, response time and cost per completed task. Set limits on tool calls and time, and require human approval for important changes. These are suggested evaluation criteria, not reported benchmark results."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "Before deploying an autonomous workflow, use the",
+          "anchor": "AI agent testing guide",
+          "after": "to define observable success and failure cases."
+        }
       ]
     },
     {
@@ -107,6 +116,30 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "Agentic AI example: a bounded planner and reviewer",
+      "paragraphs": [
+        "The Universal AI Interoperability Platform includes a documented local LangGraph review coordinator. It runs an already approved parent task, submits a reviewer child and stops at that child's separate approval gate. A failed parent creates no reviewer request. Re-entry reuses the completed result and idempotent child submission instead of repeating inference.",
+        "The delegation API checks project access, agent capabilities and model availability, and limits delegation depth, task count and reserved output tokens. The repository documents a December 4, 2026 local Ollama demonstration in which a planner and reviewer completed their calls and a separately approved isolated coding action ran. Scripted approvals demonstrate the gate, not an independent human review or production deployment.",
+        "The example shows why agentic AI need not mean unrestricted autonomy. Application logic controls permitted actions even when a model proposes the next step. Use a deterministic validation rule instead of another model call when that rule can reliably decide the outcome."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "Explore the ",
+          "anchor": "Universal AI Platform prototype",
+          "after": " for its implementation scope and limitations."
+        },
+        {
+          "kind": "article",
+          "slug": "langgraph-multi-agent-architecture",
+          "before": "For an implementation-oriented follow-up, read the",
+          "anchor": "LangGraph multi-agent architecture guide",
+          "after": "to compare routing, handoffs and memory."
+        }
+      ]
     }
   ],
   "sources": [
@@ -121,8 +154,16 @@
     {
       "title": "OpenAI developer learning track: Building agents",
       "url": "https://developers.openai.com/tracks/building-agents"
+    },
+    {
+      "title": "Universal AI Platform: bounded delegation and local reviewer demo",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-delegation.md"
+    },
+    {
+      "title": "Microsoft: What is agentic AI?",
+      "url": "https://www.microsoft.com/en-us/copilot/ai-knowledge/what-is-agentic-ai"
     }
   ],
-  "modified": "2026-12-01",
+  "modified": "2026-12-11",
   "seoTitle": "AI Agents vs Agentic AI: Key Differences and Examples"
 }

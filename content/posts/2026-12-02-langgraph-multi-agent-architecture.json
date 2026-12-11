@@ -4,7 +4,7 @@
   "seoTitle": "LangGraph Multi-Agent Architecture: Routing and Memory",
   "description": "Design a LangGraph multi-agent architecture with role-based routing, isolated conversation state, backend authorization and practical evaluation scenarios.",
   "date": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-10",
   "category": "AI agents & MCP",
   "projects": [
     "multi-agent-learning",
@@ -115,13 +115,46 @@
             "Explicit safe failure or bounded retry"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "If a graph can pause for a human decision, add the cases in",
+          "anchor": "AI agent approval testing",
+          "after": "to cover expired decisions, reviewer permissions and repeated resumes."
+        },
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For changes to prompts or routing models, use",
+          "anchor": "paired LLM regression tests",
+          "after": "to compare behavior against the deployed baseline."
+        }
+      ]
     },
     {
       "heading": "Scale the architecture only when the workflow needs it",
       "paragraphs": [
         "Start with a small number of well-defined responsibilities and explicit routes. Add a supervisor when requests genuinely cross specialist boundaries, or a subgraph when a separate workflow benefits from encapsulated state and independent testing. LangGraph supports composing subgraphs, but added complexity should have a clear operational purpose.",
         "The useful outcome of this design is not the number of agents. It is a workflow that routes predictably, retrieves only permitted data, preserves relevant conversation context and fails in a way the application can explain and recover from. Evaluate those properties before making the orchestration more dynamic."
+      ]
+    },
+    {
+      "heading": "A LangGraph multi-agent handoff with explicit approval and recovery",
+      "paragraphs": [
+        "Role-based routing and planner-reviewer coordination are different designs. For a separate concrete example, the Unified AI Platform implements a local LangGraph review coordinator that runs an approved parent, submits a reviewer child and stops at the child's approval gate. Failed parents do not delegate; re-entry reuses the durable completed result and idempotent child submission.",
+        "Keep authorization, task IDs, approved payloads and durable outcomes in the application boundary. A graph state transition can request the next step, but it does not by itself authorize a write. Test the same handoff twice, then test a failed parent and a revoked role. The repository documents a local demonstration and recovery tests, not distributed multi-agent production acceptance.",
+        "The role-based learning system described earlier is a separate implementation. Its private source is not available in the public portfolio repository, so the local planner-reviewer example must not be attributed to that system."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "See the ",
+          "anchor": "Universal AI Platform project",
+          "after": " for the documented local handoff design."
+        }
       ]
     }
   ],
@@ -145,6 +178,14 @@
     {
       "title": "LangGraph: subgraph composition (official documentation source)",
       "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/use-subgraphs.mdx"
+    },
+    {
+      "title": "Unified AI Platform: LangGraph review coordination",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-delegation.md"
+    },
+    {
+      "title": "LangGraph: checkpointing and durability modes",
+      "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/checkpointers.mdx"
     }
   ]
 }

@@ -73,7 +73,8 @@
       "heading": "Benchmark the job as it actually runs",
       "paragraphs": [
         "Time the read, transformation and write together on the same input snapshot. Pin library versions and record the worker's memory and CPU limits. Run more than once, label warm-cache runs separately, and compare elapsed time and peak process memory. If the next step needs pandas, include that conversion instead of stopping the timer at the Polars result.",
-        "Check output equality before comparing timings. For the warehouse report, compare totals in integer cents, schema, key counts and missing values. Try a normal week and the busiest week you can safely reproduce. A small input that fits in memory will not tell you what happens when the largest warehouse dominates a join. No speedup is claimed for this illustrative workload."
+        "Check output equality before comparing timings. For the warehouse report, compare totals in integer cents, schema, key counts and missing values. Try a normal week and the busiest week you can safely reproduce. A small input that fits in memory will not tell you what happens when the largest warehouse dominates a join. No speedup is claimed for this illustrative workload.",
+        "Use identical source files, filters, joins and output requirements for both implementations. Check that the results agree on row counts, key uniqueness, null handling and numeric tolerances before comparing time. Report cold-start and repeated-run timings separately and record library versions, CPU and peak process memory. These are benchmark instructions, not measured performance claims."
       ]
     },
     {
@@ -96,6 +97,50 @@
           "anchor": "how to validate natural-language SQL answers",
           "after": "before moving a query workload into a Python DataFrame."
         }
+      ]
+    },
+    {
+      "heading": "pandas vs Polars migration checklist: correctness before speed",
+      "paragraphs": [
+        "When deciding whether to switch, separate compatibility, query execution and operational cost. A pandas workflow may depend on an index, Python object columns, third-party extensions or existing visualization interfaces. Polars often expresses transformations using typed columns and expressions; rewriting a Python row-wise function without changing the underlying algorithm may not solve the bottleneck. Start with a small transformation that has a measurable performance problem.",
+        "For a representative migration test, use the same input snapshot for both libraries. Include a duplicate lookup key, a null join key, an empty group and a monetary total. Choose the intended business behavior before comparing results. Verify the output schema and data types as well as totals; timestamp precision, missing values and categorical representations can affect downstream consumers.",
+        "Separate file-read time, transformation time and output conversion. Record the peak memory of the full process, including conversions required by downstream pandas consumers. Compare cold runs and warm runs under the same CPU and memory limits. If both libraries meet the required budget, migration and maintenance cost may matter more than a small timing difference. Published benchmark results are useful for selecting workloads to measure, not for promising a speedup on your data.",
+        "For example, a dashboard processing a few thousand rows may be constrained by network retrieval or rendering instead of DataFrame operations. A scheduled Parquet aggregation scanning many files may benefit more from lazy projection and filtering. Measure these as distinct workloads rather than treating one library as a universal winner. No new benchmark result is claimed in this article."
+      ],
+      "table": {
+        "caption": "Practical comparison before migration",
+        "columns": [
+          "Workflow characteristic",
+          "What to test"
+        ],
+        "rows": [
+          [
+            "Existing pandas integrations",
+            "Compatibility and conversion overhead"
+          ],
+          [
+            "Large Parquet scans",
+            "Projection and predicate pushdown"
+          ],
+          [
+            "Joins and grouping",
+            "Null behavior, duplicate keys and totals"
+          ],
+          [
+            "Memory-constrained scheduled jobs",
+            "Peak memory and complete output time"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "A small migration acceptance test with known totals",
+      "paragraphs": [
+        "Use a fixture with three order rows: warehouse A sells 12 and 8 units, while an order with no warehouse sells 5. Give the warehouse lookup one valid A row and two missing-key rows. The intended result is 20 units in A and 5 in Unassigned, with exactly three order records retained. If missing identifiers match both lookup rows, the five-unit order can appear twice and the total becomes 30 rather than 25. This is an illustrative calculation, not an executed timing test.",
+        "Clean the lookup before joining, declare its expected key uniqueness, and explicitly route missing order identifiers to the agreed bucket. Run the same checks after writing and reopening the exported file. The release criteria should include preservation of identifiers, amounts, group labels and row counts, not just a faster query.",
+        "For a larger benchmark, add skewed groups and enough Parquet partitions to exercise the lazy scan. Compare the time from opening the files to producing the identical report. The Polars migration guide explains the lazy and streaming engines, but neither changes the need to verify output semantics against the existing pipeline.",
+        "A reproducible CSV aggregation workload now supplies a measured pandas baseline. A deterministic 100,000-row file was filtered to active records and grouped by 97 warehouse keys. All three pandas 2.2.3 subprocess runs matched independently calculated totals of 959,968 units. Median read, filter and group time was 19.9 milliseconds; peak process RSS was about 105.1 MiB. The run used Python 3.13.5 on Linux, with imports excluded from timing, thread caps requested and filesystem cache uncontrolled. Polars was unavailable, so the Polars branch of the harness remains unexecuted. These are local baseline observations, not a measured speed advantage or a Parquet benchmark.",
+        "The missing Polars comparison was subsequently completed in one GitHub Actions job using Python 3.13.18 on Linux. Three trials per engine processed the same 100,000-row CSV; all six matched the independent expected 97 groups and 959,968 included units. Median read, filter and aggregation time was 25.26 ms for pandas 2.2.3 and 13.12 ms for Polars 1.35.2, about 1.92 times faster for Polars in this workload. Maximum observed peak process RSS was 83.9 MiB for pandas and 89.2 MiB for Polars. Imports were excluded from timing but included in process memory, thread caps were requested and filesystem cache was not controlled. No universal speed or memory advantage, join result or Parquet benchmark is inferred."
       ]
     }
   ],
@@ -127,7 +172,23 @@
     {
       "title": "Polars: Migrating from pandas",
       "url": "https://docs.pola.rs/user-guide/migration/pandas/"
+    },
+    {
+      "title": "Plotly: workload-specific DataFrame and SQL benchmarks",
+      "url": "https://plotly.com/blog/duckdb-vs-polars-vs-pandas/"
+    },
+    {
+      "title": "Runnable CSV aggregation benchmark harness",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/examples/dataframe_benchmark.py"
+    },
+    {
+      "title": "Recorded PDF and DataFrame evidence and limitations",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "Same-run pandas and Polars comparison evidence",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48698902485"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-11"
 }
