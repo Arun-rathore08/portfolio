@@ -23,51 +23,69 @@
       "Validate and rank"
     ],
     "heading": "AI Resume Screening System with RAG and Python",
-    "description": "A recruitment system that evaluates candidate resumes against job descriptions using RAG, semantic search, embeddings and structured LLM outputs. A separate validation stage checks supporting evidence before ranking.",
-    "seoTitle": "AI Resume Screening with RAG and Python",
-    "seoDescription": "Explore an AI resume screening system using Python, semantic retrieval, structured LLM scoring and evidence validation against job descriptions.",
+    "description": "An AI resume screening and CV ranking implementation using Python, retrieval-augmented generation (RAG), semantic matching and structured scoring. Evidence checks support recruiter review of candidate-to-job matches.",
+    "seoTitle": "AI Resume Screening and CV Ranking with RAG and Python",
+    "seoDescription": "Explore evidence-checked AI resume screening with Python, semantic retrieval, weighted CV scoring, structured LLM output and recruiter review.",
     "detailSections": [
       {
-        "heading": "How the recruiter dashboard scores and ranks a batch",
+        "heading": "AI resume screening dashboard and batch processing",
         "paragraphs": [
           "The recruiter uploads a job description, a weighted scoring framework and a batch of PDF resumes. The dashboard uses a FastAPI backend, Redis and Celery background workers, PostgreSQL, and a Next.js interface. The background workers let a batch run independently of the browser request. Azure OpenAI supports document parsing and scoring, while Python and Pydantic define the assessment structure.",
-          "Each candidate assessment records a score and supporting CV text for each dimension of the role. The pipeline checks that quoted evidence can be found through exact, fuzzy or semantic matching, then recalculates weighted scores in code. The dashboard displays the ranked results and dimension-level evidence and supports CSV and candidate-report exports. This is pre-screening support: a recruiter still reviews the evidence and makes hiring decisions. The public repository illustrates the ranking logic, not the full recruiter dashboard."
+          "Each candidate assessment records a score and supporting CV text for each dimension of the role. The pipeline checks that quoted evidence can be found through exact, fuzzy or semantic matching, then recalculates weighted scores in code. The dashboard displays the ranked results and dimension-level evidence and supports CSV and candidate-report exports. This is pre-screening support: a recruiter still reviews the evidence and makes hiring decisions. The public repository illustrates the ranking logic, not the full recruiter dashboard.",
+          "The private recruitment workflow documentation describes an optional ideal-candidate persona, duplicate checks within the role, background processing and evidence-based reporting. A completed batch can be reviewed by dimension rather than only by overall rank. These are documented application capabilities, separate from the smaller public Python ranking repository. No candidate records, client-specific scoring framework or internal deployment details are reproduced."
         ]
       },
       {
-        "heading": "How the CV ranking pipeline processes resumes",
+        "heading": "RAG-based CV ranking and job description matching",
         "paragraphs": [
-          "The public repository separates language detection, ranking, model calls and the structured response schema into Python modules. The input is a set of candidate CVs, a job description and a scoring framework. Text extraction preserves the candidate's own words, while semantic chunk retrieval limits the material that reaches the model. The scoring response is organized by requirement rather than being a single unexplained number. This makes it possible to inspect the reason for a low score or identify a requirement for which the resume contains no usable evidence."
+          "The public repository separates language detection, ranking, model calls and the structured response schema into Python modules. The input is a set of candidate CVs, a job description and a scoring framework. Text extraction preserves the candidate's own words, while semantic chunk retrieval limits the material that reaches the model. The scoring response is organized by requirement rather than being a single unexplained number. This makes it possible to inspect the reason for a low score or identify a requirement for which the resume contains no usable evidence.",
+          "In the public code, the retrieval function embeds the job description and chunks from a candidate's CV, compares cosine similarity and selects a bounded set of passages. The selected passages are restored to their original sequence. A relevant passage can still be missed if extraction fails or a retrieval cutoff is too restrictive. Retrieval quality needs to be assessed separately from the model's scoring behavior."
         ]
       },
       {
-        "heading": "Semantic matching and hallucination validation",
+        "heading": "Exact, fuzzy and semantic resume evidence validation",
         "paragraphs": [
-          "For example, a job description may ask for REST API development while a resume describes building Django REST endpoints. Semantic similarity can help surface that passage even without an exact phrase match. Fuzzy matching addresses spelling differences; exact checks establish whether quoted evidence actually appears. The validation stage is intended to detect unsupported claims, not prove a candidate's competence. Recruiters still need to consider relevant experience, context and fairness."
+          "For example, a job description may ask for REST API development while a resume describes building Django REST endpoints. Semantic similarity can help surface that passage even without an exact phrase match. Fuzzy matching addresses spelling differences; exact checks establish whether quoted evidence actually appears. The validation stage is intended to detect unsupported claims, not prove a candidate's competence. Recruiters still need to consider relevant experience, context and fairness.",
+          "The inspected public source accepts an evidence match when any of the three checks passes. Its initial unsupported-evidence rate is calculated over candidate skill matches; the job-description check in that initial calculation is commented out. The correction function checks both CV and job-description evidence, removes unverifiable skill matches and adjusts selected dimension scores. It then recomputes totals. These controls are narrower than a guarantee that every generated statement is verified.",
+          "A semantic match indicates similarity, not a confirmed verbatim quotation or proof that an applicant has a required skill. A reviewer should distinguish exact source text from a paraphrase and inspect any important unsupported requirement. The public code's correction and score-adjustment logic is evidence of an engineering safeguard, not a measured hallucination-elimination rate."
         ]
       },
       {
-        "heading": "Evaluation and engineering trade-offs",
+        "heading": "Evaluating recruitment AI: retrieval, ranking and fairness",
         "paragraphs": [
           "Evaluate retrieval recall for required skills separately from ranking agreement and unsupported evidence rates. Include resumes with missing qualifications, unusual formatting and paraphrases. A valid JSON response can still contain incorrect facts, and a high embedding similarity is not a verified skill. Human review and role-specific calibration are essential."
         ]
       },
       {
-        "heading": "Inspecting a requirement-level assessment",
+        "heading": "Requirement-level scoring and recruiter evidence review",
         "paragraphs": [
           "Consider a fictional job requirement for Python API development and a resume passage describing Django endpoints. The assessment should retain the relevant job requirement, the actual candidate passage and a scoring explanation as distinct fields. If the response adds Kubernetes without supporting text, the validation stage has a concrete claim to reject or flag. This example illustrates the schema and evidence checks in the public ranking code; it is not a real candidate assessment.",
           "The engineering objective is traceability across a batch of CVs. A useful review record identifies the candidate context, retrieval results and scoring version without sharing personal information. This makes it possible to investigate why scores changed after adjusting retrieval or validation rules. Rank quality and fairness require labeled evaluations and recruiter review; schema validity alone is insufficient."
         ]
       },
       {
-        "heading": "Evidence review before comparing candidate scores",
+        "heading": "Handling incomplete CV extraction and scoring disagreement",
         "paragraphs": [
           "For a reviewer, separate the source passage, matched requirement, evidence-validation outcome and score explanation. A resume parser may miss a table or a multi-column passage; if extraction is incomplete, record that coverage issue rather than interpreting it as a missing skill. This is a recommended review check, not a newly measured system result.",
           "Compare a small human-reviewed batch against the same scoring version before changing retrieval thresholds. Keep unsupported evidence, missing evidence and genuine scoring disagreement separate. A ranking should support recruiter review rather than act as an automated hiring decision."
         ]
+      },
+      {
+        "heading": "Weighted scoring and structured candidate assessments",
+        "paragraphs": [
+          "The public Pydantic schema contains requirement-level dimensions, pillar totals, evidence from the CV and job description, and an overall score. Behavioral anchors are bounded to one through five. The recomputation function converts an anchor to a ten-point scale, applies the configured dimension weight and aggregates the result in code. The scoring framework must be validated for the particular role; a numerical total is not a universal measure of employability.",
+          "The public ranking code also contains an evidence-related score adjustment and a similarity fallback. These branches should be distinguished when interpreting results. A candidate with incomplete text extraction or missing evidence should not be silently treated as having demonstrated a lower level of competence. Record the reason and allow a human to investigate the original document."
+        ]
+      },
+      {
+        "heading": "Responsible use and implementation evidence",
+        "paragraphs": [
+          "The intended use is recruiter pre-screening support, not an autonomous hiring decision. Compare retrieval recall, unsupported claims and ranking agreement using a permitted, representative evaluation dataset. Assess whether the system creates avoidable disadvantages across groups and document what the evaluation cannot establish. Human review should be meaningful and able to override the ranking.",
+          "The public source establishes the retrieval, schema, evidence checks and scoring functions. The separate private dashboard is described in project documentation. Neither source provides a public controlled accuracy or fairness benchmark, and this update does not claim that the system has eliminated bias or hallucinations. Candidate data must remain private and evaluation should use authorized or synthetic records."
+        ]
       }
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
     "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
@@ -140,6 +158,16 @@
           "title": "Documented resume ranking workflow",
           "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/ec7878a5ca2aefa7d2a0aa36f96f49f7d2fc0536/README1.md",
           "description": "Pipeline design and illustrative output; not an independently measured accuracy result."
+        },
+        {
+          "title": "Reviewed public ranking implementation",
+          "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/2b9c00bdb7c74d24a9d43963715b612ec8442e2a/cv_ranker.py",
+          "description": "Current inspected revision: semantic chunk retrieval, three-tier evidence checks, conditional correction and score adjustment."
+        },
+        {
+          "title": "Reviewed weighted scoring schema",
+          "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/2b9c00bdb7c74d24a9d43963715b612ec8442e2a/schema.py",
+          "description": "Bounded behavioral anchors and deterministic recomputation of weighted dimension and pillar scores."
         }
       ],
       "note": "Source inspection establishes the presence of these functions, not the accuracy or fairness of candidate rankings. No client resumes or candidate information are reproduced."
@@ -234,51 +262,68 @@
       "Automated next call"
     ],
     "heading": "AI Voice Agent for Lead Generation and CRM Follow-Up",
-    "description": "A real-time conversational AI workflow for lead generation calls, extracting structured information from conversations and scheduling subsequent automated calls through a CRM.",
-    "seoTitle": "AI Voice Agent for Lead Generation and CRM",
-    "seoDescription": "Explore a real-time AI voice agent workflow for lead qualification, streaming conversations, structured CRM updates and automated follow-up design.",
+    "description": "A real-time AI voice agent workflow for lead generation and property lead qualification. The documented implementation connects phone conversations, structured lead information and CRM follow-up actions.",
+    "seoTitle": "AI Voice Agent for Lead Qualification and CRM Follow-Up",
+    "seoDescription": "Explore a real-time AI voice agent for lead generation, property lead qualification, transcript-based CRM updates and confirmed callback workflows.",
     "detailSections": [
       {
-        "heading": "PropertyCRM: qualifying property leads over the phone",
+        "heading": "Real estate AI voice agent for lead qualification",
         "paragraphs": [
           "PropertyCRM applies AI calling to property enquiries. A conversation graph guides the call through questions about whether the person wants to rent or buy, their budget and location, and whether they want a visit or a callback. The agent can check available properties and record a clear follow-up outcome.",
-          "After a call, the CRM analyses the transcript and extracts structured details from what the lead actually said. It avoids treating suggestions made by the agent as facts about the lead. The system records the outcome and supports qualification based on stated requirements and expressed interest. If the call ends with a callback outcome, the workflow can queue another call, subject to contact permissions and calling rules. A score is a prioritization aid, not proof that someone will buy. No private call recordings, client data or internal systems are shown."
+          "After a call, the CRM analyses the transcript and extracts structured details from what the lead actually said. It avoids treating suggestions made by the agent as facts about the lead. The system records the outcome and supports qualification based on stated requirements and expressed interest. If the call ends with a callback outcome, the workflow can queue another call, subject to contact permissions and calling rules. A score is a prioritization aid, not proof that someone will buy. No private call recordings, client data or internal systems are shown.",
+          "The documented PropertyCRM voice subsystem uses a conversation graph rather than one unrestricted prompt. Each step has a focused instruction, and conditional transitions guide the next action. The platform can look up property inventory, check visit availability and hand off to a person. These are documented platform capabilities; this case study describes my voice-workflow contributions rather than claiming sole authorship of the entire CRM."
         ]
       },
       {
-        "heading": "Real-time voice AI architecture",
+        "heading": "Real-time voice AI architecture and telephony integration",
         "paragraphs": [
-          "A voice agent must coordinate speech recognition, conversational decisions and spoken output while the caller is waiting. AssemblyAI is part of the documented project stack, while application logic keeps the current lead and conversation context available. Streaming reduces the need to wait for a whole recording before processing. The relevant delay is the time between the caller finishing a turn and hearing an appropriate response, not just the language model's token-generation speed."
+          "A voice agent must coordinate speech recognition, conversational decisions and spoken output while the caller is waiting. AssemblyAI is part of the documented project stack, while application logic keeps the current lead and conversation context available. Streaming reduces the need to wait for a whole recording before processing. The relevant delay is the time between the caller finishing a turn and hearing an appropriate response, not just the language model's token-generation speed.",
+          "Speech recognition, conversational decisions, text-to-speech and phone audio transport are separate sources of delay. The later PropertyCRM overview documents a TypeScript native voice engine using Plivo, Deepgram speech recognition and configurable speech synthesis. This is a distinct documented engine configuration; it does not replace AssemblyAI in the original project stack or establish that every provider was used in the same deployment."
         ]
       },
       {
-        "heading": "Lead qualification and follow-up scheduling",
+        "heading": "AI lead qualification and confirmed callback scheduling",
         "paragraphs": [
           "Consider a prospective customer who asks to be called next Tuesday. A useful system captures the request, resolves the date and timezone, confirms ambiguous details and records a follow-up action in the CRM. This is an illustrative workflow, not a transcript from a real client. Structured extraction should distinguish a confirmed callback from a tentative expression of interest. Repeated calls must respect opt-outs and avoid duplicate scheduling."
         ]
       },
       {
-        "heading": "Voice agent reliability",
+        "heading": "Voice agent reliability and caller-side latency",
         "paragraphs": [
           "Useful evaluation scenarios include interruptions, background noise, silence, corrections and unavailable CRM services. Measure end-to-end latency by percentile and check whether the final stored fields reflect the conversation. No controlled latency benchmark is available for this case study. A production system also needs appropriate consent and escalation procedures."
         ]
       },
       {
-        "heading": "From a buyer call to a CRM follow-up",
+        "heading": "Transcript extraction and CRM follow-up automation",
         "paragraphs": [
           "The documented implementation includes a stateless voice-agent service integrated with a CRM and call triggering through Plivo. A stateless service can process call requests for different lead contexts without depending on a previous process's memory. I also worked on troubleshooting speech generation that was fast locally but slower when accessed over the network. That distinction is important because service transport time can dominate an otherwise fast model.",
-          "An illustrative callback record contains a lead reference, an explicitly confirmed callback time, a timezone and a follow-up state. If the CRM update times out, the next step is to verify the existing record before scheduling another call. These are representative engineering checks, not published call logs or measured latency results. The project concerns call handling and follow-ups, not payment processing."
+          "An illustrative callback record contains a lead reference, an explicitly confirmed callback time, a timezone and a follow-up state. If the CRM update times out, the next step is to verify the existing record before scheduling another call. These are representative engineering checks, not published call logs or measured latency results. The project concerns call handling and follow-ups, not payment processing.",
+          "The PropertyCRM functional overview documents a provenance rule for transcript extraction: values suggested by the agent should not be recorded as facts supplied by the lead. For instance, a proposed budget should not become a confirmed requirement merely because the agent mentioned it. Call outcomes, extracted fields and follow-up timing need separate validation. An unresolved detail should remain unknown or be confirmed with the caller."
         ]
       },
       {
-        "heading": "Acceptance criteria for a confirmed callback",
+        "heading": "Acceptance checks for callback confirmation and failure recovery",
         "paragraphs": [
           "A representative test should include a caller changing the requested time after an initial confirmation, a CRM timeout after the update, and a request to stop future calls. Compare the recorded outcome with the caller's final explicit request. Use a synthetic lead and a test destination so the exercise does not contact real customers.",
           "Record caller-side response time and confirmed CRM outcomes separately. Successful speech generation is not proof of a completed CRM update, and a completed update is not evidence that the conversation was understood correctly. These are recommended acceptance checks, not a new performance measurement."
         ]
+      },
+      {
+        "heading": "Consent, opt-outs and authorized outbound calling",
+        "paragraphs": [
+          "The documented CRM voice workflow includes contact-permission checks, suppression lists, cooldowns and configured calling windows. These controls are evaluated before dialing, rather than relying solely on the language model to decide whether a call is allowed. They do not establish compliance with every jurisdiction or campaign configuration.",
+          "An illustrative regression case should verify that a lead who requests no further calls is suppressed before another automated attempt. A scheduling retry should also confirm the current record and permission state. The appropriate policy depends on the caller's context and applicable requirements. No live call or customer interaction was performed for this page update."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and measurement boundaries",
+        "paragraphs": [
+          "The professional project is documented through the existing case study and a December 2 functional overview of the broader CRM platform. The source repository, private call logs and a controlled latency dataset are not publicly accessible. The architecture and functional descriptions should not be confused with a public reliability or conversion benchmark.",
+          "A future measurement should report caller-end speech to first audible response, interruption handling and confirmed CRM outcomes under representative network conditions. Keep speech latency separate from business-action success. A synthetic callback scenario is useful for validation but is not a real lead-generation result. No response-time, conversion-rate or customer-savings figure is asserted."
+        ]
       }
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "searchQuery": "AI voice agent for lead generation",
     "projectStatus": "CRM voice-agent workflow implementation",
     "flagship": {
@@ -2923,7 +2968,7 @@
       "Distinguish reported estimates from actual website traffic.",
       "Preserve source, region and measurement period when available."
     ],
-    "limitations": "The underlying data provider, exact API, implementation language, tool contract and search-volume methodology are not verified in the available evidence. No search rankings, accuracy, traffic gains or live benchmark results are claimed.",
+    "limitations": "The architecture is based on a dated project overview and my reported development work. The private repository, current live tool inventory, provider entitlements and metric accuracy have not been independently reverified. No ranking or traffic gain is claimed. This is separate from the portfolio's Apps Script analytics connector.",
     "flow": [
       "Topic query",
       "MCP research request",
@@ -2932,35 +2977,55 @@
       "Research findings"
     ],
     "heading": "AI-Assisted SEO Keyword Discovery Through MCP",
-    "description": "A custom keyword research MCP integration for exploring relevant search terms and comparing reported demand from a natural-language request in Claude.",
+    "description": "A custom keyword research MCP server for Claude that connects natural-language research requests to marketing data sources. The case study explains keyword discovery, demand interpretation and the documented integration architecture.",
     "seoTitle": "SEO Keyword Research MCP Server for Claude",
-    "seoDescription": "Explore a custom SEO keyword research MCP server for Claude, designed to discover relevant Google search terms and compare reported keyword demand.",
+    "seoDescription": "Explore a custom SEO keyword research MCP integration for Claude, with keyword discovery, marketing data retrieval, caching and evidence interpretation.",
     "searchQuery": "SEO keyword research MCP server",
     "projectStatus": "Developer-reported custom MCP implementation",
-    "modified": "2026-12-03",
+    "modified": "2026-12-11",
     "detailSections": [
       {
-        "heading": "Keyword research from an AI assistant",
+        "heading": "SEO keyword research through a Claude MCP server",
         "paragraphs": [
-          "The project connects a keyword research capability to Claude using Model Context Protocol. A user can describe a subject in natural language and request relevant search terms. The reported purpose is to identify keywords with higher Google search demand, supporting decisions about article topics and SEO content."
+          "Model Context Protocol (MCP) lets a compatible AI assistant request information from external tools. I developed a custom keyword research integration for Claude to reduce the manual work of switching between research interfaces and a conversation. A user can describe an article topic, request related search phrases and compare the reported evidence before deciding what to write.",
+          "The dated project overview describes a broader Python FastMCP marketing-data integration. Its five documented sources are Google Ads, Google Analytics 4, Search Console, Google Tag Manager and Microsoft Clarity. The keyword research capability is one part of that system. The current Portfolio Analytics Intelligence connector uses a separate Apps Script architecture; this case study does not attribute one system's tools or permissions to the other."
         ]
       },
       {
-        "heading": "Interpreting keyword demand",
+        "heading": "Keyword discovery, search intent and demand evidence",
         "paragraphs": [
-          "Search-demand estimates are not the same as measured visits or guaranteed rankings. Useful keyword research distinguishes topical relevance, user intent and the available demand estimates. A reliable research result should identify the data source and its date and market when that information is available. These are interpretation principles, not claims about the server's exact data provider."
+          "A useful research request starts with a subject and a target market. Related phrases should be grouped by what the searcher wants to accomplish: learn a technique, compare alternatives, find a tool or purchase a service. A keyword with a larger reported volume may be less useful than a narrower phrase that matches the intended page.",
+          "The documented integration includes Google Ads keyword planning. Its measurements describe the provider's reported estimates under the relevant account access and permitted use. Search Console records observed impressions and clicks for an authorized website, which are different from market-wide demand. Google Analytics describes visits and engagement. None of these measures alone establishes organic ranking difficulty, and advertising competition is not an organic difficulty score.",
+          "A useful output should retain the source, language, geography, measurement period and whether the phrase is exact or a broader proxy. When a provider returns no rows, the correct conclusion may be unknown rather than zero. This interpretation is important when planning technical content with narrow search intent."
         ]
       },
       {
-        "heading": "Proposed quality checks",
+        "heading": "Marketing data integration and quota-aware MCP architecture",
         "paragraphs": [
-          "A representative evaluation would submit a topic, review the returned related terms and compare reported metrics with the underlying research source. Empty results, unavailable metrics and duplicate suggestions should be handled explicitly. The exact implemented tool schema and test results are not available for independent review."
+          "The documented Python architecture separates tool argument validation, provider access, shared library logic and response formatting. Local validation can catch an unsupported dimension before a request consumes a provider allowance. Per-service throttling and budgets prevent an intensive reporting task from consuming the resources reserved for another service.",
+          "Caching is particularly important for a provider with a small daily request allowance. A cached answer should retain its original observation date and be distinguishable from a fresh request. The overview describes different cache lifetimes for different kinds of research and reporting. Current provider limits and account access must still be checked rather than assumed from the historical implementation.",
+          "The project overview also records local standard-input/output and stateless HTTP transports, with authentication for the hosted mode. The integration is not a public unrestricted data endpoint. Its exact present deployment and available tool list have not been independently verified for this portfolio update."
         ]
       },
       {
-        "heading": "Choosing a keyword for an article",
+        "heading": "Illustrative keyword planning workflow for technical content",
         "paragraphs": [
-          "A practical research task starts with an article idea, then compares a broad term with more specific alternatives. For a Python data pipeline guide, a comparison query such as pandas vs Polars signals a different need from a query about installing Polars. Record the source and market for any demand estimate, and leave the estimate blank if it cannot be verified. This is an example of how to use keyword evidence, not a claim about which metrics the server currently returns."
+          "Consider an article about comparing pandas and Polars. The comparison query has different intent from a query about installing one library. Begin with the topic, collect relevant phrases, compare available demand evidence for the intended market and examine the competing pages. Select a primary phrase that reflects what the article can actually explain.",
+          "A research report should separate evidence-backed measurements from editorial judgments. If exact long-tail demand is unavailable, label any broader term as a proxy and avoid extrapolating missing observations. The final choice may favor a narrower topic with a useful original technical example. This is an illustrative research workflow, not a measured search-volume result from the private server."
+        ]
+      },
+      {
+        "heading": "Read-only research, authorization and data boundaries",
+        "paragraphs": [
+          "The documented broader platform separates reading marketing data from proposing and applying account changes. Consequential writes require explicit authorization and server-side controls. An assistant's recommendation is not itself permission to change a live advertising account. API access and allowed usage must be checked separately for each provider and deployment.",
+          "This project page describes the research integration, not a service that guarantees keyword volumes or automatically improves organic rankings. It does not disclose credentials, customer accounts, private analytics records or deployment configuration. No advertising expenditure or live account change is performed by this case study."
+        ]
+      },
+      {
+        "heading": "Documented implementation and remaining verification",
+        "paragraphs": [
+          "The December 2 project overview records 143 tools and four MCP resources across the broader marketing platform, not 143 keyword-planning operations. It also describes offline tests for request validation, quota accounting and authorization. These are historical documentation claims; the private source and running service were not independently inspected in this update.",
+          "Further validation would compare returned terms and source metadata against authorized provider reports, check cache freshness, and exercise empty responses and permission failures using non-sensitive fixtures. A reproducible research report would explicitly mark each provider's coverage and uncertainty. No measured keyword accuracy, search traffic increase or current live availability is claimed."
         ]
       }
     ]
