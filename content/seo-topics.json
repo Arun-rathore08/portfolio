@@ -226,6 +226,21 @@
     ],
     "run-local-llm-without-gpu": [
       "stemcut-stereo"
+    ],
+    "how-to-check-pdf-metadata": [
+      "pdf-proof"
+    ],
+    "pdf-reading-order": [
+      "pdf-proof"
+    ],
+    "ai-agent-testing": [
+      "agent-workflow-qa"
+    ],
+    "ai-agent-approval-testing": [
+      "agent-workflow-qa"
+    ],
+    "mcp-server-security": [
+      "playwright-mcp"
     ]
   },
   "articleRelated": {
