@@ -564,5 +564,5 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 .portfolio-directory-group>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 24px;list-style:disc;margin:0;padding:12px 22px 16px 36px}
 .portfolio-directory-group li{min-width:0;overflow-wrap:anywhere}
 .portfolio-directory-group li::marker{color:var(--accent)}
-.portfolio-directory-group a{display:inline-block;min-height:32px;padding-block:5px;font-size:15px;line-height:1.55;color:var(--accent);text-underline-offset:3px}
+.portfolio-directory-group a{display:block;box-sizing:border-box;width:100%;min-width:24px;min-height:44px;padding:10px 4px;font-size:15px;line-height:1.55;color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
 @media(max-width:767px){.portfolio-directory-group>ul{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:30px 14px}.portfolio-directory-group a{min-height:44px;padding-block:10px}}
