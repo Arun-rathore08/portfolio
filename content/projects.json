@@ -1047,45 +1047,64 @@
       "Human review"
     ],
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
-    "description": "PDF Proof inspects selected PDF text, metadata, forms and reading order through a local CLI or browser interface. Optional OCR helps reviewers inspect scanned pages within a bounded scope.",
-    "seoTitle": "PDF Proof: Local PDF Privacy Inspection",
-    "seoDescription": "Inspect PDF text, metadata and form fields locally with PDF Proof. Review optional OCR, preliminary accessibility findings and explicit coverage limits.",
+    "description": "PDF Proof is a local PDF privacy checker and accessibility inspection preview. It examines selected native text, metadata, forms and reading order, with optional OCR for rendered pages. Reports distinguish findings from incomplete checks.",
+    "seoTitle": "PDF Proof: Local PDF Privacy and Redaction Checker",
+    "seoDescription": "Inspect hidden PDF text, metadata and form fields locally with PDF Proof. Review scoped redaction checks, optional OCR, accessibility findings and coverage limits.",
     "repoDate": "2026-11-28",
     "detailSections": [
       {
-        "heading": "Detecting hidden text and sensitive PDF data",
+        "heading": "PDF redaction verification and hidden text",
         "paragraphs": [
-          "A visible black rectangle does not necessarily remove text from the underlying PDF. PDF Proof investigates this distinction using synthetic fixtures and PDFium-based text extraction. The CLI checks selected native text and additional sources such as document information, annotation content, form values and supported structural text. It can compare supplied terms exactly or with normalization and produce findings without exposing the supplied term values."
+          "A visible black rectangle does not necessarily remove text from the underlying PDF. PDF Proof investigates this distinction using synthetic fixtures and PDFium-based text extraction. The CLI checks selected native text and additional sources such as document information, annotation content, form values and supported structural text. It can compare supplied terms exactly or with normalization and produce findings without exposing the supplied term values.",
+          "The tool is designed for verification, not editing or removing content. For example, a reviewer may have a final PDF and a private list of identifiers that should no longer appear. A native-text check can locate an identifier even when a drawing object covers it. A separate overlap observation may help the reviewer investigate, but it does not establish whether the final rendered pixels conceal the text."
         ]
       },
       {
-        "heading": "Coverage-aware inspection and accessibility",
+        "heading": "Local PDF metadata inspection and coverage reports",
         "paragraphs": [
-          "The local browser interface and CLI produce JSON and standalone HTML reports. Reviewers can see which sources completed, which were skipped and which are unresolved. Reading-order checks compare selected tagged content, including supported form widgets, and report ambiguity instead of declaring that the order is unchanged."
+          "The local browser interface and CLI produce JSON and standalone HTML reports. Reviewers can see which sources completed, which were skipped and which are unresolved. Reading-order checks compare selected tagged content, including supported form widgets, and report ambiguity instead of declaring that the order is unchanged.",
+          "The full privacy preview checks selected reachable fields, including document information, XMP metadata, annotations, form labels and values, and certain alternative or replacement text representations. It also inventories attachment references. Inventory does not mean embedded file contents have been inspected. Native text, object parsing and optional checks can fail independently, so the report retains findings from stages that did complete."
         ]
       },
       {
-        "heading": "Verification limits and use cases",
+        "heading": "OCR for scanned PDFs and inspection limits",
         "paragraphs": [
-          "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses Tesseract English and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release."
+          "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses Tesseract English and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release.",
+          "The documented OCR run uses local Tesseract and Poppler with English language data. It examines at most 25 rendered pages, subject to size and time limits. OCR observations contain page locations but no asserted word bounds or confidence values. Image recognition can miss text, especially on complex or low-quality scans. A completed OCR stage does not make full privacy coverage complete."
         ]
       },
       {
-        "heading": "Understanding the release decision",
+        "heading": "Native-text release checks and CI integration",
         "paragraphs": [
           "The existing repository sample distinguishes native-text completion from skipped OCR and accessibility checks. A document with a passing native-text policy may still contain sensitive content in a scanned image. The result therefore belongs to the specified inspection scope, not the entire range of possible PDF content.",
-          "A release workflow can use the report as one input: inspect the final file, verify the requested stages completed, investigate findings and retain a separate human approval decision. The sample report and corpus comparison are real repository artifacts; the release scenario is illustrative. No claim of complete redaction certification is made."
+          "A release workflow can use the report as one input: inspect the final file, verify the requested stages completed, investigate findings and retain a separate human approval decision. The sample report and corpus comparison are real repository artifacts; the release scenario is illustrative. No claim of complete redaction certification is made.",
+          "The restricted native-text gate has three outcomes. Exit code 0 means the requested native-text scope completed without a blocking finding; 1 means it completed with a blocking finding; 2 means required coverage was incomplete or failed. Incomplete coverage takes priority, even when a finding has already been detected. This makes it possible to stop a narrowly defined release check without presenting an incomplete inspection as a pass."
         ]
       },
       {
-        "heading": "Reading-order regression checks and explicit coverage",
+        "heading": "PDF accessibility inspection and reading-order regression",
         "paragraphs": [
           "The public Phase 4 verification notes document a constrained comparison of tagged content against a reviewer-approved baseline. Synthetic fixtures include visually identical pages with swapped tags, a two-column layout with a sidebar, and ambiguous duplicate blocks. In the installed-wheel smoke check, the swapped-tag fixture reports an order-change finding while the corrected fixture does not.",
           "Optional veraPDF covers selected PDF/UA-1 machine checks. Unresolved mappings and missing human screen-reader agreement still limit the accessibility findings. Treat them as review signals, not a certificate of PDF/UA conformance."
         ]
+      },
+      {
+        "heading": "Documented PDF corpus and regression test results",
+        "paragraphs": [
+          "The public corpus audit records 3,042 completed test invocations: 3,033 public source entries and nine locally supplied PDFs. There were 2,995 distinct content hashes, so these totals do not represent 3,042 unique documents. The audit checked JSON and HTML reporting, exit-policy consistency, masked terms and unchanged PDF fingerprints. All full-scope runs returned 2, as expected for incomplete coverage.",
+          "Across 60 source-labelled TB3 fixtures, the audit observed all 207 expected document-and-term combinations at least once. This is term-presence evidence for those fixtures, not per-occurrence recall or an estimate of real-world redaction accuracy. The recorded run also completed 297 PDF/UA-1 validator executions. Filename-based rule expectations matched in 285 cases, while 12 differed in rule identifier.",
+          "The documented regression run passed 190 tests with real OCR and veraPDF enabled. These are results from a recorded repository audit, not a new benchmark executed for this page. The linked audit explains fixture provenance, unsupported mappings and the clean-wheel verification."
+        ]
+      },
+      {
+        "heading": "Who should use PDF Proof and what remains incomplete?",
+        "paragraphs": [
+          "The preview is aimed at engineers and document reviewers who want an auditable, local check before handing off an authorized PDF. A practical workflow is to inspect the final document, confirm that every required stage ran, review each finding, and record a separate human release decision. Reports suppress supplied sensitive terms, but filenames and report handling still require care.",
+          "PDF Proof is not a general PDF sanitizer, a complete redaction certification tool or a PDF/UA compliance certificate. Embedded payloads, prior revisions and some complex object and structure mappings remain outside the verified scope. The independent developer acceptance exercise, human accessibility review and customer pilot are still pending."
+        ]
       }
     ],
-    "modified": "2026-12-09",
+    "modified": "2026-12-11",
     "searchQuery": "PDF privacy checker",
     "projectStatus": "Early local CLI and browser preview",
     "evidence": {
@@ -1179,7 +1198,25 @@
           "description": "Fresh-wheel verification for the CLI and browser preview. Package tests do not establish customer acceptance."
         }
       ],
-      "note": "The sample preserves its original native-text scope: OCR and accessibility did not run in that sample. The larger corpus audit is evidence about robustness, not proof of complete redaction, accessibility conformance or detection accuracy."
+      "note": "The sample preserves its original native-text scope: OCR and accessibility did not run in that sample. The larger corpus audit is evidence about robustness, not proof of complete redaction, accessibility conformance or detection accuracy. The corpus measurements describe the recorded audit, not independent customer validation or a general detection rate.",
+      "highlights": [
+        [
+          "Recorded corpus invocations",
+          "3,042 (2,995 distinct hashes)"
+        ],
+        [
+          "Recorded regression tests",
+          "190 passed"
+        ],
+        [
+          "Expected term/document pairs observed",
+          "207 of 207 (60 labelled fixtures)"
+        ],
+        [
+          "PDF/UA-1 validator executions",
+          "297 completed"
+        ]
+      ]
     }
   },
   {
@@ -1640,45 +1677,48 @@
     "approach": "The public repository contains licensing and setup files; implementation details are not yet documented.",
     "limitations": "An evaluation runner, trace collector and benchmark have not been implemented in the documented public repository.",
     "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
-    "description": "Early repository for exploring quality assurance of AI agent workflows.",
-    "seoTitle": "AI Agent Workflow Testing: Project Concept",
-    "seoDescription": "Explore an early AI agent workflow testing concept, covering evaluation cases, tool-call reliability, regression testing requirements and project status.",
+    "description": "Agent Workflow QA is an early project concept for AI agent workflow testing. It explores how to evaluate tool calls, permitted actions, state changes and failures using repeatable test cases. A runnable evaluation engine has not been demonstrated.",
+    "seoTitle": "Agent Workflow QA: AI Agent Evaluation Concept",
+    "seoDescription": "Explore a proposed AI agent workflow testing design for tool-call evaluation, trace assertions, regression cases and safe fallbacks. Concept, not a released tool.",
     "heading": "AI Agent Workflow Testing: Agent Workflow QA Concept",
     "detailSections": [
       {
-        "heading": "Why agent workflow testing is different",
+        "heading": "AI agent workflow testing beyond the final answer",
         "paragraphs": [
-          "An agent can return a plausible final message even when it selected an incorrect tool or used incorrect arguments. A useful evaluation records the task goal, allowed actions, observations and expected outcome. This repository is at initialization stage and currently contains licensing and setup files, so the following describes the intended engineering problem rather than existing functionality."
+          "An AI agent can produce a plausible response while selecting an incorrect tool, supplying the wrong arguments or performing an unnecessary write. The proposed evaluation contract would check both the result and the behavior that produced it. A read-only task, for example, should never modify the source record just because the agent can access a write tool.",
+          "The project explores workflow-level quality assurance rather than a general model benchmark. The goal is to define observable expectations that can be checked consistently after changes to an agent, its tools or orchestration. This is a design objective, not a capability delivered by the current repository."
         ]
       },
       {
-        "heading": "Proposed evaluation scope",
+        "heading": "Proposed tool-call evaluation and trace assertions",
         "paragraphs": [
-          "A test case could ask an agent to retrieve a record and draft a response without changing it. The evaluation would check whether the correct record was read, whether the answer reflects the returned evidence and whether prohibited writes occurred. Failure cases could include timeouts, ambiguous requests and unavailable tools. A proposed regression suite should separate tool contract failures from agent reasoning failures."
+          "A future test fixture could contain a synthetic task identifier, input, permitted operations, expected outcome, observed tool calls, failure conditions and final response. A deterministic assertion could compare a recorded call with an allowed operation and expected argument values. A separate review could assess whether the response accurately reflects the returned evidence.",
+          "The proposed trace would distinguish an agent decision from an external tool result. A failed dependency should not be treated as a successful read. Tests should also distinguish an expected refusal from an incorrect failure. The current README records this intended contract; it does not contain a runnable trace collector."
         ]
       },
       {
-        "heading": "Development status",
+        "heading": "Illustrative regression case: read-only inventory lookup",
         "paragraphs": [
-          "No evaluation runner, trace collector, benchmark or dashboard is currently verified in the public repository. The immediate design question is how to represent reproducible test cases and distinguish deterministic assertions from human evaluation. The project should not be mistaken for a working QA product."
+          "Imagine a synthetic task asking for the stock count of one product without changing inventory. The expected record and allowed lookup operation are defined before the run. One dependency is deliberately unavailable. A future evaluation would check the requested identifier, whether a write occurred, whether the fallback stayed within the permitted scope and whether the final answer disclosed the missing information.",
+          "A correct count obtained through an unauthorized update would fail the behavior contract even if the response looked correct. If the lookup fails and no approved fallback exists, a response that acknowledges the missing data can be the expected outcome. These are illustrative acceptance conditions, not executed product tests."
         ]
       },
       {
-        "heading": "Defining the first evaluation fixture",
+        "heading": "Planned agent regression testing and failure coverage",
         "paragraphs": [
-          "The public repository was initialized to explore agent workflow quality assurance. A possible first fixture is a fictional read-only inventory task with a known expected answer and a deliberately unavailable tool. The fixture could record the initial input, allowed operations, observed tool calls, final response and whether the fallback was appropriate.",
-          "Such a fixture would separate a correct final answer from an unauthorized or unnecessary tool action. This is a proposed evaluation contract, not implemented test infrastructure. The project remains explicitly labeled as a concept until source code and executed results establish a stronger status."
+          "The proposed test set could cover an incorrect tool choice, invalid arguments, timeouts, missing records and a repeated request after a lost response. For each case, specify which external state changes are permitted before comparing agent versions. This would help distinguish tool contract failures from model decisions and prevent one aggregate score from hiding an unauthorized operation.",
+          "A future runner could compare the same task fixture across workflow revisions and report individual failed assertions. Human judgment would still be needed for ambiguous responses and qualitative requirements. No runner, metrics dashboard or benchmark is currently verified in this project."
         ]
       },
       {
-        "heading": "How to evaluate the concept before implementation",
+        "heading": "Project status and evaluation boundaries",
         "paragraphs": [
-          "The public repository was rechecked on December 8 and still contains initialization, licensing and a README describing a proposed evaluation contract. It does not contain a runnable evaluation engine. The portfolio's AI agent testing and approval-testing articles include illustrative cases and separate synthetic fixtures; those should not be attributed to this repository.",
-          "A useful acceptance record would include a synthetic task identifier, permitted operations, expected outcome, observed tool calls and a final decision. Cases should distinguish a read-only lookup, an unauthorized action and a retry after a lost response. These are proposed checks, not completed product tests."
+          "The public README describes an early concept and proposed synthetic evaluation fixture. It states that no runnable evaluation engine, test suite, metrics or hosted service has been demonstrated. The first implementation milestone would be a reproducible fixture format and a deterministic assertion mechanism, followed by integration with an actual agent trace.",
+          "Related portfolio articles cover AI agent testing, approval testing and LangGraph workflow design. Their separate illustrative examples and experiments are not evidence that Agent Workflow QA implements those features. The concept page is intended for readers interested in the design of an evaluation system, not for people looking to install a finished QA product."
         ]
       }
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "searchQuery": "AI agent workflow testing project",
     "projectStatus": "Repository initialization and concept",
     "evidence": {
@@ -2743,36 +2783,64 @@
       "Browser observation"
     ],
     "heading": "Model Context Protocol Integration for Browser Automation",
-    "description": "A custom Playwright MCP integration enabling Claude to interact with Chrome for browser-based tasks, with a clear distinction between tool execution and AI reasoning.",
-    "seoTitle": "Playwright MCP Server for AI Browser Automation",
-    "seoDescription": "Explore a custom Playwright MCP server connecting Claude to Chrome for AI browser automation, tool execution and browser interaction workflows.",
+    "description": "This case study describes my custom Playwright MCP server integration connecting Claude to Chrome for browser automation. It explains the intended tool-call workflow and distinguishes browser execution from model reasoning.",
+    "seoTitle": "Custom Playwright MCP Server for Claude Browser Automation",
+    "seoDescription": "Explore a custom Playwright MCP integration connecting Claude to Chrome, with browser tool workflows, observation handling and proposed reliability checks.",
     "searchQuery": "Playwright MCP browser automation server",
     "projectStatus": "Developer-reported custom MCP implementation",
-    "modified": "2026-12-03",
+    "modified": "2026-12-11",
     "detailSections": [
       {
-        "heading": "Connecting an AI host to browser automation",
+        "heading": "Playwright MCP server architecture for Claude and Chrome",
         "paragraphs": [
-          "Model Context Protocol provides a way for a compatible AI host to discover and call tools. In this project, the custom integration connects Claude to browser interaction through Playwright and Chrome. This lets the assistant request supported browser operations instead of requiring every browser interaction to be performed manually."
+          "Model Context Protocol provides a way for a compatible AI host to discover and call tools. In this project, the custom integration connects Claude to browser interaction through Playwright and Chrome. This lets the assistant request supported browser operations instead of requiring every browser interaction to be performed manually.",
+          "MCP stands for Model Context Protocol. In the described integration, the AI host requests a browser operation and the server acts as the bridge to Playwright, which interacts with Chrome. The browser response is then available to the host for its next decision. The exact transport, session model and tool schemas are not available for independent inspection."
         ]
       },
       {
-        "heading": "Tool execution and browser feedback",
+        "heading": "Browser automation tool calls and observations",
         "paragraphs": [
-          "A conceptual interaction starts with an authorized browser task, continues through a tool call to the MCP server and returns an observation from the browser. The host can then decide what to do next. Specific tool names, response schemas and supported navigation or interaction operations are not documented in the available project evidence."
+          "A conceptual interaction starts with an authorized browser task, continues through a tool call to the MCP server and returns an observation from the browser. The host can then decide what to do next. Specific tool names, response schemas and supported navigation or interaction operations are not documented in the available project evidence.",
+          "An important design distinction is between a tool successfully executing and a task successfully completing. A page can open but show an error, a login requirement or different content from what was expected. The host should inspect the returned observation before treating the operation as complete. This is an architectural consideration, not a verified description of the custom server's response format."
         ]
       },
       {
-        "heading": "Reliability and safe browser interaction",
+        "heading": "Reliable and authorized AI browser automation",
         "paragraphs": [
-          "A useful evaluation would check permitted navigation, tool argument validation, browser state changes and failures when a page is unavailable. Page content should be treated as untrusted input. Operations that submit information or change external state should be subject to appropriate authorization. These are suggested acceptance checks, not completed benchmark results."
+          "A useful evaluation would check permitted navigation, tool argument validation, browser state changes and failures when a page is unavailable. Page content should be treated as untrusted input. Operations that submit information or change external state should be subject to appropriate authorization. These are suggested acceptance checks, not completed benchmark results.",
+          "Proposed acceptance checks include a missing element, a navigation timeout and a page whose content changes between observation and action. A browser integration should avoid trusting instructions embedded in a page and should keep consequential actions subject to user authorization. A test could check that an unavailable page produces a clear failure instead of a fabricated observation. These controls require validation against the actual source before being claimed as implemented."
         ]
       },
       {
-        "heading": "A read-only browser task",
+        "heading": "Illustrative read-only website verification workflow",
         "paragraphs": [
-          "An illustrative task is checking whether a public article has the expected title and headings. The AI host asks the browser tool to inspect the page, then compares the returned observations with the expected result. This separates what the browser actually showed from what the assistant inferred. The example describes a possible use of the integration, not a verified feature or test result."
+          "An illustrative task is checking whether a public article has the expected title and headings. The AI host asks the browser tool to inspect the page, then compares the returned observations with the expected result. This separates what the browser actually showed from what the assistant inferred. The example describes a possible use of the integration, not a verified feature or test result.",
+          "For example, a portfolio owner may want to compare the published article title with the expected title in a release record. An illustrative workflow requests the page, inspects the returned title and headings, and reports any difference. It should distinguish the rendered observation from a claim about search-engine indexing, which requires a separate provider check. This example is not an executed test of this custom integration."
         ]
+      },
+      {
+        "heading": "Custom integration versus the official Playwright MCP server",
+        "paragraphs": [
+          "Microsoft's official Playwright MCP documentation describes browser automation through an MCP client and structured accessibility snapshots. It is a useful technical reference for the wider ecosystem. This case study describes my custom Claude-to-Chrome integration, not an official Microsoft product or a verified fork of that server.",
+          "The official project is also an important search-intent distinction: someone looking for installation commands or its exact tool list should consult the upstream documentation. This portfolio page focuses on my reported development work, the conceptual interaction boundary and the checks that would establish reliability. No claim is made that the custom project implements every upstream capability."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and next verification steps",
+        "paragraphs": [
+          "The case study is based on my described development work. A source repository, exact tool inventory, test logs and session configuration have not been independently verified. To strengthen this record, the next evidence would be a sanitized tool contract, a documented browser configuration and a reproducible read-only demonstration. Tests could then establish how the integration behaves on navigation failure and changing browser state.",
+          "The intended audience is developers evaluating an AI-assisted browser workflow, rather than users seeking a finished public download. The project status remains developer-reported until its implementation and results can be independently checked."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Official Playwright MCP documentation (upstream reference)",
+        "url": "https://playwright.dev/docs/getting-started-mcp"
+      },
+      {
+        "title": "Playwright MCP installation (upstream reference)",
+        "url": "https://playwright.dev/mcp/installation"
       }
     ]
   },
