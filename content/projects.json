@@ -556,35 +556,53 @@
     "heading": "AI Data Analysis with Python and LLMs: SuperGPT",
     "description": "An LLM-powered data analysis application that translates natural-language questions into Python analysis operations and returns text, tables or charts from supported databases and data files.",
     "seoTitle": "SuperGPT: AI Data Analysis with Python and LLMs",
-    "seoDescription": "Explore conversational data analytics using FastAPI, Pandas, Plotly and database integrations to turn natural-language questions into structured results.",
+    "seoDescription": "Explore natural-language data analysis with Python, FastAPI, Pandas and Plotly across PostgreSQL, MongoDB, CSV and Parquet sources.",
     "detailSections": [
       {
-        "heading": "Natural language to data analysis",
+        "heading": "Natural-language data analysis with Python and LLMs",
         "paragraphs": [
-          "SuperGPT's documented scope includes PostgreSQL, MongoDB, CSV and Parquet inputs. A useful data assistant needs to identify the dataset and relevant columns before translating a question into an operation. The output should match the task: a count can be returned as text, grouped values as a table, and a time series as a chart. The public description includes session history and result downloads."
+          "SuperGPT's documented scope includes PostgreSQL, MongoDB, CSV and Parquet inputs. A useful data assistant needs to identify the dataset and relevant columns before translating a question into an operation. The output should match the task: a count can be returned as text, grouped values as a table, and a time series as a chart. The public description includes session history and result downloads.",
+          "The documented application translates a question into Python analysis code. It can return a narrative result, a table or a chart. The source type matters: a CSV has a file schema, while a database has collections or tables and access rules. The application must distinguish the selected source from the user's question. The public project description does not establish a verified execution sandbox."
         ]
       },
       {
-        "heading": "An illustrative analytics workflow",
+        "heading": "Conversational analytics across databases and data files",
         "paragraphs": [
-          "Suppose a CSV contains order dates, regions and revenue. A request for monthly revenue by region requires parsing dates, aggregating numeric values and grouping on two dimensions. A chart is meaningful only if the underlying aggregation is correct. The same question against a database may require a different retrieval operation, which is why source adapters should be separated from analysis."
+          "Suppose a CSV contains order dates, regions and revenue. A request for monthly revenue by region requires parsing dates, aggregating numeric values and grouping on two dimensions. A chart is meaningful only if the underlying aggregation is correct. The same question against a database may require a different retrieval operation, which is why source adapters should be separated from analysis.",
+          "Pandas can group tabular values and handle data transformations. Plotly can present a result visually. The documented stack also includes FastAPI, LangChain and Gemini. These technologies serve different roles in an analytics application. The exact adapter interfaces and generated-code runtime are not available for independent source inspection."
         ]
       },
       {
-        "heading": "Safe execution of generated Python",
+        "heading": "Safe generated Python execution and data access",
         "paragraphs": [
-          "LLM-generated code should be treated as untrusted. A robust implementation would restrict filesystem and network access, set resource limits and validate source permissions. Generated charts need checks for incorrect units, missing values and misleading axes. These are recommended controls, not evidence of a completed sandbox or independently audited deployment."
+          "LLM-generated code should be treated as untrusted. A robust implementation would restrict filesystem and network access, set resource limits and validate source permissions. Generated charts need checks for incorrect units, missing values and misleading axes. These are recommended controls, not evidence of a completed sandbox or independently audited deployment.",
+          "A proposed execution boundary should allow only the selected data and permitted operations. A read-only connection is not the same as an isolated code runtime. Generated code may still attempt file access or expensive computation. Treat dataset text as data rather than instructions. Review the limits of the execution environment before using confidential records."
         ]
       },
       {
-        "heading": "From a question to an inspectable data result",
+        "heading": "Reproducible reference aggregation for AI-generated results",
         "paragraphs": [
           "A fictional dataset with columns month, region and revenue illustrates the application's intended workflow. A request for total revenue by region requires selecting the right source, validating the numeric column and grouping rows. The resulting table is the evidence from which the chart should be drawn, rather than a separate model-generated estimate.",
-          "A robust evaluation would retain the question, operation, source schema and result shape, then compare the returned totals with a deterministic aggregation. A wrong column, an empty dataset or an unsupported operation should be distinguishable from a genuine zero result. The public project description establishes the supported sources and output modes; a runnable public demonstration and isolated execution benchmark are not available."
+          "A robust evaluation would retain the question, operation, source schema and result shape, then compare the returned totals with a deterministic aggregation. A wrong column, an empty dataset or an unsupported operation should be distinguishable from a genuine zero result. The public project description establishes the supported sources and output modes; a runnable public demonstration and isolated execution benchmark are not available.",
+          "I ran a standalone reference fixture on four fictional revenue rows. North totals 200 and South totals 120, giving a combined total of 320. The fixture checks these values deterministically. It provides expected outputs for a future SuperGPT acceptance test; it does not invoke SuperGPT, an LLM or a database. The repository includes the standalone fixture linked in the project research register."
+        ]
+      },
+      {
+        "heading": "Data quality, output validation and accessible visualization",
+        "paragraphs": [
+          "A result needs more than a plausible explanation. Check that the selected date range, currency and aggregation match the request. Missing values and invalid numeric fields should not silently become zero. An average, a sum and a count answer different questions. A useful validation process compares the generated result with a small reference calculation.",
+          "For chart output, retain the data table and a short textual explanation. Use meaningful axis labels and units, and do not rely on color alone to distinguish categories. A reader should be able to understand a result without interpreting a chart. These are recommended presentation and evaluation practices, not an accessibility audit of the private application."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and future acceptance checks",
+        "paragraphs": [
+          "This case study is based on my documented analytics project and its supported data sources. The private implementation, model configuration, execution permissions and performance have not been independently inspected. A representative test set could cover an empty source, an unknown column, invalid dates and a request outside the allowed schema.",
+          "The acceptance process should compare output values with a deterministic reference and separately test execution isolation and session boundaries. It should distinguish a correct calculation from a correct explanation. No measured query accuracy, speed advantage or production security certification is claimed."
         ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-11",
     "searchQuery": "AI data analysis with Python",
     "projectStatus": "Documented analytics application",
     "achievement": "The application translates natural-language questions into analysis operations across supported databases and files, returning text, tables or charts.",
@@ -672,36 +690,54 @@
     ],
     "heading": "n8n CRM Workflow Automation and Lead Routing",
     "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
-    "seoTitle": "n8n CRM Workflow Automation and Lead Routing",
-    "seoDescription": "Explore a CRM automation workflow using n8n, Python and APIs to process form events, route buyer and seller enquiries, and coordinate follow-up actions.",
+    "seoTitle": "n8n CRM Workflow Automation and Buyer-Seller Lead Routing",
+    "seoDescription": "Explore n8n CRM workflow integration for buyer and seller lead routing, form validation, event reconciliation and first-response automation.",
     "detailSections": [
       {
-        "heading": "CRM integration and event routing",
+        "heading": "n8n CRM integration and buyer-seller lead routing",
         "paragraphs": [
-          "The documented workflow separates buyer and seller enquiries rather than treating every incoming form as the same lead type. A form submission supplies a payload, which the integration must normalize to the CRM's expected field names and then route to the intended group. Keeping the mapping explicit makes it easier to trace why a record arrived in the wrong pipeline. Test and production entry points must remain distinct."
+          "The documented workflow separates buyer and seller enquiries rather than treating every incoming form as the same lead type. A form submission supplies a payload, which the integration must normalize to the CRM's expected field names and then route to the intended group. Keeping the mapping explicit makes it easier to trace why a record arrived in the wrong pipeline. Test and production entry points must remain distinct.",
+          "The documented integration work keeps buyer and seller enquiries in separate CRM groups. A mapping should describe which incoming fields are required and which destination accepts them. A contact can be relevant to more than one business process. Matching a contact is not enough to decide which workflow should receive a particular enquiry."
         ]
       },
       {
-        "heading": "First-response automation",
+        "heading": "First-response automation and follow-up permissions",
         "paragraphs": [
-          "A potential design for first replies checks whether the enquiry was received, whether its category is known and whether an automatic response is permitted. A missing contact field or unrecognized category should be surfaced rather than silently passed downstream. A business-hours rule requires a timezone-aware clock and explicit treatment of boundaries. These examples describe workflow design, not a claim that all production forms or automatic replies are enabled."
+          "A potential design for first replies checks whether the enquiry was received, whether its category is known and whether an automatic response is permitted. A missing contact field or unrecognized category should be surfaced rather than silently passed downstream. A business-hours rule requires a timezone-aware clock and explicit treatment of boundaries. These examples describe workflow design, not a claim that all production forms or automatic replies are enabled.",
+          "A first-response workflow should distinguish an incoming enquiry from permission to send another message. The configured business rules determine when a reply is allowed. A successful record update does not prove that a message was delivered. Track the response state separately from the lead state. The enabled production integrations and current timing rules have not been independently confirmed."
         ]
       },
       {
-        "heading": "Preventing duplicate and missed leads",
+        "heading": "Webhook validation, duplicate prevention and retry design",
         "paragraphs": [
-          "An integration should retain stable event identifiers and distinguish a rejected request from an uncertain network timeout. If the CRM accepted a request before a timeout, repeating it without a lookup can create a duplicate. Reconcile source events against destination records and track failures by stage. A useful operational measure is the number of valid enquiries successfully recorded, not merely the number of workflow executions."
+          "An integration should retain stable event identifiers and distinguish a rejected request from an uncertain network timeout. If the CRM accepted a request before a timeout, repeating it without a lookup can create a duplicate. Reconcile source events against destination records and track failures by stage. A useful operational measure is the number of valid enquiries successfully recorded, not merely the number of workflow executions.",
+          "A useful design assigns a stable event identity to the source submission. A repeated delivery of the same event is different from a new enquiry by the same contact. Before retrying an uncertain write, check whether the destination already recorded the event. Keep malformed or ambiguous payloads in a review path rather than guessing a destination."
         ]
       },
       {
-        "heading": "Tracing an enquiry across integration boundaries",
+        "heading": "Synthetic acceptance test for CRM lead routing",
         "paragraphs": [
           "A buyer enquiry and a seller enquiry may arrive with similar contact details but require different CRM destinations. A representative event record therefore needs a source-form identifier, the agreed lead category and a stable reference for reconciliation. The existing work separates buyer and seller paths; whether an automatic reply is allowed depends on the enabled workflow and its business rules.",
-          "A useful acceptance example starts with two fictional submissions, one for each route, and compares the resulting CRM group and normalized fields with the expected mapping. Replaying a submission should be evaluated separately from retrying an uncertain CRM response. This separates an integration that records a lead from one that merely accepts a webhook."
+          "A useful acceptance example starts with two fictional submissions, one for each route, and compares the resulting CRM group and normalized fields with the expected mapping. Replaying a submission should be evaluated separately from retrying an uncertain CRM response. This separates an integration that records a lead from one that merely accepts a webhook.",
+          "I ran a standalone reference fixture with five fictional events. Two valid events routed to the buyer and seller groups. One repeated event was flagged as a duplicate, and two invalid or unknown events were directed to review. The fixture uses an in-memory event map, not the actual n8n workflow or CRM. No messages were sent and no customer records were modified. It demonstrates expected routing behavior for a future integration test."
+        ]
+      },
+      {
+        "heading": "Operational reconciliation and workflow error handling",
+        "paragraphs": [
+          "A webhook response only confirms what the receiving endpoint reports. The business outcome is whether the expected CRM record exists in the intended group. A reconciliation report should compare accepted source events with destination records. It should distinguish invalid inputs, duplicate deliveries and uncertain write outcomes.",
+          "Record enough context to investigate a failure without copying personal data into unnecessary logs. A retry should preserve the original event identity. These are recommended acceptance controls; they are not verified claims about the deployed workflow's storage or retry guarantees."
+        ]
+      },
+      {
+        "heading": "Scope of the CRM automation implementation",
+        "paragraphs": [
+          "This project describes my integration work rather than the entire Cohabi or PropertyCRM platform. The private n8n workflow export, provider credentials and current activation state are not public. The related Cohabi case study covers the broader property sales application. This page focuses on the boundary between incoming enquiries and destination records.",
+          "Future validation should replay authorized test events, confirm the mapped CRM group and check duplicate handling. Follow-up tests should use a safe destination and verify that an opted-out contact is not messaged. No live campaign, delivery-rate benchmark or measured business improvement is claimed."
         ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-11",
     "searchQuery": "n8n CRM workflow automation",
     "projectStatus": "CRM workflow integration",
     "flagship": {
@@ -793,36 +829,54 @@
     ],
     "heading": "Eyewear Image Classification with PyTorch and OpenCV",
     "description": "A computer vision pipeline for classifying eyewear rim style, frame shape, gender, materials, frame types and lens attributes using collected product images and attribute-specific evaluation.",
-    "seoTitle": "Eyewear Image Classification with PyTorch",
-    "seoDescription": "Explore eyewear image classification with PyTorch and OpenCV, including dataset preparation, attribute-specific model evaluation and documented accuracy.",
+    "seoTitle": "Eyewear Product Image Classification with PyTorch and OpenCV",
+    "seoDescription": "Explore a PyTorch eyewear image classification pipeline for frame and lens attributes, dataset cleaning and documented attribute-level evaluation.",
     "detailSections": [
       {
-        "heading": "Multi-attribute computer vision pipeline",
+        "heading": "Eyewear product image classification and attribute tagging",
         "paragraphs": [
-          "The catalog classification problem involves several different labels: rim style, frame shape, gender category, material, frame type and lens attributes. A single overall score hides which attributes the system handles well. The documented work collected images across sources, handled missing and unreadable files, and trained attribute-specific classifiers. OpenCV and Python support image processing, while PyTorch supports model training and evaluation."
+          "The catalog classification problem involves several different labels: rim style, frame shape, gender category, material, frame type and lens attributes. A single overall score hides which attributes the system handles well. The documented work collected images across sources, handled missing and unreadable files, and trained attribute-specific classifiers. OpenCV and Python support image processing, while PyTorch supports model training and evaluation.",
+          "The task is catalog tagging, not identifying a person wearing glasses. The recorded gender category is a product merchandising label. Rim type, frame shape and material are distinct visual attributes. A classifier may handle one label reliably while struggling with another. The labeling policy should describe how to represent mixed materials and uncertain images."
         ]
       },
       {
-        "heading": "Dataset cleaning and label consistency",
+        "heading": "Image dataset preparation and consistent eyewear labels",
         "paragraphs": [
-          "A frame can have a metal front and acetate temples, making a simple material label ambiguous. Shape labels also require consistent definitions for categories such as round, oval and geometric. Near-duplicate product images can leak between training and evaluation if splits are created before deduplication. The relevant question is whether the classifier generalizes to new products, not whether it recognizes another image of the same frame."
+          "A frame can have a metal front and acetate temples, making a simple material label ambiguous. Shape labels also require consistent definitions for categories such as round, oval and geometric. Near-duplicate product images can leak between training and evaluation if splits are created before deduplication. The relevant question is whether the classifier generalizes to new products, not whether it recognizes another image of the same frame.",
+          "A catalog can include front, side and angled images of the same product. Such views can contain different amounts of evidence for a label. An image-decoding check identifies unreadable files before training. A proposed split by product identity would keep related views together and reduce leakage across training and test sets. The complete original split protocol is not available."
         ]
       },
       {
-        "heading": "Model evaluation and error analysis",
+        "heading": "PyTorch classifier evaluation and class imbalance",
         "paragraphs": [
-          "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The results below describe a historical evaluation reported on 1 July 2026, with attribute-specific sample counts. The complete split protocol and model versions are not published."
+          "Use per-class precision, recall and a confusion matrix to inspect common errors. Hold out product groups or sources where feasible and review uncertain examples with consistent labeling rules. The results below describe a historical evaluation reported on 1 July 2026, with attribute-specific sample counts. The complete split protocol and model versions are not published.",
+          "Accuracy is the proportion of evaluated labels predicted correctly. It does not show whether rare classes are handled well. A confusion matrix compares actual and predicted classes. Macro-F1 gives each class equal weight in the average of its F1 scores. These additional metrics would help assess a classifier when some frame styles are underrepresented. They were not reported in the historical evaluation."
         ]
       },
       {
-        "heading": "Interpreting attribute-level results",
+        "heading": "Interpreting rim, material and eyewear type accuracy",
         "paragraphs": [
           "The reported rim, gender, material and eyewear type results use different evaluation counts. This matters because a missing or uncertain label for one attribute does not necessarily make the entire image unusable for another classifier. Comparing the results as if they came from exactly the same labeled subset would obscure this distinction.",
-          "A representative review record would contain a product identifier, an attribute name, the human label, the predicted label and an uncertainty flag. A disagreement on a mixed-material frame should be examined against the labeling policy before it is treated as a model error. The existing numerical results remain attributed to the historical evaluation; this example adds methodology context rather than a new measured accuracy claim."
+          "A representative review record would contain a product identifier, an attribute name, the human label, the predicted label and an uncertainty flag. A disagreement on a mixed-material frame should be examined against the labeling policy before it is treated as a model error. The existing numerical results remain attributed to the historical evaluation; this example adds methodology context rather than a new measured accuracy claim.",
+          "The four recorded accuracy figures range from 89.18% to 99.42%. The rim result uses 2,826 evaluated images, while the eyewear-type result uses 5,000. Treat each metric as specific to its recorded subset. Do not average the percentages into a single model accuracy. Without class distributions, exact split identifiers and model versions, a direct comparison with an external benchmark would be misleading."
+        ]
+      },
+      {
+        "heading": "Catalog labeling errors and human review",
+        "paragraphs": [
+          "For example, a front-facing photo may make it hard to see whether the lower rim is absent or simply transparent. A side view may reveal a material that is not apparent from the front. Review uncertain examples against a consistent labeling policy before deciding whether the model or the annotation is wrong.",
+          "A practical catalog review can separate confident predictions from entries requiring a human check. A useful future measure is the error rate at a stated review threshold, along with the share of images sent for review. This describes a proposed evaluation, not a deployed confidence-calibration or automated catalog system."
+        ]
+      },
+      {
+        "heading": "Recorded evaluation and reproducibility requirements",
+        "paragraphs": [
+          "The July 1, 2026 results are historical developer-reported evaluations. They are not newly executed tests, and the source dataset and trained checkpoints are not publicly available. No additional accuracy, throughput or cross-brand generalization claim has been added.",
+          "To reproduce the evaluation, preserve the image manifest, product-level split, label definitions, preprocessing, model version and evaluation settings. Record excluded samples separately. A future test should compare predictions on unfamiliar product groups and report per-class metrics. That would establish a stronger basis for deciding whether a catalog classifier is ready for a new source."
         ]
       }
     ],
-    "modified": "2026-12-02",
+    "modified": "2026-12-11",
     "searchQuery": "eyewear image classification with PyTorch",
     "projectStatus": "Computer vision model development and evaluation",
     "metrics": [
