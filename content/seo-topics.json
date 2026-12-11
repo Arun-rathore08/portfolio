@@ -279,13 +279,15 @@
     ],
     "python-data-cleaning": [
       "supergpt",
-      "hr-data-migration"
+      "hr-data-migration",
+      "user-task-assignment"
     ],
     "fastapi-ai-api": [
       "heatops"
     ],
     "llm-regression-testing": [
-      "deep-finance-research"
+      "deep-finance-research",
+      "django-openai-chatbot"
     ]
   },
   "articleRelated": {
@@ -513,7 +515,8 @@
       "ai-cv-ranking"
     ],
     "realtime-lms": [
-      "shuledirect"
+      "shuledirect",
+      "django-openai-chatbot"
     ],
     "shuledirect": [
       "realtime-lms",
@@ -529,6 +532,15 @@
     "virtual-signature": [
       "hand-gesture-control",
       "pdf-proof"
+    ],
+    "contact-form-api": [
+      "user-task-assignment"
+    ],
+    "user-task-assignment": [
+      "contact-form-api"
+    ],
+    "django-openai-chatbot": [
+      "realtime-lms"
     ]
   }
 }
