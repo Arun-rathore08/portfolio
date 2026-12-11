@@ -267,7 +267,8 @@
     ],
     "n8n-vs-python": [
       "cohabi-crm",
-      "crm-automation"
+      "crm-automation",
+      "hr-data-migration"
     ],
     "natural-language-to-sql": [
       "supergpt"
@@ -276,7 +277,8 @@
       "supergpt"
     ],
     "python-data-cleaning": [
-      "supergpt"
+      "supergpt",
+      "hr-data-migration"
     ]
   },
   "articleRelated": {
@@ -481,7 +483,9 @@
     ],
     "ai-cv-ranking": [
       "multi-agent-learning",
-      "supergpt"
+      "supergpt",
+      "automated-presentations",
+      "hr-data-migration"
     ],
     "pdf-proof": [
       "virtual-signature"
@@ -492,6 +496,18 @@
     ],
     "hand-gesture-control": [
       "eyewear-classification"
+    ],
+    "automated-presentations": [
+      "ai-cv-ranking"
+    ],
+    "hr-data-migration": [
+      "ai-cv-ranking"
+    ],
+    "realtime-lms": [
+      "shuledirect"
+    ],
+    "shuledirect": [
+      "realtime-lms"
     ]
   }
 }
