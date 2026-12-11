@@ -38,7 +38,7 @@ Reviewed 2026-12-02. Candidate queries describe target intent, not proven high s
 | /projects/playwright-mcp/ | Playwright MCP browser automation server | Implementation case study |
 | /projects/seo-keyword-research-mcp/ | SEO keyword research MCP server | Implementation case study |
 | /projects/stemcut-stereo/ | remove background music from video | Product concept and technical design |
-| /projects/stockzero/ | inventory demand forecasting Python | Implementation case study |
+| /projects/stockzero/ | inventory replenishment software | Implementation case study |
 | /projects/agent-workflow-qa/ | AI agent workflow testing project | Implementation case study |
 | /projects/deep-finance-research/ | AI financial research assistant | Implementation case study |
 | /projects/polygon-quote-research/ | Polygon DEX price comparison Python Rust | Implementation case study |
