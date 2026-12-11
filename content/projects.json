@@ -2005,7 +2005,7 @@
       {
         "heading": "AI financial research assistant architecture and agent workspace",
         "paragraphs": [
-          "The repository is organized as a pnpm workspace containing agent, API and web applications, plus Prisma and Docker configuration. Separating those areas allows research operations, application endpoints and presentation logic to evolve independently. The README describes intended data collection and research reporting, but several feature descriptions are provisional rather than established implementation evidence.",
+          "The repository is organized as a pnpm workspace. It contains agent, API and web applications, plus Prisma and Docker configuration. Separating those areas allows research operations, application endpoints and presentation logic to evolve independently. The README describes intended data collection and research reporting. Several feature descriptions remain provisional.",
           "The current source includes a Python FastAPI research agent, a TypeScript NestJS API and a Next.js web application. The agent publishes research events through Redis. The Gemini integration streams Markdown text from a configured model. These are source-level implementation observations, not proof that the workspace installs or runs successfully end to end."
         ]
       },
@@ -2020,7 +2020,7 @@
         "heading": "Report streaming and current implementation limitations",
         "paragraphs": [
           "The workspace structure provides a starting point for a research application. It does not establish that every listed NLP, prediction or export capability works. Forecasting and strategy backtesting require separate evaluation, realistic costs and careful control of future-data leakage. No investment performance or financial recommendation is claimed.",
-          "The agent emits planning, search, synthesis and report-chunk events, followed by a completion event. Its current handler explicitly skips report persistence and returns a temporary report identifier. The source contains the Gemini streaming integration, but no provider request was executed for this review. A report displayed in the interface should not be treated as a saved, verified research record."
+          "The agent emits planning, search, synthesis and report-chunk events. It then emits a completion event. Its current handler explicitly skips report persistence and returns a temporary report identifier. The source contains the Gemini streaming integration, but no provider request was executed for this review. A report displayed in the interface should not be treated as a saved, verified research record."
         ]
       },
       {
@@ -2028,13 +2028,13 @@
         "paragraphs": [
           "The public Prisma schema declares User, Session, Thread, Message, Source, Report, Memory and AgentCheckpoint models. This is concrete evidence that the early workspace defines persistence boundaries for research conversations, sources, report records and agent state. A declared schema does not establish that the entire workflow is operational.",
           "A representative research task would associate a thread with source references and a generated report, so a later reader can distinguish the report from the evidence behind it. The application is still a research prototype, not a financial recommendation or verified investment analysis service.",
-          "The Source model defines a unique combination of thread ID and normalized URL. This expresses a database-level design for avoiding duplicate source URLs within a thread. The Report model declares Markdown or HTML content, and the checkpoint model stores agent state per thread. A schema declaration is not evidence that the agent currently writes these records."
+          "The Source model defines a unique combination of thread ID and normalized URL. This expresses a database-level design for avoiding duplicate source URLs within a thread. The Report model declares Markdown or HTML content. The checkpoint model stores agent state per thread. A schema declaration is not evidence that the agent currently writes these records."
         ]
       },
       {
         "heading": "Source-linked financial reports and reproducibility requirements",
         "paragraphs": [
-          "A future research workflow should attach each quantitative statement to an actual source passage, reporting period, currency and unit. A financial filing may contain both quarterly and annual values. Compare the same periods before calculating a change. A list of relevant links does not establish that a generated number is accurate.",
+          "A future research workflow should link each quantitative statement to a source passage. Record its reporting period, currency and unit. A financial filing may contain both quarterly and annual values. Compare the same periods before calculating a change. A list of relevant links does not establish that a generated number is accurate.",
           "For an acceptance scenario, use fictional quarterly figures and verify the arithmetic independently of the language model. Reject a missing reporting period rather than assuming one. Check that source retrieval, report generation and persistence each return distinct success or failure states. This is a proposed test approach, not an executed financial research benchmark."
         ]
       },
@@ -2042,7 +2042,7 @@
         "heading": "Workspace build constraints and remaining integration work",
         "paragraphs": [
           "The current README identifies inconsistent workspace package manifests and two Prisma schema locations. The root package manifest describes the API, while the nested API manifest contains Nest configuration. Resolve these boundaries before publishing a verified setup procedure. Source inspection alone does not establish compatibility with current dependencies or a working database migration.",
-          "The next implementation acceptance should exercise actual source retrieval, a user-selected research objective, evidence verification and persistent report storage. No live market feed, investment prediction, reliable valuation result or production security claim is supported. This remains an early research application workspace rather than a financial advice service."
+          "The next acceptance should test actual source retrieval and a user-selected objective. Test evidence verification and persistent report storage separately. No live market feed, investment prediction, reliable valuation result or production security claim is supported. This remains an early research application workspace rather than a financial advice service."
         ]
       }
     ],
