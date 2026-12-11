@@ -503,7 +503,8 @@
       "nexus-behaviour-analysis"
     ],
     "hand-gesture-control": [
-      "eyewear-classification"
+      "eyewear-classification",
+      "virtual-signature"
     ],
     "automated-presentations": [
       "ai-cv-ranking"
@@ -521,6 +522,13 @@
     "deep-finance-research": [
       "supergpt",
       "polygon-quote-research"
+    ],
+    "polygon-quote-research": [
+      "deep-finance-research"
+    ],
+    "virtual-signature": [
+      "hand-gesture-control",
+      "pdf-proof"
     ]
   }
 }
