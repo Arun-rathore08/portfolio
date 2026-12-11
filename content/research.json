@@ -1,7 +1,7 @@
 {
   "title": "Research & Case Studies",
   "seoTitle": "AI Engineering Research & Case Studies",
-  "description": "Explore Arun Rathore’s AI engineering research, prototype evaluations, and case studies in resume screening, voice AI, and workflow reliability.",
+  "description": "Explore Arun Rathore’s AI engineering research and case studies in multimodal conversation analysis, resume screening, voice AI and workflow reliability.",
   "intro": "I use this page to document how I test ideas and build systems. Research entries explain the question and the evidence behind it. Case studies show how an implementation works, where it fits, and what it cannot establish.",
   "groups": [
     {
@@ -14,31 +14,31 @@
           "kind": "project",
           "slug": "stemcut-stereo",
           "title": "StemCut Stereo: Local AI Audio Separation",
-          "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack."
+          "summary": "An offline-first audio separation concept designed to extract dialogue, music and sound effects from a mixed stereo soundtrack. The existing concept video illustrates the proposed workflow; it is not a measured separation result."
         },
         {
           "kind": "project",
           "slug": "stockzero",
           "title": "StockZero: testing inventory forecasts",
-          "summary": "A rolling backtest compares model-based inventory forecasting with a cost-aware baseline. The results are simulated, not savings measured at a customer."
+          "summary": "Historical backtests compare forecasts under simulated inventory costs. The newer local planner combines mapped sales, dated stock and supplier rules to produce draft orders for buyer review. No customer savings have been established."
         },
         {
           "kind": "article",
           "slug": "evaluate-rag-before-changing-models",
           "title": "Finding where a RAG pipeline fails",
-          "summary": "An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models."
+          "summary": "An evaluation guide that separates missing evidence from generation errors so teams can fix the right stage before changing models. The worked retrieval example shows why answer accuracy alone can hide a missing evidence source."
         },
         {
           "kind": "project",
           "slug": "pdf-proof",
           "title": "PDF Proof: checking what a PDF exposes",
-          "summary": "A document inspection prototype with a sample report that states which checks ran and which were out of scope."
+          "summary": "A local browser and CLI preview for checking what a PDF exposes. The sample distinguishes completed native-text checks from skipped stages; optional OCR and preliminary accessibility checks have separate limits."
         },
         {
           "kind": "project",
           "slug": "unified-ai-system",
           "title": "Shared context across AI tools",
-          "summary": "An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations."
+          "summary": "An interoperability prototype that examines how tools can exchange structured context and track revisions. The case study separates implemented components from planned integrations. The current repository also documents approved local tasks and experimental orchestration, with real provider acceptance deferred."
         }
       ]
     },
@@ -50,15 +50,21 @@
       "items": [
         {
           "kind": "project",
+          "slug": "nexus-behaviour-analysis",
+          "title": "NEXUS: AI Conversation and Behaviour Analysis",
+          "summary": "How I independently built a multimodal AI platform that combines speech analytics, computer vision, conversation intelligence and searchable session reports."
+        },
+        {
+          "kind": "project",
           "slug": "ai-cv-ranking",
           "title": "AI résumé screening with evidence checks",
-          "summary": "How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review."
+          "summary": "How the recruiter dashboard processes candidate batches, checks whether quoted evidence appears in each résumé, and ranks assessments for human review. Review the public evidence schema alongside the requirement-level example; neither proves ranking accuracy or fairness."
         },
         {
           "kind": "project",
           "slug": "voice-ai-agents",
           "title": "PropertyCRM: voice AI for lead qualification",
-          "summary": "How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it."
+          "summary": "How the calling workflow captures what a property lead actually said and schedules a callback when the outcome warrants it. The case study distinguishes a confirmed callback from an illustrative test and does not claim a measured latency benchmark."
         },
         {
           "kind": "project",

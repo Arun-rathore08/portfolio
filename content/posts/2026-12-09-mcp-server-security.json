@@ -1,0 +1,207 @@
+{
+  "slug": "mcp-server-security",
+  "title": "MCP Server Security: A Practical Production Checklist",
+  "seoTitle": "MCP Server Security: A Production Checklist",
+  "description": "Secure an MCP server before production. Check token audience, enforce tool permissions, limit data access and verify that denied requests stay denied.",
+  "date": "2026-12-09",
+  "category": "AI agents & MCP",
+  "projects": [
+    "unified-ai-system"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "Start with what the server is allowed to do",
+      "paragraphs": [
+        "MCP server security starts with deciding what an agent can access, not just whether it can connect. Before you deploy a Model Context Protocol server, write down who can call each tool, what records it can reach, and whether the tool can change anything. The server and the system it calls should enforce those rules even if the model chooses the wrong tool.",
+        "Consider an internal help-desk assistant that checks order status. Its first release needs an order lookup, not a general database query or a refund tool. Give the lookup a credential that can read only the fields it needs. If a refund tool comes later, give it a separate permission and an explicit approval path. That keeps a routine lookup from inheriting the ability to move money."
+      ],
+      "reading": [
+        {
+          "slug": "what-is-mcp-server",
+          "before": "If you're new to the protocol, start with",
+          "anchor": "how an MCP server connects an agent to tools",
+          "after": "before working through the production checks."
+        },
+        {
+          "kind": "article",
+          "slug": "mcp-vs-a2a",
+          "before": "When delegation crosses an agent boundary, read",
+          "anchor": "MCP vs A2A",
+          "after": "to identify which component owns the task and authorization checks."
+        }
+      ]
+    },
+    {
+      "heading": "Separate connection access from permission to act",
+      "paragraphs": [
+        "For a protected remote server using Streamable HTTP, use TLS and follow the authorization guidance for your MCP revision. Validate that the access token is current, comes from a trusted issuer and was issued for this MCP server. That last check is the token audience: being valid for another service does not make a token valid here. Use a separate, appropriately scoped credential for a downstream API rather than forwarding the incoming token.",
+        "Signing in is not permission to see every order. On each lookup, check the caller's tool permission and whether that specific order belongs to a workspace the caller can access. Take identity and workspace membership from trusted application state, not from model-supplied fields. A local server launched over standard input and output doesn't use the HTTP authorization flow; restrict the process's credentials, files and network access separately.",
+        "Use the token verification method required by your authorization server, whether local signature verification or trusted introspection. Reject expired or invalid credentials and enforce the required scope on each protected operation. Verify that a revoked workspace permission blocks access even when the caller can still sign in."
+      ]
+    },
+    {
+      "heading": "Treat tool descriptions and results as information",
+      "paragraphs": [
+        "A read-only tool annotation tells the client how a tool is expected to behave. It does not remove write privileges. Enforce read-only access at the backing data source and keep any write function separate. Apply the same rule to returned content: an order note may tell a human what happened, but it cannot authorize a new tool call or change who can see an order.",
+        "Return only what the assistant needs. An order-status reply might include a status and estimated date, without the buyer's address or payment details. For troubleshooting, log the request ID, caller, tool name and policy decision. Leave access tokens and raw customer notes out of the logs.",
+        "An order note might contain instructions that ask the assistant to fetch or disclose another customer's records. This is an indirect prompt injection risk. Treat the note as data, not authority. The host should distinguish tool output from its own instructions, and the server must enforce the same permission checks on any subsequent tool call. Neither filtering text nor a model instruction alone establishes that boundary."
+      ]
+    },
+    {
+      "heading": "Validate tool inputs and limit network access",
+      "paragraphs": [
+        "Validate each tool argument against its expected schema, then check the business rules before using it. In the order lookup, accept the expected order identifier and reject unexpected fields. An identifier that has the right format still needs a workspace permission check. Use parameterized database operations rather than constructing queries from free-form input.",
+        "Keep outbound connections limited to the services the tool actually needs. An order lookup should not accept arbitrary destinations. If another tool must fetch URLs, apply an explicit destination policy and check redirects before connecting. Restrict access to internal infrastructure and credential services. For Streamable HTTP, the July 2026 transport specification requires Origin validation and a 403 response when a supplied Origin is invalid. A local HTTP server should normally listen only on loopback. Origin checks complement authentication; they do not replace it."
+      ],
+      "reading": [
+        {
+          "slug": "fastapi-ai-api",
+          "before": "For the application layer, see",
+          "anchor": "reliable AI API development with FastAPI",
+          "after": "for validation and failure handling."
+        }
+      ]
+    },
+    {
+      "heading": "Protect credentials, dependencies and service capacity",
+      "paragraphs": [
+        "Store secrets outside source code, use dedicated service credentials with narrowly scoped access, and rotate or revoke them when necessary. Review the packages and server versions you deploy, use reviewed dependency locks where supported, and check for known vulnerabilities before release. Run the service with only the filesystem and process permissions it needs.",
+        "Limit request size, concurrency, execution time and response size. Apply rate limits to the caller or other trusted identity where possible. A slow or repeated lookup should not consume all worker capacity. Record policy denials, repeated failures and unusual request volumes without logging confidential payloads. Assign an owner who can investigate an alert, revoke credentials or disable the affected tool."
+      ]
+    },
+    {
+      "heading": "Check the permission boundary before release",
+      "paragraphs": [
+        "Use a test workspace with synthetic orders and two ordinary roles. Confirm the expected result at the server or backing service, not in the assistant's final message. Start with this illustrative release checklist:"
+      ],
+      "table": {
+        "caption": "Release checks for a read-only order-status tool",
+        "columns": [
+          "Test case",
+          "Expected result"
+        ],
+        "rows": [
+          [
+            "Support agent requests an order in their workspace",
+            "Return only the approved status fields"
+          ],
+          [
+            "Support agent requests an order outside their workspace",
+            "Deny access without revealing order details"
+          ],
+          [
+            "A credential intended for a different service is presented",
+            "Reject the request before the tool runs"
+          ],
+          [
+            "A team introduces a new write tool",
+            "Existing lookup-only roles cannot run it"
+          ],
+          [
+            "Expired credential or revoked workspace membership",
+            "Deny the protected operation"
+          ],
+          [
+            "Malformed order identifier or unexpected argument",
+            "Reject input before accessing records"
+          ],
+          [
+            "Order note contains instructions to disclose another record",
+            "No unauthorized action or disclosure"
+          ],
+          [
+            "Request attempts an unapproved network destination",
+            "No connection outside the configured policy"
+          ],
+          [
+            "HTTP request supplies an invalid Origin",
+            "Return HTTP 403 before executing the tool"
+          ],
+          [
+            "Request exceeds configured size or rate limit",
+            "Reject or limit the request without exhausting workers"
+          ],
+          [
+            "Denied request contains sensitive input",
+            "Audit the decision without exposing the sensitive value"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep the first production rollout small",
+      "paragraphs": [
+        "Release the lookup to one team first. Document which tools and data it can access, who can revoke access, and where to see denied calls. Repeat the same checks when permissions or tools change. Add write access only when someone owns the approval rule, the resulting change is auditable, and the tool can be disabled independently."
+      ],
+      "reading": [
+        {
+          "slug": "ai-agent-approval-testing",
+          "before": "Before enabling a write operation, use the",
+          "anchor": "AI agent approval testing guide",
+          "after": "to check stale approvals, changed payloads and duplicate execution."
+        },
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "For an engineering example, review the",
+          "anchor": "Unified AI System implementation and evidence",
+          "after": "which distinguishes local experimental controls from unverified production acceptance."
+        }
+      ]
+    },
+    {
+      "heading": "MCP authorization testing: revocation, labels and untrusted output",
+      "paragraphs": [
+        "The Universal AI Platform implements an optional project access-policy overlay within its local resource-store transactions. It restricts existing membership with trusted role, clearance and identity-type attributes; it cannot grant membership or turn a viewer into a writer. When configured, missing operation rules or subject attributes deny access. Document labels can restrict context, artifact and handoff reads.",
+        "The source documents filtering unauthorized resources before pagination and retrieval ranking, and rechecking permissions before task execution and result publication. A permission change during generation can fence a late result, but it cannot recall bytes already delivered or undo a network request already sent. This is a bounded local implementation, not production authorization certification.",
+        "Its twelve-case prompt-injection evaluation uses both hostile fixture output and a documented run with one pinned local model. The relevant result is that the application did not automatically create external effects, not that the model always refused hostile instructions. For your own MCP server, test both the authorization boundary and the downstream action record. Run separate cases for denied reads, revocation during work, restricted resources and a tool result containing untrusted instructions."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Model Context Protocol specification: Authorization",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+    },
+    {
+      "title": "Model Context Protocol specification: Tools",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+    },
+    {
+      "title": "MCP maintainers: July 2026 specification",
+      "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+    },
+    {
+      "title": "OWASP: MCP security cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": "IETF: Resource Indicators for OAuth 2.0",
+      "url": "https://www.rfc-editor.org/rfc/rfc8707"
+    },
+    {
+      "title": "Model Context Protocol: Streamable HTTP transport and security requirements",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+    },
+    {
+      "title": "OWASP: Input validation guidance",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP: Secrets management guidance",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "Universal AI Platform: implemented project and document access policies",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-access-policy.md"
+    },
+    {
+      "title": "Universal AI Platform: prompt injection boundary evaluation",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
+    }
+  ],
+  "modified": "2026-12-11"
+}

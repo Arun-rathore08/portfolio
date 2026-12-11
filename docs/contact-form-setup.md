@@ -9,7 +9,7 @@ The contact form posts JSON to the first-party Netlify function /api/contact. Th
 3. Deploy > New deployment > Web app. Execute as Me. Who has access: Anyone (anonymous access). Deploy and copy the **/exec** URL, not /dev. This is write-only: the handler checks a secret before accessing the sheet. If your account prohibits anonymous web apps, do not weaken the implementation; use a supported alternative.
 4. In Apps Script Project Settings > Script Properties, copy CONTACT_SHARED_SECRET. Keep it private.
 5. In Netlify project configuration > Environment variables add CONTACT_SCRIPT_URL (the /exec URL) and CONTACT_SHARED_SECRET (same secret). Apply them to production Functions scope (all scopes if scope selection is unavailable). Never put them in Git, frontend code or chat. Redeploy the site after saving variables.
-6. Open https://arunrathore.netlify.app/contact/ and submit one clearly labeled test enquiry with your own email. Verify exactly one row in Enquiries. Confirm the success message, then delete the test row. Use the email fallback if the API reports an error.
+6. Open https://arunrathore.arunlabs.co.in/contact/ and submit one clearly labeled test enquiry with your own email. Verify exactly one row in Enquiries. Confirm the success message, then delete the test row. Use the email fallback if the API reports an error.
 
 ## Abuse, privacy, limits
 

@@ -46,6 +46,7 @@ for(const p of projectRecords){
   if(p.cardMetric)assert.ok(p.metrics?.length&&p.metricsNote,"Card metric requires contextual results "+route);
 }
 const visuals=require("../content/evidence-visuals.json");for(const [slug,v] of Object.entries(visuals)){const page=pages.get("/projects/"+slug+"/");assert.ok(page&&page.includes('src="/evidence/'+v.file+'"')&&page.includes('width="'+v.width+'" height="'+v.height+'"')&&page.includes('loading="lazy"')&&page.includes(v.source),"Evidence image and source "+slug);const file=path.join(root,"evidence",v.file),svg=fs.readFileSync(file,"utf8");assert.ok(fs.statSync(file).size<30000&&svg.includes('viewBox="0 0 '+v.width+' '+v.height+'"')&&!/<script|<foreignObject|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg),"Evidence asset must be small and self-contained "+slug);}
+for(const p of projectRecords){const figures=p.figures||[],h=pages.get("/projects/"+p.slug+"/");assert.equal(new Set(figures.map(v=>v.file)).size,figures.length,"Duplicate project figure "+p.slug);for(const v of figures){assert.ok(h.includes('src="/evidence/'+v.file+'"')&&h.includes('width="'+v.width+'" height="'+v.height+'"')&&h.includes('loading="lazy"')&&h.includes('alt="')&&h.includes(v.caption),"Project figure markup "+p.slug);const file=path.join(root,"evidence",v.file),svg=fs.readFileSync(file,"utf8");assert.ok(fs.statSync(file).size<30000&&svg.includes('viewBox="0 0 '+v.width+' '+v.height+'"')&&!/<script|<foreignObject|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg),"Invalid project figure "+v.file);}}
 for(const p of projectRecords){const v=p.conceptVisual;if(!v)continue;const h=pages.get("/projects/"+p.slug+"/");const file=path.join(root,"illustrations",v.file),bytes=fs.readFileSync(file);assert.ok(h.includes('src="/illustrations/'+v.file+'"')&&h.includes('width="'+v.width+'" height="'+v.height+'"')&&h.includes(v.caption)&&h.includes(v.alt),"Concept illustration markup "+p.slug);assert.ok(bytes.length<100000&&bytes.toString("ascii",0,4)==="RIFF"&&bytes.toString("ascii",8,12)==="WEBP","Concept illustration format and size "+p.slug);}
 for(const p of projectRecords){const v=p.conceptVideo;if(!v)continue;const h=pages.get("/projects/"+p.slug+"/"),bytes=fs.readFileSync(path.join(root,"videos",p.slug+".mp4"));assert.ok(h.includes('<video controls playsinline preload="none"')&&h.includes('src="/videos/'+p.slug+'.mp4" type="video/mp4"')&&h.includes(v.description)&&h.includes('poster="/illustrations/'+p.conceptVisual.file+'"'),"Native concept video "+p.slug);assert.ok(bytes.length>16&&bytes.length<=10*1024*1024&&bytes.toString("ascii",4,8)==="ftyp","Published MP4 integrity "+p.slug);assert.deepEqual(bytes,fs.readFileSync(path.join(__dirname,"..","site","videos",v.file)),"Published video must contain original uploaded media");}
 const catalogue=pages.get("/projects/");
@@ -122,7 +123,7 @@ assert.ok(pages.get("/blog/").includes('class="related topic-hub"'),"Missing top
 for(const p of blogRecords){
   const route="/blog/"+p.slug+"/",h=pages.get(route);
   assert.ok(h&&included.has(origin+route),"Article missing or not indexable "+route);
-  const expected=p.projects??seoTopics.articleProjects[p.slug];
+  const expected=seoTopics.articleProjects[p.slug]??p.projects;
   if(expected)for(const id of expected.slice(0,3))assert.ok(h.includes('href="/projects/'+id+'/"'),"Missing curated article project link "+route+" "+id);
 }
 for(const p of projectRecords)assert.ok(included.has(origin+"/projects/"+p.slug+"/"),"Project not indexable "+p.slug);
@@ -165,7 +166,7 @@ for(const [route,h] of pages){
  if(article){assert.equal(article.author?.["@id"],origin+"/#person","Missing article attribution "+route);assert.equal(article.author?.url,origin+"/about/","Article attribution URL "+route);assert.ok(h.includes("AI-assisted editorial")&&h.includes("Published by"),"Missing disclosure "+route);assert.equal(article.image?.[0],social,"Article image mismatch "+route);assert.ok(!socialImages.has(social)&&social.includes("/social/article-"),"Repeated article image "+route);socialImages.add(social);}
  if(route==="/")assert.ok(graph.some(x=>x["@type"]==="WebPage")&&!graph.some(x=>x["@type"]==="ProfilePage"),"Homepage schema");
 }
-for(const p of projectRecords.slice(0,6)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(h.includes("/social/project-"+p.slug+".png"),"Missing project social image "+p.slug);}
+for(const p of projectRecords.filter((p,i)=>i<6||p.socialCard)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(h.includes("/social/project-"+p.slug+".png"),"Missing project social image "+p.slug);}
 for(const m of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g))assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(m[1])&&Number.isFinite(Date.parse(m[1])),"Invalid sitemap lastmod");
 for(const p of projectRecords){assert.ok(p.detailSections.length>=4,"Missing Phase 12 project-specific detail "+p.slug);}
 for(const p of blogRecords){const h=pages.get("/blog/"+p.slug+"/");for(const s of p.sections){if(s.table){assert.ok(h.includes('class="evidence-table"'),"Article technical table not rendered "+p.slug);assert.ok(s.table.rows.every(row=>row.length===s.table.columns.length),"Invalid article table "+p.slug);}}}
@@ -203,3 +204,19 @@ const curated=require("../content/seo-topics.json");
 for(const slug of curated.homepage.researchProjects)assert.ok(home.includes('href="/projects/'+slug+'/"'),"Research project missing from homepage: "+slug);
 for(const slug of curated.homepage.featuredArticles)assert.ok(home.includes('href="/blog/'+slug+'/"'),"Featured article missing from homepage: "+slug);
 for(const [source,targets] of Object.entries(curated.projectRelated))for(const slug of targets)assert.ok(pages.get("/projects/"+source+"/").includes('href="/projects/'+slug+'/"'),"Curated project link missing: "+source+" -> "+slug);
+
+// Phase 4: curated relationships must be visible, not merely present in JSON.
+for(const p of blogRecords){
+ const html=pages.get("/blog/"+p.slug+"/"),block=html.split('<div class="related contextual-links">')[1]?.split("</div>")[0]||"";
+ for(const id of (curated.articleProjects[p.slug]??p.projects??[]).slice(0,3))assert.ok(block.includes('href="/projects/'+id+'/"'),"Curated article project not rendered "+p.slug+" -> "+id);
+ for(const id of (curated.articleRelated[p.slug]??[]).slice(0,3))assert.ok(block.includes('href="/blog/'+id+'/"'),"Curated article relation not rendered "+p.slug+" -> "+id);
+}
+for(const p of projectRecords){
+ if(!Object.hasOwn(curated.projectRelated,p.slug))continue;
+ const html=pages.get("/projects/"+p.slug+"/"),block=html.split('<div class="related contextual-links">')[1]?.split("</div>")[0]||"";
+ const actual=[...block.matchAll(/href="\/projects\/([^/"]+)\/"/g)].map(m=>m[1]);
+ assert.deepEqual(actual,curated.projectRelated[p.slug],"Unexpected related project fallback "+p.slug);
+}
+const contextInbound=new Map([...projectRecords.map(p=>"/projects/"+p.slug+"/"),...articleRoutes].map(r=>[r,new Set()]));
+for(const [route,html] of pages){if(!/^\/(projects|blog)\/[^/]+\/$/.test(route)&&!/^\/services\/[^/]+\/$/.test(route)&&route!=="/research/"&&route!=="/")continue;const main=html.split('<main id="main"')[1]?.split("</main>")[0]||"";for(const m of main.matchAll(/href="(\/[^"#?]*)"/g)){if(route!==m[1]&&contextInbound.has(m[1]))contextInbound.get(m[1]).add(route);}}
+console.log(JSON.stringify({contextualContentPages:contextInbound.size,withoutDetailOrResearchInbound:[...contextInbound].filter(([,s])=>!s.size).map(([r])=>r),curatedArticleProjectMaps:Object.keys(curated.articleProjects).length,curatedArticleRelations:Object.keys(curated.articleRelated).length,curatedProjectRelations:Object.keys(curated.projectRelated).length}));

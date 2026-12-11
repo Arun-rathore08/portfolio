@@ -201,7 +201,109 @@
           "before": "For a local inspection prototype that distinguishes findings from incomplete coverage, see the",
           "anchor": "PDF Proof case study",
           "after": "for its documented scope and limits."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "If the exported file must remain accessible, use",
+          "anchor": "the PDF reading-order guide",
+          "after": "to review tags and keyboard navigation separately."
         }
+      ],
+      "table": {
+        "caption": "Record the outgoing PDF inspection without exposing private values",
+        "columns": [
+          "Inspection source",
+          "Record",
+          "When to investigate"
+        ],
+        "rows": [
+          [
+            "Info and XMP",
+            "Separate result for each source",
+            "Values differ or a required source cannot be read"
+          ],
+          [
+            "Visible and searchable page content",
+            "Reviewed, finding present or unchecked",
+            "Unexpected text or incomplete extraction"
+          ],
+          [
+            "Attachments, annotations and forms",
+            "Scope and result for each",
+            "Unexpected items or unreadable structures"
+          ],
+          [
+            "Release decision",
+            "File version and reviewer",
+            "A required check is incomplete or a finding remains"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How to check hidden PDF metadata in a repeatable review",
+      "paragraphs": [
+        "A useful PDF metadata checklist distinguishes a field that is absent, a present empty value and a source that could not be inspected. Consider a fictional report whose Info title reads Public Report while the document XMP still contains Internal Draft. Report those two observations separately. Do not let the newer-looking title overwrite the older value in a combined summary.",
+        "Before sharing the file, check which document properties are required for its intended use and which reveal unnecessary internal information. Review the title, author, subject, keywords, creator, producer, creation date and modification date as appropriate. Inspect XMP properties separately, including custom fields within the scope supported by your tool. Additional metadata on individual objects may require a different inspection.",
+        "After approved sanitization, reopen the newly saved release candidate and repeat the same checks. Record the filename or hash, inspection tool and version, and whether each source completed. Do not store the original confidential values in an unrestricted review log. An unreadable field is not evidence that the field has been removed."
+      ],
+      "table": {
+        "caption": "PDF metadata review checklist",
+        "columns": [
+          "Source",
+          "Check",
+          "Important limitation"
+        ],
+        "rows": [
+          [
+            "Document Info",
+            "Title, author and other properties",
+            "May differ from XMP"
+          ],
+          [
+            "Document XMP",
+            "XML fields and attributes",
+            "Object-specific metadata may be separate"
+          ],
+          [
+            "Prior file revisions",
+            "Consider incremental-save history",
+            "Current values do not prove prior bytes are removed"
+          ],
+          [
+            "Other document objects",
+            "Comments, form values and attachment references",
+            "Not all content is metadata or covered by one parser"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Local PDF metadata inspection with PDF Proof",
+      "paragraphs": [
+        "PDF Proof supports supplied-term checks in document information strings and document XMP text and attributes, along with selected annotations, form values and attachment filenames or descriptions. The implementation bounds XML decoding and rejects unsupported metadata representations rather than silently treating them as clean. The local report records source coverage and findings without reproducing supplied sensitive terms.",
+        "For a small verification exercise, make a synthetic PDF with different invented values in Info and XMP. Inspect both sources and compare the expected findings with the report. Then save a separate sanitized candidate and inspect it again. This is a recommended fixture design, not a newly executed benchmark.",
+        "PDF Proof does not guarantee inspection of every object metadata stream, embedded file content or previous revision. A successful check is limited to the requested supported sources. The tool is an inspection preview, not a forensic sanitizer or a certification that all private information has been removed."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See the ",
+          "anchor": "PDF Proof case study",
+          "after": " for its documented coverage and limitations."
+        }
+      ]
+    },
+    {
+      "heading": "Inspect regular metadata and XMP locally with separate checks",
+      "paragraphs": [
+        "If you need to review several PDFs, use a local parser such as pypdf rather than uploading confidential files to an unknown metadata website. Its documentation exposes the document information and XMP metadata separately. Record whether each source exists and whether parsing succeeded before comparing their values. For an authorized file, inspect the reported author, title, creator and dates in each representation, then note any unexpected custom properties without copying sensitive values into general logs.",
+        "A useful synthetic test has one file with Info only, one with XMP only, and a third with conflicting invented titles. Your report should distinguish these cases even if one viewer displays the same title for two of them. A fourth fixture with an unreadable metadata source should produce an unresolved inspection, not a blank field interpreted as safe.",
+        "When an approved editor removes regular metadata, recheck XMP independently. When a tool updates XMP, verify that other properties were not unintentionally retained or removed. The pypdf documentation describes these separate operations; neither action is a forensic guarantee about historical bytes, attachments or every object-specific metadata stream. Keep the source file and the exact release candidate separate, then inspect the latter after the approved sanitization process.",
+        "The published synthetic inspection corpus includes an Info-only fixture, an XMP-only fixture, a clean control and a combined case with additional channels. The reference PyMuPDF checks matched all expected flags in nine files. The generator can reproduce these inputs for independent parser testing; the recorded run does not establish PDF Proof coverage, prior-revision recovery or detection of all object-specific metadata.",
+        "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
       ]
     },
     {
@@ -210,15 +312,6 @@
         "If a PDF is encrypted, use an authorised password or route the file to the owner. An unreadable or malformed metadata packet should be marked unchecked rather than silently treated as empty. Record the parser and version; different parsers can interpret malformed data differently.",
         "If the file is digitally signed or subject to archival requirements, do not edit the signed original just to remove a field. Preserve the original and follow the appropriate approval and signing workflow for any new release copy. A rewritten document may invalidate signatures or alter required archival structures.",
         "For image metadata, annotations, attachments, form values and searchable content, use separate checks appropriate to those structures. An empty document properties panel is not a whole-file privacy test."
-      ],
-      "reading": [
-        {
-          "kind": "article",
-          "slug": "pdf-reading-order",
-          "before": "When the same release also has accessibility requirements, see",
-          "anchor": "how to check PDF reading order",
-          "after": "and track accessibility findings independently of privacy."
-        }
       ]
     },
     {
@@ -251,6 +344,26 @@
     },
     {
       "title": "PDF Association: File objects and incremental updates",
+      "url": "https://pdfa.org/files-inside-pdf/"
+    },
+    {
+      "title": "PDF Proof: supported metadata sources and privacy boundaries",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
+    },
+    {
+      "title": "Runnable synthetic PDF inspection corpus",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/examples/pdf_inspection_corpus.py"
+    },
+    {
+      "title": "Recorded PDF and DataFrame evidence and limitations",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "PDF Proof corpus: verified CI run",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
+    },
+    {
+      "title": "PDF Association: File objects and incremental updates",
       "url": "https://pdfa.org/files-inside-pdf"
     },
     {
@@ -266,5 +379,8 @@
       "url": "https://github.com/Arun-rathore08/portfolio/blob/dfd028f6924cff2d2a61a876f8185ce01a56c907/examples/pdf_metadata_check.py"
     }
   ],
-  "modified": "2026-12-07"
+  "modified": "2026-12-11",
+  "downloads": [
+    "pdf-inspection-corpus"
+  ]
 }

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.cjs",
     "generate": "node build.cjs",
-    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs && node scripts/analytics-test.cjs && node scripts/contact-apps-script-test.cjs && node scripts/security-test.cjs && node scripts/architecture-test.cjs && node --test scripts/release-request-test.mjs",
+    "test": "node build.cjs && node scripts/seo-audit.cjs && node scripts/contact-test.mjs && node scripts/analytics-test.cjs && node scripts/contact-apps-script-test.cjs && node scripts/security-test.cjs && node scripts/architecture-test.cjs && node --test scripts/release-request-test.mjs && node --test scripts/indexnow-test.cjs",
     "dev": "node build.cjs",
     "test:browser": "node scripts/browser-test.mjs",
     "test:analytics": "node scripts/analytics-test.cjs",

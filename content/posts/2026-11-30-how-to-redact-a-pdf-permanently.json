@@ -10,7 +10,8 @@
       "paragraphs": [
         "To redact a PDF permanently, you need to remove the sensitive information from the file, not simply hide it on the screen. A black rectangle may make a document look safe while the original words remain stored underneath it.",
         "Imagine a company preparing an invoice for an external supplier. The invoice contains a fictional customer account number, internal pricing and a signature. The company wants to share the transaction details without exposing those private fields. A proper redaction process removes the selected information and checks the resulting file before release.",
-        "PDF redaction is particularly important for contracts, financial records, recruitment documents and legal disclosures. The goal is to share only the information that the recipient is authorized to receive."
+        "PDF redaction is particularly important for contracts, financial records, recruitment documents and legal disclosures. The goal is to share only the information that the recipient is authorized to receive.",
+        "If redacted PDF text is still searchable, do not share the current file. Reopen a restricted copy, use the editor's actual redaction feature, apply the removal, sanitize any additional hidden content required by your disclosure policy, and save a new release copy. Verify that copy independently rather than relying on the appearance of a black rectangle."
       ]
     },
     {
@@ -43,6 +44,13 @@
           "before": "Redaction is not the same as accessible reading order. For documents that must remain usable, see",
           "anchor": "how to check PDF reading order",
           "after": "and review the exported document's accessibility separately."
+        },
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "For document properties and XMP that need a separate inspection, follow the guide to",
+          "anchor": "checking PDF metadata before sharing",
+          "after": "and record which metadata sources were actually reviewed."
         }
       ]
     },
@@ -185,6 +193,58 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "Troubleshoot hidden text that survives PDF redaction",
+      "paragraphs": [
+        "Use the symptom to decide which part of the outgoing document needs another inspection. Do not upload sensitive source files to an unapproved checker. Each row is a diagnostic starting point, not a proof that the document is safe.",
+        "For repeated sensitive terms in Acrobat Pro, use Find text and redact, review the selected matches, then apply the redactions. Search may miss scanned images, OCR errors, unusual encodings or alternate spellings. Inspect those separately and verify the final saved copy."
+      ],
+      "table": {
+        "caption": "Troubleshooting a redacted PDF before release",
+        "columns": [
+          "Observed symptom",
+          "Likely issue to investigate",
+          "Next step"
+        ],
+        "rows": [
+          [
+            "Text still appears in search or copy",
+            "Visual masking or unapplied redaction",
+            "Apply real redaction and check the new saved copy"
+          ],
+          [
+            "Some occurrences remain",
+            "Only one occurrence was marked or search missed a variant",
+            "Review all pages and repeated terms, then verify again"
+          ],
+          [
+            "Text search is clear but the scan shows the value",
+            "Visible image content was not removed",
+            "Redact the relevant image area and inspect the rendered page and any OCR layer"
+          ],
+          [
+            "Metadata or embedded file contains the value",
+            "Page redaction did not cover another information source",
+            "Sanitize the required sources and review the final file"
+          ],
+          [
+            "Inspection fails or coverage is incomplete",
+            "Unsupported, encrypted or unreadable content",
+            "Keep the file unverified and use an approved alternative inspection or reviewer"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What a local PDF redaction checker can inspect",
+      "paragraphs": [
+        "PDF Proof's current privacy preview supports known-term checks across native page text and selected hidden sources, including document information, supported annotation and form values, document XMP text and attributes, selected attachment filenames and descriptions, and link URI actions. Normalized matching handles selected case, whitespace and Unicode variations. Native-text email and phone pattern checks are heuristic review signals, not exhaustive detection.",
+        "The reports distinguish completed, partial and failed stages and omit supplied matched term values. Use an authorized local copy of the exact release candidate and keep the term list private. Embedded file contents, previous revisions and unsupported structures cannot be assumed safe because a term search returns no matches.",
+        "PDF Proof inspects documents; it does not permanently remove sensitive content. Apply redaction using an approved editor and independently verify the saved output. These source-reviewed capabilities are not a new detection-accuracy benchmark or privacy certification.",
+        "A reproducible synthetic corpus now tests seven marker channels independently and in combination: page text, Info metadata, document XMP, annotations, form values, attachment filenames and link URIs. Nine files passed all 63 expected presence-or-absence assertions using PyMuPDF 1.26.7, with public text preserved. The form widget appearance also appeared in extracted page text. This validates the reference fixtures, not PDF Proof's detection accuracy or permanent removal of sensitive data. The generator and recorded scope are available in the references.",
+        "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
+      ]
     }
   ],
   "sources": [
@@ -215,8 +275,31 @@
     {
       "title": "PyMuPDF document methods and metadata",
       "url": "https://pymupdf.readthedocs.io/en/latest/document.html"
+    },
+    {
+      "title": "Adobe Acrobat: Search and redact repeated text",
+      "url": "https://helpx.adobe.com/in_hi/acrobat/desktop/protect-documents/redact-pdfs/redact-text.html"
+    },
+    {
+      "title": "PDF Proof: privacy inspection scope and limitations",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
+    },
+    {
+      "title": "Runnable synthetic PDF inspection corpus",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/examples/pdf_inspection_corpus.py"
+    },
+    {
+      "title": "Recorded PDF and DataFrame evidence and limitations",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "PDF Proof corpus: verified CI run",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-06"
+  "modified": "2026-12-11",
+  "downloads": [
+    "pdf-inspection-corpus"
+  ]
 }

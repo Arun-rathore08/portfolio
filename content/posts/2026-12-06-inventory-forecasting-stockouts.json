@@ -75,7 +75,8 @@
       "heading": "Test the purchase decision separately",
       "paragraphs": [
         "Hold the ordering rules constant when comparing forecasts. A target of 80 packs minus 30 on hand and 24 confirmed to arrive in time leaves a gap of 26 packs, assuming no backorders. If the supplier sells only in 24-pack cartons and the rule is to cover the gap, the order would be 48 packs. That is an illustrative decision, not a forecast of 48 packs sold. An overdue receipt should not be counted as available before it arrives.",
-        "Compare simulated shortages and inventory held under the same receipt, shortage and cost assumptions. Review individual products as well as the overall total. If you only have sales data, say what the simulation assumes; it cannot verify customer savings. Start with one product, one warehouse and one supplier, then compare the recommendation with what the buyer would actually order."
+        "Compare simulated shortages and inventory held under the same receipt, shortage and cost assumptions. Review individual products as well as the overall total. If you only have sales data, say what the simulation assumes; it cannot verify customer savings. Start with one product, one warehouse and one supplier, then compare the recommendation with what the buyer would actually order.",
+        "For a simple continuous-review illustration, the reorder point is expected daily demand times lead time in days, plus safety stock. It is the stock position at which you consider reordering, not the quantity to order. Periodic review, dated receipts, stockouts, uncertain demand, pack sizes and supplier constraints need separate calculations. StockZero's December 7 repository report documents a newer experimental supplier-constrained planner with these distinctions; it does not establish real customer savings."
       ],
       "reading": [
         {
@@ -85,6 +86,33 @@
           "anchor": "StockZero forecast experiment",
           "after": "shows how a rolling comparison and simulated inventory costs can be reported without treating them as real-world savings."
         }
+      ],
+      "utility": "reorder-point"
+    },
+    {
+      "heading": "StockZero example: forecasting from censored sales without inventing demand",
+      "paragraphs": [
+        "StockZero's December 9 update adds an experimental adaptive level forecast. Where reliable coverage identifies a stockout, observed sales can act as a lower-bound observation rather than an exact demand label. The method can update its level upward from that bound but does not insert a fabricated lost-sales quantity. Unknown coverage is not treated as a zero or a lower-bound update. This is a heuristic, not a reconstruction of actual unmet demand.",
+        "The implementation also corrects multi-step uncertainty estimation. Instead of combining consecutive one-step errors that benefited from intermediate observations, it forms complete error vectors from forecasts made at fixed historical origins. Missing or censored target observations invalidate that vector. When fewer than eight complete vectors support the adaptive forecast, the documented planner blocks service-target purchasing rather than treating an unsupported uncertainty estimate as reliable.",
+        "Compare this method with historical averages, empirical cumulative demand and other eligible methods on matched, uncensored observations. In the repository's additional public-data cohort, adaptive point accuracy regressed and coverage limitations remained. The new method is therefore experimental, not a promoted default. Results from synthetic simulations and public observed sales cannot establish customer inventory savings.",
+        "Forecast evaluation and order evaluation should remain separate. An improved point estimate may still produce a worse replenishment policy if supplier constraints or uncertainty estimates change. Use confirmed stock and dated receipts, compare policies under identical assumptions, and require a reviewer before generating a purchase draft. Do not interpret a target quantile as guaranteed fill rate. The implementation supports local reviewed drafts, not automatic supplier orders."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "For the separate ordering trigger, read ",
+          "anchor": "the reorder point formula in Excel",
+          "after": " and check when incoming stock actually arrives."
+        }
+      ]
+    },
+    {
+      "heading": "Choose forecast accuracy metrics that match the available evidence",
+      "paragraphs": [
+        "For an illustrative comparison, take two fully available weeks with sales of 10 and 20 units and forecasts of 12 and 18. The mean absolute error is 2 units and weighted absolute percentage error is 4 divided by 30, or about 13.3%. The signed total error is zero even though both weeks are wrong. If a third week sold only 4 units because availability was limited, do not treat that 4 as a fully observed demand label when calculating the same accuracy metric.",
+        "Report the number of scored weeks, the number excluded by stockouts and the method used to identify availability. Compare candidate forecasts on the same eligible rows and horizons. When all observed quantities sum to zero, the weighted percentage error denominator is zero; use a clearly defined alternative rather than inventing a percentage.",
+        "The FreshRetailNet-50K research dataset is useful because it includes stockout annotations, unlike a typical invoice export. Those labels help identify censored observations but do not magically reveal every missed sale. StockZero's documented public-data experiments retain exclusions and report limitations rather than claiming that an adaptive method is universally superior."
       ]
     }
   ],
@@ -108,6 +136,23 @@
     {
       "title": "StockZero: data needed for real-world replenishment validation",
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/main/REAL_DATA_VALIDATION.md"
+    },
+    {
+      "title": "StockZero: Phase 2 technical completion and limitations",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/PHASE_2_FINAL_REPORT.md"
+    },
+    {
+      "title": "StockZero: adaptive forecast fixes and recorded limitations",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/ADAPTIVE_FORECAST_FIXES.md"
+    },
+    {
+      "title": "StockZero: recorded model comparisons",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/FORECAST_MODEL_COMPARISON.md"
+    },
+    {
+      "title": "FreshRetailNet-50K: stockout-annotated censored demand research dataset",
+      "url": "https://arxiv.org/abs/2505.16319"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

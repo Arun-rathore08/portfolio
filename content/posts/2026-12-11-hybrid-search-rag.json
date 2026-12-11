@@ -1,0 +1,191 @@
+{
+  "slug": "hybrid-search-rag",
+  "title": "Hybrid Search in RAG: Combining Keyword and Vector Search",
+  "seoTitle": "Hybrid Search in RAG: Combine Keyword and Vector Search",
+  "description": "Build hybrid search in RAG with BM25, vector retrieval and reciprocal rank fusion. See why an exact match can disappear and how to catch it before release.",
+  "date": "2026-12-11",
+  "category": "RAG & LLM engineering",
+  "services": [
+    "rag-application-development"
+  ],
+  "sections": [
+    {
+      "heading": "What is hybrid search in RAG?",
+      "paragraphs": [
+        "Hybrid search in RAG (retrieval-augmented generation) combines keyword search and vector search over the same eligible knowledge base. It merges their results before sending evidence to a language model. This is useful when users ask about exact fault codes such as ZQ-417, or describe symptoms in their own words. The two methods can find different passages. Combining them does not automatically improve every answer.",
+        "Keyword search can use BM25 (Best Matching 25). It scores matching terms while accounting for how common they are and how long a document is. Vector search compares numerical representations called embeddings. It can find similar meanings without matching the same words. For example, a search for a screen that turns off may find a manual about display standby. However, an embedding can miss a rare fault code. A full-text index may also split or normalize that code, so BM25 alone is not an exact identifier lookup.",
+        "If your workload is almost entirely a lookup of known IDs, start with a structured lookup. If a strong vector baseline already finds the evidence for your paraphrased queries, test whether a second branch adds anything before paying for the extra work. Hybrid retrieval is useful when the branches cover each other's misses and the merge actually preserves that evidence."
+      ]
+    },
+    {
+      "heading": "BM25 vs vector search: build two retrievers",
+      "paragraphs": [
+        "Split documents into passages that can support an answer on their own. Store each passage's text, embedding and stable chunk ID. Keep the document, product code, language, version and access scope as metadata. For exact identifiers, preserve the original value and store an exact-match field. Normalize case or punctuation only when the product catalog treats those forms as equivalent. Otherwise, distinct codes may become indistinguishable.",
+        "Apply the same eligibility rules to keyword and vector retrieval. For a question about version 4, neither branch should treat an older version as authoritative. Enforce access rules before passing content to a reranker or language model. Apply these rules to exact lookups and fallback paths too. A filtered vector search can return fewer candidates than requested. Log the actual count of eligible results rather than assuming the list is full.",
+        "Merge by stable chunk ID, not by display title. Two manuals can share a title, while two adjacent chunks in one manual may contain separate instructions. If many near-duplicates crowd the final prompt, remove redundant passages after checking that distinct steps or exceptions will still be present. Record which document version survives the merge so a wrong-version citation is easy to trace."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pgvector-filtered-vector-search",
+          "before": "If the dense branch underfills even though more eligible rows exist, see ",
+          "anchor": "how to diagnose pgvector filtered vector search",
+          "after": " before changing the fusion settings."
+        }
+      ]
+    },
+    {
+      "heading": "Reciprocal rank fusion (RRF) and missing evidence",
+      "paragraphs": [
+        "Reciprocal rank fusion (RRF) combines ranked lists without comparing their raw scores. Each appearance contributes one divided by the sum of the rank constant and the result's position. Positions start at one. An absent candidate contributes nothing. Add the contributions and sort from highest to lowest. Ordinary RRF treats each branch equally. The rank constant and the candidate window are separate settings.",
+        "Take an illustrative set of hand-assigned ranks for the question about ZQ-417. Chunk A is the exact cause and fix for the current model. Chunk B explains a similar update symptom without resolving the fault code. Chunk C is a general display guide, and chunk D is a broad restart note. The keyword list is A, B, D. The vector list is B, C, D. With a rank constant of 60, A gets 1 ÷ 61, while B gets 1 ÷ 62 plus 1 ÷ 61. D also appears in both lists.",
+        "The fused order is B, D, A, C. If the prompt budget takes just two chunks, the exact answer is excluded despite placing first in keyword search. This is the expected result of the illustrated formula, not a measured result for BM25 or an embedding model. The lesson is to check both whether the right passage was retrieved and whether it survives the final context limit."
+      ],
+      "table": {
+        "caption": "Hand-assigned fixture: lower-ranked overlap can beat an exact match",
+        "columns": [
+          "Chunk",
+          "Keyword rank",
+          "Vector rank",
+          "RRF score"
+        ],
+        "rows": [
+          [
+            "B: Similar symptom",
+            "2",
+            "1",
+            "0.032522"
+          ],
+          [
+            "D: Restart note",
+            "3",
+            "3",
+            "0.031746"
+          ],
+          [
+            "A: Exact code and current fix",
+            "1",
+            "Not returned",
+            "0.016393"
+          ],
+          [
+            "C: General display guide",
+            "Not returned",
+            "2",
+            "0.016129"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How to preserve exact matches in hybrid retrieval",
+      "paragraphs": [
+        "One fix is to reserve a context slot for a verified exact identifier match. Do it conditionally: the query must contain a recognized code, and the returned passage must match it in the approved product, version and access scope. In this fixture, reserving one of the two slots keeps A and leaves room for B. If the same code maps to several applicable manuals, use the product or version from the query or ask for it. A code somewhere in a document does not make every passage from that document relevant.",
+        "For the paraphrased question, label a separate chunk E as the relevant passage: it explains display standby after an update. Set its keyword list to B, C and its vector list to E, B. That yields B, E, C under the same RRF constant, so both B and E fit into two slots. No exact slot is needed. Test both queries: hard-wiring a slot for every input could replace E with a vague textual match and undo the benefit of the vector branch.",
+        "If A never appears in the keyword candidate list, changing the fusion constant cannot bring it back. Check the field mapping, exact lookup, index freshness and candidate window first. If A reaches the merged list but is cut before the prompt, inspect the RRF ranking, context limit and any reranker. If A is in the prompt but the answer cites B, that is a separate grounding problem. The best fix depends on which stage lost the evidence."
+      ]
+    },
+    {
+      "heading": "Hybrid search and reranking: candidate depth and context",
+      "paragraphs": [
+        "Start with candidate lists deep enough to surface useful evidence, then apply a smaller prompt budget. Changing the candidate depth changes which passages can receive scores; changing the final context limit changes how much of the fused result the model sees. A reranker can consider a query and passage together, but it can only reorder candidates it receives. Increasing both limits indiscriminately can add latency and repeat passages without filling the actual coverage gap.",
+        "Keep a simple trace for a test query: eligible lexical IDs, eligible dense IDs, fused IDs, reranked IDs if used, and IDs actually sent to the model. Keep the trace tied to one corpus snapshot and one version rule. In production, log only information allowed by your data policy, not private question text or full passages by default. A slow branch also needs a defined fallback. If it times out, label the result as single-branch retrieval and keep availability rules intact.",
+        "Weighted rank fusion can give one branch a larger contribution than another. Raw-score blending is different: it combines the branch scores after suitable normalization. A large gap between the first two scores can carry information that ordinary RRF ignores. Score distributions can shift after a text index or embedding model changes. Test these options against equal-weight RRF and the stronger single-branch baseline on the same data."
+      ]
+    },
+    {
+      "heading": "How to evaluate hybrid search in RAG",
+      "paragraphs": [
+        "Label the passages needed for a small set of exact codes, paraphrases and mixed queries. Add ambiguous codes, wrong-version near matches and questions with no eligible answer. Keep the corpus, filters and final context budget fixed while comparing keyword only, vector only, and hybrid. For a fair latency comparison, measure the same query mix, account for any embedding and reranker calls, and report both median and slower requests rather than a best case.",
+        "Check labeled-evidence coverage twice: in the merged candidate pool and in the final context. For the exact-code fixture, candidate coverage is a hit, but the ordinary hybrid top two miss. For the paraphrase fixture, hybrid keeps E in the final context. Inspect whether each slice clears its own release criteria; a gain on paraphrases should not hide a drop on the error codes customers rely on. These hand-assigned lists are an arithmetic regression test, not a substitute for logs or labeled production-like queries.",
+        "Use Recall@K to measure the fraction of labelled relevant passages found in the first K results. Mean reciprocal rank (MRR) averages the reciprocal rank of the first relevant result; a miss contributes zero. For MRR@K, count only results within that cutoff. Measure final-context evidence coverage after filtering, fusion and reranking. It tells you whether the required evidence actually reaches the model. For questions with no relevant eligible passage, track correct abstention separately.",
+        "Then check answer citations against the passages and make sure a no-answer query can stay unanswered. Keep the second search branch if it improves the slices you care about within your latency and cost budget. If the same evidence is missing even with generous candidate depth, fix ingestion, metadata or eligibility before changing the language model."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "For the broader release decision, see ",
+          "anchor": "how to evaluate a RAG pipeline before changing the LLM",
+          "after": " and separate retrieval coverage from answer quality."
+        },
+        {
+          "kind": "service",
+          "slug": "rag-application-development",
+          "before": "The same distinction shapes ",
+          "anchor": "how I approach RAG application development",
+          "after": " for searchable documents and source-backed answers."
+        }
+      ]
+    },
+    {
+      "heading": "BM25 vs vector vs hybrid search: a reproducible test",
+      "paragraphs": [
+        "To check the retrieval pipeline, I ran a deterministic fixture with seven synthetic passages, six queries and one deliberately excluded older document. The script computes BM25 and cosine similarity over hand-authored three-dimensional vectors, then applies equal-weight RRF. Each branch returns up to three candidates; the final context takes two. The queries include two exact codes, two paraphrases and two mixed requests.",
+        "The table reports mean Recall@2 and MRR@2 across the six labelled queries. In this fixture, BM25 misses both paraphrases and the vector branch misses one exact code within two results. Hybrid retrieval retains all labelled evidence within the two-slot budget. The excluded document never enters either branch. A separate rank-fusion assertion checks the earlier example where overlap can push an exact match out of the final context.",
+        "These are computed results for a deliberately constructed fixture, not evidence of a production accuracy gain. The vectors are supplied by hand, not generated by an embedding model. There is no database index, learned reranker, model call or latency measurement. Use the linked repository script to reproduce the output, then repeat the comparison with representative documents, real embeddings and a held-out query set."
+      ],
+      "table": {
+        "caption": "Synthetic retrieval fixture: six queries, two final context slots",
+        "columns": [
+          "Retrieval method",
+          "Mean Recall@2",
+          "MRR@2"
+        ],
+        "rows": [
+          [
+            "BM25 keyword search",
+            "66.7%",
+            "0.667"
+          ],
+          [
+            "Vector search (hand-authored vectors)",
+            "83.3%",
+            "0.750"
+          ],
+          [
+            "Hybrid search (RRF)",
+            "100%",
+            "1.000"
+          ],
+          [
+            "Hybrid with conditional exact-match slot",
+            "100%",
+            "1.000"
+          ]
+        ]
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cormack, Clarke and Buettcher: Reciprocal Rank Fusion, SIGIR 2009",
+      "url": "https://research.google/pubs/reciprocal-rank-fusion-outperforms-condorcet-and-individual-rank-learning-methods/"
+    },
+    {
+      "title": "Elasticsearch: Reciprocal rank fusion and the rank window",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion"
+    },
+    {
+      "title": "Elasticsearch: Keyword fields for structured identifiers",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword"
+    },
+    {
+      "title": "Microsoft: Vector query filter modes in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-filters"
+    },
+    {
+      "title": "Weaviate: Hybrid search and score fusion options",
+      "url": "https://docs.weaviate.io/weaviate/concepts/search/hybrid-search"
+    },
+    {
+      "title": "Anthropic: Contextual retrieval experiments with keyword and dense search",
+      "url": "https://www.anthropic.com/research/contextual-retrieval"
+    },
+    {
+      "title": "Reproduce the synthetic retrieval test: labelled fixture, scoring and metrics (GitHub)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/356a98cd09b6f6edc2a52d1da8ca6965ac0fcf55/scripts/hybrid-retrieval-fixture.cjs"
+    }
+  ],
+  "modified": "2026-12-11"
+}

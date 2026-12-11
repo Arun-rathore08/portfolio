@@ -75,6 +75,13 @@
           "before": "For an example of local PDF inspection with limited accessibility coverage, see the",
           "anchor": "PDF Proof project case study",
           "after": "before interpreting a partial check as a pass."
+        },
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "For confidential documents, follow the",
+          "anchor": "permanent PDF redaction verification guide",
+          "after": "because correct reading order does not prove sensitive text was removed."
         }
       ]
     },
@@ -112,6 +119,23 @@
       "paragraphs": [
         "If you own the Word or layout file, fix headings, columns and object placement there first. Export a new tagged PDF so the repair survives future edits. If you only have the PDF, repair the affected tags in a copy and walk through each changed page to check that nothing was omitted or duplicated.",
         "For a release record, save the PDF revision, pages reviewed, viewer and screen reader used, and any untested areas. Mark reading order separately from keyboard order and text extraction. This is a focused check, not proof that the PDF meets every accessibility requirement."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "For a separate document-property review, see",
+          "anchor": "how to check PDF metadata",
+          "after": "without treating reading order as a privacy check."
+        }
+      ]
+    },
+    {
+      "heading": "PDF reading order comparison: the latest PDF Proof resolver",
+      "paragraphs": [
+        "PDF Proof now includes a versioned tagged-reading-order resolver, tag-order-v6. Its December 9 update handles text-bearing ActualText spans nested inside a single marked-content identifier (MCID). The source tests assert that surrounding text remains in order and replaced glyphs are suppressed. Empty replacement spans and nested external objects remain unresolved. Findings identify page and MCID references rather than claiming to infer visible rectangles.",
+        "The repository documents a recheck of pinned W3C PDF3 examples: the Word file resolves 19 blocks, the OpenOffice file 62 blocks and the form example 33 blocks. These are recorded parser and self-comparison results, not evidence that a screen reader will present all three documents correctly. Human verification is still necessary.",
+        "For a regression workflow, first have a reviewer approve the expected reading sequence of the baseline PDF. PDF Proof requires baseline approval tied to the file hash and resolver version. Existing v5 approvals must be reviewed and regenerated for v6; older manifests are rejected. Compare an exported candidate against that approved baseline and investigate reordered or unresolved content. Matching a baseline is useful only if the baseline itself was reviewed. It does not establish general PDF accessibility or correct keyboard focus order."
       ]
     }
   ],
@@ -143,7 +167,15 @@
     {
       "title": "Runnable two-column PDF extraction fixture (portfolio repository)",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/28a11afaa84722e37c51788a19edbe5616236ac5/examples/pdf_order_fixture.py"
+    },
+    {
+      "title": "PDF Proof: nested replacement text validation and resolver v6",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/docs/private-pilot.md"
+    },
+    {
+      "title": "PDF Proof: reading-order regression tests",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/tests/test_phase_four_accessibility.py"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-11"
 }

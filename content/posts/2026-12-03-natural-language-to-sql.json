@@ -63,7 +63,8 @@
       "heading": "Keep SQL execution separate from the model",
       "paragraphs": [
         "Connect with an application role that can read only the approved views. Where PostgreSQL row-level security is part of your design, verify the policies with the actual application role and a second user's fixtures. Table owners normally bypass row policies, so a test run as the owner does not demonstrate what a regular user can see. Derive the user’s identity from your application session, not from the model’s output.",
-        "Use a read-only transaction and set a statement timeout for the analytics workload. Cap the requested date span and the result size separately: returning only ten rows does not mean the database scanned only ten rows. Log the metric, time window and execution status without copying sensitive result rows into general logs. For CSV analysis in DuckDB, keep file processing separate and use the documented external-access settings and process isolation as layers of protection. Don’t run model-generated Python in the web process."
+        "Use a read-only transaction and set a statement timeout for the analytics workload. Cap the requested date span and the result size separately: returning only ten rows does not mean the database scanned only ten rows. Log the metric, time window and execution status without copying sensitive result rows into general logs. For CSV analysis in DuckDB, keep file processing separate and use the documented external-access settings and process isolation as layers of protection. Don’t run model-generated Python in the web process.",
+        "For a multi-tenant reporting system, the execution account should have only the required read permissions. Enforce tenant access in the application or database rather than trusting an LLM-generated filter. Restrict allowed tables and operations, cap query duration and returned rows, and treat retrieved values as data rather than new instructions. Parsing a query or obtaining a successful result alone does not prove that it respects permissions."
       ]
     },
     {
@@ -87,6 +88,24 @@
       "paragraphs": [
         "Build a small evaluation dataset with known results. Include simple totals, refunds, duplicated join keys, empty periods, a zero baseline, two users with different access and a question whose meaning requires clarification. Compare the answer with an independently reviewed result. Equivalent SQL can be written in different ways, so exact query-string matching is a poor substitute for checking results and permissions.",
         "Public benchmarks such as BIRD are useful for evaluating text-to-SQL research across databases. Your own fixtures still need to cover business definitions and access rules that a benchmark cannot know. Start by shipping three to five trusted measures, compare their output with a dashboard your team already uses, and expand only after the tricky questions either return the right result or stop and ask for clarification."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-data-cleaning",
+          "before": "When an answer depends on an imported spreadsheet or CSV, check",
+          "anchor": "Python data cleaning and reconciliation",
+          "after": "before interpreting a query result as a business metric."
+        }
+      ]
+    },
+    {
+      "heading": "Text-to-SQL evaluation: catch plausible but wrong calculations",
+      "paragraphs": [
+        "For a small natural language to SQL system, create fixtures that expose semantic errors rather than only invalid syntax. Suppose two orders have values of 100 and 50, and the first order has two line items. A query joining orders to line items and summing the order-level value might return 250 rather than 150. Both queries can be valid SQL. The expected result must come from a reviewed business definition, not from a second unverified model response.",
+        "Test the same approved metric on two small datasets with different row distributions. This reduces the chance that an incorrect query happens to match a reference result. Include empty periods, duplicated keys, refunds and a tenant with no authorized rows. Check decimal precision, units, the reporting time zone and whether the answer includes all filters that affect interpretation.",
+        "A structured plan and a database permission boundary are complementary. Validation of a plan does not replace restricted database access, and restricted access does not guarantee correct arithmetic. Record the plan validation result, query execution outcome and numeric agreement as separate measures. If the metric is unsupported or the question remains ambiguous, return an explicit limitation rather than a guessed number.",
+        "SuperGPT illustrates an adjacent conversational analytics workflow using pandas and Plotly. The SQL design here is an alternative architecture; it is not evidence that the private SuperGPT implementation uses SQL generation or a particular database security mechanism."
       ]
     }
   ],
@@ -110,6 +129,11 @@
     {
       "title": "BIRD: text-to-SQL benchmark",
       "url": "https://bird-bench.github.io/"
+    },
+    {
+      "title": "Text-to-SQL research survey: schema grounding, generation and verification",
+      "url": "https://www.mdpi.com/2079-9292/15/21/5003"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }
