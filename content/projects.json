@@ -2833,37 +2833,61 @@
     ],
     "heading": "Full-Stack AI CRM for HMO Property Sales",
     "description": "A production-oriented property sales platform for HMO enquiries, buyer and seller management, investor membership, sales progression and AI-assisted communications.",
-    "seoTitle": "Cohabi CRM: AI-Powered Property Sales Platform",
-    "seoDescription": "Explore Cohabi CRM, a full-stack real estate sales platform with Next.js, Supabase, AI email classification, property workflows and investor portals.",
-    "searchQuery": "AI-powered real estate CRM",
+    "seoTitle": "Cohabi CRM: AI-Powered HMO Property Sales Platform",
+    "seoDescription": "Explore a custom HMO property sales CRM with buyer and seller pipelines, investor portals, AI email classification and sale completion tracking.",
+    "searchQuery": "HMO property sales CRM",
     "projectStatus": "Professional CRM platform; documented production implementation",
-    "modified": "2026-12-03",
+    "modified": "2026-12-11",
     "detailSections": [
       {
-        "heading": "Property sales and investor management",
+        "heading": "HMO property sales CRM and investor management",
         "paragraphs": [
           "Cohabi centralizes HMO (House in Multiple Occupation) property records, seller information, buyer qualification and investor membership. The property pipeline covers enquiries, valuation, signed agreements and subsequent sale progression. A completion tracker represents live sales, agreed sales and closed outcomes.",
-          "The investor portal presents eligible properties and records expressions of interest. A seller portal allows invited sellers to complete relevant property due-diligence information. Public deal listings and a website data feed expose a limited set of property information rather than the entire staff CRM."
+          "The investor portal presents eligible properties and records expressions of interest. A seller portal allows invited sellers to complete relevant property due-diligence information. Public deal listings and a website data feed expose a limited set of property information rather than the entire staff CRM.",
+          "The documented property journey starts with an enquiry and valuation, then proceeds to a signed agreement, marketing and sale progression. The buyer journey is separate: registration, purchase requirements, qualification and investor membership. Linking these records allows a sales team to see which buyer is interested in which property without treating both pipelines as the same business process."
         ]
       },
       {
-        "heading": "AI email classification and automated workflows",
+        "heading": "AI property enquiry classification and email automation",
         "paragraphs": [
           "The documented email hub integrates inbound and outbound communication with CRM records. AI services classify enquiry intent, extract relevant information and generate contextual replies. Website forms and email enquiries can be matched against existing contacts, reducing the need to recreate records manually.",
-          "Automated follow-up uses workflow steps and email templates. The documented design includes retry and manual-review states when model calls fail. A separate AI brochure generator retains versions of generated marketing text; property-related drafts can be reviewed before saving. Not every scheduled integration is independently confirmed to be operating in production."
+          "Automated follow-up uses workflow steps and email templates. The documented design includes retry and manual-review states when model calls fail. A separate AI brochure generator retains versions of generated marketing text; property-related drafts can be reviewed before saving. Not every scheduled integration is independently confirmed to be operating in production.",
+          "The December guide describes structured classification of incoming emails, matching the sender to relevant records and queuing eligible replies. Message-level deduplication and a separate duplicate-reply check reduce repeated processing when email and website form integrations overlap. A low-confidence classification can be left for review. An automatically drafted reply should not invent a property fact or imply that an unconfirmed sale has completed."
         ]
       },
       {
-        "heading": "Application architecture and access control",
+        "heading": "Next.js and Supabase real estate CRM architecture",
         "paragraphs": [
           "The application uses Next.js, React, TypeScript, Tailwind CSS and Supabase-backed PostgreSQL. Server-side actions and API integrations connect business processes to the database. Staff, sellers and investor members have different access scopes, with row-level security and role checks documented as part of the application design.",
-          "The project guide describes an AWS-hosted application with deployment health checks, rollback and backups. These are documented engineering arrangements, not a public security assessment or measured availability guarantee."
+          "The project guide describes an AWS-hosted application with deployment health checks, rollback and backups. These are documented engineering arrangements, not a public security assessment or measured availability guarantee.",
+          "The data model separates contacts, properties, pipeline records and communication history. This matters when one investor has several enquiries or a seller has more than one property. Access decisions should be enforced at the data and server layers, not only by hiding a navigation link. The documented role checks and row-level security are implementation details, not independent certification of the production platform."
         ]
       },
       {
-        "heading": "Difference from the workflow integration project",
+        "heading": "Custom real estate CRM versus workflow integration",
         "paragraphs": [
           "Cohabi is a distinct full CRM application with property, buyer, seller and membership records. The existing n8n CRM workflow automation case study focuses on integration and lead routing rather than the entire sales application. Both address property-related workflows but demonstrate different technical scopes."
+        ]
+      },
+      {
+        "heading": "Investor portal, property matching and expressions of interest",
+        "paragraphs": [
+          "The documented buyer workflow includes a Match Maker questionnaire for recording purchase requirements, location preferences and investment criteria. Club members can view eligible deals and register an expression of interest. The guide describes an ordered interest queue that controls release of further details. An expression of interest is not a completed purchase or a guaranteed allocation.",
+          "A seller portal collects property-related due-diligence information from invited owners. The public deal feed exposes selected listing information, while staff manage more detailed records. Separate views and access checks are important because a public listing should not reveal private seller or buyer information."
+        ]
+      },
+      {
+        "heading": "Property sales progression and completion tracking",
+        "paragraphs": [
+          "The Completion Tracker separates Live Sales, Sale Agreed and Sold-Closed outcomes. Conveyancing milestones are recorded after a buyer and sale price are agreed. A sale can also fall through or be withdrawn, so a status change should not automatically be interpreted as a successful completion. The case study describes record-keeping and workflow tracking, not legal verification of a transaction.",
+          "For an illustrative example, an owner submits an enquiry, the staff team qualifies the property and the listing becomes available for eligible investors. A buyer expresses interest, and staff record the agreed sale before tracking completion milestones. Each stage represents a different business action. No actual property, sale amount or customer information is included."
+        ]
+      },
+      {
+        "heading": "Implementation boundaries and operational review",
+        "paragraphs": [
+          "The professional case study draws on a code-derived project guide dated December 3, 2026. It documents email integrations, seller and buyer records, investor membership, sales tracking and workflow automation. My contribution focuses on property and enquiry management, email automation and workflow functionality. The guide describes the platform as a whole, not sole authorship of every feature.",
+          "Useful acceptance checks include duplicate enquiries arriving from different sources, seller portal access to the correct property, investor visibility restrictions and failed email delivery. Scheduled integration behavior and recovery should be confirmed in the intended deployment. The private repository and live business records were not independently inspected for this update; no measured conversion, sales or availability improvement is claimed."
         ]
       }
     ]
@@ -3041,12 +3065,12 @@
     "approach": "The proposed solution processes a finished stereo soundtrack as a time-frequency signal and uses a hierarchical neural network to estimate three separate sources. Rather than treating all non-dialogue audio as a single background track, it separates music and sound effects after estimating speech. Each estimated source would be reconstructed as a stereo waveform with a common sample rate and timeline so the exported tracks can be imported into an editing project together. Media decoding, model inference, preview and export are intended to run locally, with a CPU-first design instead of a required hosted inference service.",
     "url": "",
     "heading": "Separate dialogue, music and sound effects from stereo audio and video",
-    "description": "StemCut Stereo is an offline-first AI audio separation concept designed to remove background music from video while keeping dialogue and sound effects. It focuses on cinematic audio source separation, where the goal is to recover independently editable tracks from a finished stereo soundtrack. The proposed application combines a lightweight neural network with local media processing, giving filmmakers, documentary editors and localization teams a focused workflow for soundtrack reconstruction without uploading their media.",
-    "seoTitle": "StemCut Stereo: Local AI Audio Separation",
-    "seoDescription": "StemCut Stereo is an offline AI audio separation concept for removing background music from video while preserving dialogue and sound effects.",
-    "searchQuery": "remove background music from video",
+    "description": "StemCut Stereo is an offline-first AI audio separation concept for splitting a mixed stereo soundtrack into dialogue, music and sound effects. The proposed design focuses on locally processed, synchronized stems for video editing and dubbing. It is a research concept, not a released audio separator.",
+    "seoTitle": "StemCut Stereo: Cinematic AI Audio Source Separation Concept",
+    "seoDescription": "Explore a proposed local AI audio separator for dialogue, music and sound effects, based on LiteCASS research and synchronized stereo export.",
+    "searchQuery": "cinematic audio source separation",
     "projectStatus": "Product concept and proposed technical architecture; not yet released",
-    "modified": "2026-12-08",
+    "modified": "2026-12-11",
     "flow": [
       "Import stereo audio or video",
       "Decode and transform the stereo signal",
@@ -3057,34 +3081,39 @@
     ],
     "detailSections": [
       {
-        "heading": "What StemCut Stereo does",
+        "heading": "Separating dialogue, music and sound effects from video",
         "paragraphs": [
           "The proposed AI stem splitter accepts an audio or video file containing a finished stereo soundtrack and separates it into dialogue, music and sound effects. Each stem represents a different part of the scene: spoken voices, the musical score, and sounds such as footsteps, impacts or environmental activity. This is intended for cinematic and video audio rather than the usual music-only arrangement of vocals, drums, bass and instruments.",
-          "An editor could listen to each estimated source independently, lower or remove the music while retaining speech, or combine the music and sound-effects stems into a background track for dubbing. Exporting the three tracks separately gives the editor control over the final balance instead of forcing a single processed audio mix."
+          "An editor could listen to each estimated source independently, lower or remove the music while retaining speech, or combine the music and sound-effects stems into a background track for dubbing. Exporting the three tracks separately gives the editor control over the final balance instead of forcing a single processed audio mix.",
+          "This is a three-source cinematic separation task, not ordinary vocal and instrumental splitting. An editor who wants to remove background music from video may still need speech, ambient noise and effects. These components can overlap in frequency and time, so filtering a narrow frequency band cannot reliably isolate them. A learned separator estimates sources rather than recreating the original multitrack session."
         ]
       },
       {
-        "heading": "How the separation model works",
+        "heading": "LiteCASS model architecture and cinematic audio separation research",
         "paragraphs": [
           "The proposed model follows the LiteCASS architecture described in published research. A short-time Fourier transform (STFT) converts the left and right audio channels into a time-frequency representation. Deterministic subband rearrangement reduces the frequency dimension processed by the convolutional network, while separable convolutions limit the amount of computation required. [1]",
           "Two compact U-Net stages perform the separation hierarchically. The first estimates dialogue and the residual non-speech signal. The second estimates music and sound effects from that residual. Real-valued masks are applied to the original complex spectrogram, and an inverse STFT reconstructs stereo audio. This design aims to retain spatial cues, such as the relative timing and level of sounds in the two channels. [1]",
           "The published LiteCASS-K8 configuration uses 1.06 million parameters and 0.72 billion multiply-accumulate operations per second of audio. These are characteristics of the research architecture, not measurements of a StemCut application. They inform the choice of a compact model for local CPU processing. [1]",
-          "The Divide and Remaster v3 dataset provides separate dialogue, music and effects material for cinematic audio separation research, including dialogue in more than 30 languages and more realistic mastering procedures. LiteCASS is evaluated using a spatialized extension of this dataset. [1][2]"
+          "The Divide and Remaster v3 dataset provides separate dialogue, music and effects material for cinematic audio separation research, including dialogue in more than 30 languages and more realistic mastering procedures. LiteCASS is evaluated using a spatialized extension of this dataset. [1][2]",
+          "The small parameter count and reported operation rate motivate the model choice. Neither establishes that the proposed application will process every file in real time on a particular CPU. Model availability, runtime support, preprocessing and reconstruction overhead must be evaluated separately. The cited DnR v3 dataset also has source-specific licensing conditions that must be reviewed before selecting training or redistribution material."
         ]
       },
       {
-        "heading": "Local processing and audio export",
+        "heading": "Proposed offline audio separation and synchronized stereo WAV export",
         "paragraphs": [
           "FFmpeg is proposed as the local media layer for decoding audio from a video container or standalone audio file into stereo PCM samples. PyTorch is the proposed model development environment, with ONNX Runtime as a candidate for CPU inference. All processing would happen on the user's device, so source recordings would not need to be transferred to an external inference service.",
-          "The output stage would reconstruct dialogue, music and sound effects as three stereo WAV files with matching duration, sample rate and time alignment. Maintaining these properties is important when importing the stems into a video editing timeline, because editors need to preserve synchronization with the picture and retain the spatial character of the soundtrack. The model's ONNX export and runtime behavior have not yet been implemented or verified."
+          "The output stage would reconstruct dialogue, music and sound effects as three stereo WAV files with matching duration, sample rate and time alignment. Maintaining these properties is important when importing the stems into a video editing timeline, because editors need to preserve synchronization with the picture and retain the spatial character of the soundtrack. The model's ONNX export and runtime behavior have not yet been implemented or verified.",
+          "A future implementation should preserve the input timeline through decoding, resampling, chunking and reconstruction. Test stereo channel order, sample count, output clipping and boundary artifacts. Long recordings may need bounded processing windows; transitions between windows should be checked for audible discontinuities. No such runtime, export implementation or CPU performance result is available yet."
         ]
       },
       {
-        "heading": "User workflow and applications",
+        "heading": "Video editing, dubbing and proposed separation evaluation",
         "paragraphs": [
           "The intended workflow starts with importing a stereo audio or video file. After separation, the editor would preview the original mixture and the three reconstructed sources, listen for unwanted bleed and choose which tracks to export. Independent playback and volume controls would help the editor determine whether the resulting audio is suitable for the intended edit.",
           "For a dubbing or localization workflow, music and effects could be combined into an M&E bed while a new voice track is recorded separately. For documentary editing, the dialogue stem could be used for speech cleanup or soundtrack replacement. For filmmakers revisiting older material, separately editable stems could help reconstruct a mix even when the original production audio is unavailable.",
-          "For evaluation of a future implementation, keep a known original mixture and its reference stems separate from ordinary editor previews. Check time alignment, sample-rate preservation and audible cross-source leakage; compare against the original mix before exporting. The concept video illustrates the proposed user workflow, not a trained model result."
+          "For evaluation of a future implementation, keep a known original mixture and its reference stems separate from ordinary editor previews. Check time alignment, sample-rate preservation and audible cross-source leakage; compare against the original mix before exporting. The concept video illustrates the proposed user workflow, not a trained model result.",
+          "A reproducible model evaluation would use licensed reference mixtures and known source stems that were not used for training. Scale-invariant signal-to-distortion ratio (SI-SDR) can describe separation quality against a reference. It should be reported per stem and complemented by listening checks, stereo alignment and leakage assessment. Runtime should be measured on named hardware, including media decoding and export, rather than inferred from operation counts.",
+          "The proposed interface should let editors compare the source mix and individual estimates before accepting an export. Unwanted music residue, missing dialogue or altered effects may require manual editing. Existing tools already provide three-stem separation, so the research question is whether the proposed compact local workflow can meet useful quality and resource targets. The concept animation and published research figures do not establish StemCut performance."
         ]
       }
     ],
@@ -3129,42 +3158,61 @@
     "limitations": "NEXUS supports review of recordings with appropriate consent. Observations depend on recording quality and context; they are not reliable determinations of honesty, intent or personality. Reports require human review, and access controls and data retention need validation before external deployment.",
     "heading": "Multimodal AI for exploring recorded conversations",
     "description": "I built NEXUS to bring speech, language and computer vision together in one conversation intelligence platform. It turns recorded meetings, calls and discussions into searchable transcripts, synchronized timelines and structured reports, giving reviewers a single place to explore what happened in a conversation.",
-    "seoTitle": "Multimodal AI Conversation Analysis | NEXUS",
-    "seoDescription": "Explore NEXUS, a multimodal AI conversation analysis system using speech analytics, computer vision, cross-modal fusion and searchable reports.",
-    "modified": "2026-12-08",
+    "seoTitle": "NEXUS: Multimodal AI Conversation Analysis and Review",
+    "seoDescription": "Explore NEXUS, a multimodal conversation analysis system with speaker diarization, timestamped audio and video observations, searchable reports and RAG.",
+    "modified": "2026-12-11",
     "searchQuery": "multimodal AI conversation analysis",
     "projectStatus": "End-to-end development implementation",
     "achievement": "NEXUS brings audio, text and video processing, interactive conversation review, structured reporting and semantic search into one end-to-end application. The project demonstrates my ability to independently design and integrate multiple AI models, backend services, data stores and a user-facing interface into a cohesive system.",
     "detailSections": [
       {
-        "heading": "Speech analytics and conversation intelligence",
+        "heading": "Speech analytics, speaker diarization and conversation review",
         "paragraphs": [
-          "Whisper provides transcription, while speaker diarization associates speech segments with speakers. The voice pipeline extracts acoustic features such as speaking rate, pitch, loudness and pauses. Natural language processing adds linguistic observations, and conversation analysis measures turn-taking, interruptions and response timing."
+          "Whisper provides transcription, while speaker diarization associates speech segments with speakers. The voice pipeline extracts acoustic features such as speaking rate, pitch, loudness and pauses. Natural language processing adds linguistic observations, and conversation analysis measures turn-taking, interruptions and response timing.",
+          "Speaker diarization separates a recording into segments associated with speakers. The transcript and measured speech features can then be reviewed together. Turn timing and overlap depend on the quality of the speaker boundaries. A reviewer should be able to return to the original recording when a segment appears incorrect. Speech rate and loudness describe observable features, not a person's intentions or mental state."
         ]
       },
       {
-        "heading": "Computer vision and cross-modal fusion",
+        "heading": "Multimodal audio and video analysis with evidence coverage",
         "paragraphs": [
-          "The video pipeline uses computer vision to track visible facial movement, posture, gestures and gaze-related cues. Cross-modal fusion aligns these observations with the audio and transcript timeline. The system can highlight patterns for review while accounting for unavailable or low-quality inputs, rather than treating a single cue as a conclusion."
+          "The video pipeline uses computer vision to track visible facial movement, posture, gestures and gaze-related cues. Cross-modal fusion aligns these observations with the audio and transcript timeline. The system can highlight patterns for review while accounting for unavailable or low-quality inputs, rather than treating a single cue as a conclusion.",
+          "The development guide describes a pipeline that can continue when one analysis service fails. Audio-only recordings skip rules that require video. A single-speaker recording also lacks the evidence needed for multi-speaker turn-taking analysis. An incomplete analysis is marked partial rather than being represented as a complete result. This distinction helps reviewers understand which observations are actually available."
         ]
       },
       {
-        "heading": "Interactive conversation review dashboard",
+        "heading": "Timestamped conversation analytics dashboard",
         "paragraphs": [
-          "I built a React and TypeScript interface that brings together the speaker-labelled transcript, video player, signal explorer, timelines and structured reports. Reviewers can filter observations and navigate to the corresponding moments in a recording. The workflow supports consented meeting, podcast and communication research recordings, including audio-only sessions."
+          "I built a React and TypeScript interface that brings together the speaker-labelled transcript, video player, signal explorer, timelines and structured reports. Reviewers can filter observations and navigate to the corresponding moments in a recording. The workflow supports consented meeting, podcast and communication research recordings, including audio-only sessions.",
+          "The dashboard links observations to playback positions and speaker-labelled transcript segments. A reviewer can inspect a particular time window, compare the available modalities and read the source utterance in context. This supports review of consented recordings rather than automated assessments of an individual's character. No private recordings or speaker identities are reproduced in this case study."
         ]
       },
       {
-        "heading": "Searchable knowledge and API integration",
+        "heading": "Searchable meeting transcripts, RAG and knowledge graphs",
         "paragraphs": [
-          "I integrated retrieval-augmented generation (RAG) using PostgreSQL and pgvector so users can ask questions about stored session information. Neo4j represents connections between sessions, topics and observations. REST APIs and signed webhooks allow external applications to submit recordings and retrieve results after processing."
+          "I integrated retrieval-augmented generation (RAG) using PostgreSQL and pgvector so users can ask questions about stored session information. Neo4j represents connections between sessions, topics and observations. REST APIs and signed webhooks allow external applications to submit recordings and retrieve results after processing.",
+          "The documented knowledge store chunks session transcripts, signals, reports and entities for retrieval. Neo4j represents relationships between sessions, topics and observations. These two storage paths serve different purposes: semantic retrieval finds relevant material, while a graph represents explicit relationships. A generated answer should still be checked against its underlying session evidence."
         ]
       },
       {
-        "heading": "Reviewing observations against a recording",
+        "heading": "Source-linked observations and missing-signal handling",
         "paragraphs": [
           "When a reviewer opens a session report, the useful question is whether an observation can be traced to a specific recording segment and inspected in context. If video is missing or low quality, the review should distinguish unavailable visual evidence from an observed absence of a cue. Audio-only and multimodal sessions should not be interpreted as having identical evidence coverage.",
           "A proposed acceptance review compares transcript timing, speaker boundaries, missing-signal indicators and the original recording. It does not use facial or acoustic signals to make reliable determinations about honesty or intent. Private session records are not reproduced here."
+        ]
+      },
+      {
+        "heading": "Report generation and observable-language safeguards",
+        "paragraphs": [
+          "The December development guide describes a structured reporting stage that supplies computed observations and selected transcript excerpts to the language model. A deterministic report guard then checks generated wording and removes selected unsupported interpretations. The guide records that quoted transcript text is preserved during this cleanup. If a model response is unavailable, a rule-based fallback can produce a speaker summary.",
+          "The guard is an engineering safeguard, not proof that every interpretation is correct. Confidence limits are heuristic controls, not calibrated probabilities of a person's feelings or intentions. The development work focuses on observable speech and visible events. It does not establish a reliable way to infer deception, personality or emotional state."
+        ]
+      },
+      {
+        "heading": "Development architecture, testing and remaining validation",
+        "paragraphs": [
+          "The documented architecture moved from distributed agent services to in-process Python services in a modular FastAPI backend. Redis continues to support session state and progress. PostgreSQL, pgvector and Neo4j handle persistent session data and searchable knowledge. The service boundaries remain useful for diagnosing which part of a recording analysis failed.",
+          "The December development guide records 231 passing tests and 15 failing tests. The guide identifies the failures as pre-existing, and includes audit changes that were uncommitted at the documented revision. These are recorded development results, not a fresh test run or proof of release readiness. Labelled ground-truth evaluation, live call analysis and production access isolation remain outside the documented verified scope.",
+          "A future acceptance review should test transcript accuracy, timestamp alignment, missing-modality behavior and report wording against consented or synthetic recordings. Cross-session identity and recording retention require appropriate authorization and privacy review before external use. The objective is to support source-based human review, not to score individuals for consequential decisions."
         ]
       }
     ],
