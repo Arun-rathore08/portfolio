@@ -2,7 +2,7 @@
   "slug": "how-to-check-pdf-metadata",
   "title": "How to Check PDF Metadata Before Sharing a File",
   "seoTitle": "How to Check PDF Metadata: Author, Dates and XMP",
-  "description": "Learn how to check PDF metadata locally, compare document properties with XMP, and spot information left behind in the copy you plan to share.",
+  "description": "Learn how to check PDF metadata locally, find author and creation dates, compare Info and XMP, and verify what remains before sharing a PDF.",
   "date": "2026-12-07",
   "category": "Document engineering & privacy",
   "projects": [
@@ -12,9 +12,48 @@
     {
       "heading": "Check the PDF you are actually sending",
       "paragraphs": [
+        "To check PDF metadata, open the exact file in Acrobat and review Document Properties, including Additional Metadata. For a local command-line check, use Poppler's pdfinfo for standard document information and its separate metadata option for document-level XMP. Checking both sources matters when the author, title or creation date has been changed.",
         "You export a client report under a public title and blank out the Author field. The page previews look right. A second metadata viewer still shows the internal project name. Before sending another export, find out which parts of the file each viewer checked. Two viewers can disagree without either one inventing a value.",
         "Start with the exact outgoing PDF, not the source document or an earlier export with the same filename. In Acrobat on Windows, open Menu, Document properties, then Description. On macOS, start under File. Review the title, author, subject, keywords and dates, then choose Additional Metadata and open Advanced. On sensitive work, use a local or approved tool rather than uploading the document just to inspect it."
       ]
+    },
+    {
+      "heading": "How to view PDF metadata on your computer",
+      "paragraphs": [
+        "For an occasional document, start with Acrobat's Description panel and its Advanced metadata view. The first view is convenient for familiar document properties; the additional view lets you examine XMP. On a shared or managed computer, follow the organisation's policy for handling sensitive files.",
+        "On Linux, Poppler's pdfinfo utility can be used without uploading the file. Run pdfinfo document.pdf to inspect the document information dictionary and basic file characteristics. Run pdfinfo -meta document.pdf separately to display the document-level metadata XML. Use the path to the outgoing copy, quoting filenames containing spaces. These are read-only inspection commands, not removal commands.",
+        "For repeated inspection in a Python workflow, pypdf exposes regular metadata and document-level XMP independently. Preserve both results even when they disagree. ExifTool offers another metadata inspection option, but its PDF editing capability uses incremental changes; it should not be treated as proof that old values were removed."
+      ],
+      "table": {
+        "caption": "Choose an inspection method according to the review task",
+        "columns": [
+          "Method",
+          "Useful for",
+          "Limit"
+        ],
+        "rows": [
+          [
+            "Acrobat document properties",
+            "Quick manual check of standard fields",
+            "Basic panel alone does not establish XMP or revision coverage"
+          ],
+          [
+            "Poppler pdfinfo and -meta",
+            "Local document properties and document-level XML",
+            "Does not by itself inspect all embedded objects or old revisions"
+          ],
+          [
+            "pypdf",
+            "Repeatable inspection of Info and XMP as separate sources",
+            "Parser errors or unsupported structures must be reported"
+          ],
+          [
+            "ExifTool",
+            "Additional metadata inspection and source comparison",
+            "PDF field edits are incremental and reversible"
+          ]
+        ]
+      }
     },
     {
       "heading": "Compare the Info dictionary with XMP",
@@ -53,7 +92,47 @@
       "paragraphs": [
         "Creator and Producer can describe different software: one that created the original content, and one that produced the PDF. Neither label identifies who wrote the text. The Author field may be a template default, and dates can be carried forward or edited. If authorship or timing matters, ask for an authoritative source rather than drawing a conclusion from metadata alone.",
         "Compare raw timestamps or explicit offsets when two tools disagree about the hour. A time shown in a local time zone can look different from the stored value without representing a different event. If the value has no reliable offset, record it as reported instead of guessing."
-      ]
+      ],
+      "table": {
+        "caption": "Common PDF metadata fields and what they can tell you",
+        "columns": [
+          "Field",
+          "Typical meaning",
+          "What it cannot prove"
+        ],
+        "rows": [
+          [
+            "Author / XMP creator",
+            "Recorded author or creator name",
+            "Who actually wrote the document"
+          ],
+          [
+            "Creator / CreatorTool",
+            "Source application",
+            "Identity of the operator"
+          ],
+          [
+            "Producer",
+            "Software that produced the PDF",
+            "Who approved or sent it"
+          ],
+          [
+            "CreationDate / XMP CreateDate",
+            "Recorded creation timestamp",
+            "When the source text was first written"
+          ],
+          [
+            "ModDate / XMP ModifyDate",
+            "Recorded modification timestamp",
+            "Complete modification history"
+          ],
+          [
+            "Title, Subject, Keywords",
+            "Document description and classification",
+            "That the document contains no other sensitive fields"
+          ]
+        ]
+      }
     },
     {
       "heading": "A blank field does not prove the old value is gone",
@@ -70,6 +149,44 @@
           "after": "for checks that go beyond metadata."
         }
       ]
+    },
+    {
+      "heading": "A tested example: an empty Author field with two remaining traces",
+      "paragraphs": [
+        "I generated a one-page synthetic PDF with a fictional author marker in the Info dictionary and a different author marker in document-level XMP. The experiment ran locally with PyMuPDF 1.26.7, pypdf 5.9.0 and Poppler pdfinfo 25.06.0. No client document or personal information was used.",
+        "First I cleared the Info Author field and saved the change incrementally on a separate copy. pypdf then returned no current Info author, but the XMP author was still present. The original, uncompressed Info author marker could also be found in the file bytes. A separate pdfinfo -meta check exposed the XMP marker.",
+        "Finally I removed the document-level XMP stream and wrote a new file with unused objects discarded. The two current author checks returned no values, and the known original Info marker was no longer found as a literal byte sequence. The synthetic public page text remained readable in every version.",
+        "All three expected states passed the fixture assertions. This is a demonstration of a specific metadata discrepancy and incremental-save behaviour, not a forensic erasure certificate. Searching literal bytes can miss encoded or compressed data. The fixture does not test every object-level metadata stream, attachment, digital signature or previous revision."
+      ],
+      "table": {
+        "caption": "Observed results from the local synthetic PDF experiment",
+        "columns": [
+          "File state",
+          "Current Info author",
+          "XMP author",
+          "Old Info marker in bytes"
+        ],
+        "rows": [
+          [
+            "Original",
+            "Present",
+            "Present",
+            "Found"
+          ],
+          [
+            "Incremental field edit",
+            "Empty",
+            "Present",
+            "Found"
+          ],
+          [
+            "Separate rewritten copy",
+            "Empty",
+            "Empty",
+            "Not found"
+          ]
+        ]
+      }
     },
     {
       "heading": "Record what you inspected before approving the copy",
@@ -188,6 +305,24 @@
         "The published synthetic inspection corpus includes an Info-only fixture, an XMP-only fixture, a clean control and a combined case with additional channels. The reference PyMuPDF checks matched all expected flags in nine files. The generator can reproduce these inputs for independent parser testing; the recorded run does not establish PDF Proof coverage, prior-revision recovery or detection of all object-specific metadata.",
         "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
       ]
+    },
+    {
+      "heading": "Troubleshoot incomplete metadata checks",
+      "paragraphs": [
+        "If a PDF is encrypted, use an authorised password or route the file to the owner. An unreadable or malformed metadata packet should be marked unchecked rather than silently treated as empty. Record the parser and version; different parsers can interpret malformed data differently.",
+        "If the file is digitally signed or subject to archival requirements, do not edit the signed original just to remove a field. Preserve the original and follow the appropriate approval and signing workflow for any new release copy. A rewritten document may invalidate signatures or alter required archival structures.",
+        "For image metadata, annotations, attachments, form values and searchable content, use separate checks appropriate to those structures. An empty document properties panel is not a whole-file privacy test."
+      ]
+    },
+    {
+      "heading": "Frequently asked questions about PDF metadata",
+      "paragraphs": [
+        "How can I find the author of a PDF? Check the Author entry in Document Properties and the XMP creator field separately. Both can be edited or inherited from a template, so neither proves authorship.",
+        "How can I check when a PDF was created? Compare its embedded creation date with the XMP creation date. Keep file-system timestamps separate and preserve timezone offsets when available.",
+        "Can I check PDF metadata without uploading my document? Yes. Use a trusted desktop reader or a local command-line utility such as pdfinfo. The inspection does not require sending the PDF to a remote service.",
+        "Does removing the author field remove all hidden information? No. XMP, earlier revisions and other objects can still carry information. Inspect the final output after an approved cleanup process.",
+        "Why do metadata viewers disagree? They may read different structures, display different date formats or handle missing or malformed values differently. Record which fields each tool actually checked."
+      ]
     }
   ],
   "sources": [
@@ -226,6 +361,22 @@
     {
       "title": "PDF Proof corpus: verified CI run",
       "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
+    },
+    {
+      "title": "PDF Association: File objects and incremental updates",
+      "url": "https://pdfa.org/files-inside-pdf"
+    },
+    {
+      "title": "Poppler pdfinfo manual: standard properties and document-level XML",
+      "url": "https://manpages.debian.org/trixie/poppler-utils/pdfinfo.1.en.html"
+    },
+    {
+      "title": "ExifTool: PDF incremental update and privacy limitations",
+      "url": "https://exiftool.org/commentary.html"
+    },
+    {
+      "title": "Runnable synthetic PDF metadata comparison fixture",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/dfd028f6924cff2d2a61a876f8185ce01a56c907/examples/pdf_metadata_check.py"
     }
   ],
   "modified": "2026-12-11",
