@@ -1,0 +1,44 @@
+name: Full sitemap performance audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/full-site-performance.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-full-performance-main
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Install isolated Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/portfolio-lighthouse" --no-audit --no-fund lighthouse@13.6.0
+      - name: Measure assigned sitemap routes
+        run: npm run verify:performance
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          LIGHTHOUSE_BIN: ${{ runner.temp }}/portfolio-lighthouse/node_modules/.bin/lighthouse
+          PERFORMANCE_SCOPE: all
+          PERFORMANCE_SHARD_COUNT: '6'
+          PERFORMANCE_SHARD_INDEX: ${{ matrix.shard }}
+          PERFORMANCE_REPORT_DIR: performance-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-performance-shard-${{ matrix.shard }}
+          path: performance-evidence/
+          if-no-files-found: warn
+          retention-days: 14
