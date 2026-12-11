@@ -2844,7 +2844,7 @@
         "paragraphs": [
           "Cohabi centralizes HMO (House in Multiple Occupation) property records, seller information, buyer qualification and investor membership. The property pipeline covers enquiries, valuation, signed agreements and subsequent sale progression. A completion tracker represents live sales, agreed sales and closed outcomes.",
           "The investor portal presents eligible properties and records expressions of interest. A seller portal allows invited sellers to complete relevant property due-diligence information. Public deal listings and a website data feed expose a limited set of property information rather than the entire staff CRM.",
-          "The documented property journey starts with an enquiry and valuation, then proceeds to a signed agreement, marketing and sale progression. The buyer journey is separate: registration, purchase requirements, qualification and investor membership. Linking these records allows a sales team to see which buyer is interested in which property without treating both pipelines as the same business process."
+          "The documented property journey starts with an enquiry and valuation. It then proceeds to a signed agreement, marketing and sale progression. The buyer journey is separate. It covers registration, purchase requirements, qualification and investor membership. Linking these records allows a sales team to see which buyer is interested in which property without treating both pipelines as the same business process."
         ]
       },
       {
@@ -2852,7 +2852,7 @@
         "paragraphs": [
           "The documented email hub integrates inbound and outbound communication with CRM records. AI services classify enquiry intent, extract relevant information and generate contextual replies. Website forms and email enquiries can be matched against existing contacts, reducing the need to recreate records manually.",
           "Automated follow-up uses workflow steps and email templates. The documented design includes retry and manual-review states when model calls fail. A separate AI brochure generator retains versions of generated marketing text; property-related drafts can be reviewed before saving. Not every scheduled integration is independently confirmed to be operating in production.",
-          "The December guide describes structured classification of incoming emails, matching the sender to relevant records and queuing eligible replies. Message-level deduplication and a separate duplicate-reply check reduce repeated processing when email and website form integrations overlap. A low-confidence classification can be left for review. An automatically drafted reply should not invent a property fact or imply that an unconfirmed sale has completed."
+          "The December guide describes structured classification of incoming emails. The workflow matches senders to relevant records and queues eligible replies. Message-level deduplication and a separate duplicate-reply check reduce repeated processing when email and website form integrations overlap. A low-confidence classification can be left for review. An automatically drafted reply should not invent a property fact or imply that an unconfirmed sale has completed."
         ]
       },
       {
@@ -2872,7 +2872,7 @@
       {
         "heading": "Investor portal, property matching and expressions of interest",
         "paragraphs": [
-          "The documented buyer workflow includes a Match Maker questionnaire for recording purchase requirements, location preferences and investment criteria. Club members can view eligible deals and register an expression of interest. The guide describes an ordered interest queue that controls release of further details. An expression of interest is not a completed purchase or a guaranteed allocation.",
+          "The buyer workflow includes a Match Maker questionnaire. It records purchase requirements, location preferences and investment criteria. Club members can view eligible deals and register an expression of interest. The guide describes an ordered interest queue that controls release of further details. An expression of interest is not a completed purchase or a guaranteed allocation.",
           "A seller portal collects property-related due-diligence information from invited owners. The public deal feed exposes selected listing information, while staff manage more detailed records. Separate views and access checks are important because a public listing should not reveal private seller or buyer information."
         ]
       },
@@ -2880,14 +2880,14 @@
         "heading": "Property sales progression and completion tracking",
         "paragraphs": [
           "The Completion Tracker separates Live Sales, Sale Agreed and Sold-Closed outcomes. Conveyancing milestones are recorded after a buyer and sale price are agreed. A sale can also fall through or be withdrawn, so a status change should not automatically be interpreted as a successful completion. The case study describes record-keeping and workflow tracking, not legal verification of a transaction.",
-          "For an illustrative example, an owner submits an enquiry, the staff team qualifies the property and the listing becomes available for eligible investors. A buyer expresses interest, and staff record the agreed sale before tracking completion milestones. Each stage represents a different business action. No actual property, sale amount or customer information is included."
+          "Consider an illustrative example. An owner submits an enquiry, and staff qualify the property. The listing then becomes available to eligible investors. A buyer expresses interest, and staff record the agreed sale before tracking completion milestones. Each stage represents a different business action. No actual property, sale amount or customer information is included."
         ]
       },
       {
         "heading": "Implementation boundaries and operational review",
         "paragraphs": [
           "The professional case study draws on a code-derived project guide dated December 3, 2026. It documents email integrations, seller and buyer records, investor membership, sales tracking and workflow automation. My contribution focuses on property and enquiry management, email automation and workflow functionality. The guide describes the platform as a whole, not sole authorship of every feature.",
-          "Useful acceptance checks include duplicate enquiries arriving from different sources, seller portal access to the correct property, investor visibility restrictions and failed email delivery. Scheduled integration behavior and recovery should be confirmed in the intended deployment. The private repository and live business records were not independently inspected for this update; no measured conversion, sales or availability improvement is claimed."
+          "Test duplicate enquiries arriving from different sources and failed email delivery. Check seller access to the correct property and investor visibility restrictions. Scheduled integration behavior and recovery should be confirmed in the intended deployment. The private repository and live business records were not independently inspected for this update; no measured conversion, sales or availability improvement is claimed."
         ]
       }
     ]
