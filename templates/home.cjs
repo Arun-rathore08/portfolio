@@ -2,7 +2,6 @@
 module.exports=function({page,origin,name,github,githubProjects,linkedin,mail,description,professionalHeadline,person,e,safeUrl,projects,posts,services,seo,assets,out,wordCount,minutes,categorySlug,categories,categoryPath,spath,ppath,bpath,displayDate,latestContentDate,filterBar,blogCard,related,articleProjectIds,projectGroups,projectFilters,projectDate,projectCard,serviceLinks,serviceFaq,serviceCTA,serviceCards,byProject,byArticle,articlesForService,profilePhoto,directoryRoutes}){
 const select=(items,ids,label)=>{if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)throw Error("Invalid homepage "+label);return ids.map(id=>{const item=items.find(x=>x.slug===id);if(!item)throw Error("Unknown homepage "+label+": "+id);return item;});};
 const highlights=select(projects,seo.homepage?.researchProjects,"research project"),featuredArticles=select(posts,seo.homepage?.featuredArticles,"article");
-
 const directoryGroups=[
   {title:"Engineering projects",entries:projects.map(p=>[ppath(p),p.title])},
   {title:"Technical articles",entries:posts.map(p=>[bpath(p),p.title])},

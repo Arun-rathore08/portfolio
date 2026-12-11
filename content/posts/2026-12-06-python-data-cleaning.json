@@ -23,7 +23,8 @@
       "heading": "Preserve identifiers and parse values explicitly",
       "paragraphs": [
         "Read identifiers such as 0017 as strings so the leading zeroes survive. Do not let a CSV reader guess what business identifiers mean. Check the configured missing-value markers too. If NA is a legitimate warehouse code, do not let a default import rule silently treat it as missing. Define markers by column when different fields use different conventions.",
-        "For dates, confirm the source format before parsing. A value like 04/05/2026 can mean April 5 or May 4. If the producer confirms day-month-year, use that format; if the export mixes formats, isolate the ambiguous records rather than guessing. Parse quantities and prices separately and retain the original values when parsing fails. In pandas, coercion can help identify failures, but a coerced missing value does not tell you whether the source was blank or invalid. Track those cases separately."
+        "For dates, confirm the source format before parsing. A value like 04/05/2026 can mean April 5 or May 4. If the producer confirms day-month-year, use that format; if the export mixes formats, isolate the ambiguous records rather than guessing. Parse quantities and prices separately and retain the original values when parsing fails. In pandas, coercion can help identify failures, but a coerced missing value does not tell you whether the source was blank or invalid. Track those cases separately.",
+        "A repeatable import records which encoding, delimiter and date convention were selected. If quoted fields contain line breaks, use a CSV-aware parser rather than splitting the text into lines manually. Preserve the original row identifiers in the rejected-record log so a correction can be traced back to the source."
       ]
     },
     {
@@ -77,6 +78,93 @@
           "before": "If this workflow has become slow, use the",
           "anchor": "pandas vs Polars migration checklist",
           "after": "to test whether a switch preserves the same rows and results."
+        },
+        {
+          "kind": "article",
+          "slug": "natural-language-to-sql",
+          "before": "For a conversational analytics interface, read the",
+          "anchor": "natural language to SQL guide",
+          "after": "to carry the same data-quality rules into query validation."
+        }
+      ]
+    },
+    {
+      "heading": "A worked CSV cleaning example",
+      "paragraphs": [
+        "Here is a small synthetic sales export you can reproduce in a spreadsheet or pandas. Assume identical repeated records are confirmed export duplicates, quantity must be numeric, and zero is valid. Read the identifiers as strings, remove only exact repeats, convert quantity to a number and flag missing or invalid quantities before computing totals.",
+        "I checked this six-row fixture with pandas 2.2.3. The result had three retained rows, one duplicate removed and two rows held for review. Order 0017 retained its leading zeros and both distinct line numbers. The retained total was 1,600 cents, or 16.00 in the same currency. This is a fixture result, not a production data-quality benchmark."
+      ],
+      "table": {
+        "caption": "Synthetic CSV input and cleaning decisions",
+        "columns": [
+          "Order / line",
+          "Quantity",
+          "Unit price (cents)",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "0017 / 1",
+            "2",
+            "500",
+            "Keep"
+          ],
+          [
+            "0017 / 1",
+            "2",
+            "500",
+            "Confirmed repeat: remove"
+          ],
+          [
+            "0017 / 2",
+            "0",
+            "800",
+            "Keep valid zero"
+          ],
+          [
+            "0018 / 1",
+            "Blank",
+            "900",
+            "Review: missing"
+          ],
+          [
+            "0019 / 1",
+            "two",
+            "400",
+            "Review: invalid"
+          ],
+          [
+            "0020 / 1",
+            "3",
+            "200",
+            "Keep"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "For a forecasting example where a missing record is different from a true zero, see",
+          "anchor": "inventory forecasting when stockouts hide demand",
+          "after": "before replacing missing sales with zero."
+        }
+      ]
+    },
+    {
+      "heading": "Python data cleaning for repeated Excel and CSV imports",
+      "paragraphs": [
+        "A reusable cleaning pipeline needs to know whether an incoming file still means the same thing as the previous one. A quantity column measured in individual items may change to cartons without changing its header. A saved mapping is convenient, but blindly applying it can multiply inventory values or sales totals.",
+        "StockZero's local import workflow accepts confirmed CSV, XLSX and XLS table mappings. Its profile format 2.1 records header structure, mapping transformations, sampled type categories, units and interpretation rules. Detected profile drift requires explicit review. Hidden rows, columns and sheets are handled using declared rules rather than being silently interpreted as absent. The importer records accepted, rejected, excluded and trusted-ID duplicate rows with source coordinates and reconciliation totals.",
+        "This is a practical extension of the CSV example: maintain raw records, map fields using explicit business rules, reject ambiguous dates and distinguish unquantified missing quantities from measured zero. StockZero does not execute workbook formulas or automatically merge fuzzy entities. XLSX formula values must already have a saved cache. Even a matching profile fingerprint cannot establish that business semantics are unchanged, so reviewers must still confirm source changes."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "See the ",
+          "anchor": "StockZero inventory planning project",
+          "after": " for a documented local data import and review workflow."
         }
       ]
     }
@@ -105,6 +193,15 @@
     {
       "title": "pandas: DataFrame merge, validation and indicators",
       "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+    },
+    {
+      "title": "Python CSV module: dialects, dictionary readers and newline handling",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "StockZero: confirmed mappings, import reconciliation and profile drift",
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/IMPORT_GUIDE.md"
     }
-  ]
+  ],
+  "modified": "2026-12-11"
 }

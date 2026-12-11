@@ -40,8 +40,10 @@
       "paragraphs": [
         "Measure the interval between the caller's last audible speech and the first audible reply at the playback device. Measuring only the time until the language model starts returning text misses speech detection, synthesis and playback delay.",
         "For an illustrative serial critical path, allocate 300 milliseconds to endpointing, 350 to the first usable model phrase, 250 to initial speech synthesis and 150 to transport and playback. That totals 1,050 milliseconds before any blocking tool call. A 700-millisecond database request on that path would increase the example to 1,750 milliseconds. These numbers are design assumptions, not observed provider performance or a guarantee.",
-        "Keep connections open between turns, keep model instructions concise and stream text into speech once a meaningful phrase is ready. Run independent read-only operations concurrently when appropriate. Avoid speaking a factual answer before the relevant tool result arrives. Measure the actual critical path because stages can overlap and adding all provider-reported durations can double-count work."
-      ]
+        "Keep connections open between turns, keep model instructions concise and stream text into speech once a meaningful phrase is ready. Run independent read-only operations concurrently when appropriate. Avoid speaking a factual answer before the relevant tool result arrives. Measure the actual critical path because stages can overlap and adding all provider-reported durations can double-count work.",
+        "A latency budget is useful when choosing a pipeline, but it is not a benchmark. Use the optional sequential estimator below to see which stages consume the most time; then measure the actual caller-side interval and replace estimated values with observations from the intended deployment."
+      ],
+      "utility": "voice-latency"
     },
     {
       "heading": "Connect the voice agent to real business tools",
@@ -49,6 +51,22 @@
         "Separate an availability search from an appointment booking. Give the model a search tool with a bounded date range and a booking tool that accepts a server-issued slot identifier. The backend should check the caller's authority, validate dates and recheck the slot inside an atomic transaction before confirming the booking.",
         "For example, a caller asks for Friday afternoon. The agent searches, offers two actual available slots and asks the caller to choose. If the caller selects the second option, the server attempts the reservation using an idempotency key tied to this booking attempt. When a network timeout occurs, look up the previous attempt before repeating it. Otherwise a successful but unacknowledged request could produce a duplicate reservation.",
         "If the slot is no longer available, return that state explicitly and let the caller choose a new one. A short spoken acknowledgement can cover the wait, but it must not imply success. Keep credentials and tenant identifiers in trusted backend context rather than accepting them from model-generated arguments. Recording consent, contact permissions and appropriate human escalation belong in the application policy."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "For the service that receives structured tool requests, see",
+          "anchor": "building reliable AI APIs with FastAPI",
+          "after": "for validation, asynchronous calls and timeout boundaries."
+        },
+        {
+          "kind": "article",
+          "slug": "how-ai-receptionists-work",
+          "before": "For an example focused on the caller and business outcome, read",
+          "anchor": "how AI receptionists work",
+          "after": "from enquiry through confirmed booking."
+        }
       ]
     },
     {
@@ -57,6 +75,15 @@
         "Keep a session record with a call identifier, confirmed user details, current task and tool outcomes. Treat the language model's conversational context as a working copy, not as the authoritative booking record. A reconnect should not silently duplicate an operation that was already completed.",
         "After the call, extract structured facts from the transcript with speaker attribution. Suppose the agent offers a budget of 50,000 and the caller replies that it is too expensive. Recording 50,000 as the caller's confirmed budget is incorrect. Require supporting caller evidence for each captured value, retain uncertainty and avoid replacing an existing verified field with an unsupported guess.",
         "Define retention and access permissions for recordings and transcripts, and redact sensitive fields from operational traces. A call summary is useful for human follow-up, but the underlying transactional record should decide whether a visit is booked."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "n8n-vs-python",
+          "before": "For CRM follow-up workflows, compare",
+          "anchor": "n8n and Python automation responsibilities",
+          "after": "to decide where retry rules and business logic belong."
+        }
       ]
     },
     {
@@ -65,6 +92,31 @@
         "Build a small set of synthetic conversations with expected outcomes. Include a normal booking, an interrupted response, a corrected date, a slow tool, an unavailable slot and a duplicate webhook. Use recordings with accents and noise representative of the intended audience, with appropriate permission.",
         "Track median and 95th-percentile end-to-end response latency, turn detection errors, critical entity accuracy, interrupted audio that continues playing, booking success and false confirmations. Word error rate can help compare speech recognition models, but a wrong time or phone number can matter more than several harmless filler-word errors. AssemblyAI's evaluation documentation distinguishes transcription and endpointing metrics for this reason.",
         "Start with read-only tools and test state changes against a sandbox. Set an acceptable latency and error budget for the task, then profile slow turns before switching providers. Expand to real calls only after verifying authorization, consent handling, retry behavior and recovery. The goal is a conversation that is both responsive and correct, not merely an impressive first audio response."
+      ]
+    },
+    {
+      "heading": "Debug voice agent latency using per-turn measurements",
+      "paragraphs": [
+        "Separate the time spent establishing a connection from the time spent responding to each turn. A persistent speech connection may be ready before the caller finishes speaking. A cold connection or an intermittent network failure can nevertheless add delay to selected calls. Record the speech-end timestamp, final transcript, first usable model phrase, first audio received and first audio played under one turn identifier.",
+        "When callers interrupt, distinguish a true new turn from a short acknowledgement such as 'mm-hm'. Test that canceled audio cannot resume when a late packet arrives. Retain what the caller actually heard rather than treating the entire generated answer as delivered. If a tool already committed an external change, reconcile that outcome separately from playback cancellation.",
+        "Recent AssemblyAI production latency guidance distinguishes per-turn timing from session setup. Use provider timing fields where available, but compare them with caller-side measurements; a provider's first audio timestamp does not include all playback delays. The portfolio's CRM voice-agent work is described separately, and no public source or measured latency benchmark is available to validate additional implementation claims.",
+        "A synthetic asyncio timing and interruption fixture now tests the generation-state guard with no external service calls. Thirty normal turns and thirty interrupted turns passed locally and in GitHub Actions; every interrupted turn suppressed the late playback attempt. On the local Python 3.13.5 run, configured stage delays of 10, 15 and 10 milliseconds yielded median simulated playback of 35.456 ms and nearest-rank p95 of 35.854 ms. This measures a timer-driven local state machine, not speech recognition, model response, speech synthesis, audio-device or real network latency. Use real provider and caller-side instrumentation before drawing conclusions about live call response time."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "voice-ai-agents",
+          "before": "See the ",
+          "anchor": "CRM voice agent project",
+          "after": " for its documented workflow and limitations."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-lead-generation-automation",
+          "before": "For the business workflow after an enquiry, see",
+          "anchor": "AI lead generation automation and CRM handoff",
+          "after": "for qualification, permissions and recovery considerations."
+        }
       ]
     }
   ],
@@ -88,6 +140,23 @@
     {
       "title": "OpenAI: realtime conversations and interruption handling",
       "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+    },
+    {
+      "title": "AssemblyAI: monitoring voice agent latency in production",
+      "url": "https://www.assemblyai.com/blog/monitor-voice-agent-latency-production"
+    },
+    {
+      "title": "AssemblyAI: streaming output and barge-in cancellation",
+      "url": "https://www.assemblyai.com/blog/stream-llm-output-to-tts"
+    },
+    {
+      "title": "Runnable synthetic voice turn timing and interruption fixture",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/ce72d933cf74bb019f69d31ee9ab1485fe9f5017/examples/voice_turn_fixture.py"
+    },
+    {
+      "title": "Voice fixture CI evidence",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48698902485"
     }
-  ]
+  ],
+  "modified": "2026-12-11"
 }

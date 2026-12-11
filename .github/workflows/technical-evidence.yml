@@ -1,0 +1,69 @@
+name: Reproducible technical evidence
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/technical-evidence.yml'
+      - 'examples/pdfproof_corpus_check.py'
+      - 'examples/pdf_inspection_corpus.py'
+      - 'examples/dataframe_benchmark.py'
+      - 'examples/voice_turn_fixture.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dataframe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pandas==2.2.3 polars==1.35.2
+      - name: Measure both engines
+        run: |
+          set -o pipefail
+          mkdir -p evidence-output
+          python examples/dataframe_benchmark.py --rows 100000 --trials 3 | tee evidence-output/csv-benchmark.json
+          python -c "import json; x=json.load(open('evidence-output/csv-benchmark.json')); assert not x['missing'] and all(len(x['trials'][e])==3 for e in ('pandas','polars'))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dataframe-evidence
+          path: evidence-output/
+          if-no-files-found: warn
+          retention-days: 30
+  pdfproof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 08arunrathore-debug/pdf-proof
+          ref: a8dab11878254368d9a83d62bfa63f2ba99cdca3
+          path: pdf-proof-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pymupdf==1.26.7 ./pdf-proof-source
+      - run: python examples/pdf_inspection_corpus.py --out evidence-output/fixtures
+      - run: python examples/pdfproof_corpus_check.py evidence-output/fixtures evidence-output/pdfproof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-inspection-evidence
+          path: evidence-output/
+          if-no-files-found: warn
+          retention-days: 30
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python examples/voice_turn_fixture.py

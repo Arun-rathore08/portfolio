@@ -1,0 +1,235 @@
+{
+  "slug": "how-to-check-pdf-metadata",
+  "title": "How to Check PDF Metadata Before Sharing a File",
+  "seoTitle": "How to Check PDF Metadata: Author, Dates and XMP",
+  "description": "Learn how to check PDF metadata locally, compare document properties with XMP, and spot information left behind in the copy you plan to share.",
+  "date": "2026-12-07",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "Check the PDF you are actually sending",
+      "paragraphs": [
+        "You export a client report under a public title and blank out the Author field. The page previews look right. A second metadata viewer still shows the internal project name. Before sending another export, find out which parts of the file each viewer checked. Two viewers can disagree without either one inventing a value.",
+        "Start with the exact outgoing PDF, not the source document or an earlier export with the same filename. In Acrobat on Windows, open Menu, Document properties, then Description. On macOS, start under File. Review the title, author, subject, keywords and dates, then choose Additional Metadata and open Advanced. On sensitive work, use a local or approved tool rather than uploading the document just to inspect it."
+      ]
+    },
+    {
+      "heading": "Compare the Info dictionary with XMP",
+      "paragraphs": [
+        "A PDF can store basic properties in a document information dictionary, often just called Info. It can also carry Extensible Metadata Platform (XMP) records, stored in XML. The two can carry equivalent fields, different values or only one of the records. XMP may also appear on individual objects, such as images, not just on the document as a whole.",
+        "For a batch review, use a parser that exposes both document-level sources separately. For example, pypdf provides separate interfaces for regular metadata and XMP. Keep those results in separate columns or sections of the report. Otherwise, one nonempty value can overwrite another and hide the discrepancy you are trying to catch."
+      ],
+      "table": {
+        "caption": "An illustrative mismatch in an outgoing report",
+        "columns": [
+          "What the reviewer sees",
+          "What it means",
+          "Release decision"
+        ],
+        "rows": [
+          [
+            "Info Author is empty; XMP lists a staff name",
+            "One field was cleared; the other still carries a value",
+            "Hold if staff names are not approved"
+          ],
+          [
+            "PDF creation date differs from file-system creation date",
+            "The export timestamp and the local copy timestamp describe different events",
+            "Keep both labels; neither establishes when the text was written"
+          ],
+          [
+            "Both document-level records are empty",
+            "Those checks returned no values",
+            "Do not infer that images, comments or prior revisions were checked"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Treat author names and dates as clues, not proof",
+      "paragraphs": [
+        "Creator and Producer can describe different software: one that created the original content, and one that produced the PDF. Neither label identifies who wrote the text. The Author field may be a template default, and dates can be carried forward or edited. If authorship or timing matters, ask for an authoritative source rather than drawing a conclusion from metadata alone.",
+        "Compare raw timestamps or explicit offsets when two tools disagree about the hour. A time shown in a local time zone can look different from the stored value without representing a different event. If the value has no reliable offset, record it as reported instead of guessing."
+      ]
+    },
+    {
+      "heading": "A blank field does not prove the old value is gone",
+      "paragraphs": [
+        "Some PDF writers save an incremental update by appending changes rather than rewriting the earlier bytes. ExifTool documents that its PDF writing uses this technique. A viewer may show the new value while earlier data remains in the file. Do not use a field edit by itself as proof of removal.",
+        "When an internal value turns up, correct the source or use an approved sanitisation workflow, then inspect the newly exported file again. Keep separate checks for visible page text, searchable text, attachments, comments and form values if your release requires them. If a parser could not read a source, record it as unchecked, not empty."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "If your issue is recoverable text rather than document properties, see",
+          "anchor": "how to verify permanent PDF redaction",
+          "after": "for checks that go beyond metadata."
+        }
+      ]
+    },
+    {
+      "heading": "Record what you inspected before approving the copy",
+      "paragraphs": [
+        "For a handoff, record the outgoing filename or checksum, the tools and sources checked, and the result for each source: reviewed, finding present, or unchecked. For sensitive material, record the field and disposition without copying the sensitive value into the review log. Assign someone to decide whether an unchecked source needs a deeper review.",
+        "A practical release rule is to approve only the checks you actually ran. In the example above, a blank Info Author field is not enough; the XMP finding needs resolving first."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For a local inspection prototype that distinguishes findings from incomplete coverage, see the",
+          "anchor": "PDF Proof case study",
+          "after": "for its documented scope and limits."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "If the exported file must remain accessible, use",
+          "anchor": "the PDF reading-order guide",
+          "after": "to review tags and keyboard navigation separately."
+        }
+      ],
+      "table": {
+        "caption": "Record the outgoing PDF inspection without exposing private values",
+        "columns": [
+          "Inspection source",
+          "Record",
+          "When to investigate"
+        ],
+        "rows": [
+          [
+            "Info and XMP",
+            "Separate result for each source",
+            "Values differ or a required source cannot be read"
+          ],
+          [
+            "Visible and searchable page content",
+            "Reviewed, finding present or unchecked",
+            "Unexpected text or incomplete extraction"
+          ],
+          [
+            "Attachments, annotations and forms",
+            "Scope and result for each",
+            "Unexpected items or unreadable structures"
+          ],
+          [
+            "Release decision",
+            "File version and reviewer",
+            "A required check is incomplete or a finding remains"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How to check hidden PDF metadata in a repeatable review",
+      "paragraphs": [
+        "A useful PDF metadata checklist distinguishes a field that is absent, a present empty value and a source that could not be inspected. Consider a fictional report whose Info title reads Public Report while the document XMP still contains Internal Draft. Report those two observations separately. Do not let the newer-looking title overwrite the older value in a combined summary.",
+        "Before sharing the file, check which document properties are required for its intended use and which reveal unnecessary internal information. Review the title, author, subject, keywords, creator, producer, creation date and modification date as appropriate. Inspect XMP properties separately, including custom fields within the scope supported by your tool. Additional metadata on individual objects may require a different inspection.",
+        "After approved sanitization, reopen the newly saved release candidate and repeat the same checks. Record the filename or hash, inspection tool and version, and whether each source completed. Do not store the original confidential values in an unrestricted review log. An unreadable field is not evidence that the field has been removed."
+      ],
+      "table": {
+        "caption": "PDF metadata review checklist",
+        "columns": [
+          "Source",
+          "Check",
+          "Important limitation"
+        ],
+        "rows": [
+          [
+            "Document Info",
+            "Title, author and other properties",
+            "May differ from XMP"
+          ],
+          [
+            "Document XMP",
+            "XML fields and attributes",
+            "Object-specific metadata may be separate"
+          ],
+          [
+            "Prior file revisions",
+            "Consider incremental-save history",
+            "Current values do not prove prior bytes are removed"
+          ],
+          [
+            "Other document objects",
+            "Comments, form values and attachment references",
+            "Not all content is metadata or covered by one parser"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Local PDF metadata inspection with PDF Proof",
+      "paragraphs": [
+        "PDF Proof supports supplied-term checks in document information strings and document XMP text and attributes, along with selected annotations, form values and attachment filenames or descriptions. The implementation bounds XML decoding and rejects unsupported metadata representations rather than silently treating them as clean. The local report records source coverage and findings without reproducing supplied sensitive terms.",
+        "For a small verification exercise, make a synthetic PDF with different invented values in Info and XMP. Inspect both sources and compare the expected findings with the report. Then save a separate sanitized candidate and inspect it again. This is a recommended fixture design, not a newly executed benchmark.",
+        "PDF Proof does not guarantee inspection of every object metadata stream, embedded file content or previous revision. A successful check is limited to the requested supported sources. The tool is an inspection preview, not a forensic sanitizer or a certification that all private information has been removed."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See the ",
+          "anchor": "PDF Proof case study",
+          "after": " for its documented coverage and limitations."
+        }
+      ]
+    },
+    {
+      "heading": "Inspect regular metadata and XMP locally with separate checks",
+      "paragraphs": [
+        "If you need to review several PDFs, use a local parser such as pypdf rather than uploading confidential files to an unknown metadata website. Its documentation exposes the document information and XMP metadata separately. Record whether each source exists and whether parsing succeeded before comparing their values. For an authorized file, inspect the reported author, title, creator and dates in each representation, then note any unexpected custom properties without copying sensitive values into general logs.",
+        "A useful synthetic test has one file with Info only, one with XMP only, and a third with conflicting invented titles. Your report should distinguish these cases even if one viewer displays the same title for two of them. A fourth fixture with an unreadable metadata source should produce an unresolved inspection, not a blank field interpreted as safe.",
+        "When an approved editor removes regular metadata, recheck XMP independently. When a tool updates XMP, verify that other properties were not unintentionally retained or removed. The pypdf documentation describes these separate operations; neither action is a forensic guarantee about historical bytes, attachments or every object-specific metadata stream. Keep the source file and the exact release candidate separate, then inspect the latter after the approved sanitization process.",
+        "The published synthetic inspection corpus includes an Info-only fixture, an XMP-only fixture, a clean control and a combined case with additional channels. The reference PyMuPDF checks matched all expected flags in nine files. The generator can reproduce these inputs for independent parser testing; the recorded run does not establish PDF Proof coverage, prior-revision recovery or detection of all object-specific metadata.",
+        "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe Acrobat: View document metadata",
+      "url": "https://helpx.adobe.com/in/acrobat/desktop/edit-documents/edit-pdf-properties/view-metadata.html"
+    },
+    {
+      "title": "PDF Association: Metadata structures in PDF",
+      "url": "https://pdfa.org/download-area/publications/Including-custom-metadata-structures-in-PDF.pdf"
+    },
+    {
+      "title": "pypdf: Regular metadata and XMP",
+      "url": "https://pypdf.readthedocs.io/en/stable/user/metadata.html"
+    },
+    {
+      "title": "ExifTool: PDF tags and incremental updates",
+      "url": "https://github.com/exiftool/exiftool/blob/master/html/TagNames/PDF.html"
+    },
+    {
+      "title": "PDF Association: File objects and incremental updates",
+      "url": "https://pdfa.org/files-inside-pdf/"
+    },
+    {
+      "title": "PDF Proof: supported metadata sources and privacy boundaries",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
+    },
+    {
+      "title": "Runnable synthetic PDF inspection corpus",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/examples/pdf_inspection_corpus.py"
+    },
+    {
+      "title": "Recorded PDF and DataFrame evidence and limitations",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/02403dc972ee0c9f76b2f51880d876c59bf18254/docs/pdf-dataframe-evidence.md"
+    },
+    {
+      "title": "PDF Proof corpus: verified CI run",
+      "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
+    }
+  ],
+  "modified": "2026-12-11",
+  "downloads": [
+    "pdf-inspection-corpus"
+  ]
+}

@@ -549,6 +549,11 @@ main>section.contact{padding:20px!important;margin-block:20px 28px}
 @media(max-width:360px){.stemcut-actions a{width:100%}.stemcut-signal-head{font-size:10px}.stemcut-facts>div{padding:12px}.stemcut-research-metrics{grid-template-columns:1fr}}
 @media print{.stemcut-study .stemcut-actions,.stemcut-jump{display:none}.stemcut-study .stemcut-signal,.stemcut-facts,.stemcut-panel,.stemcut-study .flow-diagram li{break-inside:avoid;box-shadow:none}}
 
+/* Detailed technical diagrams remain legible on small screens. */
+.project-figure-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+.project-figure-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;}
+@media(max-width:640px){.project-figure-scroll img{min-width:640px;max-width:none;}.project-figure-scroll{scrollbar-width:auto;}}
+
 /* Homepage portfolio directory: native, keyboard-accessible disclosures. */
 .portfolio-directory{display:grid;gap:8px;max-width:100%}
 .portfolio-directory-group{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}

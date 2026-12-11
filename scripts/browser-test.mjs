@@ -27,6 +27,13 @@ const server=createServer(async(req,res)=>{
 await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok);});
 const origin="http://127.0.0.1:"+server.address().port,key="portfolio-analytics-consent-v2";
 const widths=[320,375,390,768,1024,1440,1920],routes=["/","/projects/","/projects/stockzero/","/projects/cohabi-crm/","/projects/playwright-mcp/","/projects/seo-keyword-research-mcp/","/projects/stemcut-stereo/","/services/","/services/ai-agent-development/","/blog/","/blog/subscribe/","/blog/what-is-mcp-server/","/blog/category/ai-agents-mcp/","/blog/category/rag-llm-engineering/","/blog/category/document-engineering-privacy/","/blog/category/ai-engineering/","/about/","/research/","/contact/","/resume/","/privacy/"];
+// Audit every generated sitemap destination at both accessibility widths.
+// Retain the existing seven-width representative interaction suite.
+const sitemap=await readFile(resolve(dist,"sitemap.xml"),"utf8");
+const indexableRoutes=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{const parsed=new URL(url);assert.equal(parsed.origin,productionOrigin);return parsed.pathname;});
+assert.ok(indexableRoutes.length>0,"Sitemap must contain indexable pages");
+assert.equal(new Set(indexableRoutes).size,indexableRoutes.length,"Duplicate sitemap routes");
+const allAuditRoutes=[...new Set([...routes,...indexableRoutes,"/404.html"])];
 let browser;
 try{
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -38,7 +45,7 @@ try{
   const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
   for(const width of widths){
    await page.setViewportSize({width,height:900});
-   for(const path of routes){
+   for(const path of ([390,1440].includes(width)?allAuditRoutes:routes)){
     const response=await page.goto(origin+path,{waitUntil:"load"});assert.equal(response.status(),200,path);
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
@@ -50,6 +57,20 @@ try{
     }
     if(path==="/"){const menu=page.locator("#menu-toggle"),navigation=page.locator("#site-navigation");if(width<768){await menu.waitFor({state:"visible"});assert.equal(await navigation.isVisible(),false,"Compact menu initially closed");await menu.click();assert.equal(await menu.getAttribute("aria-expanded"),"true");assert.equal(await navigation.isVisible(),true);await menu.press("Escape");assert.equal(await menu.getAttribute("aria-expanded"),"false");assert.equal(await navigation.isVisible(),false);assert.equal(await page.locator(".skill-disclosure[open]").count(),0);await page.locator(".skill-disclosure summary").first().click();assert.equal(await page.locator(".skill-disclosure[open]").count(),1);await page.locator(".skill-disclosure summary").first().click();}else{assert.equal(await navigation.isVisible(),true);assert.equal(await menu.isVisible(),false);assert.ok(await page.locator(".skill-disclosure[open]").count()>0);}await page.evaluate(()=>document.fonts.ready);assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family==="Jost"&&f.status==="loaded")),"Local display font loaded");const portrait=page.locator(".profile-photo");await portrait.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector(".profile-photo");return img.complete&&img.naturalWidth>0});assert.ok((await portrait.evaluate(img=>img.currentSrc)).includes("arun-rathore-ai-engineer"),"Portrait source missing");}
     if([390,1440].includes(width)){
+     for(const block of await page.locator("main pre").all()){
+      assert.equal(await block.getAttribute("tabindex"),"0","Keyboard-accessible code block "+path);
+      assert.equal(await block.getAttribute("role"),"region");
+      assert.ok((await block.getAttribute("aria-label"))?.trim(),"Code block accessible name "+path);
+      if(await block.evaluate(el=>el.scrollWidth>el.clientWidth+2)){
+       await block.evaluate(el=>{el.scrollLeft=0});
+       await block.focus();
+       assert.equal(await block.evaluate(el=>document.activeElement===el),true,"Code block focus "+path);
+       await block.press("ArrowRight");
+       await block.evaluate(el=>new Promise((resolve,reject)=>{const start=performance.now();function check(){if(el.scrollLeft>0)return resolve();if(performance.now()-start>3000)return reject(Error("Keyboard did not scroll code block"));requestAnimationFrame(check)}check()}));
+       await block.press("Tab");
+       assert.equal(await block.evaluate(el=>document.activeElement===el),false,"Code block must not trap keyboard focus "+path);
+      }
+     }
      const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
      assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Accessibility "+colorScheme+" "+width+" "+path);axeCount++;
      if(path==="/"){
@@ -98,8 +119,15 @@ try{
  assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),false);
  await page.getByText("Browse topics",{exact:true}).click();
  assert.equal(await page.getByRole("navigation",{name:"Article topics"}).isVisible(),true);
+ const archiveCount=await page.locator("[data-filter-grid] article[data-filter]:visible").count();
+ const articleCount=indexableRoutes.filter(p=>/^\/blog\/(?!category\/|page\/|subscribe\/)[^/]+\/$/.test(p)).length;
+ const extraTitle=await page.locator("template[data-blog-search-extra]").evaluate(el=>el.content.querySelector("h2 a")?.textContent);
+ assert.ok(articleCount>=archiveCount);
  await page.locator("#blog-query").fill("real-time ai voice agent");
- assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
+ assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible a[href=\"/blog/real-time-ai-voice-agent/\"]").count(),1);
+ if(extraTitle){await page.locator("#blog-query").fill(extraTitle);assert.ok(await page.getByRole("link",{name:extraTitle,exact:true}).isVisible(),"Search finds off-page articles");assert.equal(await page.locator("nav.pager").isVisible(),false);}
+ await page.locator("#blog-query").fill("nonexistent-article-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
+ await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),archiveCount);if(extraTitle)assert.equal(await page.locator("nav.pager").isVisible(),true);
  await page.goto(origin+"/blog/");
  const feedRequests=[];page.on("request",r=>{if(new URL(r.url()).pathname==="/feed.xml")feedRequests.push(r.url());});
  await page.getByRole("link",{name:"Follow via RSS",exact:true}).click();await page.waitForURL(origin+"/blog/subscribe/");
@@ -237,6 +265,10 @@ try{
    console.log("Native MP4 playback verified in "+engine+" "+JSON.stringify(await mediaState()));
   }catch(error){console.error("Video playback diagnostic "+engine+": "+JSON.stringify(await mediaState()));throw error;}
  }else console.log("MP4 H.264 decoding unavailable in "+engine+" test runtime; markup and byte-range verified.");
+ // Exercise optional article calculators on the existing mobile layout, without production calls.
+ for(const [slug,id,expected,field,value,next] of [["evaluate-rag-before-changing-models","rag-retrieval","Recall: 50.0%; precision: 33.3%.","matches","2","Recall: 100.0%; precision: 66.7%."],["real-time-ai-voice-agent","voice-latency","Sequential estimate: 1.100 seconds.","model","950","Sequential estimate: 1.600 seconds."],["inventory-forecasting-stockouts","reorder-point","Illustrative reorder point: 170 units.","lead","10","Illustrative reorder point: 230 units."]]){
+  await evidencePage.setViewportSize({width:390,height:900});await evidencePage.goto(origin+"/blog/"+slug+"/");const box=evidencePage.locator('[data-article-utility="'+id+'"]');await box.locator("..").locator("summary").click();await box.waitFor({state:"visible"});const output=box.locator("[data-utility-result]");assert.equal(await output.textContent(),expected);await box.locator('[data-utility-field="'+field+'"]').fill(value);assert.equal(await output.textContent(),next);await box.locator('[data-utility-field="'+field+'"]').fill("-1");assert.match(await output.textContent(),/Enter whole numbers/);if(id==="rag-retrieval"){await box.locator('[data-utility-field="matches"]').fill("4");assert.match(await output.textContent(),/cannot exceed/);await box.locator('[data-utility-field="matches"]').fill("0");await box.locator('[data-utility-field="relevant"]').fill("0");assert.match(await output.textContent(),/Recall: undefined/);}assert.ok(await box.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
+ }
  await evidenceCtx.close();
  // The compact navigation must initialize before the deferred enhancement bundle.
  // Block that bundle to verify the header remains usable, without an initial expanded row.

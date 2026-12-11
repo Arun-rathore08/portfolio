@@ -51,7 +51,7 @@
         "Exercise representative requests, unexpected inputs, tool failures and unauthorized actions. Track task completion, latency, cost and the rate of human escalation."
       ]
     ],
-    "evaluation": "Agree on a representative set of tasks and expected outcomes before implementation. Evaluate successful completion, correct tool selection, grounding where retrieval is used, access control, recovery after failures and per-task resource use. An agent is not a good fit if a deterministic workflow handles the same task more reliably or cheaply.",
+    "evaluation": "Agree on a representative set of tasks and expected outcomes before implementation. Evaluate successful completion, correct tool selection, grounding where retrieval is used, access control, recovery after failures and per-task resource use. An agent is not a good fit if a deterministic workflow handles the same task more reliably or cheaply. For workflows with human decisions, test the approved action payload and target version, revoked permissions and repeated callbacks. Keep the actual tool outcome separate from the model's final message.",
     "requirements": "A sample business process, typical requests, available systems or API documentation, the actions an agent may take, and an owner who can define success and review exceptional cases.",
     "faqs": [
       [
@@ -77,9 +77,15 @@
     ],
     "articles": [
       "what-is-mcp-server",
+      "langgraph-multi-agent-architecture",
+      "ai-agent-testing",
+      "ai-agent-approval-testing",
+      "mcp-server-security",
+      "mcp-vs-a2a",
+      "llm-regression-testing",
       "ai-agents-vs-agentic-ai"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
@@ -147,7 +153,7 @@
         "Separate retrieval failures from generation failures. Compare recall at a chosen retrieval depth, evidence relevance, answer faithfulness and response latency before tuning the model or retrieval settings."
       ]
     ],
-    "evaluation": "Test questions with known answers, missing answers, conflicting passages and restricted documents. Measure whether relevant evidence is retrieved, whether the answer follows it and whether citations resolve to the right source. RAG reduces some unsupported answers but does not eliminate hallucinations or guarantee factual accuracy.",
+    "evaluation": "Test questions with known answers, missing answers, conflicting passages and restricted documents. Measure whether relevant evidence is retrieved, whether the answer follows it and whether citations resolve to the right source. RAG reduces some unsupported answers but does not eliminate hallucinations or guarantee factual accuracy. Use an evidence-labeled sample to compare retrieval recall, precision and answer support independently. A manually supplied correct-context run helps separate retrieval from generation failures.",
     "requirements": "A sample document collection, example queries and expected answers, document access policies, update cadence and the preferred hosting or model environment.",
     "faqs": [
       [
@@ -173,9 +179,13 @@
     ],
     "articles": [
       "evaluate-rag-before-changing-models",
+      "hybrid-search-rag",
+      "pgvector-filtered-vector-search",
+      "llm-regression-testing",
+      "fastapi-ai-api",
       "run-local-llm-without-gpu"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams that need an assistant to answer from approved documents, compare evidence, or search internal knowledge. Suitable for organizations that can provide representative documents and define who is permitted to access them.",
       "checks": [
@@ -244,7 +254,7 @@
         "Evaluate speech recognition, turn-taking, response latency, extraction accuracy, background noise and recovery from provider interruptions."
       ]
     ],
-    "evaluation": "Measure end-to-end latency from the end of a caller's turn to audible response, as well as median and slow-case performance. Check whether required lead fields are accurate, when the system escalates and how it handles noisy audio. Response time depends on the speech, model, network and telephony providers; it is not a fixed guarantee.",
+    "evaluation": "Measure end-to-end latency from the end of a caller's turn to audible response, as well as median and slow-case performance. Check whether required lead fields are accurate, when the system escalates and how it handles noisy audio. Response time depends on the speech, model, network and telephony providers; it is not a fixed guarantee. Use an agreed synthetic call set to compare caller-side latency and final CRM state. Include changed callback requests, unavailable tools and opt-outs; do not treat an unconfirmed booking as completed.",
     "requirements": "Call purpose, intended audience, sample conversations, CRM field definitions, telephony or speech provider details, contact permissions and rules for storage and escalation.",
     "faqs": [
       [
@@ -268,8 +278,14 @@
         "Call volume, duration, speech and telephony providers, model usage, conversation complexity and CRM integrations determine implementation and operating costs. Assess these using representative calls and a defined scope."
       ]
     ],
-    "articles": [],
-    "modified": "2026-12-01",
+    "articles": [
+      "real-time-ai-voice-agent",
+      "how-ai-receptionists-work",
+      "ai-lead-generation-automation",
+      "n8n-vs-python",
+      "fastapi-ai-api"
+    ],
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams with a defined telephone or voice workflow, such as qualifying enquiries and recording follow-up actions. A successful implementation needs an agreed call purpose, lawful contact permissions and clear escalation rules.",
       "checks": [
@@ -339,7 +355,7 @@
         "Test duplicate events, invalid records, rate limits and service outages. Provide logs and visible failure states so operators can recover without losing work."
       ]
     ],
-    "evaluation": "Measure successful processing, duplicate and missed events, error recovery and handling time against a baseline. For AI classification or extraction, compare outputs with reviewed examples. Operational improvements depend on actual input quality and the systems being connected.",
+    "evaluation": "Measure successful processing, duplicate and missed events, error recovery and handling time against a baseline. For AI classification or extraction, compare outputs with reviewed examples. Operational improvements depend on actual input quality and the systems being connected. Include replayed webhooks, a failed transaction before commit, a lost acknowledgement after commit and conflicting payloads under the same event ID. For hybrid n8n and Python integrations, agree which component owns validation, idempotency and authoritative records before enabling the live workflow.",
     "requirements": "Examples of the current manual process, sample input data, integration documentation, business rules, approval requirements and known exception cases.",
     "faqs": [
       [
@@ -361,12 +377,20 @@
       [
         "Can you improve an existing n8n workflow instead of replacing it?",
         "Yes, if the workflow and representative failure cases can be shared safely. Start by reviewing trigger behavior, field mappings, retries and duplicate handling; retain existing components when they meet the requirements."
+      ],
+      [
+        "How do you prevent duplicate CRM records when a webhook is retried?",
+        "Use a stable identifier for the logical business event, validate its payload and protect the destination write with a unique constraint or a provider-supported idempotency key. If a response is lost after a write, reconcile the existing outcome before sending another request. A database transaction can protect local state, but an external CRM requires its own safe retry or reconciliation mechanism."
       ]
     ],
     "articles": [
-      "ai-agents-vs-agentic-ai"
+      "ai-lead-generation-automation",
+      "n8n-vs-python",
+      "ai-agent-approval-testing",
+      "ai-agent-testing",
+      "fastapi-ai-api"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [
@@ -437,7 +461,7 @@
         "Cover core logic, API contracts, authorization, integration failures and realistic workloads. Document configuration and deployment requirements."
       ]
     ],
-    "evaluation": "Use representative API requests and failure scenarios to evaluate correctness, access control, response times and recovery. Benchmark against the expected workload instead of promising a throughput figure without measurement. Deployment and ongoing maintenance depend on the agreed infrastructure and ownership model.",
+    "evaluation": "Use representative API requests and failure scenarios to evaluate correctness, access control, response times and recovery. Benchmark against the expected workload instead of promising a throughput figure without measurement. Deployment and ongoing maintenance depend on the agreed infrastructure and ownership model. Evaluate API failure contracts with test requests that exercise validation, concurrent changes, timeouts and retry behavior. Record which dependency failed rather than exposing confidential payloads.",
     "requirements": "Product requirements, data model or sample records, existing API documentation, user roles, expected workload and deployment constraints.",
     "faqs": [
       [
@@ -462,9 +486,14 @@
       ]
     ],
     "articles": [
-      "run-local-llm-without-gpu"
+      "run-local-llm-without-gpu",
+      "fastapi-ai-api",
+      "python-data-cleaning",
+      "pandas-vs-polars",
+      "natural-language-to-sql",
+      "n8n-vs-python"
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-08",
     "engagement": {
       "fit": "For teams developing an AI application, database-backed API, integration or real-time feature. The framework and data architecture are selected for the existing system, workload and maintenance requirements.",
       "checks": [

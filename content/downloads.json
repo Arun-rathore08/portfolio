@@ -1,0 +1,18 @@
+{
+  "inventory-reorder-planner": {
+    "file": "inventory-reorder-planner.xlsx",
+    "title": "Download the editable Excel inventory planner",
+    "description": "Excel workbook with synthetic demand, dated receipts and supplier pack-size calculations.",
+    "bytes": 5752,
+    "sha256": "a17a2d27fc1e406328408860ba193cc635707ff69bddb3504cdbc45f8cc15428",
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  },
+  "pdf-inspection-corpus": {
+    "file": "pdf-inspection-corpus.tar.gz",
+    "title": "Download the nine-document PDF inspection corpus",
+    "description": "Gzip-compressed TAR archive with synthetic PDF fixtures, generator and reference manifest.",
+    "bytes": 4809,
+    "sha256": "31d28c235d13da9dd923f2860762c802efdd1b774be57ef42dcdfe2538568237",
+    "contentType": "application/gzip"
+  }
+}

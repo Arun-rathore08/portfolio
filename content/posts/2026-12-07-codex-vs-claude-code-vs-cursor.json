@@ -1,0 +1,179 @@
+{
+  "slug": "codex-vs-claude-code-vs-cursor",
+  "title": "Codex vs Claude Code vs Cursor: Choose the Right Workflow",
+  "seoTitle": "Codex vs Claude Code vs Cursor (Now Grok Build)",
+  "description": "Compare Codex, Claude Code and Cursor, now Grok Build. Choose between editor, terminal and cloud workflows and test all three on the same repository task.",
+  "date": "2026-12-07",
+  "category": "AI agents & MCP",
+  "projects": [],
+  "sections": [
+    {
+      "heading": "Start with where the work needs to happen",
+      "paragraphs": [
+        "If you are comparing Codex vs Claude Code vs Cursor, start with the work you want to hand off. Repairing a test while you watch the diff is different from sending a well-defined task to a cloud workspace and reviewing it later. All three can edit code and run commands. The useful question is where they run, what they can access, and how you review the result.",
+        "One naming update: Cursor announced on November 30 that its desktop app was becoming Grok Build. The company said the editor and existing agent sessions would continue to work. This comparison keeps the Cursor name so you can connect the tool you know with the current docs."
+      ]
+    },
+    {
+      "heading": "Editor, terminal or cloud: what to try first",
+      "paragraphs": [
+        "If your next step depends on an uncommitted reproduction or a locally running service, start with a local workspace. If a clean checkout and documented setup are enough, a cloud run can let you work on something else while the agent runs. Local tool execution does not automatically mean local model inference or offline processing."
+      ],
+      "table": {
+        "caption": "A starting point for each coding agent, not a feature ranking",
+        "columns": [
+          "Tool",
+          "Workflow to try first",
+          "What to verify"
+        ],
+        "rows": [
+          [
+            "Codex",
+            "Use the IDE or terminal for a local edit. Try Codex Cloud for a scoped task on a clean repository.",
+            "Confirm the environment can run your tests and review its changed files before opening a pull request."
+          ],
+          [
+            "Claude Code",
+            "Start in the terminal if you already work from logs, test commands and Git diffs. IDE, desktop and web options are also available.",
+            "Check permission rules and ask it to report which checks actually ran."
+          ],
+          [
+            "Cursor, now Grok Build",
+            "Use the desktop editor when you want to switch between reading code, steering an agent and reviewing edits in one place.",
+            "For a Cloud Agent, confirm repository access and inspect the separate branch and test evidence."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Give each tool the same small repository task",
+      "paragraphs": [
+        "Try a 30-minute comparison on a real but low-risk change. For example, a CSV import rejects rows whose product code contains a trailing space. Ask each tool to trim surrounding whitespace on that field only, preserve leading zeros, and add a regression test. Keep the export format and dependencies unchanged. Use the same starting commit, small fixture, existing test command, and time budget for every run.",
+        "Run each tool in a separate clean branch or copy. Record the model and run mode, because a cloud run and a local run may have different dependencies and tool access. If a test cannot run, record that as an environment limitation, not a pass. This is a proposed evaluation, not a benchmark I ran."
+      ]
+    },
+    {
+      "heading": "Measure the time to a change you would merge",
+      "paragraphs": [
+        "Read the diff before judging the result. Did the tool touch only the expected files? Does the new test fail on the old code and pass with the patch? Does it cover a product code such as 00123 without turning it into 123? Run the normal checks yourself, including unrelated tests that could catch a regression.",
+        "Record elapsed time and the time you spent reviewing, correcting and rerunning checks. Also note how many extra instructions it took to stay within scope. A patch that arrives quickly but needs fifteen minutes of cleanup is not necessarily the faster workflow. Before connecting a private repository, review workspace access, outbound network settings and data handling; use fixtures instead of production records."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For a repeatable comparison, borrow the paired-case approach from the",
+          "anchor": "LLM regression testing guide",
+          "after": "and keep the acceptance checks stable when you switch tools."
+        }
+      ]
+    },
+    {
+      "heading": "Pick the tool that fits your next task",
+      "paragraphs": [
+        "Start with Grok Build if you want the editor and the agent in the same app. Try Claude Code first if your workflow starts with a terminal and a test command. If you already use Codex, try its local mode for work that depends on your machine and its cloud mode for self-contained work that can be handed back as a diff. There is no need to subscribe to all three to make this decision. Compare the work you can verify, not the length of the feature list."
+      ]
+    },
+    {
+      "heading": "Compare coding agents on the same engineering constraints",
+      "paragraphs": [
+        "A coding-agent comparison should include more than the appearance of its editor or the quality of one generated answer. Separate the model, the agent harness and the execution environment. Two tools using the same model can produce different changes because they expose different context, tools and permission boundaries. A cloud run may lack local services or uncommitted work that a terminal session can access.",
+        "Before the comparison, create a clean branch from one commit, record the runtime and dependencies, and define the acceptance tests. Do not expose real credentials or production databases merely to make the benchmark more realistic. Give each tool the same task, test budget and permitted files. If a tool needs additional clarification, count the time spent providing it. Treat unsupported environments and failed tests as distinct outcomes.",
+        "For the CSV task described above, compare a second class of work as well: a small multi-file change with an existing contract test. A tool that makes an effective single-file patch may behave differently when it must understand several dependencies. Review the change for unrelated edits, added packages, security regressions and test manipulation. The fastest generated diff is not necessarily the fastest mergeable change."
+      ],
+      "table": {
+        "caption": "A reusable coding-agent comparison worksheet",
+        "columns": [
+          "Measure",
+          "Record for each run"
+        ],
+        "rows": [
+          [
+            "Environment",
+            "Commit, model, local or cloud execution"
+          ],
+          [
+            "Correctness",
+            "Required tests and unrelated regression tests"
+          ],
+          [
+            "Scope",
+            "Unexpected file changes or dependency changes"
+          ],
+          [
+            "Review effort",
+            "Minutes spent correcting and inspecting the diff"
+          ],
+          [
+            "Safety",
+            "Permission requests and access outside the task"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "MCP integrations and actual compatibility evidence",
+      "paragraphs": [
+        "The Universal AI Platform repository contains a local MCP integration with documented Claude Code connection and Codex app-server tool-call smoke tests. These establish narrow integration behavior, not shared-context exchange across independent hosts or a ranking of coding-agent quality. Its bounded CLI adapters have fixture-tested request and response contracts, but authenticated Codex and Claude provider workers are not operationally verified.",
+        "For your own coding workflow, test repository read access, a single approved command, a deliberately denied action and the ability to inspect a diff before merging. If an agent can call MCP tools, check their schemas and permissions independently of the coding model. Verify the exact app and provider configuration you intend to use; editor integration and terminal compatibility do not establish identical behavior across every mode.",
+        "This article retains the historical Cursor name alongside Grok Build so the comparison remains understandable after the announced desktop transition. Product plans, available models and supported modes can change. Consult current vendor documentation for the precise capabilities you need instead of treating a past subscription comparison as a permanent recommendation."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Universal AI Platform project",
+          "after": " documents the limited host-compatibility evidence."
+        }
+      ]
+    },
+    {
+      "heading": "How to choose a coding agent for a real development task",
+      "paragraphs": [
+        "A comparison becomes more useful when the expected handoff is explicit. For a developer investigating a bug in a running local service, access to the reproducible environment may matter more than remote task parallelism. For a self-contained test fix, a clean cloud workspace can be appropriate if the dependencies and test commands are reproducible. For a review-heavy feature, the ability to inspect individual changes and control tool permissions may dominate.",
+        "Before using any of these tools on a private repository, confirm which files and environment variables the selected mode can access, where model requests are processed, and whether network operations require approval. Local execution does not by itself establish offline inference. Use a sandbox or a disposable branch with synthetic data for the first comparison.",
+        "Research comparing coding-agent pull requests has also separated tasks by type rather than treating every accepted patch as equivalent. Such observational results depend on the repositories, models, task mix and selection process; they are not a controlled benchmark of your current subscription or environment. Keep the original task, tests and review criteria consistent when deciding which agent works best for your own projects."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: Codex CLI",
+      "url": "https://learn.chatgpt.com/docs/codex/cli"
+    },
+    {
+      "title": "OpenAI: Codex Cloud workspaces and change review",
+      "url": "https://learn.chatgpt.com/docs/cloud"
+    },
+    {
+      "title": "Anthropic: Claude Code overview",
+      "url": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "title": "Anthropic: Claude Code permission rules",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Cursor: announcement of the Grok Build transition",
+      "url": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623"
+    },
+    {
+      "title": "Grok Build: Cloud Agent environments and branch handoff",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent"
+    },
+    {
+      "title": "Universal AI Platform: provider compatibility and implementation status",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md"
+    },
+    {
+      "title": "Universal AI Platform: provider compatibility smoke tests",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/provider-compatibility.md"
+    },
+    {
+      "title": "Comparing AI coding agents: task-stratified pull request acceptance research",
+      "url": "https://arxiv.org/abs/2602.08915"
+    }
+  ],
+  "modified": "2026-12-10"
+}

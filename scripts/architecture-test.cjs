@@ -18,6 +18,29 @@ const verifyDirectory=output=>{
   assert.ok(!links.includes("/404/")&&!links.includes("/blog/subscribe/"),"Excluded routes should not enter the directory");
 };
 verifyDirectory(normal);
+for(const [slug,id] of [["evaluate-rag-before-changing-models","rag-retrieval"],["real-time-ai-voice-agent","voice-latency"],["inventory-forecasting-stockouts","reorder-point"]]){const html=normal["blog/"+slug+"/index.html"];assert.ok(html&&html.includes('data-article-utility="'+id+'" hidden')&&html.includes('data-utility-result')&&html.includes("<noscript>"),"Optional calculator and fallback "+slug);}
+
+ // Rehearse a hostname move in memory only; never change the production config.
+ const rehearsalOrigin=read("config/site.json").previousOrigin||"https://arunrathore.arunlabs.co.in";
+ const migrated=generate(posts,{...assets,siteOrigin:rehearsalOrigin});
+ const pathsOf=(output,origin)=>[...output["sitemap.xml"].matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{const u=new URL(url);assert.equal(u.origin,origin);return u.pathname;}).sort();
+ assert.deepEqual(Object.keys(migrated).sort(),Object.keys(normal).sort(),"Domain migration must preserve route set");
+ assert.deepEqual(pathsOf(migrated,rehearsalOrigin),pathsOf(normal,assets.siteOrigin),"Sitemap paths must survive a hostname move");
+ for(const [file,html] of Object.entries(migrated)){
+  if(!file.endsWith(".html"))continue;
+  const originalCanonical=normal[file].match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  assert.ok(originalCanonical,"Original canonical missing "+file);
+  const canonical=rehearsalOrigin+new URL(originalCanonical).pathname;
+  assert.ok(html.includes('<link rel="canonical" href="'+canonical+'">'),"Migrated canonical "+file);
+  assert.ok(html.includes('property="og:url" content="'+canonical+'"'),"Migrated OG URL "+file);
+  assert.ok(html.includes('data-site-origin="'+rehearsalOrigin+'"'),"Migrated analytics origin "+file);
+  assert.equal(html.match(/<meta name="robots" content="([^"]+)"/)?.[1],normal[file].match(/<meta name="robots" content="([^"]+)"/)?.[1],"Robots policy changed "+file);
+  const json=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  if(json){JSON.parse(json);if(assets.siteOrigin!==rehearsalOrigin)assert.ok(!json.includes(assets.siteOrigin+"/"),"Old structured-data host "+file);}
+ }
+ assert.ok(migrated["robots.txt"].includes("Sitemap: "+rehearsalOrigin+"/sitemap.xml"));
+ for(const p of posts)assert.ok(migrated["feed.xml"].includes(rehearsalOrigin+"/blog/"+p.slug+"/"),"Migrated RSS URL "+p.slug);
+
 const fallback=generate(posts,{...assets,profileResponsive:false});
 assert.deepEqual(Object.keys(normal),Object.keys(fallback));assert.equal(normal["sitemap.xml"],fallback["sitemap.xml"]);
 for(const key of Object.keys(normal).filter(k=>k!=="index.html"&&k!=="about/index.html"))assert.equal(normal[key],fallback[key],"Profile variant must not change "+key);
@@ -27,6 +50,28 @@ verifyDirectory(expanded);assert.ok(expanded["blog/page/2/index.html"],"Paginati
 const archiveDescription=expanded["blog/page/2/index.html"].match(/<meta name="description" content="([^"]+)"/)?.[1];assert.ok(archiveDescription&&archiveDescription.length>=110&&archiveDescription.length<=160,"Paginated archive must satisfy SEO description policy");
 assert.ok(expanded["sitemap.xml"].includes("/blog/page/2/"));assert.ok(expanded["feed.xml"].includes(fixtures[0].slug));
 assert.ok(!normal["sitemap.xml"].includes("internal-render-test-fixture-"),"Fixtures are never published");
+const planMove=require("./plan-domain-move.cjs");
+const previousOrigin=read("config/site.json").previousOrigin;
+if(previousOrigin){
+ const rules=normal["_redirects"].trim().split("\n").filter(line=>line.startsWith(previousOrigin+"/"));
+ const map=new Map(rules.map(line=>{const [from,to,code]=line.split(/\s+/);assert.equal(code,"301!");return [from,to]}));
+ assert.equal(map.size,rules.length,"Duplicate old host redirects");
+ for(const route of pathsOf(normal,assets.siteOrigin)){
+  assert.equal(map.get(previousOrigin+route),assets.siteOrigin+route,"Missing migration redirect "+route);
+  if(route!=="/")assert.equal(map.get(previousOrigin+route.slice(0,-1)),assets.siteOrigin+route,"Missing slashless redirect "+route);
+ }
+ for(const route of ["/sitemap.xml","/robots.txt","/feed.xml","/blog/subscribe/"])assert.equal(map.get(previousOrigin+route),assets.siteOrigin+route);
+ assert.equal(map.get(previousOrigin+"/work"),assets.siteOrigin+"/projects/");
+ assert.equal(map.get(previousOrigin+"/blog/how-to-evaluate-a-rag-pipeline-before-changing-the-llm/"),assets.siteOrigin+"/blog/evaluate-rag-before-changing-models/");
+ assert.ok(rules.every(rule=>!rule.includes("*")&&!rule.includes("/api/")&&!rule.includes("/404.html")));
+ for(const fixture of fixtures)assert.ok(expanded["_redirects"].includes(previousOrigin+"/blog/"+fixture.slug+"/ "+assets.siteOrigin+"/blog/"+fixture.slug+"/ 301!"),"Missing redirect for new article");
+ const relativeOnly={...normal,_redirects:normal["_redirects"].split("\n").filter(line=>line.startsWith("/")).join("\n")};
+ const future=planMove({origin:assets.siteOrigin,output:relativeOnly},"https://future.example.test");
+ assert.equal(future.indexablePages,pathsOf(normal,assets.siteOrigin).length);
+ assert.throws(()=>planMove({origin:assets.siteOrigin,output:relativeOnly},assets.siteOrigin));
+ console.log(JSON.stringify({migrationRedirects:rules.length,canonicalPages:pathsOf(normal,assets.siteOrigin).length,newArticleCoverage:"pass"}));
+}
+
 const updatedProjects=cloned(projects);
 updatedProjects[0].modified="2027-01-01";
 const updated=render(updatedProjects,cloned(posts),cloned(services),assets,cloned(seo));

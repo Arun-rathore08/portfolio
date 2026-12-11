@@ -135,6 +135,54 @@
       ]
     },
     {
+      "heading": "A small FastAPI AI API you can test without a model key",
+      "paragraphs": [
+        "The accompanying fastapi_contract.py example exposes POST /answer. It accepts a JSON object containing a question of up to 200 characters, calls an injected asynchronous provider, and returns an answer string. The fake provider returns a fixed response, so you can test the API without sending a prompt to an external service.",
+        "To reproduce the test, save the example linked in References, use Python 3.11 or later and install FastAPI 0.128.2, HTTPX 0.28.1 and Pydantic 2.13.5 in a virtual environment. Run python fastapi_contract.py. FastAPI's TestClient sends requests to the application in process.",
+        "All six assertions passed in the local fixture run. The timeout uses asyncio.wait_for and the unavailable provider raises a synthetic network error. The 502 response represents an invalid provider result. These tests check the response contract, not model accuracy, actual provider availability or production latency. Authentication, retrieval, shared rate limits and production observability are intentionally outside the example."
+      ],
+      "table": {
+        "caption": "Observed responses from the offline FastAPI fixture",
+        "columns": [
+          "Test request or provider",
+          "Expected HTTP status",
+          "Observed status"
+        ],
+        "rows": [
+          [
+            "Valid question, fixed fake answer",
+            "200",
+            "200"
+          ],
+          [
+            "Empty question",
+            "422",
+            "422"
+          ],
+          [
+            "Whitespace-only question",
+            "422",
+            "422"
+          ],
+          [
+            "Slow fake provider",
+            "504",
+            "504"
+          ],
+          [
+            "Unavailable fake provider",
+            "503",
+            "503"
+          ],
+          [
+            "Invalid fake provider response",
+            "502",
+            "502"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Deploy a small service before adding more infrastructure",
       "paragraphs": [
         "Start with a bounded FastAPI application served by an ASGI server. Provide a lightweight health check and a readiness check for dependencies that must be available before the service accepts traffic. Avoid calling a paid model for every health probe. Load credentials from server-side configuration, use HTTPS, and keep development documentation access consistent with the deployment's security requirements.",
@@ -148,6 +196,23 @@
           "before": "For a related engineering scope, explore",
           "anchor": "Python backend and API development services",
           "after": "covering validation, integrations and reliable application workflows."
+        }
+      ]
+    },
+    {
+      "heading": "FastAPI LLM backend example: a bounded model gateway",
+      "paragraphs": [
+        "The Universal AI Platform contains an experimental authenticated FastAPI application with a local model gateway. Its completion endpoint accepts bounded text messages and an output-token limit. The operator registers approved model deployments; clients cannot submit arbitrary providers, endpoints or credentials. Membership and model enablement are checked before invocation and again before returning a result.",
+        "The gateway's worker deadline and local concurrency limit illustrate two different controls. A timeout limits how long a request can occupy resources, while a concurrency limit prevents too many requests from starting together. The worker returns text only, does not execute generated commands and is not an operating-system sandbox. The recorded local inference test establishes a narrow integration result rather than production throughput.",
+        "The standalone FastAPI-RBAC repository currently contains no source files, so it is not evidence of a functioning authorization framework. The model gateway example belongs to the separate Unified AI Platform prototype."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "Read the ",
+          "anchor": "Unified AI Platform case study",
+          "after": " for the scope of the experimental API."
         }
       ]
     }
@@ -188,6 +253,19 @@
     {
       "title": "FastAPI: Deployment with server workers",
       "url": "https://fastapi.tiangolo.com/deployment/server-workers/"
+    },
+    {
+      "title": "Runnable FastAPI request and failure-contract example (portfolio repository)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/0de9749f77fb2ea740b55172f3fb6094285ad1f7/examples/fastapi_contract.py"
+    },
+    {
+      "title": "Python 3.12: asyncio.wait_for and timeouts",
+      "url": "https://docs.python.org/3.12/library/asyncio-task.html#asyncio.wait_for"
+    },
+    {
+      "title": "Unified AI Platform: authenticated local model gateway",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-model-gateway.md"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

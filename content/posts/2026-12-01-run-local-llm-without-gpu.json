@@ -53,6 +53,15 @@
         "Record available RAM before loading, memory while generating, time until the first visible token, total response time and whether the answer meets the expected format. Separate the first request after loading a model from later requests when it is already warm. When comparing generation speed, keep the output length, input text and settings consistent.",
         "A model that produces the correct category in a short response can be more useful than a larger one that writes a lengthy explanation. For a document assistant, measure retrieval quality and whether answers are supported by the supplied text, not just generation speed. The existing RAG evaluation guide on this portfolio discusses how to separate retrieval errors from generation errors.",
         "Do not choose a model from a universal tokens-per-second table alone. Processor architecture, memory bandwidth, thread settings, context size and thermal limits can change the result."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "If the application retrieves documents, use the",
+          "anchor": "RAG pipeline evaluation guide",
+          "after": "to distinguish retrieval errors from model errors."
+        }
       ]
     },
     {
@@ -68,7 +77,9 @@
       "heading": "Measure CPU inference latency and output speed with Ollama",
       "paragraphs": [
         "Download the model in the example, or choose a small local model that fits your available memory. Run the request twice with the same settings, then check ollama ps to confirm processor placement while the model is still loaded. Record the first run separately from the second so model loading does not distort your comparison.",
-        "The Python example reports load time, total time, and generation speed from the Ollama API. Generation speed divides output-token count by generation duration. It omits model loading and prompt evaluation, so also keep total time. Compare the actual answer against the supplied fact, and repeat with a second prompt to spot prompt-specific behavior."
+        "The Python example reports load time, total time, and generation speed from the Ollama API. Generation speed divides output-token count by generation duration. It omits model loading and prompt evaluation, so also keep total time. Compare the actual answer against the supplied fact, and repeat with a second prompt to spot prompt-specific behavior.",
+        "For a more repeatable comparison, the linked ollama_timing.py script runs four requests, reports each result and calculates the median generation rate of runs two through four. It requests no GPU offload. Verify actual processor placement with ollama ps rather than trusting the requested setting alone. Stop the previously loaded model before measuring a cold start, keep the model tag and settings fixed, and record the model digest, CPU, available memory and operating system.",
+        "Run python ollama_timing.py without arguments to check the calculation on synthetic responses. All three local checks passed: a response with 20 output tokens in four seconds yields five tokens per second, incomplete generation is rejected, and zero generation duration is rejected. These are test values, not measured model speed. To perform real inference after installing Ollama and pulling the local model, run python ollama_timing.py --run. The benchmark itself has not been run here because the local model runtime is unavailable."
       ],
       "code": "# First run: ollama pull qwen3:1.7b\nimport json\nfrom urllib.request import Request, urlopen\n\npayload = {\n    \"model\": \"qwen3:1.7b\",\n    \"prompt\": \"The fictional store closes at 17:30. What time does it close?\",\n    \"stream\": False,\n    \"keep_alive\": \"2m\",\n    \"options\": {\"num_ctx\": 512, \"num_predict\": 96, \"temperature\": 0},\n}\nrequest = Request(\n    \"http://127.0.0.1:11434/api/generate\",\n    data=json.dumps(payload).encode(),\n    headers={\"Content-Type\": \"application/json\"},\n)\n\nfor run in (1, 2):\n    with urlopen(request, timeout=180) as response:\n        result = json.load(response)\n    generation_seconds = result.get(\"eval_duration\", 0) / 1e9\n    output_tokens = result.get(\"eval_count\", 0)\n    print(f\"Run {run}: load={result['load_duration'] / 1e9:.2f}s \"\n          f\"total={result['total_duration'] / 1e9:.2f}s\")\n    if generation_seconds:\n        print(f\"Output speed: {output_tokens / generation_seconds:.1f} tokens/s\")\n    print(result[\"response\"])\n# Then run: ollama ps",
       "table": {
@@ -100,6 +111,29 @@
           ]
         ]
       }
+    },
+    {
+      "heading": "From local LLM inference to a bounded application gateway",
+      "paragraphs": [
+        "The Unified AI Interoperability Platform includes an optional local Ollama model gateway. Its documented December 3 smoke test used LiteLLM and an installed llama3.2 model to return READY and check model revocation. This verifies a local inference integration under the recorded setup, not CPU-only throughput or model accuracy. The gateway does not automatically download models or fall back to a paid cloud provider.",
+        "The gateway pins model digests, accepts bounded text requests and limits concurrent generation. It starts a worker with a restricted environment and enforces a deadline; that worker is not an operating-system sandbox. For a CPU-only application, separately measure memory pressure, concurrency and end-to-end response times. A local model can be usable for single requests but become too slow under parallel workloads."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Unified AI Platform case study",
+          "after": " describes the local model gateway and experimental boundaries."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "When exposing local inference as a service, follow the",
+          "anchor": "FastAPI AI backend guide",
+          "after": "for request validation and resource limits."
+        }
+      ]
     }
   ],
   "sources": [
@@ -134,6 +168,14 @@
     {
       "title": "Ollama: generate API and response timing fields",
       "url": "https://docs.ollama.com/api/generate"
+    },
+    {
+      "title": "Runnable local timing harness and offline self-tests (portfolio repository)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/1b0be8203bbef1c58a61d50d38701247d4d9b16c/examples/ollama_timing.py"
+    },
+    {
+      "title": "Unified AI Platform: local model gateway and smoke test",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-model-gateway.md"
     }
   ],
   "services": [
@@ -141,5 +183,5 @@
     "python-backend-development"
   ],
   "seoTitle": "How to Run a Local LLM Without a Dedicated GPU",
-  "modified": "2026-12-01"
+  "modified": "2026-12-11"
 }
