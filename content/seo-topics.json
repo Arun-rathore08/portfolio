@@ -259,10 +259,14 @@
       "ai-cv-ranking"
     ],
     "real-time-ai-voice-agent": [
-      "voice-ai-agents"
+      "voice-ai-agents",
+      "nexus-behaviour-analysis"
     ],
     "how-ai-receptionists-work": [
       "voice-ai-agents"
+    ],
+    "n8n-vs-python": [
+      "cohabi-crm"
     ]
   },
   "articleRelated": {
@@ -457,13 +461,13 @@
       "unified-ai-system"
     ],
     "stemcut-stereo": [
-      "seo-keyword-research-mcp",
-      "stockzero"
+      "nexus-behaviour-analysis"
     ],
     "nexus-behaviour-analysis": [
       "voice-ai-agents",
       "eyewear-classification",
-      "ai-cv-ranking"
+      "ai-cv-ranking",
+      "stemcut-stereo"
     ],
     "ai-cv-ranking": [
       "multi-agent-learning",
