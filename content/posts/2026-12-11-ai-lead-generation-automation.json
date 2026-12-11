@@ -1,0 +1,142 @@
+{
+  "slug": "ai-lead-generation-automation",
+  "title": "AI Lead Generation Automation: From Enquiry to Qualified Lead",
+  "seoTitle": "AI Lead Generation Automation for Inbound Enquiries",
+  "description": "Build AI lead generation automation for inbound enquiries. Extract evidence, prevent duplicate CRM records and hand qualified leads to the right owner.",
+  "date": "2026-12-11",
+  "category": "AI engineering",
+  "projects": [
+    "cohabi-crm"
+  ],
+  "services": [
+    "ai-workflow-automation"
+  ],
+  "sections": [
+    {
+      "heading": "Start with inbound AI lead generation automation",
+      "paragraphs": [
+        "AI lead generation automation can start after someone has already contacted you. For an inbound enquiry, the useful output is a CRM record a salesperson can trust: what the person asked for, what is still unknown and who owns the next step. Use AI to extract those details from free text. Let business rules decide whether the enquiry qualifies, and do not treat a qualification verdict as permission to send a message.",
+        "Consider a commercial equipment supplier. Its website receives requests for quotes, help with existing orders and spare parts. All three may mention the same product. The model can identify the requested action, but the workflow must send a delivery-status question to support rather than opening a new opportunity. Start with one enquiry form, one product line and a small set of routes. This guide covers inbound qualification, not prospect discovery, bulk outreach or automatic meeting booking.",
+        "Describe the outcome before picking a model. In this example, a sales-ready request has an in-scope product, a supported service area and an explicit request for a quote or purchase information. A missing delivery area means review or clarification, not rejection. A low confidence score is not evidence that someone is a bad lead. These are illustrative business rules, not standards everyone should adopt."
+      ]
+    },
+    {
+      "heading": "Extract evidence instead of inventing a score",
+      "paragraphs": [
+        "Keep the original submission in a restricted store with a stable submission ID. Give the model only the text and fields needed for triage. For each proposed field, retain the extracted value, the short phrase or form field that supports it, and whether it was explicit, ambiguous or missing. If someone says “we may need more units next month,” save the stated timeframe as tentative. Do not turn it into a deadline or infer a budget from the company name.",
+        "Validate the result before writing it into the CRM. Category values must belong to a short allowed list, quantities must be valid for that field and copied evidence must match the source. If the model cannot produce a usable result, route the saved enquiry to manual triage. Keep model suggestions separate from facts confirmed by a salesperson so a later re-run cannot silently overwrite a correction.",
+        "Use deterministic rules for events the model should not decide, such as whether the account is already owned or whether a contact channel is permitted. Do not infer demographics or buying intent from someone’s tone, name or accent. Give reviewers enough context to correct the route without forcing them to read every transcript or send a reply just to close a task."
+      ]
+    },
+    {
+      "heading": "Use separate keys for delivery, contact and enquiry",
+      "paragraphs": [
+        "Treat a delivery ID as the identity of one incoming event, not the identity of the person or the sales request. Store the sender namespace and stable event ID together under a unique constraint. Save the event and the durable work item together before acknowledging receipt. A retry with the same key can then return without scheduling a second job. If the first job has not finished, keep it available for the worker to resume. When the source can emit two different events about one form submission, keep a separate unique source submission ID or another documented business key. Do not collapse unrelated requests just because their message text looks similar.",
+        "Next match the person against a stable existing CRM record or a verified identifier appropriate to your business. An email address might work for some organisations, but a shared purchasing mailbox may represent several buyers. When the identity is ambiguous, leave the match unresolved for a reviewer instead of creating another contact or merging records on a guess. The contact and the enquiry need separate keys because a known person can have multiple active requests.",
+        "Imagine one buyer submits a request for ten replacement pumps and the form provider delivers it twice. The retry should produce one stored enquiry. The same buyer later requests prices for filters: attach that second enquiry to the existing contact without overwriting the pump enquiry. If the provider does not give you a stable submission ID, record that limitation and inspect suspicious repeats rather than guaranteeing perfect deduplication."
+      ],
+      "table": {
+        "caption": "Illustrative CRM intake checks: same contact does not mean same enquiry",
+        "columns": [
+          "Input",
+          "Expected record",
+          "Expected next step"
+        ],
+        "rows": [
+          [
+            "Pump request delivered twice",
+            "One contact, one pump enquiry",
+            "Assign once"
+          ],
+          [
+            "Same buyer asks for filters later",
+            "Same contact, second enquiry",
+            "Create a separate handoff"
+          ],
+          [
+            "Shared purchasing email, unclear buyer",
+            "Enquiry saved; contact match unresolved",
+            "Send to internal review"
+          ],
+          [
+            "CRM write succeeds; notification fails",
+            "One CRM record, notification pending",
+            "Retry notification only"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Make the CRM handoff recoverable",
+      "paragraphs": [
+        "Save the qualification decision and a pending handoff together in your own database. A worker can then create or update the CRM record by a stable external enquiry ID if the CRM supports that operation. This is an upsert: create a record if that key does not exist, otherwise update the matching record. Consult the vendor documentation for uniqueness and update semantics before relying on it. A successful HTTP response and a confirmed owner assignment are separate facts.",
+        "Suppose the CRM writes the enquiry, but its response times out. Before creating anything again, look up the same external ID. If it exists, continue from that record; if it does not, retry using the same key. If the CRM offers neither safe lookup nor idempotent writes for an operation, leave an uncertain outcome for reconciliation instead of assuming a second attempt cannot create a duplicate.",
+        "Record the CRM ID, assigned owner and notification status separately. If the CRM saved the enquiry but the notification failed, retry only the notification or surface a review task, not the create step. A queued notification is not proof that the salesperson received it. A salesperson may also change the owner while recovery is in progress. Re-read the current assignment before retrying so old state does not silently replace the new owner.",
+        "If the enquiry was created but no owner could be assigned, keep a visible unassigned queue with a clear escalation rule. Store the reason, such as an inactive owner or no matching territory, not just an error code. Assign someone to reconcile that queue. Otherwise a valid lead can vanish from a salesperson’s view even though every enquiry was written to the CRM."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "n8n-vs-python",
+          "before": "If you are implementing the workflow, see ",
+          "anchor": "where to put workflow logic in n8n or Python",
+          "after": " before splitting ownership of retries."
+        },
+        {
+          "kind": "project",
+          "slug": "cohabi-crm",
+          "before": "For an implementation case study, see ",
+          "anchor": "the Cohabi CRM enquiry workflow",
+          "after": " for a related example of CRM intake."
+        }
+      ]
+    },
+    {
+      "heading": "Separate qualification from permission to follow up",
+      "paragraphs": [
+        "A perfectly qualified enquiry can still be ineligible for a particular channel or campaign. Store how the person contacted you, any explicit preference they supplied and the current permission state in fields separate from qualification. An explicit request for one callback should not be reused as permission for unrelated messages. If permission is unknown, contradictory or has changed, hold the external action and show a reviewer why.",
+        "Treat the CRM handoff and prospect message as separate operations. An internal queue can receive the enquiry even when an external notification is blocked. If your process allows sending a reviewed reply, check the current preference, suppression state, owner and approval immediately before sending. If the underlying draft or recipient changes, do not inherit a stale approval. Apply your organisation’s policy and applicable rules; the workflow itself does not determine legal permission."
+      ]
+    },
+    {
+      "heading": "Evaluate the handoff, not the number of leads scored",
+      "paragraphs": [
+        "Test against approved, representative examples with the outgoing channel disabled. Have a salesperson label the expected route, evidence and owner, then compare those labels with the workflow’s recorded outcome. Include ordinary requests as well as retries, shared contact addresses, wrong-team routes, conflicting preferences and timeouts that happen after a CRM write. Verify state in the destination, not just a success line in the automation history.",
+        "One acceptance check can use the pump and filter example. Deliver the pump request twice, interrupt it just after the CRM write, then deliver the filter request. The final state should contain one contact, two enquiries and one handoff for each. Repeat with a notification failure. The CRM record count should stay unchanged while the failed notification remains visible. This is an illustrative test plan, not a measured CRM integration result.",
+        "Track how many real enquiries reached an owner, how long they waited, how often reviewers changed the route and whether any duplicate tasks were created. Measure review time separately from conversions: a faster handoff is useful, but it does not prove more deals were won. Inspect missed enquiries and wrong-team assignments by category rather than averaging them away. In a trial, compare the proposed handoffs with what the team actually did before enabling changes to the CRM or external sending.",
+        "Keep the first release small enough that people can reconcile it. If enquiries are arriving but not reaching an owner, fix the handoff before tuning the model. If reviewers keep correcting the same missing field, improve the form or qualification rule first. Expand only when your team can tell what was lost, what was changed and who got the next action."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "ai-workflow-automation",
+          "before": "Use the same acceptance checks when planning ",
+          "anchor": "AI workflow automation for a CRM",
+          "after": " that needs a reliable human handoff."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Stripe: Webhook retries, delivery order and duplicate events",
+      "url": "https://docs.stripe.com/webhooks#handle-duplicate-events"
+    },
+    {
+      "title": "PostgreSQL: Unique constraints and composite keys",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "title": "Salesforce: Insert or update records using external IDs",
+      "url": "https://developer.salesforce.com/docs/platform/api-rest/guide/dome-upsert.html"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Transactional outbox pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos"
+    },
+    {
+      "title": "HubSpot Developers: Upsert CRM objects by unique property",
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/objects/batch/upsert-objects"
+    }
+  ]
+}
