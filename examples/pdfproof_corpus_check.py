@@ -10,7 +10,8 @@ MARK = 'SYNTHETIC-CHECK-4271'
 SOURCES = {'page_text': {'page_text'}, 'info': {'document_info'},
            'xmp': {'xmp_metadata'}, 'annotation': {'annotation_contents'},
            'form_value': {'form_value'},
-           'attachment_name': {'attachment_name_tree_key','attachment_filename'},
+           # PyMuPDF defaults the attachment description to the filename when omitted.
+           'attachment_name': {'attachment_name_tree_key','attachment_filename','attachment_description'},
            'link_uri': {'link_uri'}}
 
 
@@ -48,7 +49,8 @@ def main():
                           error=document.get('error'))
             record['pass'] = (run.returncode in (0,1,2) and not record['error'] and
                               not record['missing'] and not record['unexpected'] and not record['unmatched_sources']
-                              and record['unchanged'] and record['marker_masked'])
+                              and record['unchanged'] and record['marker_masked'] and
+                              ('attachment_name' not in expected or {'attachment_filename','attachment_description'} <= hits))
         except (KeyError, ValueError, IndexError, TypeError) as exc:
             record.update(error=type(exc).__name__,pass_=False)
         results.append(record)
