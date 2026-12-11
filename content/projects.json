@@ -988,36 +988,54 @@
     ],
     "heading": "Python Data Migration from SQL Server to REST APIs",
     "description": "A Python-based migration workflow for transferring linked recruitment records from SQL Server into a destination HR platform, preserving identifier relationships and tracking progress, duplicates and attachments.",
-    "seoTitle": "Python Data Migration: SQL Server to REST APIs",
-    "seoDescription": "Explore a recruitment data migration implementation using Python and SQL Server, with persistent ID mappings, retries and attachment reconciliation.",
+    "seoTitle": "Recruitment Data Migration with Python and SQL Server",
+    "seoDescription": "Explore a Python SQL Server to REST API migration for recruitment records, with persistent ID mapping, resumable processing and attachment reconciliation.",
     "detailSections": [
       {
-        "heading": "Migrating relational data without losing relationships",
+        "heading": "Recruitment data migration from SQL Server to REST APIs",
         "paragraphs": [
-          "Recruitment data is not a collection of independent rows. A candidate may reference employment history, notes and attachments, while contacts and jobs reference companies. The documented migration uses Python and SQL Server with destination REST APIs. Source identifiers must be mapped to destination identifiers before dependent records are written; simply copying an integer ID into another system can associate data with the wrong person."
+          "Recruitment data is not a collection of independent rows. A candidate may reference employment history, notes and attachments, while contacts and jobs reference companies. The documented migration uses Python and SQL Server with destination REST APIs. Source identifiers must be mapped to destination identifiers before dependent records are written; simply copying an integer ID into another system can associate data with the wrong person.",
+          "The key challenge is translating the source data model to the destination contract. A source record can have a different identifier, field type or relationship in the new platform. The documented workflow extracts relational data and uses Python to prepare destination API operations. Map required fields and dependencies before creating records. Preserve unknown values for review rather than assigning a default that changes their meaning."
         ]
       },
       {
-        "heading": "Resumable migration and duplicate handling",
+        "heading": "Persistent ID mapping, resumable migration and duplicate handling",
         "paragraphs": [
-          "Persist a successful mapping before processing its dependents. If an upload fails, retain a record of the failure and continue with independent work when safe. For an uncertain create response, first check whether the remote entity exists. Attachment transfer requires separate reconciliation because a successful candidate record does not prove that its documents arrived."
+          "Persist a successful mapping before processing its dependents. If an upload fails, retain a record of the failure and continue with independent work when safe. For an uncertain create response, first check whether the remote entity exists. Attachment transfer requires separate reconciliation because a successful candidate record does not prove that its documents arrived.",
+          "A successful create response provides the destination identity needed by dependent records. Store this mapping separately from the original source data. On resumption, a completed mapping can prevent another create request. An uncertain remote response requires reconciliation before a retry. A local checkpoint alone cannot guarantee exactly-once writes to a remote API."
         ]
       },
       {
-        "heading": "Migration validation",
+        "heading": "ATS migration validation and attachment reconciliation",
         "paragraphs": [
-          "Compare entity counts by category, check sample relationships and report orphaned records, missing attachments and duplicate candidates. A reconciliation report should distinguish skipped, migrated, failed and unsupported fields. Test with synthetic linked records rather than publishing client data. The public case study deliberately excludes proprietary identifiers and audited migration totals."
+          "Compare entity counts by category, check sample relationships and report orphaned records, missing attachments and duplicate candidates. A reconciliation report should distinguish skipped, migrated, failed and unsupported fields. Test with synthetic linked records rather than publishing client data. The public case study deliberately excludes proprietary identifiers and audited migration totals.",
+          "Counts are useful only when their scope is clear. Separate the expected source population from records excluded by the agreed migration policy. Check parent links and the attachment owner as well as the number of records. A transferred document can still belong to the wrong candidate. Preserve the reason for each skipped or failed operation in the reconciliation output."
         ]
       },
       {
-        "heading": "Reconciling a parent record and its attachments",
+        "heading": "Synthetic reference test for migration interruption and recovery",
         "paragraphs": [
           "A fictional source company with two contacts illustrates the importance of identifier mappings. After the destination company is created, the migration needs its returned identifier before creating the two contacts. If the second contact fails, retaining the company mapping allows a later run to resume without creating a second company.",
-          "Attachment reconciliation has a different success condition from record migration. A candidate can exist in the destination even when a document transfer failed. A review report should separate the candidate mapping, attachment state and reason for any skipped operation. This example describes the documented migration design without exposing client record IDs or audited migration totals."
+          "Attachment reconciliation has a different success condition from record migration. A candidate can exist in the destination even when a document transfer failed. A review report should separate the candidate mapping, attachment state and reason for any skipped operation. This example describes the documented migration design without exposing client record IDs or audited migration totals.",
+          "I executed a standalone reference fixture containing one company and two dependent contacts. The first pass intentionally leaves one contact incomplete. Resuming produces three mapped records, and a second replay leaves the count at three. Both contacts link to the mapped company. A separate check detects one pending attachment. The fixture uses simulated destinations and an in-memory map, not SQL Server or the private migration API."
+        ]
+      },
+      {
+        "heading": "Field transformation and controlled retry design",
+        "paragraphs": [
+          "A migration contract should specify which date formats, enumerated values and empty fields the destination supports. A valid source value may still need a transformation before import. Record unsupported values explicitly so the data owner can decide how to handle them. When an API refuses a payload, inspect the validation error rather than repeatedly sending the same invalid request.",
+          "Recommended operational checks include a timeout after remote creation, an unavailable parent and an interrupted attachment transfer. Retry policy should distinguish transient failure from a permanent mapping error. These are design and acceptance considerations, not newly verified behavior of the private migration implementation."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and acceptance boundaries",
+        "paragraphs": [
+          "The case study documents my work on SQL Server extraction, Python migration routines, persisted mappings and attachment transfer. The private source, destination API configuration and full reconciliation report are not publicly available. The synthetic fixture establishes only the expected results of a small reference scenario.",
+          "A production acceptance process should compare authorized source and destination snapshots, review failed and skipped entries, and confirm record relationships with the data owner. Handle recruitment data as private information throughout extraction, transfer and recovery. No client data, migration totals or measured throughput are published."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Python SQL Server REST API data migration",
     "projectStatus": "Recruitment data migration implementation",
     "achievement": "Persistent identifier mappings and resumable processing support migration of related recruitment records and reconciliation after interruptions."
@@ -1047,36 +1065,54 @@
     ],
     "heading": "Python PowerPoint Report Automation for Recruitment",
     "description": "A Python-based PowerPoint automation workflow for recruitment assessment reporting, candidate tier grouping, pagination, chart generation and template-driven slide assembly.",
-    "seoTitle": "Python PowerPoint Report Automation",
-    "seoDescription": "Explore automated recruitment PowerPoint reports generated from structured candidate data, with template-based grouping, charts and slide pagination.",
+    "seoTitle": "Python PowerPoint Automation for Recruitment Reports",
+    "seoDescription": "Explore template-driven PowerPoint report automation with Python, structured recruitment data, candidate tier pagination, charts and deck validation.",
     "detailSections": [
       {
-        "heading": "Generating presentations from structured data",
+        "heading": "Python PowerPoint generation from structured assessment data",
         "paragraphs": [
-          "The recruitment reporting workflow maps assessment data to template layouts. Candidate tiers determine slide grouping, while available layout space determines pagination. This avoids rebuilding each report manually and keeps the same visual conventions across a deck. Chart values come from structured inputs rather than being invented by a language model."
+          "The documented workflow accepts recruitment assessment data and maps it to a predefined PowerPoint template. It fills report fields, groups candidates and inserts analytics charts. The private project guide dated November 27 describes inputs from a master CSV or stored assessment results. The template controls presentation structure while the assessment data controls candidate membership and reported values.",
+          "The documented report includes seven analytics charts. Numerical summaries should be traceable to the underlying records. Some categories in the documented workflow are derived using a language model. Such labels must be distinguished from measured or supplied facts and require human review. The presentation is a reporting aid, not a separate evaluation of candidate suitability."
         ]
       },
       {
-        "heading": "Slide pagination and chart layout",
+        "heading": "Template-driven slide pagination and candidate tier grouping",
         "paragraphs": [
-          "For example, a template with five candidate positions cannot display twelve candidates on one slide without changing the layout. A pagination routine should create three groups while preserving ordering and ensuring each candidate appears once. Charts require separate attention to dimensions, labels and their source values. The documented work addressed duplicated ending slides, order and chart layout."
+          "The private guide documents two candidate tiers. Tier 1 uses five positions per slide, while Tier 2 uses fourteen. The selected top group and remaining candidates are paginated separately. An empty second tier does not need a candidate-list slide. The existing work also addressed duplicated ending slides, ordering and chart layout.",
+          "I ran a standalone pagination fixture with fictional counts of twelve Tier 1 and twenty-nine Tier 2 candidates. It returns occupancies of 5, 5 and 2 for the first tier, and 14, 14 and 1 for the second. An empty second tier returns no groups. These are computed layout expectations, not an execution of the private PowerPoint generator or a rendered client report."
         ]
       },
       {
-        "heading": "Quality checks before delivery",
+        "heading": "Report validation, chart readability and accessible slides",
         "paragraphs": [
-          "Validate slide counts, candidate membership, template placeholders, chart series and final slide ordering. Rendering a deck can reveal clipping or text overflow that a structural file check misses. The actual template and candidate records remain confidential. No quantified time-saving result is claimed."
+          "Validate slide counts, candidate membership, template placeholders, chart series and final slide ordering. Rendering a deck can reveal clipping or text overflow that a structural file check misses. The actual template and candidate records remain confidential. No quantified time-saving result is claimed.",
+          "Structural checks should compare the output against the approved input and template. Give charts descriptive titles, clear units and readable labels. Do not depend on color alone to explain a category. Where possible, provide the underlying values or a concise text summary. A rendered review is still needed to detect overlaps, clipping and poor contrast."
         ]
       },
       {
-        "heading": "Checking candidate groups and slide boundaries",
+        "heading": "Inspecting slide membership and final deck ordering",
         "paragraphs": [
           "The documented work groups assessment records into template-driven candidate tiers. For a fictional group of twelve candidates and a five-position slide layout, the expected occupancy is five, five and two. The final slide must not be duplicated or accidentally reuse a previous candidate's chart.",
-          "A structural review compares candidate IDs across generated slides, checks that chart data matches input scores, and verifies that the final partial group is represented. A rendered review then catches clipped labels and distorted chart proportions. The actual recruitment template and candidate inputs are private, so this case study uses an illustrative layout rather than a client presentation."
+          "A structural review compares candidate IDs across generated slides, checks that chart data matches input scores, and verifies that the final partial group is represented. A rendered review then catches clipped labels and distorted chart proportions. The actual recruitment template and candidate inputs are private, so this case study uses an illustrative layout rather than a client presentation.",
+          "A useful review separates candidate-list slides from introduction, analytical and closing slides. Verify that each expected candidate appears once in the correct tier. The final partial slide must retain its correct template. Candidate count checks alone cannot detect misplaced charts or repeated closing material. These are acceptance criteria, not a new test of the private generator."
+        ]
+      },
+      {
+        "heading": "Recruitment reporting charts and source-data consistency",
+        "paragraphs": [
+          "A report may include score distributions, language coverage and dimension-level summaries. A numerical chart needs a consistent population and aggregation definition. The number of assessed records can differ from the number with a particular field. Missing values should remain distinguishable from measured values. A category inferred by a model should not be presented as verified demographic information.",
+          "The documented generator assembles charts and slide content from structured inputs and selected model-assisted summaries. My work concerns layout, grouping and generation behavior. Source data review, human interpretation and appropriate handling of candidate information remain essential. No private templates, client branding or candidate records are published."
+        ]
+      },
+      {
+        "heading": "Implementation evidence and proposed deck acceptance",
+        "paragraphs": [
+          "The November recruitment project guide records Python PowerPoint generation, two candidate tiers and seven analytics charts. It provides implementation context rather than a current independently reproduced test run. The private generator, exact template versions and production performance were not independently inspected for this update.",
+          "Future acceptance should include empty tiers, exact-capacity groups, partial final groups and long text. Validate the slide membership and chart values against the inputs, then render the deck in its intended presentation environment. Review reading order and textual alternatives for important visuals. No quantified time-saving or accessibility certification is claimed."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Python PowerPoint report automation",
     "projectStatus": "Reporting automation implementation",
     "achievement": "Template-driven report generation groups candidates, paginates slides and creates charts from structured assessment inputs."
@@ -1106,36 +1142,54 @@
     ],
     "heading": "Django Channels and Redis Real-Time Chat for an LMS",
     "description": "A real-time messaging system built with Django Channels, Redis, WebSockets and Django REST Framework to support communication within a learning management platform.",
-    "seoTitle": "Django Channels and Redis WebSocket Chat",
-    "seoDescription": "Explore real-time chat for a learning platform using Django Channels, Redis, WebSockets and Django REST Framework, with authenticated messaging workflows.",
+    "seoTitle": "Django Channels and Redis WebSocket Chat for LMS",
+    "seoDescription": "Explore a real-time LMS chat implementation using Django Channels, Redis, WebSockets and Django REST Framework, with message recovery design.",
     "detailSections": [
       {
-        "heading": "WebSocket chat architecture",
+        "heading": "Django Channels and Redis WebSocket chat architecture",
         "paragraphs": [
-          "Django REST Framework handles conventional request-response APIs, while Django Channels provides an event-oriented interface for WebSocket connections. Redis can serve as the channel layer through which separate application processes exchange chat events. This allows a participant connected to one worker to receive a message originating from another worker when group membership is configured correctly."
+          "Django REST Framework handles conventional request-response APIs, while Django Channels provides an event-oriented interface for WebSocket connections. Redis can serve as the channel layer through which separate application processes exchange chat events. This allows a participant connected to one worker to receive a message originating from another worker when group membership is configured correctly.",
+          "Django REST Framework supports ordinary backend requests, while Channels extends the application to long-lived connections. In the framework's group messaging pattern, consumers receive events through a channel layer and send them to connected clients. Redis provides a shared transport across workers. This describes the framework mechanism; the exact private project routing and deployment configuration are not available for independent inspection."
         ]
       },
       {
-        "heading": "Message state and room access",
+        "heading": "Authenticated LMS chat rooms and persistent message history",
         "paragraphs": [
-          "A chat room needs a stable identifier, an authenticated participant and permission to join. Persistent message storage should be distinguished from transient socket delivery so a reconnect can retrieve missed messages. For example, a student reconnecting after a network interruption may need recent conversation history without receiving duplicated events."
+          "A chat room needs a stable identifier, an authenticated participant and permission to join. Persistent message storage should be distinguished from transient socket delivery so a reconnect can retrieve missed messages. For example, a student reconnecting after a network interruption may need recent conversation history without receiving duplicated events.",
+          "Authentication identifies a participant, but room authorization is a separate check. A valid user should not be allowed to join an unrelated conversation merely by knowing its room identifier. The server needs to verify the permitted conversation before reading history or sending messages. These are design requirements, not evidence that the private implementation passed an authorization audit."
         ]
       },
       {
-        "heading": "Reliability and scaling considerations",
+        "heading": "WebSocket reliability, capacity and cross-worker delivery",
         "paragraphs": [
-          "Test unauthorized room joins, reconnects, malformed payloads and message delivery across workers. Evaluate message ordering, failure recovery and backpressure before claiming scalability. The existing project describes Redis-backed messaging, not independently measured concurrent-user capacity or uptime."
+          "Test unauthorized room joins, reconnects, malformed payloads and message delivery across workers. Evaluate message ordering, failure recovery and backpressure before claiming scalability. The existing project describes Redis-backed messaging, not independently measured concurrent-user capacity or uptime.",
+          "The Django Channels specification uses at-most-once channel-layer delivery. A group broadcast can be dropped when capacity is exceeded. Redis-backed event delivery therefore should not be treated as durable chat history. An application needs an appropriate recovery path if users must see missed messages. This framework behavior does not establish the delivery guarantees of the LMS implementation."
         ]
       },
       {
-        "heading": "Separating message persistence and socket delivery",
+        "heading": "Synthetic reconnect and message reconciliation test",
         "paragraphs": [
           "A fictional learner and teacher can join the same authorized conversation from separate application workers. In the Django Channels architecture, a group event can pass through the Redis channel layer to the relevant socket consumers. The channel layer delivers events; it should not be confused with a durable conversation history.",
-          "A reconnect test would send a message, disconnect one participant and restore the connection. The expected behavior is to reconcile persisted messages with newly received events, without duplicating them in the interface. This is a proposed verification scenario for the documented real-time messaging implementation, not a measured throughput or delivery guarantee."
+          "A reconnect test would send a message, disconnect one participant and restore the connection. The expected behavior is to reconcile persisted messages with newly received events, without duplicating them in the interface. This is a proposed verification scenario for the documented real-time messaging implementation, not a measured throughput or delivery guarantee.",
+          "I executed a standalone reference fixture containing three fictional messages. A reconnecting view already contains the first and third messages. Merging stored records after the last confirmed position restores the missing second message and retains only one copy of each ID. The output is ordered as m1, m2 and m3. This simulates client-side reconciliation; it does not open a WebSocket or use Redis, Django or the private LMS."
+        ]
+      },
+      {
+        "heading": "Real-time messaging failures and recovery checks",
+        "paragraphs": [
+          "A socket connection can end while a message is being processed. A successful send from the client is not proof that a message was stored or shown to the other participant. The application should distinguish pending, confirmed and failed states. Stable message identities can help reconcile history and newly received events after a reconnect.",
+          "Recommended tests include an expired session, unauthorized room membership, malformed payloads and a worker interruption. Check whether a recovered client can retrieve missing history and whether the same event is displayed more than once. These are proposed acceptance scenarios rather than measured recovery results."
+        ]
+      },
+      {
+        "heading": "Implementation boundaries and load testing",
+        "paragraphs": [
+          "This professional project documents my contribution to learning-platform chat using Django, Django REST Framework, Channels and Redis. No private repository or current production configuration was independently inspected. The exact message schema, authorization implementation and concurrent connection capacity remain unverified.",
+          "A representative load test should report connection counts, delivery latency, dropped events and recovery results under defined conditions. Test the durable message store separately from the channel layer. Use synthetic users and avoid exposing student or teacher communications. No production latency, uptime or concurrent-user guarantee is claimed."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Django Channels Redis WebSocket chat",
     "projectStatus": "Learning-platform messaging implementation"
   },
