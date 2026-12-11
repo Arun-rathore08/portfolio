@@ -79,7 +79,7 @@ try{
       assert.equal(await directory.locator("details[open]").count(),0,"Directory initially compact");
       for(const group of await groups.all()){const summary=group.locator("summary"),link=group.locator("a").first();assert.equal(await link.isVisible(),false,"Collapsed directory link");await summary.press("Enter");assert.equal(await group.getAttribute("open"),"","Keyboard opens native disclosure");assert.equal(await link.isVisible(),true,"Expanded directory link");}
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false,"Expanded directory overflow "+colorScheme+" "+width);
-      for(const link of await directory.locator("details[open] a").all()){const bounds=await link.boundingBox();assert.ok(bounds&&bounds.width>=24&&bounds.height>=44,"Directory links must provide a full-size touch target");}
+      for(const link of await directory.locator("details[open] a").all()){await link.scrollIntoViewIfNeeded();const target=await link.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {href:el.getAttribute("href"),width:r.width,height:r.height,display:s.display,minHeight:s.minHeight};});assert.ok(target.width>=24&&target.height>=44,"Directory links must provide a full-size touch target "+engine+" "+colorScheme+" "+width+" "+JSON.stringify(target));}
       const expandedAudit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
       assert.deepEqual(expandedAudit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Expanded directory accessibility "+colorScheme+" "+width);axeCount++;
       for(const group of await groups.all()){await group.locator("summary").press("Enter");}
