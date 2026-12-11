@@ -2090,37 +2090,48 @@
     "limitations": "No trades are executed. Liquidity, slippage and network costs can invalidate simulated estimates.",
     "url": "https://github.com/Arun-rathore08/polygon-arb-bot-rust",
     "description": "Read-only decentralized exchange quote comparison and simulated price difference logging.",
-    "seoTitle": "Polygon DEX Price Comparison in Python and Rust",
-    "seoDescription": "Explore read-only Python and Rust research prototypes comparing Polygon decentralized exchange quotes, estimated costs and stored observations.",
+    "seoTitle": "Polygon DEX Quote Comparison with Python and Rust",
+    "seoDescription": "Explore read-only Polygon DEX quote comparison prototypes in Python and Rust, with token-unit normalization, local observations and simulation limits.",
     "heading": "Polygon DEX Price Comparison in Python and Rust",
     "detailSections": [
       {
-        "heading": "Comparing decentralized exchange quotes",
+        "heading": "Polygon DEX price comparison and read-only quote retrieval",
         "paragraphs": [
-          "The Python and Rust repositories query token swap quotes from compatible decentralized exchange routers on Polygon. They compare quoted prices across two venues, estimate a simplified gas cost and record candidate price differences in SQLite. These are educational research programs that do not execute transactions or manage private keys."
+          "The Python and Rust repositories query token swap quotes from compatible decentralized exchange routers on Polygon. They compare quoted prices across two venues, estimate a simplified gas cost and record candidate price differences in SQLite. These are educational research programs that do not execute transactions or manage private keys.",
+          "In the inspected Python source, token metadata is fetched separately from the quote. The pricing wrapper passes the input amount and token path to a router's quote method. It returns the amounts provided by that method. The wrapper does not submit a transaction. Token decimals and route context are needed before a quoted value can be interpreted."
         ]
       },
       {
-        "heading": "Simulated opportunities versus execution",
+        "heading": "Quoted prices versus simulated transaction outcomes",
         "paragraphs": [
-          "A quote depends on trade size, token route, pool liquidity and the state of the network. A hypothetical positive difference between quotes can disappear before a transaction is confirmed. The Python and Rust versions share the research question but use different language ecosystems and configuration arrangements. The Python repository predates the Rust version by nine days."
+          "A quote depends on trade size, token route, pool liquidity and the state of the network. A hypothetical positive difference between quotes can disappear before a transaction is confirmed. The Python and Rust versions share the research question but use different language ecosystems and configuration arrangements. The Python repository predates the Rust version by nine days.",
+          "The Rust evaluation module compares two returned output amounts and applies a configurable cost assumption. It converts the difference from integer token units to a floating-point value. This conversion can lose precision. The simplified cost is denominated in USDC, so a comparison is only meaningful if the output units are compatible with that assumption. These are limitations of the historical experiment, not verified execution economics."
         ]
       },
       {
-        "heading": "What the experiment demonstrates",
+        "heading": "Token-unit consistency and recorded quote evidence",
         "paragraphs": [
-          "The relevant engineering concerns are consistent token units, response parsing, reproducible input assumptions and timestamped observations. Actual trading would require substantially different safeguards and execution validation; these repositories are intentionally read-only. No real profits, live execution or production suitability are established."
+          "The relevant engineering concerns are consistent token units, response parsing, reproducible input assumptions and timestamped observations. Actual trading would require substantially different safeguards and execution validation; these repositories are intentionally read-only. No real profits, live execution or production suitability are established.",
+          "A useful observation record should identify the venue, asset units, input quantity and observation time. Quotes from different routes or observation times should not be treated as directly comparable without checking the context. A missing router response is not a zero-price quote. The public source establishes quote retrieval and evaluation logic, not the completeness or accuracy of a live observation dataset."
         ]
       },
       {
-        "heading": "Separating an observation from a realized transaction",
+        "heading": "Python and Rust source comparison and research boundaries",
         "paragraphs": [
           "The public Python pricing module wraps a quote method, while the Rust prototype contains evaluation logic and configuration-dependent filtering. These are source-level indications of quote-comparison experiments, not evidence of successful trades or realized profits.",
-          "A historical observation can be reviewed against its recorded context and assumptions. A quote can change between observation and execution, and estimated costs do not establish a realized outcome. The case study remains a read-only research description and does not publish operational trading instructions or performance claims."
+          "A historical observation can be reviewed against its recorded context and assumptions. A quote can change between observation and execution, and estimated costs do not establish a realized outcome. The case study remains a read-only research description and does not publish operational trading instructions or performance claims.",
+          "The Python module isolates a quote wrapper and token metadata structure. The Rust module defines a pair of integer quote amounts, an evaluation result and configuration-dependent filtering. Both are small research components. A future validation should compare equivalent inputs and outputs without relying on a live transaction. The code reviewed here was not executed against a blockchain."
+        ]
+      },
+      {
+        "heading": "Proposed validation for read-only market data research",
+        "paragraphs": [
+          "A reproducible offline test should include equal quotes, differing token decimal scales and an unavailable data source. Check whether the output preserves the original quote context and rejects missing values. Use fictional inputs and compare integer-unit conversions with a reference calculation. Keep raw observations separate from any derived estimates.",
+          "No trade, wallet access or live quote request was performed for this case-study update. The project does not establish profitable opportunities, reliable cost forecasts or investment results. Its purpose is to demonstrate the engineering challenges of comparing read-only market data across interfaces."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Polygon DEX price comparison Python Rust",
     "projectStatus": "Read-only Python and Rust research prototypes",
     "evidence": {
@@ -2154,37 +2165,47 @@
     "limitations": "A placed signature image is not cryptographic signing, identity verification or proof of document integrity.",
     "url": "https://github.com/Arun-rathore08/Virtual-Signature",
     "description": "Air-canvas experiment for drawing signatures using hand tracking.",
-    "seoTitle": "Virtual Signature with OpenCV and MediaPipe",
-    "seoDescription": "Explore a Python hand-tracking prototype that draws a visual signature with OpenCV and MediaPipe, optimizes the image and inserts it into a PDF.",
+    "seoTitle": "Virtual Signature Air Canvas with OpenCV and MediaPipe",
+    "seoDescription": "Explore a Python virtual signature air canvas using OpenCV, MediaPipe and Streamlit, with image processing and visual signature placement in PDFs.",
     "heading": "Virtual Signature with OpenCV and MediaPipe Air Canvas",
     "detailSections": [
       {
-        "heading": "Drawing a signature with computer vision",
+        "heading": "OpenCV MediaPipe virtual signature and air canvas",
         "paragraphs": [
-          "The source file Signature.py combines Streamlit, OpenCV, MediaPipe and NumPy with a canvas based on recorded hand movement. The README documents color-selection controls and saving a drawn signature. The source also contains functions for optimizing a signature image and adding it to a PDF using PDF-processing libraries."
+          "The source file Signature.py combines Streamlit, OpenCV, MediaPipe and NumPy with a canvas based on recorded hand movement. The README documents color-selection controls and saving a drawn signature. The source also contains functions for optimizing a signature image and adding it to a PDF using PDF-processing libraries.",
+          "The inspected script captures webcam frames with OpenCV and runs MediaPipe Hands on RGB frames. It processes the first detected hand and converts normalized fingertip coordinates into pixels. Drawing depends on a thumb-to-index distance test and a fist check. The canvas tracks color-specific point sequences. Keyboard actions save, clear or change colors. It also provides a key to close the camera window."
         ]
       },
       {
-        "heading": "From camera landmarks to a document image",
+        "heading": "Hand-tracking strokes and visual signature image processing",
         "paragraphs": [
-          "Camera frames supply hand position information, which can be converted into a sequence of drawing points. A gesture-controlled canvas needs to distinguish drawing from movements that should not produce marks. A saved image can then be positioned on a document page; the source includes a margin parameter in the PDF insertion function. This is visual placement of an image, not cryptographic document signing."
+          "Camera frames supply hand position information, which can be converted into a sequence of drawing points. A gesture-controlled canvas needs to distinguish drawing from movements that should not produce marks. A saved image can then be positioned on a document page; the source includes a margin parameter in the PDF insertion function. This is visual placement of an image, not cryptographic document signing.",
+          "The source saves the canvas as an image, converts it to grayscale and applies a binary threshold. It attempts to crop around the largest external contour, then applies blur and dilation. The polarity of the threshold and the contour chosen can affect the result. A white background or colored strokes may prevent the crop from isolating the intended mark. No verified image-quality result is available."
         ]
       },
       {
-        "heading": "Practical limitations",
+        "heading": "PDF image placement and document limitations",
         "paragraphs": [
-          "Lighting, hand occlusion, camera orientation and movement jitter affect the drawing experience. Test blank canvases, interrupted strokes and different page sizes before relying on the output. A signature image alone provides neither identity verification nor proof of document integrity."
+          "Lighting, hand occlusion, camera orientation and movement jitter affect the drawing experience. Test blank canvases, interrupted strokes and different page sizes before relying on the output. A signature image alone provides neither identity verification nor proof of document integrity.",
+          "The inspected PDF function builds a ReportLab overlay and merges it onto every page using PyPDF2. It uses a fixed image width and height and bottom-right margins. This can distort the original aspect ratio or overlap existing page content. The code does not establish a layout-aware placement mechanism. It uses fixed local filenames for temporary inputs and outputs, so concurrent sessions and private file handling need review before a shared deployment."
         ]
       },
       {
-        "heading": "The boundary between drawing and PDF output",
+        "heading": "Distinguishing a visual mark from a digital signature",
         "paragraphs": [
           "The public signature source separates gesture recognition, image optimization and document insertion. This is useful because the visual drawing can be checked before it is placed into a PDF. A fictional signature image can be inspected for unwanted blank margins and placement before the document is exported.",
           "The inserted image is a graphical mark, not a certificate-backed digital signature. A reader should not infer identity verification, document integrity guarantees or legal signature compliance from the presence of an image in a PDF."
         ]
+      },
+      {
+        "heading": "Air-canvas gesture testing and export acceptance",
+        "paragraphs": [
+          "A future acceptance test should cover a blank drawing, lost hand landmarks, changes in lighting and a page whose dimensions are smaller than the overlay. Check that an interrupted gesture does not create an unintended connecting stroke. Inspect the saved image and the exported document for clipping and overlap. Verify that a user's temporary files cannot be mixed with another user's files.",
+          "The reviewed source demonstrates a computer vision drawing experiment and visual PDF placement. No camera session, actual signature, private PDF or document-signing operation was used in this portfolio update. A certificate-backed digital signature and identity verification require separate mechanisms. The prototype is not a legal or cryptographic signing service."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "OpenCV MediaPipe virtual signature",
     "projectStatus": "Computer vision drawing prototype",
     "evidence": {
@@ -2227,37 +2248,47 @@
     "limitations": "Lighting, camera position, gesture ambiguity and operating-system controls affect reliability.",
     "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control",
     "description": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls.",
-    "seoTitle": "Hand Gesture Recognition with OpenCV and MediaPipe",
-    "seoDescription": "Explore a Python webcam project using MediaPipe hand landmarks and OpenCV to control cursor movement, clicks, scrolling, volume and brightness.",
+    "seoTitle": "Hand Gesture Recognition and Virtual Mouse with OpenCV",
+    "seoDescription": "Explore webcam hand gesture recognition using OpenCV and MediaPipe, with Python virtual mouse controls, scrolling and device-control experiments.",
     "heading": "Hand Gesture Recognition with OpenCV and MediaPipe",
     "detailSections": [
       {
-        "heading": "Real-time hand tracking and desktop actions",
+        "heading": "Hand gesture recognition with OpenCV and MediaPipe",
         "paragraphs": [
-          "The gesture.py source uses OpenCV, MediaPipe, NumPy, pynput and PyAutoGUI. The README maps right-hand finger combinations to cursor movement, left and right clicks, and scrolling. Left-hand gestures are intended for volume and brightness adjustment. The source includes separate functions for volume, brightness and motion-based scrolling."
+          "The gesture.py source uses OpenCV, MediaPipe, NumPy, pynput and PyAutoGUI. The README maps right-hand finger combinations to cursor movement, left and right clicks, and scrolling. Left-hand gestures are intended for volume and brightness adjustment. The source includes separate functions for volume, brightness and motion-based scrolling.",
+          "The inspected script configures MediaPipe to track up to two hands and distinguishes left and right labels. OpenCV provides mirrored camera frames. The right-hand cursor branch maps fingertip pixel coordinates into the screen coordinate range and clips them to valid bounds. Separate branches check finger distances for mouse clicks. The script also contains motion-based scrolling logic."
         ]
       },
       {
-        "heading": "Gesture interpretation and feedback",
+        "heading": "Python virtual mouse and gesture-controlled device actions",
         "paragraphs": [
-          "A landmark model supplies estimated positions of fingers and joints in the camera frame. Application logic interprets combinations or movement as a command. Cursor movement can be sensitive to jitter, while a click gesture requires a clear distinction between intentional activation and normal motion. Platform-specific brightness controls introduce operating-system dependencies."
+          "A landmark model supplies estimated positions of fingers and joints in the camera frame. Application logic interprets combinations or movement as a command. Cursor movement can be sensitive to jitter, while a click gesture requires a clear distinction between intentional activation and normal motion. Platform-specific brightness controls introduce operating-system dependencies.",
+          "The left-hand branch switches between volume and brightness modes. The script contains operating-system-specific routines for those controls and a separate wave-based mute action. Availability depends on the host and its installed tools. In particular, the mute function uses a Linux audio command regardless of the selected operating system. Source-level branches are not evidence of cross-platform compatibility."
         ]
       },
       {
-        "heading": "Usability and testing",
+        "heading": "Gesture reliability, repeated actions and user control",
         "paragraphs": [
-          "Try changes in lighting, distance, orientation and hand visibility. Evaluate accidental clicks separately from missed gestures, because an incorrect desktop action can interrupt other work. A production accessibility tool would need calibration, user feedback, a reliable stop control and additional accessibility testing. This remains a computer vision experiment."
+          "Try changes in lighting, distance, orientation and hand visibility. Evaluate accidental clicks separately from missed gestures, because an incorrect desktop action can interrupt other work. A production accessibility tool would need calibration, user feedback, a reliable stop control and additional accessibility testing. This remains a computer vision experiment.",
+          "The script checks gestures in a continuous frame loop. Click branches include a short sleep but no separate one-shot click state. A held pose can therefore trigger another click. A stable interaction design should distinguish entering a gesture from continuing it. Loss of tracking and changes in handedness should reset relevant motion state. These are proposed improvements, not completed features."
         ]
       },
       {
-        "heading": "Handling uncertain gesture transitions",
+        "heading": "Testing hand transitions and unintended desktop events",
         "paragraphs": [
           "The public script contains separate gesture and desktop-control routines. A useful test scenario is a hand moving between a neutral position and a recognized gesture, with temporary landmark loss. The expected behavior should be explicit for transitions, not only for a clear stationary pose.",
           "Unexpected pointer movement or repeated clicks would be more disruptive than a missed gesture in many desktop tasks. This motivates testing stability and false activations independently of recognition success. No new accuracy or latency results have been measured for this historical prototype."
         ]
+      },
+      {
+        "heading": "Proposed evaluation for a webcam-based virtual mouse",
+        "paragraphs": [
+          "A reference test can use synthetic screen and camera dimensions to check that coordinate mapping stays inside the screen. A separate gesture test should cover a neutral pose, a deliberate click, a held gesture and a missing landmark. Count incorrect actions separately from missed gestures. No desktop input should be issued during an offline reference test.",
+          "The reviewed script includes camera and drawing feedback and a keyboard exit path. A more reliable hands-free interface would need accessible pause and recovery controls, deliberate activation and calibration. The current project is not a replacement for a validated accessibility device. No camera, live desktop action, recognition benchmark or latency measurement was performed for this update."
+        ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "hand gesture recognition using OpenCV and MediaPipe",
     "projectStatus": "Desktop gesture recognition prototype",
     "evidence": {
