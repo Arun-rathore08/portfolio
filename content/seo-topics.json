@@ -322,9 +322,9 @@
       "llm-regression-testing"
     ],
     "what-is-mcp-server": [
-      "ai-agents-vs-agentic-ai",
-      "ai-agent-testing",
-      "mcp-vs-a2a"
+      "mcp-vs-a2a",
+      "mcp-server-security",
+      "ai-agents-vs-agentic-ai"
     ],
     "ai-agents-vs-agentic-ai": [
       "what-is-mcp-server",
@@ -332,9 +332,9 @@
       "mcp-vs-a2a"
     ],
     "ai-agent-testing": [
-      "langgraph-multi-agent-architecture",
-      "what-is-mcp-server",
-      "ai-agents-vs-agentic-ai"
+      "ai-agent-approval-testing",
+      "llm-regression-testing",
+      "codex-vs-claude-code-vs-cursor"
     ],
     "how-to-redact-a-pdf-permanently": [
       "how-to-check-pdf-metadata",
