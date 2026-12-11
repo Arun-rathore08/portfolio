@@ -2513,37 +2513,39 @@
     "limitations": "Unaffiliated interface recreation, not a streaming or billing service.",
     "url": "https://github.com/Arun-rathore08/netflix_homepage_clone",
     "description": "Frontend practice project recreating a streaming homepage layout.",
-    "seoTitle": "Netflix Homepage Clone with HTML, CSS and JavaScript",
-    "seoDescription": "Explore an unaffiliated frontend learning project recreating a streaming landing page using HTML, CSS, JavaScript and interactive tab navigation.",
+    "seoTitle": "Netflix Homepage Clone: HTML, CSS and JavaScript",
+    "seoDescription": "Explore an unaffiliated Netflix homepage UI recreation with CSS Grid, responsive breakpoints and three interactive tabs using vanilla JavaScript.",
     "heading": "Netflix Homepage Clone with HTML CSS and JavaScript",
     "detailSections": [
       {
-        "heading": "Building a streaming landing-page layout",
+        "heading": "Netflix homepage clone with HTML, CSS and JavaScript",
         "paragraphs": [
-          "The repository contains HTML, styles, image assets and a JavaScript file. The page recreates a familiar streaming-service visual layout as a frontend exercise, not as an actual video service. Working with a reference layout gives practice in visual hierarchy, spacing and reusable styling."
+          "This 2024 frontend exercise recreates a historical streaming landing-page layout. The HTML contains a hero, three feature tabs, a comparison table and a footer. The sign-in and promotional buttons are placeholder links. The exercise does not provide accounts, billing or video playback. Its historical promotional text is not current subscription information."
         ]
       },
       {
-        "heading": "Interactive tabs with vanilla JavaScript",
+        "heading": "Vanilla JavaScript tabs and DOM state",
         "paragraphs": [
-          "The main.js file selects elements with tab-item and tab-content-item classes. Its functions remove existing selected styles and shown content before activating the panel corresponding to the selected tab. This is a small example of synchronizing interface state with the Document Object Model without a frontend framework."
+          "The script registers click listeners on the three tab elements. When a tab is selected, it removes the active border and visibility classes from the previous elements. It then adds the border to the selected tab and shows the panel with the matching ID. The first tab is active in the original markup.",
+          "This illustrates a small DOM state transition without a frontend framework. The script assumes each selected tab has a matching panel. It does not define keyboard tab selection or programmatically expose the selected state. These are limitations of the reviewed source."
         ]
       },
       {
-        "heading": "Learning outcomes and limitations",
+        "heading": "CSS Grid and responsive landing-page styling",
         "paragraphs": [
-          "Useful checks include keyboard navigation, focus visibility, behavior at narrow screen widths and whether the active panel is understandable without relying on color alone. No streaming, billing or account system is included in the case study. The project is not affiliated with Netflix."
+          "The stylesheet uses a background image and layered overlay for the hero. CSS Grid organizes the tab contents, comparison information and footer links. Media queries at 960 and 700 CSS pixels alter typography, container widths and selected column layouts. At the narrower breakpoint, the multi-column feature panels become single-column layouts.",
+          "The presence of breakpoints does not establish a fully responsive experience. The original comparison table and fixed-height hero need browser review. Some button styles remove the default outline, and the tab labels are hidden at smaller widths. Focus indicators and accessible names require attention."
         ]
       },
       {
-        "heading": "Inspecting the tab interaction",
+        "heading": "Frontend interaction testing and project boundaries",
         "paragraphs": [
-          "The public main.js script selects tab and content elements, removes the previous active styles and shows the selected content. This is a specific interface implementation using browser events rather than a server-rendered content switch.",
-          "A test case can select each tab in turn and confirm that one intended panel is active and visible. Keyboard access and narrow viewport behavior require additional checks. The exercise recreates an interface pattern and does not provide a streaming service."
+          "A browser acceptance test would activate each tab and verify that exactly one panel is shown. Test keyboard navigation, focus visibility, narrow viewports and unavailable images. An accessible tab pattern should expose its selected state and support keyboard interaction. No browser test of the original application was run for this update.",
+          "This is an unaffiliated learning project. It is not a functioning streaming service or an official Netflix website. No current subscription details, external service link or customer claims are included."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Netflix homepage clone HTML CSS JavaScript",
     "projectStatus": "Frontend learning project",
     "evidence": {
@@ -2572,37 +2574,39 @@
     "limitations": "Persistence across page refreshes is not established.",
     "url": "https://github.com/Arun-rathore08/todo-app",
     "description": "Small browser-based task-list practice project.",
-    "seoTitle": "JavaScript To-Do List App with Priorities",
-    "seoDescription": "Explore a vanilla JavaScript to-do list application with task deadlines, priority selection, timestamps and browser-based editing controls.",
+    "seoTitle": "JavaScript To-Do List App with Deadlines and Priorities",
+    "seoDescription": "Explore a vanilla JavaScript to-do list project with task deadlines, priority selection, creation timestamps, DOM editing and completion controls.",
     "heading": "JavaScript To-Do List App with Priorities and Deadlines",
     "detailSections": [
       {
-        "heading": "Creating and updating tasks in JavaScript",
+        "heading": "JavaScript to-do list app with deadlines and priorities",
         "paragraphs": [
-          "The todo.js script reads task text, deadline and priority from browser inputs and records a timestamp. The addTask function creates list items and their controls using DOM methods rather than relying on a server-rendered response. A task can have a different priority and deadline from another task in the same list."
+          "The HTML contains a task input, a local date and time input, a priority selector and an Add Task button. The script checks that task text and deadline are not empty. It records a local creation timestamp and creates a list item with the selected priority. After adding the item, it clears the text and deadline and resets priority to Low."
         ]
       },
       {
-        "heading": "Completion, editing and deletion",
+        "heading": "DOM manipulation and task completion controls",
         "paragraphs": [
-          "The script creates controls for completing, updating and deleting a task. The update interaction prompts for changed task text, deadline and priority. The exercise demonstrates how a user event can modify an existing interface element. For a larger application, a separate state model would help keep display and underlying task data synchronized."
+          "The addTask function creates text and detail elements with browser DOM methods. It sets their textContent rather than inserting task input as HTML. Each item has Complete, Update and Delete buttons. Completion toggles a CSS class that displays a strike-through. Deletion removes the item from the list.",
+          "The Update button prompts for revised text, deadline and priority. It changes the displayed content if all three responses are nonempty. It does not update the original values captured by the event handler. A subsequent edit can therefore prefill the original values. This is a source-level state consistency issue."
         ]
       },
       {
-        "heading": "Scope and improvement opportunities",
+        "heading": "Input validation, task state and persistence",
         "paragraphs": [
-          "Test blank inputs, cancelled updates, unexpected priorities and long task names. A persistent task manager would need storage and a defined behavior after refreshing the page. Those features are not asserted here. This is a browser-side learning project."
+          "The original validation checks exact empty strings, not whitespace-only task names. The update prompt also accepts any nonempty priority text. A more robust state model would keep task identity, edited values and completion status together. Validate allowed priorities and date formats before rendering changes.",
+          "The reviewed script stores tasks in DOM elements. It does not implement localStorage or a database, so refreshing the page does not restore task records. Persistence, filtering and notifications are outside the documented implementation."
         ]
       },
       {
-        "heading": "Reviewing the task editing lifecycle",
+        "heading": "Browser task-list acceptance and accessibility",
         "paragraphs": [
-          "The public script creates task elements from the input text, deadline and priority, then attaches editing and completion controls. A representative scenario creates two tasks with different priorities, edits the first and removes the second. This demonstrates the expected distinction between task identity and display content.",
-          "A larger application would maintain an explicit state model and reconcile it with the interface after each operation. This case study documents the browser-side implementation; persistent storage and newly executed interaction tests are not claimed."
+          "A representative test would add two fictional tasks, edit one twice, toggle completion and delete the other. Check that cancelled updates preserve the existing content. The stylesheet sets a fixed 400-pixel container width, and the HTML inputs lack explicit associated labels. Narrow-screen overflow and accessible input names need review.",
+          "These checks are proposed, not newly executed tests. This remains a small browser-side learning project rather than a production task manager."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "JavaScript to do list app",
     "projectStatus": "Browser-based learning project",
     "evidence": {
@@ -2626,42 +2630,44 @@
     "stack": "HTML · CSS",
     "summary": "Static web design exercises for car launch and team pages.",
     "problem": "Different page types need consistent visual structure.",
-    "contribution": "I created separate HTML pages and shared CSS with image assets.",
+    "contribution": "I created separate car launch and team HTML pages with CSS styling and image assets. The car page also uses Bootstrap and a small JavaScript countdown.",
     "approach": "Use static markup and styling to organize content.",
     "limitations": "Responsive behavior and accessibility need browser testing.",
     "url": "https://github.com/Arun-rathore08/web_page",
     "description": "Static web design exercises for car launch and team pages.",
-    "seoTitle": "HTML and CSS Landing Page Projects",
-    "seoDescription": "Explore historical HTML and CSS frontend projects for a car launch and team profiles, with separate page layouts, imagery and shared styling.",
+    "seoTitle": "HTML CSS Landing Pages: Car Launch and Team Profiles",
+    "seoDescription": "Explore two frontend learning projects with HTML, CSS, Bootstrap, team profile cards, Flexbox layouts and a JavaScript car launch countdown.",
     "heading": "HTML and CSS Landing Pages for Car Launch and Team Profiles",
     "detailSections": [
       {
-        "heading": "Designing two types of web pages",
+        "heading": "HTML CSS landing page design for a car launch",
         "paragraphs": [
-          "The repository contains a car launch HTML page, a team page, CSS and supporting images. These page types have distinct content needs: a launch page can introduce a product, whereas a team page organizes information about people. Keeping them in separate HTML documents allows each page to define its own structure while reusing styles."
+          "The car launch document uses a Bootstrap 4 navbar, a background-image hero, feature columns and a specification list. Internal anchor links connect navigation to page sections. Its contact form includes name, email and message inputs, but the reviewed source does not establish a working submission backend. It is an unaffiliated frontend exercise, not a vehicle sales or booking website."
         ]
       },
       {
-        "heading": "Static frontend development",
+        "heading": "Team profile page with CSS Flexbox",
         "paragraphs": [
-          "A basic HTML and CSS project helps practice headings, images, links, layout and visual consistency. Image dimensions and meaningful alternate text matter because a page should remain understandable even if an image fails to load. Shared styling reduces duplication across pages and makes visual adjustments easier to maintain."
+          "The separate team page groups fictional profile placeholders under Leadership and Management, Development, and Sales and Marketing headings. Its stylesheet uses Flexbox with wrapping, centered alignment and gaps to organize member cards. Circular images, repeated card styling and role text create a consistent presentation.",
+          "The team document uses an external local stylesheet. The car document instead combines its own inline styles with Bootstrap. These approaches illustrate two ways of organizing frontend styling. The files do not establish a shared design system or content-management backend."
         ]
       },
       {
-        "heading": "What remains outside the project",
+        "heading": "Historical countdown and responsive layout",
         "paragraphs": [
-          "The files establish a frontend exercise, not a commercial car launch site or content-management backend. Responsive behavior, keyboard accessibility and loading performance would need direct browser testing. The repository is preserved as an example of earlier web development work."
+          "The car page includes a JavaScript countdown that updates once per second. Its target was June 1, 2024. When the target passes, the timer stops and displays an expired state. It is a historical interaction exercise, not an upcoming launch announcement.",
+          "Bootstrap column classes and wrapping team cards are source-level layout features. They do not prove usability at every screen width. The car hero has a fixed height, while team cards use a fixed width. The external Bootstrap scripts also need to load for the navigation toggle to work."
         ]
       },
       {
-        "heading": "A concrete example of content hierarchy",
+        "heading": "Frontend validation and accessibility boundaries",
         "paragraphs": [
-          "The inspected team page organizes its content under Leadership and Management, Development, and Sales and Marketing headings. Those headings demonstrate how a static page can group information by organizational function rather than presenting an undifferentiated list.",
-          "The car launch and team pages have different information hierarchies, even though they share a frontend learning context. A review of responsive behavior should check whether headings, cards and images remain understandable on smaller screens. This is historical source evidence, not a newly rendered screenshot."
+          "Useful browser checks include resizing both pages, using the navigation with a keyboard and checking long profile names. Review meaningful image descriptions, the visibility of focus indicators and the contact form's feedback. The car specifications and profile placeholders are sample content, not independently verified commercial information.",
+          "The reviewed files demonstrate HTML structure, CSS layout and a basic timer. No live site, form submission, browser rendering or accessibility certification was verified in this update."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "HTML CSS landing page design project",
     "projectStatus": "Static frontend learning project",
     "evidence": {
