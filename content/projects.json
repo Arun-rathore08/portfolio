@@ -1535,7 +1535,7 @@
         },
         {
           "title": "Current implementation status and deferred production gates",
-          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/main/docs/implementation-status.md",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md",
           "description": "Documents the experimental HTTP MCP factory, local task execution, A2A adapter and phased security work."
         }
       ],
@@ -1722,13 +1722,8 @@
         },
         {
           "title": "Current Phase 2 technical completion report",
-          "url": "https://github.com/08arunrathore-debug/stockzero/blob/main/PHASE_2_FINAL_REPORT.md",
-          "description": "Separates current implementation, historical evidence, calibration failures and external acceptance."
-        },
-        {
-          "title": "Cross-platform release test run",
-          "url": "https://github.com/08arunrathore-debug/stockzero/actions/runs/48213231524",
-          "description": "Recorded 331-test CI run across three desktop operating systems; native spreadsheet verification is separately scoped."
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/PHASE_2_FINAL_REPORT.md",
+          "description": "Separates current implementation, historical evidence, calibration failures and external acceptance. Includes links to the documented platform verification and release evidence."
         }
       ],
       "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied. The later Phase 2 validation records a separate experimental planner and does not retroactively validate earlier forecast-only costs."
