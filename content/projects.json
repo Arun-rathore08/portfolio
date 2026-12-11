@@ -1048,8 +1048,8 @@
     ],
     "heading": "PDF Proof: PDF Privacy Checker and Accessibility Inspection",
     "description": "PDF Proof is a local PDF privacy checker and accessibility inspection preview. It examines selected native text, metadata, forms and reading order, with optional OCR for rendered pages. Reports distinguish findings from incomplete checks.",
-    "seoTitle": "PDF Proof: Local PDF Privacy and Redaction Checker",
-    "seoDescription": "Inspect hidden PDF text, metadata and form fields locally with PDF Proof. Review scoped redaction checks, optional OCR, accessibility findings and coverage limits.",
+    "seoTitle": "PDF Proof: Local PDF Privacy Checker and Redaction Review",
+    "seoDescription": "Inspect hidden PDF text, metadata and form fields locally. Review scoped redaction checks, optional OCR, accessibility findings and coverage limits.",
     "repoDate": "2026-11-28",
     "detailSections": [
       {
@@ -1678,8 +1678,8 @@
     "limitations": "An evaluation runner, trace collector and benchmark have not been implemented in the documented public repository.",
     "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
     "description": "Agent Workflow QA is an early project concept for AI agent workflow testing. It explores how to evaluate tool calls, permitted actions, state changes and failures using repeatable test cases. A runnable evaluation engine has not been demonstrated.",
-    "seoTitle": "Agent Workflow QA: AI Agent Evaluation Concept",
-    "seoDescription": "Explore a proposed AI agent workflow testing design for tool-call evaluation, trace assertions, regression cases and safe fallbacks. Concept, not a released tool.",
+    "seoTitle": "AI Agent Workflow Testing: Agent Workflow QA Concept",
+    "seoDescription": "Explore a proposed AI agent workflow testing design for tool-call evaluation, trace assertions, regression cases and safe fallbacks. Not a released tool.",
     "heading": "AI Agent Workflow Testing: Agent Workflow QA Concept",
     "detailSections": [
       {
