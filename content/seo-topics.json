@@ -240,7 +240,8 @@
       "agent-workflow-qa"
     ],
     "mcp-server-security": [
-      "playwright-mcp"
+      "playwright-mcp",
+      "seo-keyword-research-mcp"
     ],
     "langgraph-multi-agent-architecture": [
       "multi-agent-learning"
@@ -253,6 +254,15 @@
     ],
     "mcp-vs-a2a": [
       "unified-ai-system"
+    ],
+    "hybrid-search-rag": [
+      "ai-cv-ranking"
+    ],
+    "real-time-ai-voice-agent": [
+      "voice-ai-agents"
+    ],
+    "how-ai-receptionists-work": [
+      "voice-ai-agents"
     ]
   },
   "articleRelated": {
