@@ -31,7 +31,7 @@ Reviewed 2026-12-02. Candidate queries describe target intent, not proven high s
 | /projects/automated-presentations/ | Python PowerPoint report automation | Implementation case study |
 | /projects/realtime-lms/ | Django Channels Redis WebSocket chat | Implementation case study |
 | /projects/pdf-proof/ | PDF privacy checker | Implementation case study |
-| /projects/heatops/ | responsive web application design | Implementation case study |
+| /projects/heatops/ | workplace heat risk management software | Prototype and responsive implementation case study |
 | /projects/shuledirect/ | AI e-learning platform Django backend | Implementation case study |
 | /projects/unified-ai-system/ | MCP shared context platform | Implementation case study |
 | /projects/cohabi-crm/ | HMO property sales CRM | Implementation case study |
