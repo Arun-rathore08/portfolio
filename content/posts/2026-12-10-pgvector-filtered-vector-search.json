@@ -103,6 +103,13 @@
           "before": "Once the database returns the expected candidates, use this guide to",
           "anchor": "evaluate whether retrieved passages support the answer",
           "after": "before replacing an embedding or language model."
+        },
+        {
+          "kind": "article",
+          "slug": "hybrid-search-rag",
+          "before": "If an exact identifier is still missed after database filtering, compare",
+          "anchor": "hybrid search with BM25 and vector retrieval",
+          "after": "before changing the model."
         }
       ]
     },
@@ -157,5 +164,5 @@
       "url": "https://www.postgresql.org/docs/current/queries-with.html#QUERIES-WITH-CTE-MATERIALIZATION"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-11"
 }
