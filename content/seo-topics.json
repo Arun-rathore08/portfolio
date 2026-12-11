@@ -548,7 +548,8 @@
     ],
     "frontend-car-team-pages": [
       "netflix-homepage-clone",
-      "fast-food-web"
+      "fast-food-web",
+      "early-personal-website"
     ],
     "javascript-todo": [
       "django-todo"
@@ -558,10 +559,22 @@
       "user-task-assignment"
     ],
     "python-internship-exercises": [
-      "weather-site"
+      "weather-site",
+      "python-quiz-android"
     ],
     "weather-site": [
       "python-internship-exercises"
+    ],
+    "python-quiz-android": [
+      "python-internship-exercises"
+    ],
+    "fast-food-web": [
+      "frontend-car-team-pages",
+      "javascript-todo"
+    ],
+    "early-personal-website": [
+      "frontend-car-team-pages",
+      "django-todo"
     ]
   }
 }
