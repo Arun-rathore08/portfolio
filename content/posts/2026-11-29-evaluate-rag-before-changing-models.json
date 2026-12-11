@@ -67,6 +67,13 @@
           "before": "If the retrieval system is exposed through an API, see",
           "anchor": "building reliable AI APIs with FastAPI",
           "after": "for independent request and failure testing."
+        },
+        {
+          "kind": "article",
+          "slug": "hybrid-search-rag",
+          "before": "When keyword and semantic retrieval find different passages, use",
+          "anchor": "the hybrid search and rank fusion guide",
+          "after": "to check which evidence survives the final context limit."
         }
       ]
     },
@@ -168,6 +175,6 @@
       "url": "https://www.mlflow.org/articles/catch-regressions-early-with-rag-evaluation-and-mlflow-for-engineers/"
     }
   ],
-  "modified": "2026-12-10",
+  "modified": "2026-12-11",
   "seoTitle": "How to Evaluate a RAG Pipeline Before Changing Models"
 }
