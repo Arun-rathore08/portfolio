@@ -11,7 +11,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,10 +22,16 @@ jobs:
           EXPECTED_COMMIT: ${{ github.sha }}
           RELEASE_ATTEMPTS: '12'
           RELEASE_REPORT: release-report.json
+      - name: Audit live heading structure, fragments, crawl depth, prose and schema
+        run: node scripts/audit-live-content.mjs
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: live-release-report
-          path: release-report.json
+          path: |
+            release-report.json
+            live-content-audit.json
           if-no-files-found: warn
           retention-days: 14

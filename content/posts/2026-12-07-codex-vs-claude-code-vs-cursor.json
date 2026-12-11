@@ -73,6 +73,68 @@
       "paragraphs": [
         "Start with Grok Build if you want the editor and the agent in the same app. Try Claude Code first if your workflow starts with a terminal and a test command. If you already use Codex, try its local mode for work that depends on your machine and its cloud mode for self-contained work that can be handed back as a diff. There is no need to subscribe to all three to make this decision. Compare the work you can verify, not the length of the feature list."
       ]
+    },
+    {
+      "heading": "Compare coding agents on the same engineering constraints",
+      "paragraphs": [
+        "A coding-agent comparison should include more than the appearance of its editor or the quality of one generated answer. Separate the model, the agent harness and the execution environment. Two tools using the same model can produce different changes because they expose different context, tools and permission boundaries. A cloud run may lack local services or uncommitted work that a terminal session can access.",
+        "Before the comparison, create a clean branch from one commit, record the runtime and dependencies, and define the acceptance tests. Do not expose real credentials or production databases merely to make the benchmark more realistic. Give each tool the same task, test budget and permitted files. If a tool needs additional clarification, count the time spent providing it. Treat unsupported environments and failed tests as distinct outcomes.",
+        "For the CSV task described above, compare a second class of work as well: a small multi-file change with an existing contract test. A tool that makes an effective single-file patch may behave differently when it must understand several dependencies. Review the change for unrelated edits, added packages, security regressions and test manipulation. The fastest generated diff is not necessarily the fastest mergeable change."
+      ],
+      "table": {
+        "caption": "A reusable coding-agent comparison worksheet",
+        "columns": [
+          "Measure",
+          "Record for each run"
+        ],
+        "rows": [
+          [
+            "Environment",
+            "Commit, model, local or cloud execution"
+          ],
+          [
+            "Correctness",
+            "Required tests and unrelated regression tests"
+          ],
+          [
+            "Scope",
+            "Unexpected file changes or dependency changes"
+          ],
+          [
+            "Review effort",
+            "Minutes spent correcting and inspecting the diff"
+          ],
+          [
+            "Safety",
+            "Permission requests and access outside the task"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "MCP integrations and actual compatibility evidence",
+      "paragraphs": [
+        "The Universal AI Platform repository contains a local MCP integration with documented Claude Code connection and Codex app-server tool-call smoke tests. These establish narrow integration behavior, not shared-context exchange across independent hosts or a ranking of coding-agent quality. Its bounded CLI adapters have fixture-tested request and response contracts, but authenticated Codex and Claude provider workers are not operationally verified.",
+        "For your own coding workflow, test repository read access, a single approved command, a deliberately denied action and the ability to inspect a diff before merging. If an agent can call MCP tools, check their schemas and permissions independently of the coding model. Verify the exact app and provider configuration you intend to use; editor integration and terminal compatibility do not establish identical behavior across every mode.",
+        "This article retains the historical Cursor name alongside Grok Build so the comparison remains understandable after the announced desktop transition. Product plans, available models and supported modes can change. Consult current vendor documentation for the precise capabilities you need instead of treating a past subscription comparison as a permanent recommendation."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Universal AI Platform project",
+          "after": " documents the limited host-compatibility evidence."
+        }
+      ]
+    },
+    {
+      "heading": "How to choose a coding agent for a real development task",
+      "paragraphs": [
+        "A comparison becomes more useful when the expected handoff is explicit. For a developer investigating a bug in a running local service, access to the reproducible environment may matter more than remote task parallelism. For a self-contained test fix, a clean cloud workspace can be appropriate if the dependencies and test commands are reproducible. For a review-heavy feature, the ability to inspect individual changes and control tool permissions may dominate.",
+        "Before using any of these tools on a private repository, confirm which files and environment variables the selected mode can access, where model requests are processed, and whether network operations require approval. Local execution does not by itself establish offline inference. Use a sandbox or a disposable branch with synthetic data for the first comparison.",
+        "Research comparing coding-agent pull requests has also separated tasks by type rather than treating every accepted patch as equivalent. Such observational results depend on the repositories, models, task mix and selection process; they are not a controlled benchmark of your current subscription or environment. Keep the original task, tests and review criteria consistent when deciding which agent works best for your own projects."
+      ]
     }
   ],
   "sources": [
@@ -99,6 +161,19 @@
     {
       "title": "Grok Build: Cloud Agent environments and branch handoff",
       "url": "https://docs.grok.com/build/agents-window/cloud-agent"
+    },
+    {
+      "title": "Universal AI Platform: provider compatibility and implementation status",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md"
+    },
+    {
+      "title": "Universal AI Platform: provider compatibility smoke tests",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/provider-compatibility.md"
+    },
+    {
+      "title": "Comparing AI coding agents: task-stratified pull request acceptance research",
+      "url": "https://arxiv.org/abs/2602.08915"
     }
-  ]
+  ],
+  "modified": "2026-12-10"
 }

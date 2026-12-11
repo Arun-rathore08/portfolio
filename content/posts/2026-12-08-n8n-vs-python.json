@@ -23,6 +23,7 @@
     {
       "heading": "n8n vs Python vs hybrid: compare the trade-offs",
       "paragraphs": [
+        "n8n is a workflow orchestration platform; Python is a programming language. Python does not supply a workflow dashboard, persistent execution history or managed retries by itself. Conversely, a visual workflow does not remove the need to design application rules, permissions and recovery. A hybrid approach can keep those responsibilities separate.",
         "Choose based on the responsibility the workflow must carry, not the number of nodes or lines of code. The following comparison assumes the same enquiry intake task and no existing infrastructure advantage. Development effort and cost vary with the team, integrations and workload."
       ],
       "table": {
@@ -78,7 +79,7 @@
       "paragraphs": [
         "In the enquiry example, a form sends an event, a workflow checks that required fields exist, a CRM integration creates or updates the record, and a notification goes to the right team. Keep the choices simple enough that someone can follow the workflow without opening a pile of hidden scripts. A short field transformation is a reasonable use of a Code node. Check the dependencies your environment allows before putting a Python library there.",
         "Use an error workflow to alert an owner and keep a reference to the failed execution. That helps someone recover a failure, but it does not undo a CRM write that already succeeded. Before enabling retries, check whether the destination offers an upsert or an idempotency key, which lets a repeated request refer to the same operation.",
-        "Native Python in n8n is supported through task runners. The Code node does not offer the same unrestricted environment as a standalone Python application: self-hosted deployments need the relevant packages installed and allowed in the runner, while Cloud has stricter import restrictions. For HTTP calls use the HTTP Request node. Check the current documentation before selecting a library-dependent approach."
+        "Native Python in n8n is supported through task runners. The Code node does not offer the same unrestricted environment as a standalone Python application: self-hosted deployments need the relevant packages installed and allowed in the runner, while Cloud has stricter import restrictions. For HTTP calls use the HTTP Request node. Check the current documentation before selecting a library-dependent approach. If your workflow needs private dependencies, a separate Python service may make the boundary and its deployment easier to manage."
       ]
     },
     {
@@ -93,7 +94,8 @@
       "paragraphs": [
         "Let n8n receive the event and call the Python service over HTTP. Give the service a stable source event ID and the fields it needs, rather than handing it the entire webhook body. The service validates the payload, owns the routing rules and records a decision such as accepted, already seen or needs review. The workflow uses that decision to control what happens next.",
         "Illustrative workflow: form webhook → n8n validation → authenticated Python API → database transaction and decision → n8n CRM update → notification. The Python service returns a stable event identifier and a decision; n8n routes based on that response. Keep a separate record of downstream actions so a retry does not blindly repeat a confirmed CRM update.",
-        "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay."
+        "The test I would write first is an ambiguous timeout: the service saves the enquiry, but n8n never gets the response. Replaying the same event must return the existing decision without creating a second record. If a notification is sent outside the service, test that failure separately. A deduplicated intake record does not by itself make the notification safe to replay.",
+        "Define the retry contract explicitly: the same source event ID must refer to the same logical request. If that ID is reused with different business data, reject the conflict or route it for review instead of silently returning the previous result. Authenticate the call to the Python service and avoid exposing customer data in workflow logs."
       ],
       "table": {
         "caption": "Acceptance cases for the illustrative enquiry workflow",
@@ -117,18 +119,13 @@
           [
             "The CRM write is confirmed but notification fails",
             "Resume the notification step without writing the CRM record again"
+          ],
+          [
+            "A repeated event ID has a different payload",
+            "Conflict flagged; existing enquiry is not overwritten"
           ]
         ]
-      },
-      "reading": [
-        {
-          "kind": "article",
-          "slug": "fastapi-ai-api",
-          "before": "For the API boundary, see the",
-          "anchor": "FastAPI guide for AI services",
-          "after": "for request validation and service design considerations."
-        }
-      ]
+      }
     },
     {
       "heading": "Hosting, cost and scalability in production",
@@ -160,7 +157,39 @@
           "before": "For a separate example of routing incoming property enquiries, see the",
           "anchor": "Cohabi CRM case study",
           "after": "for how classification and review fit the workflow."
+        },
+        {
+          "slug": "fastapi-ai-api",
+          "before": "If the Python boundary needs a dedicated HTTP API, see",
+          "anchor": "building reliable AI APIs with FastAPI",
+          "after": "for request validation and failure contracts."
         }
+      ]
+    },
+    {
+      "heading": "Where n8n automation should stop and durable Python state should begin",
+      "paragraphs": [
+        "A useful hybrid architecture separates event delivery from the business record. The workflow can receive a webhook, validate the envelope and call a Python service. The service can store a request and its idempotency key, commit a state change, and record a pending event in the same transaction. A separate delivery worker publishes that event and acknowledges it only after the receiver has durably accepted it.",
+        "The Unified AI Platform documents a local task store and transactional outbox using this pattern. Delivery is at least once, so a crash between publish and acknowledgement can produce a repeated event. Consumers deduplicate by event ID and reject stale revisions. The repository also documents a fixture-based signed n8n workflow leading to approved planning and a mocked business effect; it does not establish live third-party connector acceptance.",
+        "For a hybrid CRM intake, test a successful request, a repeated delivery, an invalid signature and an ambiguous timeout after the service saves the record. Distinguish the intake event ID from the later notification or business action ID. A completed intake cannot prove that a separate email or CRM write completed. Store each external outcome and route unknown outcomes for reconciliation rather than retrying everything indiscriminately.",
+        "The Cohabi CRM and related automation case studies describe professional workflow integration, but their private source code is not available for independent verification here. This article uses the local outbox example as a separate reference implementation and does not claim that the same architecture is already deployed in that CRM."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "The ",
+          "anchor": "Unified AI Platform prototype",
+          "after": " documents the local task and delivery boundary."
+        }
+      ]
+    },
+    {
+      "heading": "Make the retry and recovery contract visible to both systems",
+      "paragraphs": [
+        "Suppose a form submission is delivered twice. The intake key should identify the source event, not merely a new workflow execution. Both deliveries should refer to the same accepted record when their business payloads agree. A different payload with the same source key should be rejected or explicitly reviewed. If the downstream notification is a separate action, give it its own operation identity and record the delivery outcome.",
+        "Distinguish a validation error that requires correcting input, a temporary network error eligible for bounded retry, and an unknown write outcome that requires reconciliation. An error workflow can alert the operator and include the relevant execution reference, but it cannot determine whether a separate service committed a write without evidence from that service.",
+        "The n8n idempotency guide discusses delivery identifiers and retry-safe outbound calls. Apply the same contract whether deduplication lives in a visual workflow or a Python service. Choose a durable store and atomic uniqueness rule when two executions can race; a lookup followed by an unprotected insert can still produce duplicates."
       ]
     },
     {
@@ -195,6 +224,22 @@
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
     },
     {
+      "title": "n8n: Task runners and deployment configuration",
+      "url": "https://github.com/n8n-io/n8n-docs/blob/main/docs/deploy/host-n8n/configure-n8n/set-up-task-runners.md"
+    },
+    {
+      "title": "Unified AI Platform: transactional outbox and recovery",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
+    },
+    {
+      "title": "n8n: fault tolerance and workflow recovery",
+      "url": "https://blog.n8n.io/fault-tolerance/"
+    },
+    {
+      "title": "n8n: building retry-safe workflows with API idempotency",
+      "url": "https://blog.n8n.io/idempotency-api/"
+    },
+    {
       "title": "n8n: Code node and native Python restrictions",
       "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.code"
     },
@@ -203,5 +248,5 @@
       "url": "https://n8n.io/pricing/"
     }
   ],
-  "modified": "2026-12-08"
+  "modified": "2026-12-11"
 }

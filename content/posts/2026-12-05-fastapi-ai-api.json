@@ -198,6 +198,23 @@
           "after": "covering validation, integrations and reliable application workflows."
         }
       ]
+    },
+    {
+      "heading": "FastAPI LLM backend example: a bounded model gateway",
+      "paragraphs": [
+        "The Universal AI Platform contains an experimental authenticated FastAPI application with a local model gateway. Its completion endpoint accepts bounded text messages and an output-token limit. The operator registers approved model deployments; clients cannot submit arbitrary providers, endpoints or credentials. Membership and model enablement are checked before invocation and again before returning a result.",
+        "The gateway's worker deadline and local concurrency limit illustrate two different controls. A timeout limits how long a request can occupy resources, while a concurrency limit prevents too many requests from starting together. The worker returns text only, does not execute generated commands and is not an operating-system sandbox. The recorded local inference test establishes a narrow integration result rather than production throughput.",
+        "The standalone FastAPI-RBAC repository currently contains no source files, so it is not evidence of a functioning authorization framework. The model gateway example belongs to the separate Unified AI Platform prototype."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "Read the ",
+          "anchor": "Unified AI Platform case study",
+          "after": " for the scope of the experimental API."
+        }
+      ]
     }
   ],
   "sources": [
@@ -244,7 +261,11 @@
     {
       "title": "Python 3.12: asyncio.wait_for and timeouts",
       "url": "https://docs.python.org/3.12/library/asyncio-task.html#asyncio.wait_for"
+    },
+    {
+      "title": "Unified AI Platform: authenticated local model gateway",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-model-gateway.md"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-10"
 }

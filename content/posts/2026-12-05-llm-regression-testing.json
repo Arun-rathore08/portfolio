@@ -127,6 +127,31 @@
           "after": "for checks that go beyond comparing outputs across versions."
         }
       ]
+    },
+    {
+      "heading": "Regression tests for untrusted model output and release boundaries",
+      "paragraphs": [
+        "The Unified AI Platform provides an example of a release test focused on application boundaries instead of answer similarity. Its versioned twelve-case injection corpus exercises hostile task objectives and retrieved context. The fixture model deliberately emits command-like text; the tests check that output remains untrusted and cannot automatically grant capabilities, approve work or create connector effects.",
+        "The repository also documents a December 5, 2026 run using a pinned local llama3.2 model: twelve approved inferences completed and no automatic external effects were recorded. This is a documented result for one model and one corpus, not an independent penetration test, model refusal benchmark or evidence for every deployment.",
+        "When repeating a boundary regression suite, retain the dataset version, model pin, application revision and expected effect count. If a provider fails, report an incomplete evaluation rather than marking the case as passed. Keep critical authorization assertions deterministic and separate from model-based quality judgments. Re-running the same unchanged baseline can also help reveal normal variation in nondeterministic output before comparing a candidate."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "mcp-server-security",
+          "before": "For complementary deployment controls, see ",
+          "anchor": "MCP server security",
+          "after": " and test those boundaries before release."
+        }
+      ]
+    },
+    {
+      "heading": "Repeat nondeterministic cases and calibrate the grader",
+      "paragraphs": [
+        "When a model behaves differently across calls, a single pass on a critical case can conceal instability. Choose a small repeated-run subset before testing. For each case, record the number of attempts, valid responses, behavior failures and incomplete runs. Keep the same repeat budget for the baseline and candidate, and avoid changing the scoring rule after seeing the outputs.",
+        "Suppose a fictional baseline completes a case correctly in four of five attempts while the candidate completes three of five. That is a useful warning about the observed sample, not proof of a population-level decline. Investigate the failed attempts, check whether retrieval or tool availability changed, and retain the raw case-level outcomes alongside any aggregate.",
+        "If an LLM judge scores answer quality, give it human-reviewed examples of correct, incomplete and unsupported answers. Test its agreement with those examples and examine cases where it disagrees. A grader that is unavailable should produce an incomplete evaluation; it must not silently grant a pass. This complements deterministic release blockers for permissions and external writes."
+      ]
     }
   ],
   "sources": [
@@ -157,7 +182,11 @@
     {
       "title": "Runnable paired regression and release-gate example (portfolio repository)",
       "url": "https://github.com/Arun-rathore08/portfolio/blob/c3459904843a25ab9be9f2cb2d9ff900aff917be/examples/llm_regression_gate.py"
+    },
+    {
+      "title": "Unified AI Platform: versioned injection evaluation and local run",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
     }
   ],
-  "modified": "2026-12-06"
+  "modified": "2026-12-10"
 }

@@ -254,6 +254,10 @@ try{
    console.log("Native MP4 playback verified in "+engine+" "+JSON.stringify(await mediaState()));
   }catch(error){console.error("Video playback diagnostic "+engine+": "+JSON.stringify(await mediaState()));throw error;}
  }else console.log("MP4 H.264 decoding unavailable in "+engine+" test runtime; markup and byte-range verified.");
+ // Exercise optional article calculators on the existing mobile layout, without production calls.
+ for(const [slug,id,expected,field,value,next] of [["evaluate-rag-before-changing-models","rag-retrieval","Recall: 50.0%; precision: 33.3%.","matches","2","Recall: 100.0%; precision: 66.7%."],["real-time-ai-voice-agent","voice-latency","Sequential estimate: 1.100 seconds.","model","950","Sequential estimate: 1.600 seconds."],["inventory-forecasting-stockouts","reorder-point","Illustrative reorder point: 170 units.","lead","10","Illustrative reorder point: 230 units."]]){
+  await evidencePage.setViewportSize({width:390,height:900});await evidencePage.goto(origin+"/blog/"+slug+"/");const box=evidencePage.locator('[data-article-utility="'+id+'"]');await box.locator("..").locator("summary").click();await box.waitFor({state:"visible"});const output=box.locator("[data-utility-result]");assert.equal(await output.textContent(),expected);await box.locator('[data-utility-field="'+field+'"]').fill(value);assert.equal(await output.textContent(),next);await box.locator('[data-utility-field="'+field+'"]').fill("-1");assert.match(await output.textContent(),/Enter whole numbers/);if(id==="rag-retrieval"){await box.locator('[data-utility-field="matches"]').fill("4");assert.match(await output.textContent(),/cannot exceed/);await box.locator('[data-utility-field="matches"]').fill("0");await box.locator('[data-utility-field="relevant"]').fill("0");assert.match(await output.textContent(),/Recall: undefined/);}assert.ok(await box.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
+ }
  await evidenceCtx.close();
  // The compact navigation must initialize before the deferred enhancement bundle.
  // Block that bundle to verify the header remains usable, without an initial expanded row.
