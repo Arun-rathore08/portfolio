@@ -37,7 +37,8 @@
         "evaluate-rag-before-changing-models",
         "llm-regression-testing",
         "fastapi-ai-api",
-        "pgvector-filtered-vector-search"
+        "pgvector-filtered-vector-search",
+        "hybrid-search-rag"
       ],
       "service": "rag-application-development",
       "hub": true
@@ -229,6 +230,7 @@
   },
   "articleRelated": {
     "evaluate-rag-before-changing-models": [
+      "hybrid-search-rag",
       "run-local-llm-without-gpu",
       "llm-regression-testing",
       "fastapi-ai-api",
@@ -347,6 +349,7 @@
       "fastapi-ai-api"
     ],
     "pgvector-filtered-vector-search": [
+      "hybrid-search-rag",
       "evaluate-rag-before-changing-models",
       "fastapi-ai-api",
       "llm-regression-testing"
@@ -354,6 +357,11 @@
     "reorder-point-formula": [
       "inventory-forecasting-stockouts",
       "python-data-cleaning"
+    ],
+    "hybrid-search-rag": [
+      "pgvector-filtered-vector-search",
+      "evaluate-rag-before-changing-models",
+      "llm-regression-testing"
     ]
   },
   "homepage": {
