@@ -2867,37 +2867,39 @@
     "limitations": "Current Android build compatibility and quiz scoring behavior remain unverified.",
     "url": "https://github.com/Arun-rathore08/Python-Quiz-App",
     "description": "Early Android quiz application project.",
-    "seoTitle": "Android Quiz App in Java for Python Trivia",
-    "seoDescription": "Explore an early Android quiz project about Python trivia, implemented in Java with Android resources and Gradle build configuration.",
+    "seoTitle": "Android Quiz App in Java: Python Trivia and Scoring",
+    "seoDescription": "Explore a historical Java Android quiz with ten Python trivia questions, yes-or-no answer handling, score tracking and Gradle configuration.",
     "heading": "Android Quiz App in Java for Python Trivia",
     "detailSections": [
       {
-        "heading": "Android application project structure",
+        "heading": "Android quiz app in Java for Python trivia",
         "paragraphs": [
-          "The repository contains an app module, Gradle build files, an Android manifest, Java source directories and resources. The project is named Python Quiz App, but its application language is Java, not Python. Android resources provide a way to keep presentation assets separate from application logic."
+          "The 2022 Android project includes Java activities, XML layouts, image resources and Gradle build configuration. Python is the subject of the quiz, not the application language. The inspected quiz activity extends AppCompatActivity and connects two answer buttons and a question text view to its layout."
         ]
       },
       {
-        "heading": "Quiz application design considerations",
+        "heading": "Question progression and Boolean answer scoring",
         "paragraphs": [
-          "A quiz interface typically needs to display a question, record an answer and manage progression between questions. A robust implementation would keep the question data and score separate from screen state so that a configuration change does not accidentally reset progress. These are design considerations; the scoring and question contents have not been verified."
+          "MainActivity2 contains ten hardcoded questions and ten corresponding Boolean answers. It initializes a score and question index to zero. Each yes or no button compares the selected answer with the expected value. A correct answer increments the score, and either choice advances the index.",
+          "The activity displays the next question until the list ends. It then presents the score out of ten using a Toast message. Further button presses prompt the user to restart the app. The reviewed activity does not implement an in-place replay button or a persistent high-score record."
         ]
       },
       {
-        "heading": "Historical mobile development scope",
+        "heading": "Android activity state and build compatibility",
         "paragraphs": [
-          "The project dates to 2022. Building it today may require reviewing Gradle, Android SDK and dependency compatibility. It is presented as an early Android development project rather than a currently supported or published mobile product."
+          "The original Gradle file declares compile and target SDK 32, minimum SDK 21 and Java 8 source compatibility. These describe the historical configuration, not verified support for current Android versions. The activity initializes its score and index as fields and does not define explicit saved-state restoration.",
+          "A configuration change may recreate the activity and reset progress. A more robust implementation would retain quiz state and use a distinct completion screen. The accuracy and wording of the historical trivia questions also require review before reuse as educational content."
         ]
       },
       {
-        "heading": "How the Java quiz tracks an answer",
+        "heading": "Proposed quiz acceptance checks",
         "paragraphs": [
-          "The inspected MainActivity2 class defines an array of questions, an array of Boolean answers, an integer score and an index. Its yes and no button listeners compare the current choice with the expected answer and advance through the quiz. This explains why the project is an Android application written in Java about Python trivia.",
-          "A representative test can verify a correct answer, an incorrect answer and the final question boundary. Current Android SDK compatibility, state restoration on rotation and the factual accuracy of the old question set are not established by the source review."
+          "Test a correct answer, an incorrect answer, the last question and an additional press after completion. A fictional all-correct sequence should produce ten points. Test rotation during the quiz and verify accessible button labels and readable feedback.",
+          "These checks describe expected behavior rather than executed Android tests. No APK build, emulator run, publication or current SDK compatibility was verified."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "Android quiz app Java",
     "projectStatus": "Historical Android learning project",
     "evidence": {
@@ -2926,37 +2928,39 @@
     "limitations": "No commercial ordering, inventory or payment backend is established.",
     "url": "https://github.com/Arun-rathore08/Fast-Food.github.io",
     "description": "Early food-themed website with static assets and browser scripts.",
-    "seoTitle": "Food Menu Website with HTML, CSS and JavaScript",
-    "seoDescription": "Explore a frontend food menu website using HTML, CSS and JavaScript, with categorized menu data, dynamic cards and browser-side cart controls.",
+    "seoTitle": "Food Menu Website with JavaScript Cart and HTML CSS",
+    "seoDescription": "Explore a frontend food menu project with HTML, CSS and JavaScript, six menu categories, dynamic item cards, cart quantities and totals.",
     "heading": "Food Menu Website with HTML CSS and JavaScript",
     "detailSections": [
       {
-        "heading": "Rendering a food menu from JavaScript data",
+        "heading": "Food menu website with HTML, CSS and JavaScript",
         "paragraphs": [
-          "The index.js file imports foodItem from a separate item.js module and filters items into categories such as biryani, paneer, chicken, vegetables, Chinese and South Indian dishes. It creates card elements for items, images, names, prices and icons using browser DOM methods. Separating the item data from rendering makes the menu easier to organize than writing each card as unrelated HTML."
+          "The browser script imports a separate food item array and filters it into six categories. The groups include biryani, chicken, paneer, vegetables, Chinese and South Indian dishes. It generates cards with images, names, sample ratings and prices using DOM methods. This separates the menu records from their presentation."
         ]
       },
       {
-        "heading": "Frontend data and interface state",
+        "heading": "JavaScript shopping cart and quantity updates",
         "paragraphs": [
-          "Category filtering is a useful example of transforming a collection of records into visible groups. A restaurant-style interface also needs consistent price formatting, readable names and image handling. A larger application might load menu data from an API, but the public project demonstrates a browser-side approach."
+          "The script maintains an in-memory cart array. Adding an existing item displays a message rather than creating another cart entry. Quantity buttons update the selected item, rebuild the cart table and recalculate the displayed total. Removing the last unit removes the item from the cart. The address interaction collects text for display, not confirmed delivery.",
+          "The reviewed implementation shares item objects with the menu data. It changes the price field when quantities change, rather than retaining a separate immutable unit price. This can complicate later rendering and reconciliation. The total item label counts distinct cart entries, not the sum of all quantities."
         ]
       },
       {
-        "heading": "Scope and next steps",
+        "heading": "Responsive layout and accessible menu controls",
         "paragraphs": [
-          "Test empty categories, missing images, long names and narrow layouts. A real ordering system would need inventory availability, server-side price checks and secure order handling. This project is an early frontend exercise, not a verified commerce or payment service."
+          "The resize handler moves cloned menu and cart elements depending on screen width, then attaches event listeners again. It uses screen width rather than the current viewport width. The boundary and repeated resize behavior need browser testing. Repeated card IDs and image elements without alternate descriptions also require review.",
+          "Icon-based add-to-cart controls should expose clear accessible names and keyboard interaction. Native buttons and consistent state management would make the interface easier to maintain. These are proposed improvements, not completed changes to the historical application."
         ]
       },
       {
-        "heading": "Distinguishing cart display from an order backend",
+        "heading": "Cart validation and commercial scope",
         "paragraphs": [
-          "The inspected browser script includes menu rendering, cart updates, quantity adjustments and total calculation functions. A fictional cart with two items and a quantity change is a useful way to check that the displayed total follows the item data.",
-          "A browser-side total is not an authoritative order price. A commercial system would need server-side validation and order processing, which this historical frontend project does not establish. The source reference describes the interface behavior without implying a deployed commerce service."
+          "A future test could use fictional items to check adding, increasing, decreasing and removing quantities. Compare the displayed total with the sum of unit price times quantity. Test repeated additions, an empty cart and resizing with existing selections.",
+          "The project demonstrates a frontend menu and cart interface. No persistent order, server-side inventory check, payment processing or delivery service is established. No live order or browser execution was performed for this review."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "food website HTML CSS JavaScript",
     "projectStatus": "Frontend menu learning project",
     "evidence": {
@@ -2985,37 +2989,39 @@
     "limitations": "Superseded by the current portfolio; older contact details and tutorial instructions may be outdated.",
     "url": "https://github.com/Arun-rathore08/arun.github.io",
     "description": "Early personal website with profile pages and Django learning materials.",
-    "seoTitle": "Personal Portfolio Website and Django Notes",
-    "seoDescription": "Explore an early personal portfolio website with HTML, CSS and JavaScript pages, a PHP contact file and historical Django learning resources.",
+    "seoTitle": "Early HTML CSS Portfolio Website and Django Learning Notes",
+    "seoDescription": "Explore a historical multi-page portfolio with HTML, CSS, Bootstrap navigation, profile pages and screenshot-supported Django learning notes.",
     "heading": "Personal Portfolio Website and Django Learning Notes",
     "detailSections": [
       {
-        "heading": "An early multi-page portfolio",
+        "heading": "Personal portfolio website with HTML and CSS",
         "paragraphs": [
-          "The repository includes a homepage, profile and CV pages, services and contact pages, blog material and Django tutorial pages. It also contains image assets illustrating steps such as virtual environment setup, application URLs, models and migrations. This provides a historical record of combining personal presentation with technical learning notes."
+          "The 2022 repository contains an earlier personal website with profile, CV, contact and learning pages. Its homepage links a local stylesheet and Bootstrap 5.1.3 assets. The navigation uses Bootstrap classes and the page loads its JavaScript dependencies. This demonstrates earlier practice with page organization and reusable presentation."
         ]
       },
       {
-        "heading": "Organizing static content",
+        "heading": "Static pages and framework-assisted navigation",
         "paragraphs": [
-          "A multi-page website needs consistent navigation and page structure so users can move between profile information and technical resources. CSS provides shared presentation rules, while separate HTML documents hold distinct content. Tutorial screenshots can explain a sequence visually, though text instructions are important for accessibility and future maintenance."
+          "Separate HTML documents organize profile information and learning resources. Shared styling can reduce duplication, while individual pages retain their own content. The historical repository includes a PHP contact file, but the current behavior of that contact mechanism was not verified.",
+          "Navigation labels, descriptive page titles and consistent links are important in a multi-page site. The presence of Bootstrap does not establish accessible or responsive behavior across devices. A browser review would need to check navigation, keyboard focus and narrow-screen layout."
         ]
       },
       {
-        "heading": "Relationship to the current portfolio",
+        "heading": "Django learning notes and screenshot-based documentation",
         "paragraphs": [
-          "This repository dates to 2022 and is separate from the current static portfolio build. It should be treated as historical work rather than a current professional profile or supported tutorial. Old contact mechanisms, links and personal details should not be assumed to remain valid."
+          "The reviewed Django page groups notes around installation, project creation, the development server and application setup. It continues with URL configuration, views, models, forms, administration and migrations. Screenshot assets illustrate several development steps. The notes document a historical learning sequence rather than current supported installation instructions.",
+          "A maintained tutorial should provide explanatory text alongside screenshots and state which framework version it covers. Review commands against the relevant official documentation before using them today. No current tutorial compatibility or newly executed setup test is claimed."
         ]
       },
       {
-        "heading": "The role of the historical Django learning pages",
+        "heading": "Historical site scope and the current portfolio",
         "paragraphs": [
-          "The inspected django.html document includes headings for project creation, starting an app, URL configuration, views, models, forms, administration and migrations. This is concrete evidence of an early effort to organize framework learning alongside a personal website.",
-          "These notes preserve a historical learning path, rather than serving as current installation documentation. Framework commands and dependency versions should be checked against current official documentation before reuse. The current portfolio remains the authoritative source for professional information."
+          "This project preserves an earlier stage of web development practice. It does not describe the architecture, professional information or contact workflow of my current portfolio. The older contact details and links may be outdated and are not repeated here.",
+          "Useful acceptance checks would cover broken internal links, missing assets and keyboard navigation. No old site deployment, contact submission or browser rendering was performed for this update. The current portfolio is the authoritative professional profile."
         ]
       }
     ],
-    "modified": "2026-12-01",
+    "modified": "2026-12-11",
     "searchQuery": "personal portfolio website HTML CSS",
     "projectStatus": "Historical portfolio and learning notes",
     "evidence": {
