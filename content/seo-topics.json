@@ -541,6 +541,19 @@
     ],
     "django-openai-chatbot": [
       "realtime-lms"
+    ],
+    "netflix-homepage-clone": [
+      "frontend-car-team-pages"
+    ],
+    "frontend-car-team-pages": [
+      "netflix-homepage-clone",
+      "fast-food-web"
+    ],
+    "javascript-todo": [
+      "django-todo"
+    ],
+    "django-todo": [
+      "javascript-todo"
     ]
   }
 }
