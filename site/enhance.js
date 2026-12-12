@@ -15,12 +15,12 @@
 (()=>{"use strict";
  const button=document.querySelector("[data-push-opt-in]"),status=document.querySelector("[data-push-status]");
  if(!button||!status||!isSecureContext||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
- const key=button.dataset.pushKey;if(!/^[A-Za-z0-9_-]{87}$/.test(key))return;
- let registration=null,current=null,busy=false;
+ if(location.origin!==document.body.dataset.siteOrigin)return;
+ let key="",registration=null,current=null,busy=false;
  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
  const request=async(method,subscription)=>{const r=await fetch("/api/push-subscription",{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(subscription.toJSON()),credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Subscription service unavailable");return r.json()};
  const sync=()=>{button.textContent=current?"Disable browser notifications":"Enable browser notifications";button.disabled=busy||(!current&&Notification.permission==="denied");status.textContent=Notification.permission==="denied"?"Notifications are blocked in browser settings.":""};
- async function init(){try{const r=await fetch("/api/push-subscription",{cache:"no-store",credentials:"same-origin"});if(!r.ok||!(await r.json()).ready)return;registration=await navigator.serviceWorker.register("/push-sw.js",{scope:"/"});registration=await navigator.serviceWorker.ready;current=await registration.pushManager.getSubscription();button.hidden=false;sync()}catch{}}
+ async function init(){try{const r=await fetch("/api/push-subscription",{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;const config=await r.json();if(config.ready!==true||typeof config.publicKey!=="string"||!/^B[A-Za-z0-9_-]{86}$/.test(config.publicKey))return;key=config.publicKey;registration=await navigator.serviceWorker.register("/push-sw.js",{scope:"/"});registration=await navigator.serviceWorker.ready;current=await registration.pushManager.getSubscription();button.hidden=false;sync()}catch{}}
  button.addEventListener("click",async()=>{if(!registration||busy)return;busy=true;button.disabled=true;try{
   if(current){const old=current;let removed=true;try{await request("DELETE",old)}catch{removed=false}await old.unsubscribe();current=null;sync();status.textContent=removed?"Browser notifications disabled.":"Browser notifications disabled locally; expired server records are cleaned up.";return}
   // Invoked directly from this click; the browser itself requests permission.
