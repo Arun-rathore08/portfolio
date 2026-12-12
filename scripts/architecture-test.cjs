@@ -8,6 +8,7 @@ const generate=(items,settings=assets)=>render(cloned(projects),cloned(items),cl
 const normal=generate(posts),repeat=generate(posts);
 assert.deepEqual(normal,repeat,"Rendering must be deterministic");
 const verifyDirectory=output=>{
+ for(const [file,html] of Object.entries(output)){if(!file.endsWith(".html"))continue;assert.ok(!html.includes("data-push-key="),"VAPID keys must not be embedded in generated HTML");assert.ok(html.includes("data-push-opt-in hidden"),"Push opt-in must be hidden by default");}
   const html=output["index.html"],section=html.split('<section id="portfolio-directory"')[1]?.split("</section>")[0];
   assert.ok(section,"Homepage directory missing");
   const links=[...section.matchAll(/<a href="([^"]+)">/g)].map(m=>m[1]);

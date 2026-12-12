@@ -3,8 +3,8 @@ import {ORIGIN,MAX_SUBSCRIBERS,settings,isProduction,validateSubscription,digest
 export function makeHandler({store=()=>getStore({name:"portfolio-push-subscriptions",consistency:"strong"}),configuration=settings,now=Date.now}={}){
  return async req=>{
   if(!isProduction(req))return reply({ready:false},403);
-  const ready=configuration().ready;
-  if(req.method==="GET")return reply({ready});
+  const cfg=configuration(),ready=cfg.ready;
+  if(req.method==="GET")return reply(ready?{ready:true,publicKey:cfg.publicKey}:{ready:false});
   if(!["POST","DELETE"].includes(req.method))return reply({ok:false},405);
   if(req.headers.get("origin")!==ORIGIN||!/^application\/json(?:;|$)/i.test(req.headers.get("content-type")||""))return reply({ok:false},403);
   if(!ready&&req.method==="POST")return reply({ok:false},503);

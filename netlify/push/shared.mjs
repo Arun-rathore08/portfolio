@@ -1,12 +1,21 @@
 import {createHash,timingSafeEqual,createECDH,ECDH} from "node:crypto";
 import site from "../../config/site.cjs";
-import config from "../../config/web-push.json" with {type:"json"};
 export const ORIGIN=site.origin, MAX_SUBSCRIBERS=50, TTL_MS=180*86400000;
 export const digest=value=>createHash("sha256").update(value).digest("hex");
 export const same=(a,b)=>typeof a==="string"&&typeof b==="string"&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 export const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex","X-Content-Type-Options":"nosniff"}});
 export const isProduction=req=>new URL(req.url).origin===ORIGIN;
-export function settings(env=process.env){const publicKey=config.publicKey,privateKey=env.PUSH_VAPID_PRIVATE_KEY||"",secret=env.PUSH_SEND_SECRET||"";let valid=false;try{const curve=createECDH("prime256v1");curve.setPrivateKey(Buffer.from(privateKey,"base64url"));valid=curve.getPublicKey().toString("base64url")===publicKey}catch{}return {ready:env.PUSH_ENABLED==="true"&&valid&&/^[a-f0-9]{64}$/i.test(secret),publicKey,privateKey,secret,subject:"mailto:arun@arunlabs.co.in"}}
+// Derive the public key at runtime: no deployed or committed secret values in static assets.
+export function settings(env=process.env){
+ const privateKey=env.PUSH_VAPID_PRIVATE_KEY||"",secret=env.PUSH_SEND_SECRET||"";
+ let publicKey="";
+ if(/^[A-Za-z0-9_-]{43}$/.test(privateKey)){
+  try{const key=Buffer.from(privateKey,"base64url");if(key.length===32&&key.toString("base64url")===privateKey){const curve=createECDH("prime256v1");curve.setPrivateKey(key);publicKey=curve.getPublicKey().toString("base64url")}}catch{}
+ }
+ const configuredPublic=env.PUSH_VAPID_PUBLIC_KEY||"";
+ const ready=env.PUSH_ENABLED==="true"&&!!publicKey&&(!configuredPublic||same(publicKey,configuredPublic))&&/^[a-f0-9]{64}$/i.test(secret);
+ return {ready,publicKey,privateKey,secret,subject:"mailto:arun@arunlabs.co.in"};
+}
 export function validateSubscription(v){
  if(!v||typeof v.endpoint!=="string"||v.endpoint.length>2048||!v.keys)return null;
  let u;try{u=new URL(v.endpoint)}catch{return null}
