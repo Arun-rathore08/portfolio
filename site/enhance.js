@@ -10,3 +10,24 @@
 
 // Optional article calculators: browser-only, no network, storage or analytics.
 (()=>{"use strict";for(const box of document.querySelectorAll("[data-article-utility]")){const fields=[...box.querySelectorAll("[data-utility-field]")],result=box.querySelector("[data-utility-result]");if(!result||!fields.length)continue;const update=()=>{const numbers=Object.fromEntries(fields.map(f=>[f.dataset.utilityField,f.valueAsNumber]));if(fields.some(f=>!Number.isSafeInteger(f.valueAsNumber)||!f.validity.valid||f.valueAsNumber<0)){result.textContent="Enter whole numbers within the displayed limits.";return;}switch(box.dataset.articleUtility){case "rag-retrieval":{const {relevant,returned,matches}=numbers;if(matches>Math.min(relevant,returned)){result.textContent="Matches cannot exceed either passage count.";return;}const rate=(n,d)=>d===0?"undefined":(100*n/d).toFixed(1)+"%";result.textContent="Recall: "+rate(matches,relevant)+"; precision: "+rate(matches,returned)+".";break;}case "voice-latency":result.textContent="Sequential estimate: "+((numbers.speech+numbers.model+numbers.audio+numbers.transport)/1000).toFixed(3)+" seconds.";break;case "reorder-point":result.textContent="Illustrative reorder point: "+(numbers.demand*numbers.lead+numbers.safety)+" units.";break;default:return;}};for(const field of fields)field.addEventListener("input",update);update();box.hidden=false;}})();
+
+ // Permission-free recent updates. No request, tracking ID, notification permission or service worker.
+(()=>{"use strict";
+ const toggle=document.getElementById("updates-toggle"),panel=document.getElementById("updates-panel"),template=document.getElementById("updates-data");
+ if(!toggle||!panel||!template)return;
+ const count=document.getElementById("updates-count"),list=panel.querySelector(".updates-list"),status=panel.querySelector(".updates-status"),mark=panel.querySelector(".updates-mark"),close=panel.querySelector(".updates-close"),storageKey="portfolio-read-updates-v1";
+ const keys=[...template.content.querySelectorAll("[data-update-key]")].map(item=>item.dataset.updateKey);
+ let persistent=true,seen=new Set(),loaded=false;
+ const read=()=>{try{const raw=localStorage.getItem(storageKey);if(raw===null)return null;const data=JSON.parse(raw);return Array.isArray(data)&&data.every(k=>typeof k==="string")?data.slice(-200):null}catch{persistent=false;return null}};
+ const save=()=>{if(!persistent)return;try{localStorage.setItem(storageKey,JSON.stringify([...seen].slice(-200)))}catch{persistent=false}};
+ const previous=read();seen=new Set(previous??keys);if(previous===null)save();
+ const refresh=()=>{const unread=persistent?keys.filter(k=>!seen.has(k)).length:0;count.textContent=String(unread);count.hidden=unread===0;toggle.setAttribute("aria-label",unread?"What's new, "+unread+" unread updates":"What's new");status.textContent=!persistent?"Read status is unavailable in this browser.":unread?unread+" unread "+(unread===1?"update":"updates"):"You're up to date.";mark.disabled=!persistent||unread===0;for(const row of list.querySelectorAll("[data-update-key]"))row.querySelector(".updates-unread").hidden=!persistent||seen.has(row.dataset.updateKey)};
+ const setOpen=(open,restore=false)=>{if(open&&!loaded){list.append(template.content.cloneNode(true));loaded=true}panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)refresh();if(restore)toggle.focus()};
+ const addSeen=items=>{const latest=read();if(latest)for(const k of latest)seen.add(k);for(const k of items){seen.delete(k);seen.add(k)}save();refresh()};
+ toggle.addEventListener("click",()=>setOpen(panel.hidden));close.addEventListener("click",()=>setOpen(false,true));mark.addEventListener("click",()=>addSeen(keys));
+ list.addEventListener("click",event=>{const item=event.target.closest("li[data-update-key]");if(item&&event.target.closest("a"))addSeen([item.dataset.updateKey])});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){event.preventDefault();setOpen(false,true)}});
+ document.addEventListener("pointerdown",event=>{if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))setOpen(false)});
+ window.addEventListener("storage",event=>{if(event.key===storageKey||event.key===null){const latest=read();seen=new Set(latest??keys);refresh()}});
+ refresh();toggle.hidden=false;
+})();

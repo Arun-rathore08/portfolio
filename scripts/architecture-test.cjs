@@ -18,6 +18,19 @@ const verifyDirectory=output=>{
   assert.ok(!links.includes("/404/")&&!links.includes("/blog/subscribe/"),"Excluded routes should not enter the directory");
 };
 verifyDirectory(normal);
+const createUpdates=require("../lib/portfolio-updates.cjs"),updates=createUpdates(posts,projects);
+assert.ok(updates.length>0&&updates.length<=24);
+assert.equal(new Set(updates.map(item=>item.key)).size,updates.length);
+assert.ok(updates.some(item=>item.label==="New article")&&updates.some(item=>item.label==="Research update")&&updates.some(item=>item.label==="Case study update"));
+for(const [file,html] of Object.entries(normal))if(file.endsWith(".html")){
+ assert.equal((html.match(/id="updates-toggle"/g)||[]).length,1,"Global updates control "+file);
+ assert.ok(html.includes('id="updates-panel" aria-labelledby="updates-title" hidden'));
+ for(const item of updates)assert.ok(html.includes('data-update-key="'+item.key+'"'),"Missing update "+item.key);
+}
+const futureArticle={...cloned(posts[0]),slug:"update-fixture",date:"2027-01-02"};
+assert.ok(createUpdates([...posts,futureArticle],projects).some(item=>item.key==="article:update-fixture:2027-01-02"));
+const futureProject={...cloned(projects[0]),modified:"2027-01-02"};
+assert.ok(createUpdates(posts,[futureProject,...projects.slice(1)]).some(item=>item.key==="project:"+futureProject.slug+":2027-01-02"));
 for(const [slug,id] of [["evaluate-rag-before-changing-models","rag-retrieval"],["real-time-ai-voice-agent","voice-latency"],["inventory-forecasting-stockouts","reorder-point"]]){const html=normal["blog/"+slug+"/index.html"];assert.ok(html&&html.includes('data-article-utility="'+id+'" hidden')&&html.includes('data-utility-result')&&html.includes("<noscript>"),"Optional calculator and fallback "+slug);}
 
  // Rehearse a hostname move in memory only; never change the production config.

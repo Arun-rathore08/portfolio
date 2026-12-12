@@ -108,7 +108,23 @@ try{
   return route.fulfill({json:{ok:true,duplicate:false}});
  });
  const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.goto(origin+"/projects/");
+ // Simulate a returning browser with a previous empty read history.
+ await page.goto(origin+"/");
+ const bell=page.locator("#updates-toggle"),panel=page.locator("#updates-panel"),unread=page.locator("#updates-count");
+ assert.equal(await unread.isVisible(),false,"First visit should not imply historical unread items");
+ await page.evaluate(()=>localStorage.setItem("portfolio-read-updates-v1","[]"));
+ await page.goto(origin+"/blog/");
+ assert.ok(Number(await unread.textContent())>0,"Returning browser sees new entries");
+ await bell.click();assert.equal(await panel.isVisible(),true);
+ assert.equal(await bell.getAttribute("aria-expanded"),"true");
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false);
+ const updatesAudit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+ assert.deepEqual(updatesAudit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],"Open updates accessibility");
+ await page.keyboard.press("Escape");assert.equal(await panel.isVisible(),false);assert.equal(await bell.evaluate(el=>document.activeElement===el),true);
+ await bell.click();await panel.getByRole("button",{name:"Mark all as read"}).click();assert.equal(await unread.isVisible(),false);
+ await panel.getByRole("button",{name:"Close updates"}).click();
+ await page.goto(origin+"/projects/");assert.equal(await unread.isVisible(),false,"Read status persists across pages");
+
  await page.keyboard.press("Tab");assert.equal(await page.locator(".skip").evaluate(el=>el===document.activeElement),true);
  await page.keyboard.press("Tab");assert.equal(await page.locator("#analytics-consent").evaluate(el=>el.contains(document.activeElement)),true,"Consent must be reachable immediately after skip link");
  assert.equal(await page.locator("#analytics-consent").evaluate(el=>getComputedStyle(el).position),"static","Consent must not overlay content");
