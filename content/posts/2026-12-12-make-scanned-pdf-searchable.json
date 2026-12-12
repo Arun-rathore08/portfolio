@@ -12,10 +12,35 @@
     {
       "heading": "How to make a scanned PDF searchable on your computer",
       "paragraphs": [
-        "If you want to know how to make a scanned PDF searchable without uploading it, use optical character recognition (OCR) in a desktop application or with a local tool such as OCRmyPDF. Save the output as a new PDF. Reopen that file and find a phrase on a page that had no selectable text before. Save the original until you know the result meets your needs.",
+        "To make a scanned PDF searchable without uploading it, run optical character recognition (OCR) on your computer, save a new PDF, and verify the saved file. You can use a desktop OCR PDF tool or a local workflow such as OCRmyPDF. Keep the original until the new copy passes your checks.",
         "A scanned page can look perfectly legible to you while containing only an image. OCR recognises letters and numbers in that image and puts searchable text into the PDF, usually as a hidden layer aligned with the page. The result can look almost unchanged, which is why a visual check alone cannot tell you whether the text layer is present or accurate.",
         "First decide whether you need a searchable copy or just the text. For a searchable copy, keep the page image and embed recognised text in the PDF. If you only need a transcript or rows for a spreadsheet, that is a different export with different checks. A companion text file does not make the PDF searchable, and PDF search is not necessarily the same as a searchable index in your document management system."
-      ]
+      ],
+      "table": {
+        "caption": "Choose a local OCR PDF workflow",
+        "columns": [
+          "Need",
+          "Local approach",
+          "Before sharing"
+        ],
+        "rows": [
+          [
+            "One scanned PDF",
+            "Desktop Acrobat or PDF24 Creator on Windows",
+            "Find and copy a distinctive phrase"
+          ],
+          [
+            "Many PDFs or repeat jobs",
+            "OCRmyPDF with installed language data",
+            "Check saved output page by page"
+          ],
+          [
+            "Mixed digital and scanned pages",
+            "Skip mode for separate image-only pages; inspect mixed-content pages",
+            "Confirm original digital text and recognized scan text"
+          ]
+        ]
+      }
     },
     {
       "heading": "1. Check which pages actually need OCR",
@@ -55,10 +80,10 @@
       }
     },
     {
-      "heading": "2. Run local PDF OCR without losing the original",
+      "heading": "2. Run local OCR on the PDF and preserve the original",
       "paragraphs": [
         "For a one-off document, use the Scan & OCR tool in desktop Acrobat if you already have it, or PDF24 Creator on Windows. Use the desktop OCR feature, not the browser upload page. Pick the page range and language, run recognition, and save a new file somewhere you control. If a folder is synced to a cloud service, choosing a desktop app alone does not keep the files off that service.",
-        "For repeat jobs, OCRmyPDF gives you a consistent local workflow. Install it and the required language data before working with the document. For a mixed file with genuinely text-only and image-only pages, choose skip mode to avoid rerunning recognition on pages that have text. Current OCRmyPDF releases call this mode skip; older versions use the skip-text option. Use the instructions for your installed version, and keep signed originals untouched: modifying a PDF can invalidate its signature.",
+        "For repeat jobs, OCRmyPDF gives you a consistent local workflow. Install it and the required language data before working with the document. For a mixed file with genuinely text-only and image-only pages, choose skip mode to avoid rerunning recognition on pages that have text. OCRmyPDF 17 and later provide skip mode; version 16 uses the skip-text option. Use the instructions for your installed version, and keep signed originals untouched: modifying a PDF can invalidate its signature.",
         "Set the recognition language to match the pages. An English model is not a good default for a batch of French-only correspondence. If the scan is sideways, test rotation. If it is slightly crooked, test deskewing. Start with one troublesome page and inspect the output before applying cleanup to a whole file. Aggressive cleanup can remove marks or faint detail you wanted to preserve.",
         "When a page combines a photographed table with a digital page number, skip mode may skip the whole page. OCRmyPDF's redo mode can replace detectable old invisible OCR and recognise text in images while working around visible text. It cannot always distinguish old OCR that was stored as visible text. Avoid force mode as a first response: rasterising a page can sacrifice original vector text and affect interactive elements or document structure."
       ]
@@ -68,9 +93,44 @@
       "paragraphs": [
         "Reopen the new file in the viewer your team uses. Check that the page count and order match the original. Jump to an image-only page and search for a complete word, then for a reference number as printed. Check that the highlight appears in the right place. Copy a line containing punctuation or digits into a plain text editor; an approximate match can still look fine in the viewer while breaking an exact search.",
         "Some viewers can recognise text temporarily while a file is open. To check that the text travels with the PDF, open the saved copy in a plain viewer that is not running its own recognition, or extract from that copy with a local tool. A search result cached by the first app is not evidence that the recipient will have the same text layer.",
-        "An example from a local two-page synthetic test: page one had digital text reading “Dispatch summary.” Page two was an image containing “Delivery reference” and “DEL-7024.” OCRmyPDF 16.7.0 with Tesseract 5.5.0 skipped the digital page and ran OCR on the image page. Poppler's text extractor returned nothing for page two of the original, and both expected strings for page two of the result. Page one still returned “Dispatch summary,” and the output still had two pages. That checks this fixture's text layer, not recognition accuracy on real records or behaviour in every viewer.",
+        "The original publication recorded a local two-page synthetic test: page one had digital text reading “Dispatch summary.” Page two was an image containing “Delivery reference” and “DEL-7024.” OCRmyPDF 16.7.0 with Tesseract 5.5.0 skipped the digital page and ran OCR on the image page. Poppler's text extractor returned nothing for page two of the original, and both expected strings for page two of the result. Page one still returned “Dispatch summary,” and the output still had two pages. That checks this fixture's text layer, not recognition accuracy on real records or behaviour in every viewer.",
+        "An independent repeat check on a newly generated synthetic fixture used Tesseract 5.5.0 to create a searchable PDF from the image and PyMuPDF 1.26.7 to retain the original digital page. Poppler 25.06.0 extracted the two expected strings from page two only after recognition. Both the page count and the original digital text passed the check. This confirms the saved-file verification method on this fixture; it does not independently rerun OCRmyPDF or establish visual fidelity for arbitrary PDFs. The downloadable source reference below reproduces the check.",
         "Write a short record for each batch: which pages needed OCR, which checks passed, and which pages must be read manually. A readable heading on one page is not evidence that the handwriting on another page was recognised. If the tool warns about a skipped page or timeout, check that page explicitly instead of silently treating the output as complete.",
         "If you want to check a larger batch programmatically, extract text from the finished PDF and assert that each representative phrase appears on its expected page. Do not use the OCR sidecar file as a full acceptance check. OCRmyPDF's sidecar can omit existing text and pages that were not processed, even though those pages still appear in the PDF."
+      ],
+      "table": {
+        "caption": "Independent saved-file verification using Tesseract and PyMuPDF",
+        "columns": [
+          "Check",
+          "Original synthetic PDF",
+          "Searchable copy"
+        ],
+        "rows": [
+          [
+            "Page count",
+            "2",
+            "2"
+          ],
+          [
+            "Page 1 extracted text",
+            "Dispatch summary",
+            "Dispatch summary"
+          ],
+          [
+            "Page 2 extracted text",
+            "No text",
+            "Delivery reference DEL-7024"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-ocr-libraries",
+          "before": "For engine selection and recognition quality, see the ",
+          "anchor": "Python OCR library comparison",
+          "after": "; this guide focuses on the saved PDF."
+        }
       ]
     },
     {
@@ -137,6 +197,10 @@
     {
       "title": "W3C PDF technique: text alternatives for scanned documents",
       "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF7"
+    },
+    {
+      "title": "Reproducible synthetic scanned PDF searchability check",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/9d82753fa2d9ade64c032962b8223291dbe51df5/examples/scanned_pdf_searchability.py"
     }
   ]
 }

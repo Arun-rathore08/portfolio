@@ -128,7 +128,9 @@
       "articles": [
         "how-to-redact-a-pdf-permanently",
         "how-to-check-pdf-metadata",
-        "pdf-reading-order"
+        "pdf-reading-order",
+        "python-ocr-libraries",
+        "make-scanned-pdf-searchable"
       ],
       "hub": true
     },
