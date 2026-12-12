@@ -1,0 +1,130 @@
+{
+  "slug": "python-ocr-libraries",
+  "title": "Python OCR Libraries: Tesseract vs EasyOCR vs PaddleOCR",
+  "seoTitle": "Python OCR Libraries: Tesseract, EasyOCR and PaddleOCR",
+  "description": "Compare Python OCR libraries for scanned pages and photos. Learn how to test Tesseract, EasyOCR and PaddleOCR for text accuracy, reading order and speed.",
+  "date": "2026-12-12",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "Which Python OCR library should you try first?",
+      "paragraphs": [
+        "If you are comparing Python OCR libraries, start with Tesseract on clean, upright scans, try EasyOCR when you need to locate text in photos, and evaluate PaddleOCR when rotation and document preprocessing are part of the job. Those are starting points, not a ranking. Pick the engine that preserves the information your next step actually uses, on the hardware where it will run.",
+        "OCR turns pixels into text. It does not automatically recover table relationships, produce a sensible reading order, or add a searchable layer to a PDF. Decide whether you need a plain transcript, words and coordinates for a review interface, or exact values for a database. A transcript can tolerate a stray space; a shipping label reader cannot silently change a reference number. Write down what an acceptable result looks like before looking at engine output.",
+        "For PDFs, check whether the page already contains usable text before rendering it as an image. An original digital invoice may have accurate text you can extract directly, while a scanned attachment may need OCR. Mixed files can contain both. Direct extraction and OCR both deserve checks if visible text and extracted text disagree. This guide compares engines for reading images; it does not change the source PDF."
+      ]
+    },
+    {
+      "heading": "What Tesseract, EasyOCR and PaddleOCR return",
+      "paragraphs": [
+        "Tesseract is an OCR engine installed separately when you use the pytesseract wrapper. Install the language data you need and verify that the executable is available to the process, not just your interactive shell. Start with the default page segmentation for document pages, then test alternatives for a line, label or cropped field. The wrapper can return plain text or detailed output with boxes and confidence data. A crop that works well does not establish that the same settings work on a whole page.",
+        "EasyOCR offers a Python reader that detects and recognizes text and returns boxes, strings and confidence values in detailed mode. It supports CPU use, so a GPU is not a prerequisite for a small trial. Initialize the reader outside the per-image loop and account for the initial model setup separately. Select a supported language combination rather than assuming any two installed recognition models can run together. For tightly packed labels, inspect which text regions were combined or split before blaming recognition.",
+        "PaddleOCR provides a pipeline with text detection and recognition, and optional stages such as document orientation, unwarping and text-line orientation in the documented general OCR pipeline. Those switches change the work being measured. Trial the smallest configuration that reflects your input. Compare with and without optional stages on a fixed subset before adopting them everywhere. If your application needs cell structure, test that separately rather than interpreting an OCR list as a table.",
+        "All three can be evaluated on local images. Local processing is not the same as an offline installation: model weights or language files may need to be staged first. Pin the engine and dependencies, record the selected models and settings, then try the deployment with networking disabled if offline operation matters. Also record what you measured: page rendering and image decoding are real work, even if they happen outside the OCR library."
+      ],
+      "table": {
+        "caption": "Starting points for testing Python OCR libraries, not benchmark results",
+        "columns": [
+          "Option",
+          "First workload to try",
+          "One check before choosing"
+        ],
+        "rows": [
+          [
+            "Tesseract via pytesseract",
+            "Upright scans or cropped text",
+            "Engine and language files load in deployment"
+          ],
+          [
+            "EasyOCR",
+            "Photos with separate text regions",
+            "Boxes and strings match the intended labels"
+          ],
+          [
+            "PaddleOCR",
+            "Scans and photos with mixed orientation",
+            "Optional stages improve the held-out workload"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Build a small comparison set that exposes mistakes",
+      "paragraphs": [
+        "Start with a few examples from each input class you expect: upright text scans, two-column pages, dense labels, and rotated or unevenly lit photos. Include the languages or scripts you actually handle, and keep unfamiliar scripts separate in the results. Use synthetic, public, or approved documents. Label the full text where practical, plus a few fields whose exact values matter. A test set full of clean invoices cannot tell you how an engine handles a folded receipt or a second script.",
+        "Give every engine the same original images and preserve the original files. If you crop, deskew or change contrast, use the same baseline inputs first, then report preprocessing as a separate run. Record the render resolution for PDFs and preserve image dimensions or transforms so returned boxes can be mapped back to the original page. Test realistic noisy pages, not just severe examples that never occur in production.",
+        "Use one small subset to choose language packs, segmentation and optional stages. Decide those settings before looking at the held-out pages. Compare engines on the same held-out set and provide counts for each class, even if some classes have only a few pages. If a model fails to load or returns no text, record that as a failure; omitting it from both accuracy and timing gives a misleading result.",
+        "Store engine output in a common record: page ID, detected region, extracted text, the corresponding labelled field when known and the processing result. Keep the raw output too. You can then trace whether a wrong total came from a missed region, a recognition error or a later rule that matched the wrong row. Do not compare raw confidence values across engines as if they use the same probability scale."
+      ]
+    },
+    {
+      "heading": "Measure characters, critical fields and reading order",
+      "paragraphs": [
+        "Character error rate divides the number of insertions, deletions and substitutions needed to match the reference by the number of reference characters. Define normalization before scoring. You may ignore repeated whitespace if it does not matter for a transcript, but do not normalize away punctuation in an ID when punctuation carries meaning. Decide separately how to handle blank reference regions; do not divide by zero. Report false positives on blanks rather than burying them in the average.",
+        "Here is a small arithmetic example, not a benchmark. The labelled text is Invoice AB-102. One hypothetical output is Invoice AB-1O2, with a letter O instead of the number zero. One substitution over 14 characters gives a character error rate of about 7.1%. But exact match for the invoice ID is zero. Another system could read the ID correctly while mistyping a word elsewhere. The same overall error rate would have a different consequence for matching a payment to an invoice.",
+        "Also score the information the next system needs. For identification fields, count exact matches, wrong values and absent values separately. For a reading-order test, label the sequence of blocks and compare it with what the downstream reader receives. A two-column page may have every word correct inside its own box but be unusable after a simple top-to-bottom sort mixes the columns. If another component builds the order, score the complete pipeline as well as the engine output.",
+        "Do not let one long page dominate your decision without noticing. To get a corpus-level rate, add the edits across pages and divide by their total reference characters. Then report the same calculation separately for each document class. For example, a perfect 1,000-character scan plus a 10-character label with two errors gives 2 edits over 1,010 characters, about 0.2% overall. The label alone has a 20% character error rate. Neither figure is wrong, but the pooled rate does not describe the experience of scanning labels. If a rare class matters, give it its own release threshold and show how many labelled examples were available. For exact fields, keep the denominator visible as well.",
+        "Record time to the first useful result and time per page after setup. Keep hardware, thread settings, images and concurrency comparable. Include median and slower pages, and note whether each timing includes preprocessing or only recognition. A fast median does not help if the slowest input repeatedly blocks a batch. Keep accuracy and runtime separated by document type, not just averaged into one winner."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For wrapped lines and multi-column pages, see ",
+          "anchor": "how to check PDF reading order",
+          "after": " before treating a transcript as an accessible document."
+        }
+      ]
+    },
+    {
+      "heading": "Turn the comparison into a production choice",
+      "paragraphs": [
+        "Choose acceptance rules in advance. For a document search feature you might accept a missed low-value footer but require the page number and headings to be located accurately enough for review. For an invoice workflow, require exact key fields or a clear manual review route. Flag empty pages, suspicious IDs and fields with conflicting evidence before sending data to downstream systems. Review page images against highlighted regions rather than relying on a confidence score alone.",
+        "When results differ, inspect one representative failed page together with the engine outputs. Missing boxes suggest detection, cropping or rendering trouble. Correct boxes with the wrong characters suggest language data or recognition trouble. Correct boxes and words in the wrong sequence point to document layout. Fix the stage that failed before switching libraries. If the source image is too poor to read, record the limitation rather than turning an uncertain guess into a confirmed value.",
+        "Finally, prefer the simplest runtime that clears your agreed quality bar. On mostly clean scans, a CPU baseline may be sufficient. With photos and mixed orientation, an extra stage might earn its resources. If the engine you prefer fails on one niche class, route that class for a different pass or manual review instead of forcing a single policy on every document. Rerun the same labelled test after changing any engine version, model, preprocessing step or operating environment.",
+        "Keep the accepted examples and expected outputs alongside the release record. Record which document classes were not represented, such as handwriting or unusual layouts, and say that those classes are unverified. A small labelled set is useful for catching regressions and deciding where to test next. It does not establish a universal accuracy score or guarantee that the workflow handles every document a customer can send."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For a scoped inspection example, see ",
+          "anchor": "the PDF Proof case study",
+          "after": " and its distinction between review findings and guarantees."
+        },
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "If documents will be shared, ",
+          "anchor": "check PDF metadata separately",
+          "after": " because text recognition is not a privacy check."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pytesseract: Installation, text, boxes and detailed OCR output",
+      "url": "https://github.com/madmaze/pytesseract"
+    },
+    {
+      "title": "Tesseract: Image quality and page segmentation",
+      "url": "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html"
+    },
+    {
+      "title": "EasyOCR: Reader, language options and result format",
+      "url": "https://github.com/JaidedAI/EasyOCR"
+    },
+    {
+      "title": "PaddleOCR: General OCR pipeline and optional processing stages",
+      "url": "https://www.paddleocr.ai/latest/en/version3.x/pipeline_usage/OCR.html"
+    },
+    {
+      "title": "OCRmyPDF: Searchable layers and the role of PDF OCR",
+      "url": "https://ocrmypdf.readthedocs.io/en/latest/introduction.html"
+    }
+  ]
+}
