@@ -23,10 +23,10 @@
       ]
     },
     {
-      "heading": "How to Redact a PDF Permanently",
+      "heading": "How to Save a Permanently Redacted PDF Copy",
       "paragraphs": [
         "Start by keeping the original document in a restricted location and creating a separate working copy. Identify the information that must be removed, including repeated occurrences and sensitive images. Use a trusted PDF editor with a dedicated redaction function rather than a general annotation tool.",
-        "For example, Adobe Acrobat Pro provides a Redact a PDF tool. Mark the relevant text and images, review the marked areas, then apply the redactions. Use the sanitization option to remove additional hidden information as appropriate. Save the result as a separate file and reopen that saved copy for verification.",
+        "For example, Adobe Acrobat Pro provides a Redact a PDF tool. Mark the relevant text and images, review the marked areas, then apply the redactions. Use the sanitization option to remove additional hidden information as appropriate. Save a separate, permanently redacted copy only after applying the redactions. Reopen the exported file itself for verification, rather than checking the working document. If redaction marks are still awaiting application or sensitive content remains searchable, withhold the copy and repeat the removal and verification steps.",
         "The exact interface varies between editors and versions. The important distinction is between marking an area and actually removing its content. For sensitive records, use an approved local or organizationally managed tool instead of uploading the original to an unfamiliar online service."
       ]
     },
@@ -298,7 +298,7 @@
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-11",
+  "modified": "2026-12-12",
   "downloads": [
     "pdf-inspection-corpus"
   ]
