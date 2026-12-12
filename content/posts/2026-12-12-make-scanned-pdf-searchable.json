@@ -1,0 +1,142 @@
+{
+  "slug": "make-scanned-pdf-searchable",
+  "title": "How to Make a Scanned PDF Searchable Without Uploading It",
+  "seoTitle": "How to Make a Scanned PDF Searchable Offline With OCR",
+  "description": "Learn how to make a scanned PDF searchable without uploading it. Run local OCR, handle mixed pages, and verify that the saved PDF finds the correct text.",
+  "date": "2026-12-12",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "How to make a scanned PDF searchable on your computer",
+      "paragraphs": [
+        "If you want to know how to make a scanned PDF searchable without uploading it, use optical character recognition (OCR) in a desktop application or with a local tool such as OCRmyPDF. Save the output as a new PDF. Reopen that file and find a phrase on a page that had no selectable text before. Save the original until you know the result meets your needs.",
+        "A scanned page can look perfectly legible to you while containing only an image. OCR recognises letters and numbers in that image and puts searchable text into the PDF, usually as a hidden layer aligned with the page. The result can look almost unchanged, which is why a visual check alone cannot tell you whether the text layer is present or accurate.",
+        "First decide whether you need a searchable copy or just the text. For a searchable copy, keep the page image and embed recognised text in the PDF. If you only need a transcript or rows for a spreadsheet, that is a different export with different checks. A companion text file does not make the PDF searchable, and PDF search is not necessarily the same as a searchable index in your document management system."
+      ]
+    },
+    {
+      "heading": "1. Check which pages actually need OCR",
+      "paragraphs": [
+        "Open the original and test a few pages, not just the cover. On each page, pick a distinctive printed phrase, try to find it, and then select and copy it into a plain text editor. A useful text layer lets you find the visible phrase and copy understandable characters. A result found on page one tells you nothing about an image-only attachment on page nine.",
+        "If a page finds only a footer or a page number, it can have real text and still have a scan of the important content. If you can select the right line but pasting returns nonsense, the existing text may be damaged or may come from a poor OCR pass. Treat these as different cases. A setting that skips every page with existing text can leave both problems untouched."
+      ],
+      "table": {
+        "caption": "What to try after checking the original PDF",
+        "columns": [
+          "What you observe",
+          "What to do first",
+          "How to check the result"
+        ],
+        "rows": [
+          [
+            "No selectable words on the scan",
+            "Run OCR on a copy",
+            "Find a unique phrase on that page"
+          ],
+          [
+            "Digital pages work but scanned pages do not",
+            "Skip pages that already have usable text",
+            "Check one digital page and every selected scan"
+          ],
+          [
+            "A footer is searchable but the photographed body is not",
+            "Test one affected page with an appropriate redo workflow",
+            "Check that words from the image are now searchable"
+          ],
+          [
+            "The visible words copy incorrectly",
+            "Inspect a short sample before redoing OCR",
+            "Compare pasted text with the visible page"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "2. Run local PDF OCR without losing the original",
+      "paragraphs": [
+        "For a one-off document, use the Scan & OCR tool in desktop Acrobat if you already have it, or PDF24 Creator on Windows. Use the desktop OCR feature, not the browser upload page. Pick the page range and language, run recognition, and save a new file somewhere you control. If a folder is synced to a cloud service, choosing a desktop app alone does not keep the files off that service.",
+        "For repeat jobs, OCRmyPDF gives you a consistent local workflow. Install it and the required language data before working with the document. For a mixed file with genuinely text-only and image-only pages, choose skip mode to avoid rerunning recognition on pages that have text. Current OCRmyPDF releases call this mode skip; older versions use the skip-text option. Use the instructions for your installed version, and keep signed originals untouched: modifying a PDF can invalidate its signature.",
+        "Set the recognition language to match the pages. An English model is not a good default for a batch of French-only correspondence. If the scan is sideways, test rotation. If it is slightly crooked, test deskewing. Start with one troublesome page and inspect the output before applying cleanup to a whole file. Aggressive cleanup can remove marks or faint detail you wanted to preserve.",
+        "When a page combines a photographed table with a digital page number, skip mode may skip the whole page. OCRmyPDF's redo mode can replace detectable old invisible OCR and recognise text in images while working around visible text. It cannot always distinguish old OCR that was stored as visible text. Avoid force mode as a first response: rasterising a page can sacrifice original vector text and affect interactive elements or document structure."
+      ]
+    },
+    {
+      "heading": "3. Verify the saved PDF, not the OCR status message",
+      "paragraphs": [
+        "Reopen the new file in the viewer your team uses. Check that the page count and order match the original. Jump to an image-only page and search for a complete word, then for a reference number as printed. Check that the highlight appears in the right place. Copy a line containing punctuation or digits into a plain text editor; an approximate match can still look fine in the viewer while breaking an exact search.",
+        "Some viewers can recognise text temporarily while a file is open. To check that the text travels with the PDF, open the saved copy in a plain viewer that is not running its own recognition, or extract from that copy with a local tool. A search result cached by the first app is not evidence that the recipient will have the same text layer.",
+        "An example from a local two-page synthetic test: page one had digital text reading “Dispatch summary.” Page two was an image containing “Delivery reference” and “DEL-7024.” OCRmyPDF 16.7.0 with Tesseract 5.5.0 skipped the digital page and ran OCR on the image page. Poppler's text extractor returned nothing for page two of the original, and both expected strings for page two of the result. Page one still returned “Dispatch summary,” and the output still had two pages. That checks this fixture's text layer, not recognition accuracy on real records or behaviour in every viewer.",
+        "Write a short record for each batch: which pages needed OCR, which checks passed, and which pages must be read manually. A readable heading on one page is not evidence that the handwriting on another page was recognised. If the tool warns about a skipped page or timeout, check that page explicitly instead of silently treating the output as complete.",
+        "If you want to check a larger batch programmatically, extract text from the finished PDF and assert that each representative phrase appears on its expected page. Do not use the OCR sidecar file as a full acceptance check. OCRmyPDF's sidecar can omit existing text and pages that were not processed, even though those pages still appear in the PDF."
+      ]
+    },
+    {
+      "heading": "4. Troubleshoot the failure you can see",
+      "paragraphs": [
+        "If search finds nothing after OCR, try the same word in a second viewer or extract text from the output file to see whether it exists at all. If the extractor is empty too, check whether recognition was skipped, failed, or produced a separate text file rather than a PDF. If there is text but one code is wrong, compare likely confusions such as O and zero, test a better scan or the correct language, and mark critical values for human review.",
+        "If the new PDF has missing annotations, different forms, blurred text or a changed signature status, go back to the original. Treat the searchable copy as a derivative and compare the features you actually need before distributing it. For a scanned booklet or two-column report, check how copied text flows across a column break as well as whether search finds individual words."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For a separate check on columns and screen-reader order, see ",
+          "anchor": "the PDF reading order guide",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Searchable does not mean accessible or safe to share",
+      "paragraphs": [
+        "An OCR text layer can improve access to a scan, but it does not establish meaningful reading order, document tags, form labels or good navigation. Accessibility needs its own review. And a layer that faithfully reproduces visible text is not a redaction check. If the document contains sensitive material, decide whether to OCR before or after your approved release workflow and inspect the exact final file, not an earlier draft.",
+        "Treat local processing as one privacy control, not the whole policy. Consider the input, output, optional text exports and temporary files, and store them only in the locations your team permits. Finish by checking the file you will actually send: it should still contain the intended pages and make the expected text searchable, and any remaining exceptions should be documented."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "Before sharing sensitive documents, see ",
+          "anchor": "how to check a PDF redaction",
+          "after": " separately."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For a separate local inspection example, see ",
+          "anchor": "the PDF Proof case study",
+          "after": ". PDF Proof is not the converter used in this guide."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OCRmyPDF introduction and limitations",
+      "url": "https://ocrmypdf.readthedocs.io/en/latest/introduction.html"
+    },
+    {
+      "title": "OCRmyPDF processing modes and tagged PDF behavior",
+      "url": "https://ocrmypdf.readthedocs.io/en/latest/advanced.html"
+    },
+    {
+      "title": "OCRmyPDF cookbook: language, rotation and sidecars",
+      "url": "https://ocrmypdf.readthedocs.io/en/latest/cookbook.html"
+    },
+    {
+      "title": "Adobe Acrobat: Recognize text in scanned PDFs",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/recognize-text.html"
+    },
+    {
+      "title": "PDF24: OCR options and troubleshooting",
+      "url": "https://help.pdf24.org/en/pdf-ocr-text-recognition/"
+    },
+    {
+      "title": "W3C PDF technique: text alternatives for scanned documents",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF7"
+    }
+  ]
+}
