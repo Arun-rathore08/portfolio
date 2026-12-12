@@ -119,7 +119,7 @@ try{
  await page.locator("#projects-query").fill("stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
  assert.ok(page.url().includes("q=stockzero"),"Shareable filter state");await page.reload();assert.equal(await page.locator("#projects-query").inputValue(),"stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
  await page.locator("#projects-query").fill("nonexistent-project-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
- await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("#blog-featured").isVisible(),true,"Featured reading restored");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(new URL(page.url()).search,"","Reset removes filter query");assert.equal(await page.locator("[data-filter-controls] select").count(),0);
+ await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),all);assert.equal(new URL(page.url()).search,"","Reset removes filter query");assert.equal(await page.locator("[data-filter-controls] select").count(),0);
  const privacy=page.locator("footer [data-privacy-settings]");await privacy.click();assert.equal(await page.locator("#analytics-consent").isVisible(),true);
  await page.keyboard.press("Escape");assert.equal(await page.locator("#analytics-consent").isVisible(),false);assert.equal(await privacy.evaluate(el=>el===document.activeElement),true);
  await page.goto(origin+"/");await page.keyboard.press("Tab");assert.equal(await page.locator(".skip").evaluate(el=>el===document.activeElement),true);await page.keyboard.press("Enter");assert.equal(await page.locator("#main").evaluate(el=>el===document.activeElement),true);
@@ -137,7 +137,7 @@ try{
  assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible a[href=\"/blog/real-time-ai-voice-agent/\"]").count(),1);
  if(extraTitle){await page.locator("#blog-query").fill(extraTitle);assert.ok(await page.getByRole("link",{name:extraTitle,exact:true}).isVisible(),"Search finds off-page articles");assert.equal(await page.locator("nav.pager").isVisible(),false);}
  await page.locator("#blog-query").fill("nonexistent-article-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
- await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),archiveCount);if(extraTitle)assert.equal(await page.locator("nav.pager").isVisible(),true);
+ await page.getByRole("button",{name:"Clear search"}).click();assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),archiveCount);assert.equal(await page.locator("#blog-featured").isVisible(),true,"Featured reading restored");if(extraTitle)assert.equal(await page.locator("nav.pager").isVisible(),true);
  await page.goto(origin+"/blog/");
  const feedRequests=[];page.on("request",r=>{if(new URL(r.url()).pathname==="/feed.xml")feedRequests.push(r.url());});
  await page.getByRole("link",{name:"Follow via RSS",exact:true}).click();await page.waitForURL(origin+"/blog/subscribe/");
