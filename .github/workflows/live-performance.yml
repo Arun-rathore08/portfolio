@@ -2,12 +2,7 @@ name: Live performance baseline
 on:
   push:
     branches: [main]
-    paths:
-      - .nvmrc
-      - templates/layout.cjs
-      - site/styles.css
-      - scripts/measure-live-performance.mjs
-      - .github/workflows/live-performance.yml
+    # Every main release can supersede the live URL, including content-only changes.
   workflow_dispatch:
 permissions:
   contents: read
