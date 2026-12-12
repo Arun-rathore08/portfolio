@@ -26,6 +26,12 @@ jobs:
         run: node scripts/audit-live-content.mjs
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
+      - name: Send browser push for new verified publications
+        if: ${{ github.ref == 'refs/heads/main' && vars.PORTFOLIO_PUSH_ENABLED == 'true' }}
+        run: node scripts/publish-browser-push.mjs
+        env:
+          PUSH_SEND_SECRET: ${{ secrets.PUSH_SEND_SECRET }}
+          EXPECTED_COMMIT: ${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
