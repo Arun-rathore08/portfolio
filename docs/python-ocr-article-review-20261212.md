@@ -1,0 +1,8 @@
+# Python OCR library article review — 2026-12-12 IST
+
+- Published article: /blog/python-ocr-libraries/ (main 2529a3553c8eca77103bde28c0dc516591b8efd2); live release workflow 48925674843 confirmed HTTP 200 and 83 indexable pages.
+- Keyword: Python OCR libraries. Retain exact primary intent; useful related terms are Tesseract vs EasyOCR vs PaddleOCR, Python OCR, OCR accuracy, OCR CPU inference, OCR reading order. Search result review indicates comparison/selection intent (OCRRouter, CodeSOTA, Anyformat). No numeric organic difficulty or monthly volume verified.
+- Live uncached GSC keyword_gsc_opportunities topic OCR, new property, 2026-11-12 to 2026-12-08: zero returned rows (prepublication window, not zero demand).
+- Live Bing exact primary IN/en-IN and US/en-US returned zero weekly rows; broad Python OCR IN/en-IN returned LOCAL_BUDGET. Stop Bing requests; no Google Ads organic-only request. Remaining market/variant evidence unknown.
+- Original evidence: local Tesseract 5.5.0, pytesseract 0.3.13, Python 3.13.5, English, PSM 6; Pillow 950x230 synthetic image, DejaVuSans 42. Upright matched transcript and ID; rotated 90° did not; rotated back matched. EasyOCR and PaddleOCR were not installed, so no comparative benchmark was run. Reproduce with examples/ocr_orientation_check.py. Results are environment-specific.
+- Retain URL, publication date, title, description, original references and existing internal links. Add a scoped measured example, clarify OCR and exact-match terminology, split dense explanation, expand comparison table with runtime requirements. No unsupported claims about engine rankings or search volumes.
