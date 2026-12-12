@@ -59,3 +59,18 @@ The automatic checker now permits the specific reviewed public hosts. HTTPS-only
 
 ## Remaining verification
 Existing browser regression passed 1,638 responsive checks and 1,008 axe scans across three engines. Added full sitemap Lighthouse workflow: six disjoint shards, maximum three parallel jobs, one mobile and desktop measurement for each sitemap route, exact production revision pinning, separate artifacts and existing review thresholds. For 82 routes, expected 164 runs. The previous nine-page PageSpeed sample is separate. Full CI results not yet available. Manual assistive technology, physical devices, real-user Core Web Vitals and rich-result eligibility remain unverified. No visual redesign or indexing changes.
+
+
+## December 12 follow-up after article merges
+
+Live external-reference workflow https://github.com/Arun-rathore08/portfolio/actions/runs/48921158193 checked 293 unique links: 282 reachable, five review (outside explicit host allowlist) and six unverified. No 404/410 findings in that run. The four newly introduced public hosts below were reviewed before inclusion in the bounded HTTPS checker; the allowed host list remains explicit and every redirect hop is still checked.
+
+- https://claude.com/pricing : publisher page retrieved.
+- https://grok.com/help/account-and-billing/pricing : exact publisher search result retrieved; direct visitor reachability still needs the CI probe.
+- https://manpages.debian.org/trixie/poppler-utils/pdfinfo.1.en.html : publisher manual retrieved.
+- https://n8n.io/pricing/ : publisher page retrieved.
+- ExifTool commentary URL was not retrievable. Its intended incremental-update warning is already supported by the article's existing official ExifTool repository PDF tags document, https://github.com/exiftool/exiftool/blob/master/html/TagNames/PDF.html, which was fetched and checked. Removed the redundant unverified commentary reference rather than trusting an unverified path. Also removed the duplicate slashless PDF Association Files inside PDF reference; the retrieved trailing-slash publisher article is retained. No article body, metadata, URL or published date changed.
+- PDF Association technical note and Files inside PDF returned HTTP 403 to CI. Publisher search confirms the technical note's identity; trailing-slash HTML article was retrieved through alternate web access. Federal Court of Australia redaction guide also returned 403 to CI but its actual publisher page was retrieved. Keep these authoritative sources; automated reachability is still unverified.
+- ScienceDirect article S0169207023000961 returned 403; bibliographic record corroborated via https://econpapers.repec.org/RePEc:eee:intfor:v:40:y:2024:i:3:p:1055-1068 (DOI 10.1016/j.ijforecast.2023.09.004). Publisher visitor access remains unverified. LinkedIn HTTP 999 remains a manual visitor check. Do not infer missing content or bypass anti-bot protections.
+
+The new host allowlist and deduplication require a fresh CI link report. No new HTTP success counts are claimed here.
