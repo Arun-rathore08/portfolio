@@ -596,3 +596,5 @@ main>section#blog-featured{padding-block:20px 24px}
 #blog-featured[hidden]{display:none!important}
 @media(max-width:950px){.home-flagship-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.hero.home-hero{display:block;position:relative;padding-block:16px 20px}.home-hero .hero-portrait.focus{position:absolute;top:16px;right:0;width:60px;display:block}.home-hero .hero-portrait .profile-photo{width:60px;max-width:60px}.home-hero .eyebrow,.home-hero h1{padding-inline-end:76px}.home-hero h1 .hero-role{font-size:19px}.home-hero .actions>.button:last-child{grid-column:auto}.home-hero .links{gap:0 12px}.home-flagship-grid,.featured-reading-list,.home-link-list,.home-skill-list{grid-template-columns:minmax(0,1fr)}main>section.home-proof-compact{grid-template-columns:minmax(0,1fr);gap:8px}.home-proof-compact .portfolio-stats div{padding:4px 7px}.home-flagship-grid .home-flagship{padding:16px}}
+
+[data-push-status]:empty{display:none}[data-push-status]{font-size:13px;color:var(--muted)}
