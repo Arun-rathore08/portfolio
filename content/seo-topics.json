@@ -440,13 +440,18 @@
   "homepage": {
     "researchProjects": [
       "pdf-proof",
-      "stockzero",
       "unified-ai-system"
     ],
     "featuredArticles": [
+      "how-to-check-pdf-metadata",
       "langgraph-multi-agent-architecture",
-      "run-local-llm-without-gpu",
-      "ai-agents-vs-agentic-ai"
+      "evaluate-rag-before-changing-models",
+      "inventory-forecasting-stockouts"
+    ],
+    "flagshipProjects": [
+      "ai-cv-ranking",
+      "nexus-behaviour-analysis",
+      "stockzero"
     ]
   },
   "projectRelated": {

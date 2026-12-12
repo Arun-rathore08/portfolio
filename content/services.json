@@ -305,7 +305,7 @@
   {
     "slug": "ai-workflow-automation",
     "title": "AI Workflow Automation",
-    "description": "I build AI-enabled workflow automation that connects business applications, reduces repetitive manual tasks and keeps information moving between systems. The approach combines deterministic rules, APIs and AI only where it adds value, such as classifying enquiries, extracting structured data or drafting a response for review.",
+    "description": "I provide AI workflow automation services with n8n and Python for CRM integration, reporting and cross-system business processes. I use deterministic rules and APIs for predictable steps, with AI for tasks that genuinely need language understanding, such as classifying enquiries, extracting structured data or drafting a response for review. The scope starts with one documented workflow, its failure cases and the expected handover.",
     "deliverables": [
       "Process and integration map documenting triggers, transformations, destinations, exceptions and manual review points.",
       "Scoped n8n workflows or Python components with approved webhooks, API contracts and environment configuration instructions.",
@@ -318,7 +318,7 @@
       "hr-data-migration",
       "automated-presentations"
     ],
-    "heading": "AI Workflow Automation & CRM Integration",
+    "heading": "AI Workflow Automation Services & CRM Integration",
     "summary": "Integrate business systems and automate repetitive workflows using AI and APIs.",
     "seoTitle": "AI Workflow Automation and API Integration Services",
     "seoDescription": "AI workflow automation and API integration with n8n and Python, including CRM routing, data processing, tested workflows and implementation handover.",
@@ -390,7 +390,7 @@
       "ai-agent-testing",
       "fastapi-ai-api"
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-12",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [
