@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/full-site-performance.yml
       - scripts/audit-live-content.mjs
+      - scripts/measure-live-performance.mjs
   workflow_dispatch:
 permissions:
   contents: read
