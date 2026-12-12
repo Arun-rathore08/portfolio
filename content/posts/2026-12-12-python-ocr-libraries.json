@@ -13,7 +13,7 @@
       "heading": "Which Python OCR library should you try first?",
       "paragraphs": [
         "If you are comparing Python OCR libraries, start with Tesseract on clean, upright scans, try EasyOCR when you need to locate text in photos, and evaluate PaddleOCR when rotation and document preprocessing are part of the job. Those are starting points, not a ranking. Pick the engine that preserves the information your next step actually uses, on the hardware where it will run.",
-        "OCR turns pixels into text. It does not automatically recover table relationships, produce a sensible reading order, or add a searchable layer to a PDF. Decide whether you need a plain transcript, words and coordinates for a review interface, or exact values for a database. A transcript can tolerate a stray space; a shipping label reader cannot silently change a reference number. Write down what an acceptable result looks like before looking at engine output.",
+        "Optical character recognition (OCR) turns pixels into text. It does not automatically recover table relationships, produce a sensible reading order, or add a searchable layer to a PDF. Decide whether you need a plain transcript, words and coordinates for a review interface, or exact values for a database. A transcript can tolerate a stray space; a shipping label reader cannot silently change a reference number. Write down what an acceptable result looks like before looking at engine output.",
         "For PDFs, check whether the page already contains usable text before rendering it as an image. An original digital invoice may have accurate text you can extract directly, while a scanned attachment may need OCR. Mixed files can contain both. Direct extraction and OCR both deserve checks if visible text and extracted text disagree. This guide compares engines for reading images; it does not change the source PDF."
       ]
     },
@@ -30,22 +30,26 @@
         "columns": [
           "Option",
           "First workload to try",
+          "Runtime requirement",
           "One check before choosing"
         ],
         "rows": [
           [
             "Tesseract via pytesseract",
             "Upright scans or cropped text",
+            "Separate engine and language files",
             "Engine and language files load in deployment"
           ],
           [
             "EasyOCR",
             "Photos with separate text regions",
-            "Boxes and strings match the intended labels"
+            "PyTorch runtime and recognition models; CPU supported",
+            "Boxes and strings match intended labels"
           ],
           [
             "PaddleOCR",
             "Scans and photos with mixed orientation",
+            "Compatible inference runtime and selected models",
             "Optional stages improve the held-out workload"
           ]
         ]
@@ -61,12 +65,13 @@
       ]
     },
     {
-      "heading": "Measure characters, critical fields and reading order",
+      "heading": "Compare OCR accuracy, critical fields and reading order",
       "paragraphs": [
         "Character error rate divides the number of insertions, deletions and substitutions needed to match the reference by the number of reference characters. Define normalization before scoring. You may ignore repeated whitespace if it does not matter for a transcript, but do not normalize away punctuation in an ID when punctuation carries meaning. Decide separately how to handle blank reference regions; do not divide by zero. Report false positives on blanks rather than burying them in the average.",
-        "Here is a small arithmetic example, not a benchmark. The labelled text is Invoice AB-102. One hypothetical output is Invoice AB-1O2, with a letter O instead of the number zero. One substitution over 14 characters gives a character error rate of about 7.1%. But exact match for the invoice ID is zero. Another system could read the ID correctly while mistyping a word elsewhere. The same overall error rate would have a different consequence for matching a payment to an invoice.",
+        "Here is a small arithmetic example, not a benchmark. The labelled text is Invoice AB-102. One hypothetical output is Invoice AB-1O2, with a letter O instead of the number zero. One substitution over 14 characters gives a character error rate of about 7.1%. But the invoice ID fails the exact-match check. Another system could read the ID correctly while mistyping a word elsewhere. The same overall error rate would have a different consequence for matching a payment to an invoice.",
         "Also score the information the next system needs. For identification fields, count exact matches, wrong values and absent values separately. For a reading-order test, label the sequence of blocks and compare it with what the downstream reader receives. A two-column page may have every word correct inside its own box but be unusable after a simple top-to-bottom sort mixes the columns. If another component builds the order, score the complete pipeline as well as the engine output.",
-        "Do not let one long page dominate your decision without noticing. To get a corpus-level rate, add the edits across pages and divide by their total reference characters. Then report the same calculation separately for each document class. For example, a perfect 1,000-character scan plus a 10-character label with two errors gives 2 edits over 1,010 characters, about 0.2% overall. The label alone has a 20% character error rate. Neither figure is wrong, but the pooled rate does not describe the experience of scanning labels. If a rare class matters, give it its own release threshold and show how many labelled examples were available. For exact fields, keep the denominator visible as well.",
+        "To calculate a corpus-level error rate, add the edits across pages and divide by the total reference characters. Report the same calculation for each document class.",
+        "For example, a perfect 1,000-character scan and a 10-character label with two errors give 2 edits over 1,010 characters, about 0.2% overall. The label alone has a 20% character error rate. The pooled rate hides that failure. Give important document classes their own acceptance thresholds and report their sample counts.",
         "Record time to the first useful result and time per page after setup. Keep hardware, thread settings, images and concurrency comparable. Include median and slower pages, and note whether each timing includes preprocessing or only recognition. A fast median does not help if the slowest input repeatedly blocks a batch. Keep accuracy and runtime separated by document type, not just averaged into one winner."
       ],
       "reading": [
@@ -78,6 +83,39 @@
           "after": " before treating a transcript as an accessible document."
         }
       ]
+    },
+    {
+      "heading": "A reproducible Python OCR test: why page orientation matters",
+      "paragraphs": [
+        "I generated a synthetic 950 × 230 pixel image containing two printed lines: Invoice AB-102 and Total 125.00. I ran Tesseract 5.5.0 through pytesseract 0.3.13 with English language data and page segmentation mode 6, using Python 3.13.5. The same image was then rotated by 90 degrees and rotated back before a third run. Whitespace was normalized for the transcript comparison; the invoice identifier was not altered.",
+        "Both upright runs matched the expected transcript. The sideways input produced incorrect text with those same settings. The example demonstrates why orientation should be included in a test set, rather than assuming a recognition engine is at fault whenever extraction fails.",
+        "This is a three-run synthetic check of one engine and one segmentation setting, not a benchmark of EasyOCR or PaddleOCR, an accuracy percentage for real documents, or a claim that all rotated pages fail. A production orientation stage must be tested on independently labelled rotated and upright inputs."
+      ],
+      "table": {
+        "caption": "Observed Tesseract results on one synthetic image",
+        "columns": [
+          "Input",
+          "Expected transcript matched",
+          "Invoice ID matched"
+        ],
+        "rows": [
+          [
+            "Upright",
+            "Yes",
+            "Yes"
+          ],
+          [
+            "Rotated 90 degrees",
+            "No",
+            "No"
+          ],
+          [
+            "Rotated back to upright",
+            "Yes",
+            "Yes"
+          ]
+        ]
+      }
     },
     {
       "heading": "Turn the comparison into a production choice",
@@ -125,6 +163,10 @@
     {
       "title": "OCRmyPDF: Searchable layers and the role of PDF OCR",
       "url": "https://ocrmypdf.readthedocs.io/en/latest/introduction.html"
+    },
+    {
+      "title": "Reproducible synthetic OCR orientation check",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/6a0c383ff74bd53ab2fae64ae49a5d6e93648b9d/examples/ocr_orientation_check.py"
     }
   ]
 }
