@@ -363,16 +363,8 @@
       "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48699079060"
     },
     {
-      "title": "PDF Association: File objects and incremental updates",
-      "url": "https://pdfa.org/files-inside-pdf"
-    },
-    {
       "title": "Poppler pdfinfo manual: standard properties and document-level XML",
       "url": "https://manpages.debian.org/trixie/poppler-utils/pdfinfo.1.en.html"
-    },
-    {
-      "title": "ExifTool: PDF incremental update and privacy limitations",
-      "url": "https://exiftool.org/commentary.html"
     },
     {
       "title": "Runnable synthetic PDF metadata comparison fixture",
