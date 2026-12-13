@@ -1,0 +1,135 @@
+{
+  "slug": "llm-structured-output",
+  "title": "LLM Structured Output: Why Valid JSON Is Not Enough",
+  "seoTitle": "LLM Structured Output: JSON Schema and Validation Rules",
+  "description": "Learn how to use LLM structured output with JSON Schema, then verify evidence, handle refusals and incomplete responses, and block unsupported actions.",
+  "date": "2026-12-13",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "What LLM structured output actually guarantees",
+      "paragraphs": [
+        "LLM structured output helps an application receive fields it can read without guessing where they are. A supported JSON Schema can require a category, restrict it to known options and define the shape of supporting evidence. It cannot tell you whether the model chose the right category or whether the cited words support it. Check those before a response changes a record or starts a workflow.",
+        "Imagine an assistant sorts support tickets. A customer writes, “I want a copy of my invoice, not a refund.” The model returns a perfectly formed object that labels the request as a refund. The record has all the required fields and the category is on the allowed list. It is still wrong. The bug is not in JSON parsing. It is in treating a well-formed suggestion as a decision.",
+        "That distinction matters even if the model never emits malformed JSON. The application should be able to explain separately whether it received a complete response, parsed the right structure, found supporting evidence and was allowed to act."
+      ]
+    },
+    {
+      "heading": "JSON mode vs structured output vs application validation",
+      "paragraphs": [
+        "A prompt that says “return JSON” is a request, not an enforced interface. JSON mode, where provided, aims to produce JSON rather than ordinary prose. It does not by itself require your object to contain a particular field or category. Schema-constrained output narrows the result to a supported schema for a completed, non-refusal response. Each provider documents what its mode guarantees and which schema features it supports.",
+        "Use the strongest supported mode that fits the task, then validate at the application boundary. Define the allowed labels, required properties and how to represent missing information. Avoid silently converting an empty field into a fact. Before changing models, confirm that the new provider accepts the schema and that nullable values, enums and extra properties behave as your consumer expects."
+      ],
+      "table": {
+        "caption": "Three distinct checks for model output",
+        "columns": [
+          "Check",
+          "Question it answers",
+          "Example failure"
+        ],
+        "rows": [
+          [
+            "JSON parsing",
+            "Can the application read the response?",
+            "The document stops halfway through an object"
+          ],
+          [
+            "Schema validation",
+            "Does this record have the expected fields and types?",
+            "The category is outside the allowed list"
+          ],
+          [
+            "Evidence and business rules",
+            "Does the source support this result, and may the app act on it?",
+            "A customer says they do not want a refund"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Make uncertainty and evidence part of the contract",
+      "paragraphs": [
+        "For ticket triage, use a small set of categories plus a deliberate fallback such as needs_review. Pair the category with a source reference your application can resolve. A useful source reference can be a message ID and an exact excerpt. The application should confirm the message belongs to the current ticket and that the excerpt occurs in that message. A model-generated link or quote is not evidence until it is checked.",
+        "Finding an exact quote is only a first check. The words “not a refund” contain “refund,” and the presence of that word is not evidence of a refund request. Where you can, apply explicit rules to facts that do not need model judgment: an order ID exists, it belongs to this account, or a request is still within the policy window. If the decision depends on an ambiguous sentence or conflicting sources, preserve the source and send it to review.",
+        "An output with no reliable evidence should say so rather than force a category. Keep the model's proposed category separate from the application's final decision. If a business rule changes, you can then rerun the decision logic against a stored fixture without pretending the model wrote a different answer."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "For broader regression coverage, see ",
+          "anchor": "how to test AI agent workflows",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Handle refusal and incomplete responses before parsing",
+      "paragraphs": [
+        "Check the provider's response status before reading data out of the response. A refusal, interrupted generation and transport error are different outcomes. Do not repair a refusal into a record, and do not treat a partial stream as a completed result. Streaming can be useful for showing progress, but the final record needs a completed response and the same validations as a non-streamed request.",
+        "Keep a small set of failure reasons in your app: provider error, refusal, incomplete result, invalid structure, unsupported evidence and business rule rejection. Use them to decide whether to retry. For example, a token-limit problem may justify a fresh bounded request with a smaller input or larger output allowance. A missing fact or explicit refusal does not become reliable just because you ask repeatedly.",
+        "Validate the complete record locally, even if the provider also constrains it. Pydantic field and model validators can check input types and relationships between fields. Rules that need a lookup or current permissions should run as a separate application step rather than pretending a schema can query your records. Log the failure reason and schema version without storing sensitive ticket text unnecessarily."
+      ]
+    },
+    {
+      "heading": "Test inputs that are valid but wrong",
+      "paragraphs": [
+        "Build a small fixture set before trusting the happy path. Include correct classifications, missing information, a quote copied from a different ticket, and an exact quote that negates the proposed category. For the invoice example, the exact excerpt is present and the object can pass its schema, but the refund decision should still be blocked. Use synthetic messages for those tests so they can run without customer data or model calls.",
+        "Then test what happens when the provider refuses to answer, the response is incomplete, the schema is unsupported at request time, or local business rules reject the record. Assert the downstream outcome, not just the exception: no action runs, an appropriate reason is recorded, and an operator gets a review case if needed. A model change can improve shape compliance while making this wrong-but-valid class worse.",
+        "Run the fixtures at the boundary that allows downstream work, not only against the model adapter. A green parser test is compatible with code that writes the result before the evidence check runs. Have the test capture whether the write was attempted. Change one input at a time so a failing assertion tells you which check stopped it.",
+        "Track structure pass rate separately from evidence and decision pass rates. If a dashboard reports that every record parsed but complaints still go to the wrong team, the parsing number is not the one to optimise. Break failures down by rule and by input type so you can see whether to change the schema, collect better evidence or tighten decision logic."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For evaluating changes against a fixed baseline, see ",
+          "anchor": "the LLM regression testing guide",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Only act once the application has checked the result",
+      "paragraphs": [
+        "Start with one decision and one owner. Ask the model for a proposal; validate it at the boundary; resolve the evidence and apply current rules; and only then pass an allowed result downstream. Where the stakes are higher, make a review queue the normal outcome for ambiguous records rather than routing them anyway to keep a dashboard green.",
+        "Keep user permission separate from model confidence. A correct label can be useful for routing even when it does not authorise a payment, email or deletion. Structured output earns its keep by making the handoff predictable. The application still owns the facts it accepts and the actions it takes."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "If an action needs a person’s approval, see ",
+          "anchor": "how to test the approval step",
+          "after": "."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: Structured model outputs and response handling",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "title": "Anthropic: Structured outputs and schema limitations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "Google Gemini API: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    },
+    {
+      "title": "Pydantic: Field and model validators",
+      "url": "https://docs.pydantic.dev/latest/concepts/validators/"
+    },
+    {
+      "title": "JSON Schema: Object properties and constraints",
+      "url": "https://json-schema.org/understanding-json-schema/reference/object"
+    },
+    {
+      "title": "LangChain: Provider and tool strategies for structured output",
+      "url": "https://docs.langchain.com/oss/python/langchain/structured-output"
+    }
+  ]
+}
