@@ -1,0 +1,135 @@
+{
+  "slug": "ai-agent-tool-call-retries",
+  "title": "AI Agent Tool Call Retries: Preventing Duplicate Actions",
+  "seoTitle": "AI Agent Tool Call Retries: Prevent Duplicate Actions",
+  "description": "Make AI agent tool call retries safer with stable idempotency keys, a check for uncertain outcomes, bounded retry budgets, and tests for duplicate actions.",
+  "date": "2026-12-13",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "When AI agent tool call retries are safe",
+      "paragraphs": [
+        "AI agent tool call retries are safe when repeating a request cannot repeat the intended effect, or when you have reliable evidence the first request never took effect. A timeout alone tells you neither. Before retrying a tool that changes something, check what the downstream system promises and write down how you will recover if it cannot confirm the outcome.",
+        "Imagine a facilities assistant creating one work order for a broken meeting-room projector. The work-order service commits the record, but the connection drops before the result reaches the assistant. A fresh call creates a second ticket and may dispatch a second technician. The safer response is to recover the first ticket by its operation reference, or replay the same logical operation under a downstream guarantee that it cannot create another ticket. If neither is possible, surface the uncertainty rather than pretending the request failed.",
+        "Treat retry decisions as application logic, not a judgement you leave to the model. The model can explain the situation or choose how to continue the conversation, but the tool boundary decides whether a write can run again. Making the instructions clearer does not change what the remote service does after a timeout."
+      ],
+      "table": {
+        "caption": "Choose the next step based on the outcome and the tool's contract",
+        "columns": [
+          "What you know",
+          "Next step",
+          "Why"
+        ],
+        "rows": [
+          [
+            "Read request failed temporarily",
+            "Retry within a budget",
+            "The request does not intentionally change business state"
+          ],
+          [
+            "Write was conclusively rejected before execution",
+            "Fix the cause or retry if transient and still authorised",
+            "The original attempt did not apply the change"
+          ],
+          [
+            "Write outcome is unknown and replay is supported",
+            "Reuse the original operation key and payload",
+            "The provider can recognise the same logical operation"
+          ],
+          [
+            "Write outcome is unknown and no replay guarantee exists",
+            "Look up by reference or route to manual review",
+            "A fresh write could duplicate the action"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Persist one operation key before the first attempt",
+      "paragraphs": [
+        "Give each approved action an operation ID when it is created, before submitting anything to the service. Keep the ID and the intended payload in durable storage so a restarted worker can recover them. An idempotency key is the value you pass to a service to identify that same logical action across attempts. The service must explicitly support it. Adding a header the service ignores changes nothing.",
+        "Keep operation identity separate from an attempt ID. The second attempt should have a new attempt ID for debugging, but the same operation key. Model tool-call IDs, timestamps created at retry time and IDs tied to a single process are poor choices if they can change on resume. Two separately authorised work orders should have different keys even if the text happens to match.",
+        "Store a fingerprint of the material request fields next to the operation. When a replay arrives with the same key but asks for a different room, reject the mismatch and resolve it separately. Do not silently generate a new key to get around the rejection. Scope the key to the right account and tool, and keep confidential text out of the key itself. Follow the downstream service's documented endpoint scope, retention window and rules for matching parameters.",
+        "Stripe is a concrete example of why the small print matters. For supported requests it documents returning the first saved result for the same key, including certain error results, and comparing parameters on reuse. Once a key has been pruned, sending it again can start a new request. A retry policy must fit the specific contract rather than assume every provider behaves this way."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "Before fingerprinting the payload, see how to ",
+          "anchor": "validate structured tool inputs",
+          "after": " beyond checking that they parse."
+        }
+      ]
+    },
+    {
+      "heading": "Reconcile an uncertain write before trying a different one",
+      "paragraphs": [
+        "Record the difference between prepared, in flight, confirmed and uncertain. When you get a reliable confirmation, keep the provider's work-order ID and return that result on later attempts. When the request times out after sending, mark it uncertain. A worker crash after dispatch can leave the same uncertainty even when the client never wrote down the timeout.",
+        "If the system offers a lookup by your operation reference, use that before considering a different write. A confirmed matching ticket resolves the operation. An empty result from an eventually consistent search does not prove the first write failed. Give the service its documented time to settle or escalate the case if the lookup cannot establish what happened. A deadline is a reason to stop retrying, not a reason to reinterpret an unknown outcome as failure.",
+        "A local record still helps when the provider has no deduplication feature. An atomic claim on the operation ID stops two local workers from both starting it. But it cannot make an unrelated remote write and the local database update happen together. If the worker dies between them, reclaiming an expired lease does not give the replacement worker permission to send again. It can take over reconciliation instead.",
+        "For the projector example, two concurrent retries should find the same pending record. If the service later returns ticket WO-217 for that reference, both can show the same result without creating anything new. If the service cannot look up the reference and offers no safe replay, record that a human needs to check the service's work-order queue. This example is illustrative, not a tested provider integration."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-approval-testing",
+          "before": "If the action needs sign-off, ",
+          "anchor": "test what happens after the approval pause",
+          "after": " separately from what happens after a timeout."
+        }
+      ]
+    },
+    {
+      "heading": "Give retries one owner and one deadline",
+      "paragraphs": [
+        "Pick one layer to own the decision to repeat a side effect. An SDK can retry a connection, a workflow engine can retry a task, and the model can decide to call the same tool again. Three attempts at each of three nested layers can turn one operation into as many as 27 downstream attempts. Audit defaults first. Where you keep retries at more than one layer, make them share a budget and preserve the original operation key.",
+        "For errors that are retryable under the tool contract, use capped backoff with jitter so workers do not all retry together. Honour a documented retry delay where applicable and stop when the total deadline, attempt budget or key retention window would be exceeded. Invalid input, missing permissions and mismatched payloads need correction or review rather than the same request on a timer.",
+        "Durable execution helps preserve state and resume work, but it does not on its own guarantee a remote write occurs only once. LangGraph documents separating side effects into tasks so completed results can be reused during replay; Temporal describes how activities may run again under retries. Design your external write to be safe when a task is retried or when its result never reaches the workflow."
+      ]
+    },
+    {
+      "heading": "Test for duplicate effects, not just successful responses",
+      "paragraphs": [
+        "Start with an isolated fake service that stores a work order independently of the client. Make it commit the order and then drop the response. Run the recovery path and assert that exactly one order exists and its ID is the one shown to the caller. A test that only checks for an eventual success response misses the second order.",
+        "Add cases for two workers taking the same operation, a crash before recording the result, a replay with changed input, a stale lookup, and a replay after the key expires. Where the downstream contract does not support safe replay, assert that the write is not attempted again and that the uncertain case reaches the review queue. Include a deliberate second authorised action and confirm that deduplication does not suppress it.",
+        "In production, log the operation ID, attempt number, elapsed time, terminal state and any provider reference you can safely retain. Count unresolved operations separately from attempts and confirmed outcomes. If the user asks whether the ticket was created, describe what you know. It is better to say that confirmation is pending than to deliver a false success or ask the user to submit it again."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "Add those cases to your broader ",
+          "anchor": "AI agent workflow tests",
+          "after": " rather than relying only on model response checks."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "IETF RFC 9110: Idempotent HTTP methods",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods"
+    },
+    {
+      "title": "AWS Builders' Library: Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "title": "Stripe API: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "LangGraph: Durable execution and side effects",
+      "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+    },
+    {
+      "title": "Temporal: Activity definitions and idempotency",
+      "url": "https://docs.temporal.io/activity-definition"
+    },
+    {
+      "title": "AWS Agentic AI Lens: Idempotent task execution",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel06-bp04.html"
+    }
+  ]
+}
