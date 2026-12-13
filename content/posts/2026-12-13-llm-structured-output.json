@@ -9,16 +9,16 @@
     {
       "heading": "What LLM structured output actually guarantees",
       "paragraphs": [
-        "LLM structured output helps an application receive fields it can read without guessing where they are. A supported JSON Schema can require a category, restrict it to known options and define the shape of supporting evidence. It cannot tell you whether the model chose the right category or whether the cited words support it. Check those before a response changes a record or starts a workflow.",
+        "LLM structured output uses a schema to define fields your application can read reliably. A supported JSON Schema can require a category, restrict it to known options and define the shape of supporting evidence. JSON Schema validation checks that structure, not whether the category is correct or the cited words support it. Check both before a response changes a record or starts a workflow.",
         "Imagine an assistant sorts support tickets. A customer writes, “I want a copy of my invoice, not a refund.” The model returns a perfectly formed object that labels the request as a refund. The record has all the required fields and the category is on the allowed list. It is still wrong. The bug is not in JSON parsing. It is in treating a well-formed suggestion as a decision.",
         "That distinction matters even if the model never emits malformed JSON. The application should be able to explain separately whether it received a complete response, parsed the right structure, found supporting evidence and was allowed to act."
       ]
     },
     {
-      "heading": "JSON mode vs structured output vs application validation",
+      "heading": "JSON mode vs structured output vs JSON Schema validation",
       "paragraphs": [
         "A prompt that says “return JSON” is a request, not an enforced interface. JSON mode, where provided, aims to produce JSON rather than ordinary prose. It does not by itself require your object to contain a particular field or category. Schema-constrained output narrows the result to a supported schema for a completed, non-refusal response. Each provider documents what its mode guarantees and which schema features it supports.",
-        "Use the strongest supported mode that fits the task, then validate at the application boundary. Define the allowed labels, required properties and how to represent missing information. Avoid silently converting an empty field into a fact. Before changing models, confirm that the new provider accepts the schema and that nullable values, enums and extra properties behave as your consumer expects."
+        "Use the strongest supported mode that fits the task, then validate at the application boundary. Define allowed labels, required fields and missing values. Providers may support different subsets of JSON Schema. For example, OpenAI's strict structured output mode requires additionalProperties to be false on objects. Confirm supported keywords, nullable values and required fields before switching models. A schema accepted by a local validator is not necessarily accepted by every provider."
       ],
       "table": {
         "caption": "Three distinct checks for model output",
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "heading": "Handle refusal and incomplete responses before parsing",
+      "heading": "LLM output validation: refusals, incomplete responses and errors",
       "paragraphs": [
         "Check the provider's response status before reading data out of the response. A refusal, interrupted generation and transport error are different outcomes. Do not repair a refusal into a record, and do not treat a partial stream as a completed result. Streaming can be useful for showing progress, but the final record needs a completed response and the same validations as a non-streamed request.",
         "Keep a small set of failure reasons in your app: provider error, refusal, incomplete result, invalid structure, unsupported evidence and business rule rejection. Use them to decide whether to retry. For example, a token-limit problem may justify a fresh bounded request with a smaller input or larger output allowance. A missing fact or explicit refusal does not become reliable just because you ask repeatedly.",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "heading": "Test inputs that are valid but wrong",
+      "heading": "Test LLM outputs that are valid but wrong",
       "paragraphs": [
         "Build a small fixture set before trusting the happy path. Include correct classifications, missing information, a quote copied from a different ticket, and an exact quote that negates the proposed category. For the invoice example, the exact excerpt is present and the object can pass its schema, but the refund decision should still be blocked. Use synthetic messages for those tests so they can run without customer data or model calls.",
         "Then test what happens when the provider refuses to answer, the response is incomplete, the schema is unsupported at request time, or local business rules reject the record. Assert the downstream outcome, not just the exception: no action runs, an appropriate reason is recorded, and an operator gets a review case if needed. A model change can improve shape compliance while making this wrong-but-valid class worse.",
@@ -90,6 +90,49 @@
       ]
     },
     {
+      "heading": "A reproducible JSON Schema validation experiment",
+      "paragraphs": [
+        "I tested nine synthetic response cases locally using Python and jsonschema 4.26.0. The schema required a known category, message ID and excerpt. A separate application check verified the source, compared the proposed category with a trusted test-fixture intent and checked permission before recording a simulated write.",
+        "Five cases passed JSON Schema validation. Four of those still failed the application checks: wrong intent, wrong message ID, an invented quote and denied permission. Invalid JSON, an unknown category, a refusal and an incomplete response were also blocked. All nine expected decisions passed their assertions; only the correct, permitted invoice request recorded a simulated write.",
+        "The linked Python fixture uses hand-authored responses and a trusted intent label. It does not call any model, classify arbitrary customer requests or measure model accuracy. In production, verified business rules and human review must supply the decision when the intent is uncertain."
+      ],
+      "table": {
+        "caption": "Observed results from nine synthetic validation cases",
+        "columns": [
+          "Case",
+          "Schema check",
+          "Application outcome"
+        ],
+        "rows": [
+          [
+            "Correct invoice request",
+            "Pass",
+            "One simulated write"
+          ],
+          [
+            "Wrong intent, wrong source or invented excerpt",
+            "Pass",
+            "Review or reject"
+          ],
+          [
+            "Permission denied",
+            "Pass",
+            "Reject"
+          ],
+          [
+            "Unknown category",
+            "Fail",
+            "Reject"
+          ],
+          [
+            "Invalid JSON, refusal or incomplete response",
+            "Not reached",
+            "Reject or review"
+          ]
+        ]
+      }
+    },
+    {
       "heading": "Only act once the application has checked the result",
       "paragraphs": [
         "Start with one decision and one owner. Ask the model for a proposal; validate it at the boundary; resolve the evidence and apply current rules; and only then pass an allowed result downstream. Where the stakes are higher, make a review queue the normal outcome for ambiguous records rather than routing them anyway to keep a dashboard green.",
@@ -102,6 +145,20 @@
           "before": "If an action needs a person’s approval, see ",
           "anchor": "how to test the approval step",
           "after": "."
+        },
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "For a related application boundary, see the ",
+          "anchor": "Universal AI Interoperability Platform prototype",
+          "after": " and its scoped task workflows."
+        },
+        {
+          "kind": "project",
+          "slug": "agent-workflow-qa",
+          "before": "The ",
+          "anchor": "Agent Workflow QA concept",
+          "after": " explores testing permitted actions and state changes; it is not a demonstrated evaluation engine."
         }
       ]
     }
@@ -130,6 +187,10 @@
     {
       "title": "LangChain: Provider and tool strategies for structured output",
       "url": "https://docs.langchain.com/oss/python/langchain/structured-output"
+    },
+    {
+      "title": "Reproducible structured output boundary test",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/e929966e8680361f87a683528ea2d68fa44a0b6c/examples/structured_output_gate.py"
     }
   ]
 }

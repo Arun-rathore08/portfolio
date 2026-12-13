@@ -21,7 +21,8 @@
         "ai-agent-approval-testing",
         "llm-regression-testing",
         "mcp-server-security",
-        "codex-vs-claude-code-vs-cursor"
+        "codex-vs-claude-code-vs-cursor",
+        "llm-structured-output"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -55,7 +56,8 @@
         "run-local-llm-without-gpu",
         "natural-language-to-sql",
         "fastapi-ai-api",
-        "llm-regression-testing"
+        "llm-regression-testing",
+        "llm-structured-output"
       ],
       "hub": true
     },
