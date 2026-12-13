@@ -68,7 +68,16 @@
             "Improvement"
           ]
         ]
-      }
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "For deterministic checks on well-formed but incorrect responses, see ",
+          "anchor": "LLM output validation",
+          "after": " and test the actual write boundary."
+        }
+      ]
     },
     {
       "heading": "Run a paired LLM regression gate on five synthetic cases",

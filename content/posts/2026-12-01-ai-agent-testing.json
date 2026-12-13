@@ -85,6 +85,15 @@
         "A trace is a record of the steps taken during an execution. It can include tool names, arguments, results, error states, timing and transitions between components. Capture enough information to reconstruct the important decisions without storing credentials or unnecessary personal data.",
         "First check whether the agent chose the appropriate tool. Next validate the arguments against the tool schema and the original request. A syntactically valid order identifier is not enough if it belongs to a different customer. Permission checks must be enforced by application code or the service, not entrusted solely to model instructions.",
         "Use ordering constraints only where they matter. Checking eligibility before issuing a refund is mandatory; fetching order history and reading policy may be interchangeable. Exact trajectory matching can reject legitimate alternative paths. Conversely, checking that the right tool appeared somewhere in the trace can overlook prohibited calls or repeated writes. Combine required actions, forbidden actions and ordering constraints with final state verification."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "For a separate boundary check, see ",
+          "anchor": "LLM structured output and JSON Schema validation",
+          "after": " before trusting a valid-looking record."
+        }
       ]
     },
     {
