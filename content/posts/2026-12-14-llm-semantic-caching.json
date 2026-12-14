@@ -1,0 +1,128 @@
+{
+  "slug": "llm-semantic-caching",
+  "title": "LLM Semantic Caching: When Similar Questions Should Reuse Answers",
+  "seoTitle": "LLM Semantic Caching: When to Reuse a Stored Answer",
+  "description": "Use LLM semantic caching without serving stale or wrong answers. Learn when to reuse a response, how to isolate cache entries, and how to test false hits.",
+  "date": "2026-12-14",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "When LLM semantic caching should return a stored answer",
+      "paragraphs": [
+        "LLM semantic caching reuses an earlier answer for a new question with similar meaning. It can avoid a model call, but similarity is not enough. Return a stored answer only when the new question has the same intent, the caller is allowed to see the answer, and the facts and rules behind it are still current. Otherwise, generate a fresh answer.",
+        "Suppose a support assistant has already answered, “Can I return an unopened headset after 20 days?” A customer who asks whether a sealed headset is still returnable on day 20 may be asking the same thing. A customer who asks about an opened headset has changed a condition that can decide the outcome. An embedding can put the two questions near each other because they use much of the same language. That makes the stored answer a candidate, not an answer you can safely send.",
+        "Start with narrow, repetitive, read-only questions whose answers depend on clear policy versions. A help article explaining how to find a settings page is a better first candidate than an answer about a particular invoice, a current account balance, or whether a refund was issued. You can still cache parts of a more complex request, but returning a saved final answer requires stronger evidence."
+      ],
+      "table": {
+        "caption": "Three different ways an LLM application can cache work",
+        "columns": [
+          "Method",
+          "What gets reused",
+          "What a hit means"
+        ],
+        "rows": [
+          [
+            "Exact response cache",
+            "An answer for the same canonical request and scope",
+            "The application can return the stored answer if it is still eligible"
+          ],
+          [
+            "Semantic response cache",
+            "An answer for a sufficiently similar request in the permitted scope",
+            "The application may return it after checking decision-critical facts"
+          ],
+          [
+            "Prompt caching",
+            "Work used to process a repeated prompt prefix",
+            "The model can still generate a new answer for the current request"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Define eligibility before searching for similar questions",
+      "paragraphs": [
+        "Authenticate the request and decide which kind of answer may be cached before you do a vector search. Separate entries by the context that changes their meaning: tenant or authorised audience, language where relevant, policy or knowledge revision, and the output contract. If your answer uses capabilities that differ by role, make that difference part of the permitted scope. Derive those boundaries from trusted application state, not from what a model says the user can see.",
+        "Put decision-critical facts through explicit checks instead of hoping the embedding separates them. In the returns example, closed versus opened, product category, elapsed days and region could change the rule. If you cannot reliably determine a required field, treat that request as a miss or ask the user to clarify. Do not fill it from the nearest cached question.",
+        "On a miss, answer through the normal path and cache only responses that passed your validation. Store enough metadata to determine when a response expires and what source revision supported it. Avoid storing secrets or customer-specific data in a shared response cache. If you cannot confidently decide whether a response is shareable, do not store it there. Restrict both the answer and its associated prompt text."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "When facts are extracted into fields, ",
+          "anchor": "check the values and evidence beyond the JSON shape",
+          "after": " before they can decide cache eligibility."
+        }
+      ]
+    },
+    {
+      "heading": "Tune a threshold against false hits, not only cache hits",
+      "paragraphs": [
+        "Build a small labelled set with clear paraphrases, borderline cases and close neighbours that should get different answers. Include changes to numbers, dates, negation, document revisions and permission scope. A threshold trades off correct reuse against wrong reuse. Some systems return a similarity score where larger means closer; others use a distance where smaller means closer. Check your implementation before turning a threshold up or down.",
+        "Consider four illustrative candidate lookups. Assume a similarity score of at least 0.90 passes the distance gate. A sealed-headset paraphrase scores 0.96 and passes all eligibility checks. An opened-headset question scores 0.95 but has the wrong product condition. A nearly identical question from another tenant scores 0.99 but is outside the authorised scope. A paraphrase using a retired policy scores 0.98 but has the wrong revision. Similarity alone would reuse four answers; the full policy reuses one. The scores are invented to demonstrate the decision rule, not measured embedding behaviour.",
+        "On real evaluation data, record how many accepted hits are correct, how many eligible matches you miss, and how often a supposedly similar request changes the answer. Split the results by query type and impact. A wrong navigation answer and a wrong refund eligibility answer do not carry the same cost. If the high-risk group is hard to classify, bypass caching for that group rather than averaging its failures away."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "Build a fixed set of cases the same way you would ",
+          "anchor": "evaluate a RAG pipeline before changing models",
+          "after": " so you can compare policy changes against the same questions."
+        }
+      ]
+    },
+    {
+      "heading": "Expire entries, invalidate changes and fall back cleanly",
+      "paragraphs": [
+        "Time to live limits how long an entry can stay in the cache. It does not tell you when its underlying information changed. On a policy update, switch to a new revision scope or invalidate affected entries based on their dependencies. If a response cites several source documents, define what happens when any one is changed, deleted or restricted. A fast answer from a retired rule is still wrong.",
+        "Keep the normal generation path available. If the cache times out, you have no eligible match, or the recorded revision cannot be checked, bypass it. Decide what happens if generation also fails instead of silently substituting an expired answer. For a request that changes state, reuse only appropriate read-side work. A cache hit cannot confirm that a new action was authorised or completed.",
+        "Prompt caching is different. It can reuse work on a repeated prefix, such as a long system instruction shared across requests, while the model still answers the current question. It is useful when context repeats but answers should remain distinct. An exact response cache is simpler when the complete request and its scope can be matched without fuzzy similarity."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "For tools that make changes, keep ",
+          "anchor": "retry and duplicate-action handling",
+          "after": " separate from response reuse."
+        }
+      ]
+    },
+    {
+      "heading": "Roll out with a baseline and a quick way to turn it off",
+      "paragraphs": [
+        "First run the cache in shadow mode on a sampled, appropriately scoped request set. Record which stored answer would have been selected without serving it. Review candidate answers against the request and source, not just against the new model output, which can also be wrong. Measure embedding and lookup latency separately from generation latency and record the end-to-end result on both hits and misses.",
+        "Then enable one low-risk intent and set a rollback condition before expanding. Track accepted and rejected candidates by reason, wrong answers on reviewed hits, age of entries and how quickly revisions become visible. A low hit rate may be fine if the answers that do get reused are correct. If a revision change or scope violation causes a false hit, disable that cache path and fix the eligibility checks before turning it back on.",
+        "Count savings only after measuring the real path. A miss can cost an embedding lookup plus the original generation, while a hit avoids generation but still has lookup and verification costs. Compare the full system against an uncached baseline at the same quality bar. The right target is fewer unnecessary model calls without returning answers your application no longer stands behind."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis: Semantic cache use case",
+      "url": "https://redis.io/docs/latest/develop/use-cases/semantic-cache/"
+    },
+    {
+      "title": "Redis LangCache: Similarity thresholds and key concepts",
+      "url": "https://redis.io/docs/latest/develop/ai/langcache/concepts/"
+    },
+    {
+      "title": "Microsoft Learn: Semantic caching with Azure Managed Redis",
+      "url": "https://learn.microsoft.com/en-us/azure/redis/tutorial-semantic-cache"
+    },
+    {
+      "title": "Microsoft Learn: Semantic cache lookup thresholds and partitions",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/llm-semantic-cache-lookup-policy"
+    },
+    {
+      "title": "AWS: Read-through semantic response caching with OpenSearch and Bedrock",
+      "url": "https://aws.amazon.com/blogs/machine-learning/build-a-read-through-semantic-cache-with-amazon-opensearch-serverless-and-amazon-bedrock/"
+    },
+    {
+      "title": "Amazon Bedrock: Prompt prefix caching",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+    }
+  ]
+}
