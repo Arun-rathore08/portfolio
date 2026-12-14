@@ -1,0 +1,140 @@
+{
+  "slug": "pgvector-vs-qdrant",
+  "title": "pgvector vs Qdrant: How to Choose a Vector Database for RAG",
+  "seoTitle": "pgvector vs Qdrant: Choosing a Vector Database for RAG",
+  "description": "Compare pgvector vs Qdrant for RAG by testing filtered recall, tail latency, and update freshness. Know when to keep PostgreSQL and when to add Qdrant.",
+  "date": "2026-12-14",
+  "category": "RAG & LLM engineering",
+  "sections": [
+    {
+      "heading": "pgvector vs Qdrant: start with the data you already own",
+      "paragraphs": [
+        "Choose pgvector first if your documents, permissions, and updates already live in PostgreSQL and your search tests pass. Evaluate Qdrant if retrieval is becoming a workload you need to tune or scale separately, especially when metadata filters are central to most queries. In a pgvector vs Qdrant decision, the useful question is not which engine wins a public benchmark. It is which one meets the same retrieval targets without adding operating work you cannot support.",
+        "Imagine an internal support assistant with product manuals, past tickets, and runbooks. Every question carries an account, a region, and the document versions the caller can see. A global nearest-neighbour search might be fast and accurate, yet tell you little about the handful of results available to a particular account. The user sees only what survives those restrictions. Measure that experience, not only the easy global query.",
+        "Think of the embedding index as one part of the retrieval path. A request can spend time checking the caller, selecting candidates, fetching authorised text, and ranking results before the model sees any context. Moving the index can only improve the parts of that path it actually changes. Decide what remains in PostgreSQL before deciding what needs a new service."
+      ],
+      "table": {
+        "caption": "What each choice changes in a RAG system",
+        "columns": [
+          "Decision",
+          "pgvector",
+          "Qdrant"
+        ],
+        "rows": [
+          [
+            "Source data and updates",
+            "Vectors can live beside relational data and join to current records",
+            "Vector points can carry searchable metadata; design synchronisation if the source stays in PostgreSQL"
+          ],
+          [
+            "Filtered retrieval",
+            "Use SQL predicates and inspect which plan runs",
+            "Index payload fields and evaluate the filtered query plan on real filter combinations"
+          ],
+          [
+            "Hybrid retrieval",
+            "Combine PostgreSQL text search and vector candidates",
+            "Use dense and sparse retrieval and query fusion where it fits"
+          ],
+          [
+            "Operations",
+            "Keep one database boundary; measure interference with transactional work",
+            "Scale retrieval independently; own an extra service and recovery path"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What filtered vector search changes in each engine",
+      "paragraphs": [
+        "pgvector is a PostgreSQL extension, so vector search can run alongside ordinary SQL. Exact search is the reference point. For a narrow subset, filtering the rows first and scoring the remaining vectors exactly may be enough. An approximate index such as HNSW trades work for recall. With an approximate index scan, qualifying filters may be applied after candidates are found, so the engine can return fewer results than requested. Planner choices and filter selectivity determine whether that happens.",
+        "Before treating underfilled pages as a reason to migrate, look at the actual execution plan. Compare a supported iterative index scan or a higher candidate budget with exact scoring of the filtered subset. Measure how much time or database load each alternative costs. A plan that works for a large account can still underfill a smaller one if their filters select very different parts of the index.",
+        "Qdrant stores searchable metadata as payload on its vector points. Its docs describe using payload indexes to estimate filter cardinality, help plan the query, and support filter-aware search. Its planner can also scan a small enough candidate set directly. Create indexes for fields you really query and test combined filters, not just isolated ones. The system's ability to filter does not guarantee that a particular configuration meets your recall target.",
+        "Keep filtering and authorization distinct. Derive access constraints from the authenticated request, not from a phrase the model generates. If Qdrant holds a derived copy and the primary access record can change, check current permission before sending retrieved text to the model. In PostgreSQL, row-level security policies can help enforce access, but roles and policy coverage still need testing. Neither engine's performance settings substitute for an access policy."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pgvector-filtered-vector-search",
+          "before": "If PostgreSQL is returning too few rows, use the ",
+          "anchor": "pgvector filtered-search troubleshooting guide",
+          "after": " to check the plan before comparing engines."
+        }
+      ]
+    },
+    {
+      "heading": "Compare ranking, not just the number of results",
+      "paragraphs": [
+        "Create an exact reference for each question using the same stored vectors, distance metric, and authorised document snapshot. Rank only eligible items, with a stable tie-breaking rule, then keep the first k IDs. Freeze embeddings, chunk boundaries, and metadata across both candidates. If the allowed set contains fewer than k items, the reference has fewer items too. Do not count those inevitable empty slots as misses.",
+        "Here is a small example you can reproduce by hand. For one query, the reference's first five eligible IDs are A, B, C, D, and E. Output A, B, C fills three of the five slots and has 60% recall. Output A, B, C, F, G fills all five slots, but its recall is still 60%. Count the intersection with the exact top five, not just the response length. This example illustrates scoring, not results measured on either engine.",
+        "For a test with a narrow filter, add a separate record that is globally closer than A but belongs to a different account. It must not enter the authorised reference. Next, use a query whose exact eligible set contains only two items and request five. Both engines should be judged against those two, not against an impossible five. These controls catch two different mistakes: leaking an ineligible record and treating a legitimately small result set as a search failure.",
+        "Track selection and user relevance separately. Exact-neighbour recall tests whether approximate search found what exact search would return. It does not prove that those passages answer the question. Add a small independently labelled set of real question types, such as a product ID lookup, a paraphrased incident, and a question about the latest revision. Record whether the supporting passage made it into the model's context, not merely into an intermediate candidate list.",
+        "When comparing hybrid retrieval, keep both a vector-only baseline and a hybrid variant. PostgreSQL full-text search can be combined with vector candidates; Qdrant's Query API supports combining dense and sparse prefetches with fusion methods such as reciprocal rank fusion. Use similar candidate budgets and report where the pipelines differ. Otherwise you may be crediting a ranking change to the database."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "hybrid-search-rag",
+          "before": "For a worked walkthrough of the ranking stage, see ",
+          "anchor": "hybrid search in RAG",
+          "after": " and its example of exact matches disappearing between retrieval and context."
+        }
+      ]
+    },
+    {
+      "heading": "Measure tail latency and update freshness under the same workload",
+      "paragraphs": [
+        "Build a query set from the distribution you expect to serve. Separate broad filters, narrow filters, no eligible documents, and combinations of fields such as account plus region plus current status. Report recall and the rate of underfilled results by group. A single average can hide a problem for the people whose requests use the tightest filters.",
+        "Compare p50 and p95 latency at the same target concurrency, using the same vector corpus and distance metric. Warm each system in a documented way and keep cold runs separate. Report client-to-service search time and end-to-end retrieval time separately. Include indexing work, payload fetches and active writes when they reflect production. Compare operating cost only after the systems meet a comparable quality bar.",
+        "Record the engine and extension versions, index parameters, resource limits, and the state of the index when each run begins. Collect separate measurements for steady-state reads, concurrent ingestion, and recovery after a restart. For a published benchmark, make those inputs visible. An apparently fast run may have measured a warmed read-only index while the slower run included background indexing. If a result cannot be reproduced, preserve it as a clue rather than a basis for choosing a database.",
+        "Write the acceptance thresholds before looking at the results. An illustrative team might require at least 95% average recall at five in its tight-filter segment, a p95 below its own retrieval budget, and no unauthorised result reaching the model. Those are sample gates, not defaults. Also time how long a revised record or a deleted document takes to stop appearing. A fast stale answer may be worse than a slower current one.",
+        "Repeat a load test while the source database serves its regular application traffic. If pgvector meets the search targets but slows unrelated requests, measure whether the contention can be addressed within PostgreSQL before committing to a second service. If retrieval really needs independent scaling, that isolation is a concrete benefit you can compare against the cost of synchronisation."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "evaluate-rag-before-changing-models",
+          "before": "To decide if better retrieval changes the answer, start with ",
+          "anchor": "a RAG evaluation baseline",
+          "after": " before changing the model."
+        }
+      ]
+    },
+    {
+      "heading": "Decide how to migrate before you choose to migrate",
+      "paragraphs": [
+        "Keeping pgvector can simplify consistency because the embedding and related fields can live in the same database. Asynchronous embedding generation can still lag behind the source text, so attach a revision to each vector and decide whether stale revisions are eligible. A shared database does not make an out-of-process embedding service synchronous.",
+        "If you add Qdrant while PostgreSQL remains the system of record, treat the search index as derived data. Use stable IDs and source revisions; arrange for updates and deletes to be replayable. Measure the delay from a committed source change until the search path reflects it. A deleted or newly restricted record must not become visible because an older message is processed later. Verify restore and reindex behavior, not just the successful initial import.",
+        "Shadow a representative set of requests before switching traffic. Compare the returned IDs, evidence, latency, and fresh-update behavior against the baseline. Keep the incumbent read path available for rollback and make the cutover decision on the agreed gates. Avoid changing the embedding model, retriever, and database at the same time; otherwise a better answer is hard to attribute and a rollback is harder to reason about.",
+        "Run two release rehearsals. First, stop the index updater, edit a document, and revoke another document's access. Check the user-facing paths during the pause and again after replay, including a check that old versions stay hidden. Then restore from the documented backup into a test environment and compare a sample of source IDs, revisions, and search results. Agree in advance how long the system may be stale and whether it should temporarily omit results. Those operational commitments often decide the comparison more clearly than a few milliseconds on a warm index.",
+        "If both options pass, I would keep pgvector when it avoids a second system and its recovery work. If PostgreSQL still misses a documented target after a fair tuning pass, or you need to isolate retrieval load, Qdrant is worth testing with the same fixture. A migration wins when the new end-to-end path passes the gates and the team can operate it, not just when a filtered query gets faster."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pgvector: Exact and approximate search, filtering and iterative scans",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "PostgreSQL: Row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "title": "Qdrant: Indexing vectors and metadata",
+      "url": "https://qdrant.tech/documentation/manage-data/indexing/"
+    },
+    {
+      "title": "Qdrant: How vector search filtering works",
+      "url": "https://qdrant.tech/documentation/search-design/vector-search-filtering/"
+    },
+    {
+      "title": "Qdrant: Hybrid queries and fusion",
+      "url": "https://qdrant.tech/documentation/hybrid-queries/"
+    },
+    {
+      "title": "Qdrant: Managing points, updates and deletes",
+      "url": "https://qdrant.tech/documentation/manage-data/points/"
+    }
+  ]
+}
