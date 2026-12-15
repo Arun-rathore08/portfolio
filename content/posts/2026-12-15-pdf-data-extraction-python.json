@@ -1,0 +1,105 @@
+{
+  "slug": "pdf-data-extraction-python",
+  "title": "PDF Data Extraction with Python: Text, Tables and Scanned Pages",
+  "seoTitle": "PDF Data Extraction with Python: Text, Tables and OCR",
+  "description": "Learn PDF data extraction with Python. Route native text, tables and scanned pages separately, then verify invoice fields and totals before exporting them.",
+  "date": "2026-12-15",
+  "category": "Document engineering & privacy",
+  "sections": [
+    {
+      "heading": "How PDF data extraction with Python should route each page",
+      "paragraphs": [
+        "PDF data extraction with Python works best when you choose the extraction method per page and check the output against the original before exporting it. Start with native text and its coordinates. If a page contains a table, preserve the row and column structure rather than treating it as a paragraph. Use optical character recognition (OCR) for scanned regions that have no usable text. An invoice number you can copy from page one does not tell you whether the item list on page two is readable by the same method.",
+        "Decide what the receiving system needs before picking a parser. A search index can often use paragraphs with page references. An invoice import needs typed fields, currency, item rows and a reason to reject or review a record. For that second job, a text dump is only an intermediate result. Keep the source document identifier, page number and, where available, the bounding rectangle alongside each extracted value so a reviewer can see what produced it.",
+        "On a first pass, capture text and word positions, then compare them with expected landmarks such as a document number, column headers or a totals block. Empty output is a useful scan signal, but it is not the only one. A page can have a selectable header above an image of a table, or a stale hidden OCR layer with many words and wrong values. Route the suspect region, not the whole file, when you can isolate it."
+      ]
+    },
+    {
+      "heading": "Extract text from digital PDFs without losing the layout",
+      "paragraphs": [
+        "For a straightforward page with usable selectable text, pypdf can be enough to collect the words without setting up OCR. With two columns, page furniture or labels spread across a form, reach for coordinates. PyMuPDF can expose words and their positions. Its sorting option can make some pages easier to read, but a geometric scan cannot know that a sidebar must be read separately or that a footnote belongs to a specific row.",
+        "Crop or group by the layout you can verify. For an invoice with a fixed template, look for the amount beside the relevant label inside the totals region. Do not select the largest number on the page: a reference number, a quantity or a prior balance may be larger than the total. Keep the raw string and the normalized value separately. If an expected label occurs twice in the same region, record both candidates and require a rule or a review before choosing."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For more on what gets lost when text is flattened, see ",
+          "anchor": "the PDF reading order guide",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Extract PDF tables as rows and columns",
+      "paragraphs": [
+        "Begin with one representative page and draw the detected table boundary. PyMuPDF can find and extract table candidates; pdfplumber lets you inspect the lines and intersections that form the detected grid. A ruled table is a good place to start with visible borders. For a borderless table, check whether aligned text positions produce reliable column boundaries. Crop out sidebars first: a nearby label or page number can make an extra edge look like part of the table.",
+        "Test the first and last data rows, not just whether the column names look right. Wrapped descriptions can turn into extra rows. A merged heading can shift cells to the right. Repeated headers on a continuation page can be mistaken for line items. Keep that page’s table output intact until you have checked it against the expected columns; only then decide whether to stitch it to the previous page.",
+        "Before writing CSV, check the row count on a labelled sample and look for blank required cells, duplicate rows and numeric values in the wrong columns. Convert quantities and amounts only after deciding what separators and units the supplier uses. A string such as 1,250 may mean a thousand two hundred fifty or a decimal value, depending on the format. Keep the original string and reject ambiguous input rather than assuming the locale."
+      ]
+    },
+    {
+      "heading": "Use OCR for scanned pages, then verify important fields",
+      "paragraphs": [
+        "A searchable copy can help you extract words from a scan, but it does not give those words reliable table structure. Keep the original and create the OCR output separately. If you use OCRmyPDF, extract text from the resulting document or collect native text and OCR regions explicitly. Its text sidecar does not include existing text on untreated pages. Reading only that sidecar can silently omit a digital cover page or the terms printed next to a scanned table.",
+        "After OCR, verify fields that are hard to infer from meaning: IDs, amounts, dates and short product codes. An O in place of a zero can give you a plausible but different supplier code. Check these values against their format or a trusted lookup when one exists. If both variants are valid codes, the lookup is insufficient. Compare with the source crop or send the field to review. Never replace every O with a zero across a document."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "make-scanned-pdf-searchable",
+          "before": "For the separate task of saving an OCR text layer, see ",
+          "anchor": "how to make a scanned PDF searchable",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Worked example: reconcile invoice totals before export",
+      "paragraphs": [
+        "Take a synthetic two-page invoice. Page one has selectable text and an invoice ID of INV-204. Its first line item is three units at 12.50. Page two is an image with a second item of two units at 10.00. The stated subtotal is 57.50, tax is 5.75 and the stated total is 63.25. The sample has no discounts, credits or shipping. The correct normalized rows reconcile: 37.50 plus 20.00 equals 57.50, and 57.50 plus 5.75 equals 63.25.",
+        "Now suppose the second unit price is read as 18.00. The parser can still return a valid decimal, and the table still has exactly two rows. But the computed subtotal becomes 73.50, a difference of 16.00. Keep the invoice out of the automatic export, retain the candidate and flag the discrepancy with the page and amount involved. Use decimal arithmetic for the money calculation and the document’s rounding rules; a real invoice may round taxes per line, not after summing.",
+        "Reconciliation is a consistency check, not ground truth. A wrong invoice ID will pass the same arithmetic. Two errors that offset each other can pass too. Check identifiers and row coverage independently. Likewise, do not reject a document just because it does not fit the simplified example: shipping fees, discounts, credits and different tax rules need explicit support or a separate review path."
+      ]
+    },
+    {
+      "heading": "Measure whether the export is good enough to use",
+      "paragraphs": [
+        "Build a small labelled set before automating a folder of files. Include a known digital document, a clean scan, a low-quality scan and a page with both native text and a raster table. Add a multi-page table with repeated headers and a template you do not recognize. Compare exact identifiers, expected row counts and normalized amounts against that set. Track false accepts as well as documents that needed review. One bad record written automatically can matter more than several documents queued for a person.",
+        "To check a parser upgrade, run the same labelled files through both versions and compare the accepted records field by field. Review changes in value, location and disposition separately. A higher acceptance rate is not an improvement if harder documents now bypass review. Keep a handful of documents out of tuning so that the final check includes layouts the new thresholds have not seen.",
+        "Give each document an explicit disposition: accepted, needs review or unreadable. Keep extractor version and preprocessing choice for reproducibility. Treat files containing personal or financial data as sensitive; do not automatically put them into logs, upload them for troubleshooting or serve raw crops to unrelated users. If the extractor is imperfect, keeping a trustworthy review queue is more useful than claiming that every file produced a clean CSV. Start with one template and widen coverage only when you can verify the newly supported cases."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For an example of a separate local inspection workflow, see ",
+          "anchor": "the PDF Proof case study",
+          "after": ". It is not the extractor in this example."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "PyMuPDF: Text extraction, sorting and tables",
+      "url": "https://pymupdf.readthedocs.io/en/latest/recipes-text.html"
+    },
+    {
+      "title": "pdfplumber: Table extraction and visual debugging",
+      "url": "https://github.com/jsvine/pdfplumber"
+    },
+    {
+      "title": "pypdf: Text extraction and OCR limits",
+      "url": "https://pypdf.readthedocs.io/en/stable/user/extract-text.html"
+    },
+    {
+      "title": "OCRmyPDF: Cookbook and sidecar behaviour",
+      "url": "https://ocrmypdf.readthedocs.io/en/latest/cookbook.html"
+    },
+    {
+      "title": "Python: Decimal arithmetic",
+      "url": "https://docs.python.org/3/library/decimal.html"
+    }
+  ]
+}
