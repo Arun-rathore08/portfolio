@@ -1,0 +1,105 @@
+{
+  "slug": "check-pdf-accessibility",
+  "title": "How to Check PDF Accessibility: A Practical Checklist",
+  "seoTitle": "How to Check PDF Accessibility: A Practical Checklist",
+  "description": "Learn how to check PDF accessibility before publishing. Compare automated checks with manual tests for headings, image descriptions, tables, and form fields.",
+  "date": "2026-12-15",
+  "category": "Document engineering & privacy",
+  "sections": [
+    {
+      "heading": "How to check PDF accessibility before publishing",
+      "paragraphs": [
+        "To check PDF accessibility, run an automated report on the final export, then test the tasks a reader needs to complete. Confirm that the PDF has usable text and a meaningful structure. Use a screen reader to find a heading and understand a table or image. If the document is interactive, use only the keyboard to follow links and complete the form. Record what actually passed and what still needs review. A clean automated report is not a substitute for those steps.",
+        "Start with the file readers will receive, not the editable source or a previous export. Write down its revision and intended use. For a public registration form, opening the form is not enough: a reader needs to find a deadline, identify required fields and understand any errors. Those tasks determine what to test. If there is a formal requirement, identify the applicable standard and version first. PDF/UA addresses accessible PDF structure and behaviour, while WCAG covers broader accessibility requirements. A tool report applies only to the rules and profile it checked."
+      ]
+    },
+    {
+      "heading": "1. Run the automated check and confirm the basics",
+      "paragraphs": [
+        "Open the export in Acrobat Pro and run its accessibility check, or use PDF Accessibility Checker (PAC) to inspect the structure and applicable validation results. Save the report and note the tool version and rules used. For each failure, locate the affected content before editing it. For items flagged for manual review, create specific tasks rather than changing their status to passed. If the tool could not run a check, mark it untested.",
+        "Verify that the document title is useful and the default language matches its main text. These are separate from the filename. Check a page from each layout for usable text, especially if the export mixes digital pages and scans. Try selecting a sentence and compare it with what the reader voices. Searchable text can still contain recognition errors, and a selectable header does not make an image-only body usable. If you need OCR, compare names, numbers and instructions with the page, then check the resulting structure separately.",
+        "An automated checker can report that tags exist. It cannot by that fact alone establish that a paragraph is marked as a paragraph, a section heading is meaningful, or a description conveys the point of a chart. Open the tag tree or structure preview and compare several sections against the visible document. Inspect pages at a layout change, near a page break and wherever a key task depends on the content."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "make-scanned-pdf-searchable",
+          "before": "For the separate OCR step, see ",
+          "anchor": "how to make a scanned PDF searchable",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "2. Test headings, images and tables as a reader",
+      "paragraphs": [
+        "Use a PDF viewer that works with your screen reader. Start at the top, navigate by headings, then read the important sections in sequence. A person looking for a deadline should not have to read the front matter and every preceding paragraph. Compare the heading levels with the document hierarchy, and look for content that is skipped, announced twice or placed in a different section. Do not judge the tag order from a copy-and-paste result alone.",
+        "For each meaningful image in a representative layout, ask what a reader must learn from it. A chart description such as “bar chart” names the format but does not convey which category leads or by how much. If a nearby paragraph already provides the relevant values and relationship, avoid repeating the whole thing. Decorative elements should not interrupt navigation. Check whether linked text makes sense on its own rather than relying on wording such as “here.”",
+        "In a data table, move between cells and listen for the associated headers. Test a header change, a nested or merged heading if present, and the first data row on a continuation page. If the reader announces “12” with no usable header, it may be unclear whether that means twelve places or a date. Review the relevant header associations rather than merely checking that the table has a tag.",
+        "Also review visual information that the automated result may not settle. For instance, if a form marks required fields only in red, add a textual indicator. Check that text remains readable against its background, including text embedded in graphics, and that critical instructions remain easy to find when magnified."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For a closer look at tag order and text extraction, use ",
+          "anchor": "the PDF reading order guide",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "3. Complete one real task with the keyboard",
+      "paragraphs": [
+        "Put the pointer aside. Tab through the links and fields, use Shift+Tab to move backward, and check that focus is visible and follows the order needed to finish the task. In a form, confirm that the screen reader announces each field's label and role, and that required status and error instructions are understandable. Test with disposable example values in a safe copy so you do not submit personal details or create a real registration.",
+        "Do not substitute a structure preview for this test. A preview is useful for seeing what tags expose, but it does not tell you whether the final document works in the reader and viewer combination you expect people to use. If it works in one viewer but not another, record both outcomes and investigate whether the issue is in the export or the viewer. Do not report the untested combinations as supported."
+      ]
+    },
+    {
+      "heading": "Worked example: decide whether a workshop PDF is ready",
+      "paragraphs": [
+        "Imagine a two-page workshop registration PDF. Page one has a schedule table and a small chart showing remaining places. Page two has a required email field and a register control. Suppose the report finds a document title, a language, tags and an image description. The chart description is “availability,” the table cells do not announce their day headers, and the email field is announced only as “edit.” These are illustrative findings, not results from a PDF checker.",
+        "Write three expected outcomes before testing: find Thursday's session, distinguish Thursday's 12 places from Friday's 4, and identify the required email field without looking at the page. If one fails, capture the location, the expected behaviour and what the reader actually announced. Then fix the source: use real headers on the schedule, give the values in nearby text, and configure a meaningful field label. After export, rerun the machine check and repeat the same three tasks. This makes the acceptance decision reproducible without relying on a screenshot of a green report."
+      ]
+    },
+    {
+      "heading": "Record evidence, retest the export and report limits",
+      "paragraphs": [
+        "Keep a short review record with the file revision, checker profile, viewer and screen reader versions, pages examined and the outcome for each task. Use distinct outcomes for passed, failed, not applicable and not tested. If you sampled several pages, name the sample. If the PDF includes a complex appendix you did not inspect, say so. Scope is more useful than a blanket claim that the PDF is accessible.",
+        "Fix the source where possible so the next export does not reintroduce the problem. Check the new PDF even when the source already passes its own checker. Exporters may change the structure, and post-export operations such as merging pages or replacing a form can affect your earlier results. Retest the affected tasks and retain the results against the final file.",
+        "If the original is sensitive, choose an approved local workflow instead of uploading it to an unfamiliar checker. For material intended mainly to be read online, consider offering an accessible HTML version as well. It gives readers another format, but it does not prove the PDF itself passed. Treat a quick release check as a way to find and fix problems, not as a formal certification."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For an example of a local tool with a narrower scope, see ",
+          "anchor": "the PDF Proof case study",
+          "after": ". Its machine-only PDF/UA-1 check does not replace these manual tests."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "W3C: PDF techniques for WCAG",
+      "url": "https://www.w3.org/TR/WCAG-TECHS/pdf.html"
+    },
+    {
+      "title": "Adobe Acrobat Pro: Create and verify PDF accessibility",
+      "url": "https://helpx.adobe.com/in/acrobat/using/create-verify-pdf-accessibility.html"
+    },
+    {
+      "title": "PDF Accessibility Checker: Machine and manual checks",
+      "url": "https://pac.pdf-accessibility.org/en/check"
+    },
+    {
+      "title": "Section508.gov: Testing a PDF for accessibility",
+      "url": "https://www.section508.gov/training/pdfs/aed-cop-pdf02/"
+    },
+    {
+      "title": "University of Washington: Checking PDFs for accessibility",
+      "url": "https://www.washington.edu/accesstech/documents/check-pdfs/"
+    }
+  ]
+}
