@@ -15,6 +15,11 @@ NAMES = {
     (240, "WEBP"): "arun-rathore-ai-engineer-240.webp",
     (480, "WEBP"): "arun-rathore-ai-engineer-480.webp",
 }
+if json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8")).get("portraitEnabled") is False:
+    if DEST.exists():
+        shutil.rmtree(DEST)
+    print("Profile portrait disabled; no image derivatives generated.")
+    raise SystemExit(0)
 source_bytes = SOURCE.read_bytes()
 with tempfile.TemporaryDirectory(dir=ROOT, prefix=".profile-build-") as tmp:
     work = Path(tmp)

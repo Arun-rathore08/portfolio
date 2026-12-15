@@ -62,6 +62,7 @@ try{
   assert.equal(attr(html,/<meta name="robots" content="([^"]+)"/),"index,follow,max-image-preview:large");
   assert.ok(!/noindex/i.test(r.headers.get("x-robots-tag")||""),"Unexpected header noindex");
   assert.deepEqual(graph(html),graph(source),"Structured data differs");
+  if(require("../config/site.json").portraitEnabled===false)assert.ok(!html.includes("arun-rathore-ai-engineer"),"Old portrait reference on "+path);
   assert.match(r.headers.get("x-content-type-options")||"",/nosniff/i);
   assert.match(r.headers.get("x-frame-options")||"",/DENY/i);
   assert.match(r.headers.get("referrer-policy")||"",/strict-origin-when-cross-origin/i);
@@ -76,7 +77,9 @@ try{
  report.pageErrors=pageErrors;assert.equal(pageErrors.length,0,JSON.stringify(pageErrors));
  assert.equal(allAssets.size,3,"Versioned stylesheet and script coverage");
  const imageNames=Object.keys(marker.profileImage?.variants||{});
- assert.ok(marker.profileImage?.optimized&&imageNames.length===4,"Optimized portrait coverage");
+ const portraitEnabled=require("../config/site.json").portraitEnabled!==false;
+ if(portraitEnabled)assert.ok(marker.profileImage?.optimized&&imageNames.length===4,"Optimized portrait coverage");
+ else{assert.equal(marker.profileImage?.optimized,false,"Disabled portrait marker");assert.equal(imageNames.length,0);for(const name of ["arun-rathore-ai-engineer.jpeg","arun-rathore-ai-engineer-240.jpeg","arun-rathore-ai-engineer-240.webp","arun-rathore-ai-engineer-480.webp"]){const response=await request("/"+name);assert.ok([404,410].includes(response.status),"Old portrait still available: "+name);await response.body?.cancel();}}
  const assets=[...allAssets,...social,...visualAssets,...imageNames.map(x=>"/"+x),"/favicon.ico","/ar-icon.svg","/ar-icon-96.png","/apple-touch-icon.png"];
  report.assetErrors=await pool([...new Set(assets)],async path=>{
   const r=await get(path),bytes=(await r.arrayBuffer()).byteLength;assert.ok(bytes>0,"Empty asset");
