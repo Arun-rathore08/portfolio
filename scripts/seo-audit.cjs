@@ -156,7 +156,8 @@ for(const p of projectRecords){
 }
 for(const h of pages.values())assert.ok(h.indexOf('id="analytics-consent"')<h.indexOf('<header'),"Consent panel must precede primary navigation");
 assert.ok(home.includes('href="/projects/"')&&home.includes(">Projects</a>"),"Project navigation label");
-assert.ok(about.includes('loading="lazy"'),"About portrait lazy loading");
+const portraitEnabled=require("../config/site.json").portraitEnabled!==false;
+if(portraitEnabled)assert.ok(about.includes('loading="lazy"'),"About portrait lazy loading");
 const socialImages=new Set();
 for(const [route,h] of pages){
  const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]||"{}")["@graph"]||[];
@@ -177,6 +178,7 @@ assert.ok(Number.isFinite(Date.parse(release.builtAt)),"Invalid deployment times
 const pinnedNode=fs.readFileSync(path.join(__dirname,"..",".nvmrc"),"utf8").trim();
 assert.equal(release.nodeVersion,process.versions.node,"Build runtime marker");
 assert.equal(process.versions.node,pinnedNode,"Use the pinned Node.js release before running npm test");
+if(portraitEnabled){
 for(const h of [home,about]){
  assert.ok(h.includes('src="/arun-rathore-ai-engineer.jpeg"')&&h.includes('alt="Arun Rathore, AI engineer"'),"Stable portrait fallback missing");
  assert.equal(h.includes('type="image/webp" srcset='),Boolean(release.profileImage?.optimized),"Portrait markup mismatch");
@@ -189,6 +191,11 @@ if(release.profileImage?.optimized){
   assert.ok(home.includes("/"+name)&&about.includes("/"+name),"Portrait variant not referenced "+name);
  }
  assert.equal(Object.keys(release.profileImage.variants).length,4,"Portrait variant coverage");
+}
+}else{
+ assert.equal(release.profileImage?.optimized,false,"Disabled portrait release");
+ for(const name of ["arun-rathore-ai-engineer.jpeg","arun-rathore-ai-engineer-240.jpeg","arun-rathore-ai-engineer-240.webp","arun-rathore-ai-engineer-480.webp"])assert.ok(!fs.existsSync(path.join(root,name)),"Old portrait must not be published: "+name);
+ for(const h of [home,about])assert.ok(!h.includes("arun-rathore-ai-engineer")&&!h.includes('class="profile-photo')&&h.includes("without-portrait"),"Disabled portrait markup");
 }
 console.log(JSON.stringify({pages:pages.size,indexable:urls.length,serviceLinks:Object.fromEntries(serviceRoutes.map(r=>[r,inbound.get(r).size])),maximumCrawlDepth:Math.max(...[...included].map(url=>depth.get(url.slice(origin.length)))),result:"pass"},null,2));
 
