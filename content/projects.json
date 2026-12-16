@@ -25,7 +25,7 @@
     "heading": "AI Resume Screening System with RAG and Python",
     "description": "An AI resume screening and CV ranking implementation using Python, retrieval-augmented generation (RAG), semantic matching and structured scoring. Evidence checks support recruiter review of candidate-to-job matches.",
     "seoTitle": "AI Resume Screening and CV Ranking with RAG and Python",
-    "seoDescription": "Explore evidence-checked AI resume screening with Python, semantic retrieval, weighted CV scoring, structured LLM output and recruiter review.",
+    "seoDescription": "AI-powered CV ranking and resume screening using Python, semantic search, job requirement matching, evidence validation and structured candidate scoring.",
     "detailSections": [
       {
         "heading": "AI resume screening dashboard and batch processing",
@@ -1565,7 +1565,7 @@
     "heading": "MCP Shared Context Platform for AI Agent Interoperability",
     "description": "A local Model Context Protocol (MCP) prototype for AI agent interoperability. It shares project context, artifacts and revision-aware handoffs, with optional semantic memory and experimental authenticated task workflows.",
     "seoTitle": "MCP Shared Context and AI Agent Interoperability Platform",
-    "seoDescription": "Explore a Python MCP shared context prototype with SQLite, revision-aware handoffs, local semantic memory and experimental approved agent task execution.",
+    "seoDescription": "Explore a prototype AI interoperability platform using MCP for shared context, persistent memory, revision-aware handoffs and controlled agent collaboration.",
     "repoDate": "2026-11-30",
     "detailSections": [
       {
@@ -1743,7 +1743,7 @@
     "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "StockZero is a local inventory replenishment planning prototype. It maps sales and stock spreadsheets, forecasts demand and applies dated receipts and supplier rules to prepare draft Excel orders for buyer review.",
     "seoTitle": "StockZero: Inventory Replenishment and Demand Forecasting",
-    "seoDescription": "Explore StockZero's local inventory replenishment planner: mapped Excel and CSV imports, demand forecasts, supplier constraints and reviewed order drafts.",
+    "seoDescription": "StockZero is an inventory forecasting and replenishment planning tool with Excel imports, demand prediction, supplier constraints and draft purchase orders.",
     "heading": "Inventory Replenishment Planning and Demand Forecasting with Python",
     "detailSections": [
       {
@@ -3063,7 +3063,7 @@
     "heading": "Full-Stack AI CRM for HMO Property Sales",
     "description": "A production-oriented property sales platform for HMO enquiries, buyer and seller management, investor membership, sales progression and AI-assisted communications.",
     "seoTitle": "Cohabi CRM: AI-Powered HMO Property Sales Platform",
-    "seoDescription": "Explore a custom HMO property sales CRM with buyer and seller pipelines, investor portals, AI email classification and sale completion tracking.",
+    "seoDescription": "Discover an AI-powered HMO property CRM with buyer and seller management, investor portals, automated email classification and property sales workflows.",
     "searchQuery": "HMO property sales CRM",
     "projectStatus": "Professional CRM platform; documented production implementation",
     "modified": "2026-12-11",
