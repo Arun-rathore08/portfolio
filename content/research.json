@@ -1,7 +1,7 @@
 {
   "title": "Research & Case Studies",
   "seoTitle": "AI Engineering Research & Case Studies",
-  "description": "Explore AI engineering research and case studies in multimodal conversation analysis, audio separation, agent evaluation, DEX quotes and software reliability.",
+  "description": "Explore AI engineering research, experiments and case studies in multimodal behaviour analysis, audio separation, AI agent evaluation and DEX quote analysis.",
   "intro": "I use this page to document how I test ideas and build systems. Research entries explain the question and the evidence behind it. Case studies show how an implementation works, where it fits, and what it cannot establish.",
   "groups": [
     {
