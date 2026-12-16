@@ -49,13 +49,14 @@ const visuals=require("../content/evidence-visuals.json");for(const [slug,v] of 
 for(const p of projectRecords){const figures=p.figures||[],h=pages.get("/projects/"+p.slug+"/");assert.equal(new Set(figures.map(v=>v.file)).size,figures.length,"Duplicate project figure "+p.slug);for(const v of figures){assert.ok(h.includes('src="/evidence/'+v.file+'"')&&h.includes('width="'+v.width+'" height="'+v.height+'"')&&h.includes('loading="lazy"')&&h.includes('alt="')&&h.includes(v.caption),"Project figure markup "+p.slug);const file=path.join(root,"evidence",v.file),svg=fs.readFileSync(file,"utf8");assert.ok(fs.statSync(file).size<30000&&svg.includes('viewBox="0 0 '+v.width+' '+v.height+'"')&&!/<script|<foreignObject|https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg),"Invalid project figure "+v.file);}}
 for(const p of projectRecords){const v=p.conceptVisual;if(!v)continue;const h=pages.get("/projects/"+p.slug+"/");const file=path.join(root,"illustrations",v.file),bytes=fs.readFileSync(file);assert.ok(h.includes('src="/illustrations/'+v.file+'"')&&h.includes('width="'+v.width+'" height="'+v.height+'"')&&h.includes(v.caption)&&h.includes(v.alt),"Concept illustration markup "+p.slug);assert.ok(bytes.length<100000&&bytes.toString("ascii",0,4)==="RIFF"&&bytes.toString("ascii",8,12)==="WEBP","Concept illustration format and size "+p.slug);}
 for(const p of projectRecords){const v=p.conceptVideo;if(!v)continue;const h=pages.get("/projects/"+p.slug+"/"),bytes=fs.readFileSync(path.join(root,"videos",p.slug+".mp4"));assert.ok(h.includes('<video controls playsinline preload="none"')&&h.includes('src="/videos/'+p.slug+'.mp4" type="video/mp4"')&&h.includes(v.description)&&h.includes('poster="/illustrations/'+p.conceptVisual.file+'"'),"Native concept video "+p.slug);assert.ok(bytes.length>16&&bytes.length<=10*1024*1024&&bytes.toString("ascii",4,8)==="ftyp","Published MP4 integrity "+p.slug);assert.deepEqual(bytes,fs.readFileSync(path.join(__dirname,"..","site","videos",v.file)),"Published video must contain original uploaded media");}
+const researchOnly=new Set(require("../content/research.json").researchOnlyProjects||[]);
 const catalogue=pages.get("/projects/");
 assert.ok(catalogue&&catalogue.includes('data-filter-grid class="project-catalogue"'),"Project catalogue missing");
 assert.equal((catalogue.match(/data-project-group>/g)||[]).length,4,"Project groups missing");
-assert.equal((catalogue.match(/<article class="card" data-filter=/g)||[]).length,projectRecords.length,"Project card coverage");
+assert.equal((catalogue.match(/<article class="card" data-filter=/g)||[]).length,projectRecords.filter(p=>!researchOnly.has(p.slug)).length,"Project card coverage");
 for(const p of projectRecords){
   const link='href="/projects/'+p.slug+'/"';
-  assert.ok(catalogue.includes(link),"Project absent from catalogue "+p.slug);
+  assert.equal(catalogue.includes(link),!researchOnly.has(p.slug),"Project catalogue classification "+p.slug);
   if(p.flow?.length&&!p.evidence?.steps?.length&&!p.flagship){
     const page=pages.get("/projects/"+p.slug+"/");
     assert.ok(page.includes('<ol class="flow-diagram">'),"Semantic architecture list missing "+p.slug);
@@ -80,7 +81,7 @@ for(const [route,h] of [["/",home],["/about/",about],["/resume/",resume]]){
 assert.equal((about.match(/class="expertise-card"/g)||[]).length,6,"Expertise grouping");
 assert.ok(home.includes('class="hero-role"'),"Missing homepage role");
 assert.ok(home.includes('class="portfolio-stats"')&&home.includes('href="/resume/">View web resume'),"Missing portfolio overview or web resume");
-assert.ok(home.includes("<dt>Documented projects</dt><dd>"+projectRecords.length+"</dd>"),"Project count must be derived from content");
+assert.ok(home.includes("<dt>Projects &amp; research</dt><dd>"+projectRecords.length+"</dd>"),"Project count must be derived from content");
 for(const p of projectRecords.slice(0,6)){const h=pages.get("/projects/"+p.slug+"/");assert.ok(p.flagship&&h.includes('class="flagship-overview"')&&h.includes('id="flagship-architecture"')&&h.includes('id="flagship-example"')&&h.includes('id="flagship-validation"')&&h.includes('class="flow-diagram flagship-flow"'),"Incomplete flagship showcase "+p.slug);assert.ok(h.includes("not claims that new tests have been completed"),"Missing evaluation disclosure "+p.slug);assert.ok(h.includes('href="#flagship-architecture"')&&h.includes('href="#flagship-example"'),"Missing case study section navigation "+p.slug);}
 for(const h of [home,about]){
   const schema=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -207,6 +208,7 @@ const researchHub=pages.get("/research/");
 assert.ok(researchHub&&included.has(origin+"/research/")&&researchHub.includes('rel="canonical" href="'+origin+'/research/"'),"Research hub must be indexable at its canonical URL");
 assert.ok(researchHub.includes('id="research-notes"')&&researchHub.includes('id="case-studies"')&&researchHub.includes('"@type":"CollectionPage"')&&researchHub.includes('"@type":"ItemList"'),"Research hub structure");
 for(const group of require("../content/research.json").groups)for(const {kind,slug} of group.items){const url=(kind==="project"?"/projects/":"/blog/")+slug+"/";assert.ok(pages.has(url)&&researchHub.includes('href="'+url+'"'),"Research entry missing: "+url);}
+for(const slug of researchOnly){const route="/projects/"+slug+"/",detail=pages.get(route);assert.ok(detail&&researchHub.includes('href="'+route+'"')&&included.has(origin+route),"Research-only page missing or excluded "+slug);assert.ok(detail.includes('class="more" href="/research/"'),"Research back link "+slug);}
 const curated=require("../content/seo-topics.json");
 for(const slug of curated.homepage.researchProjects)assert.ok(home.includes('href="/projects/'+slug+'/"'),"Research project missing from homepage: "+slug);
 for(const slug of curated.homepage.featuredArticles)assert.ok(home.includes('href="/blog/'+slug+'/"'),"Featured article missing from homepage: "+slug);

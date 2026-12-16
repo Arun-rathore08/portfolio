@@ -443,6 +443,10 @@
   },
   "homepage": {
     "researchProjects": [
+      "nexus-behaviour-analysis",
+      "stemcut-stereo",
+      "agent-workflow-qa",
+      "polygon-quote-research",
       "pdf-proof",
       "unified-ai-system"
     ],
@@ -454,7 +458,7 @@
     ],
     "flagshipProjects": [
       "ai-cv-ranking",
-      "nexus-behaviour-analysis",
+      "voice-ai-agents",
       "stockzero"
     ]
   },

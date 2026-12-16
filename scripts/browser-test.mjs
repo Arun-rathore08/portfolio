@@ -115,7 +115,7 @@ try{
  await page.getByRole("button",{name:"Reject analytics"}).click();assert.equal(await page.locator("#analytics-consent").isVisible(),false);
  await page.locator("#theme-toggle").click();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
  await page.reload();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
- const all=await page.locator("[data-filter-grid] article[data-filter]").count();assert.ok(all>=31);
+ const all=await page.locator("[data-filter-grid] article[data-filter]").count();assert.ok(all>=31);for(const slug of ["nexus-behaviour-analysis","stemcut-stereo","agent-workflow-qa","polygon-quote-research"])assert.equal(await page.locator('[data-filter-grid] a[href="/projects/'+slug+'/"]').count(),0,"Research-only entry in projects "+slug);
  await page.locator("#projects-query").fill("stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
  assert.ok(page.url().includes("q=stockzero"),"Shareable filter state");await page.reload();assert.equal(await page.locator("#projects-query").inputValue(),"stockzero");assert.equal(await page.locator("[data-filter-grid] article[data-filter]:visible").count(),1);
  await page.locator("#projects-query").fill("nonexistent-project-query-999");assert.equal(await page.locator("[data-filter-empty]").isVisible(),true);
@@ -156,6 +156,7 @@ try{
  assert.equal(await page.getByRole("link",{name:"Explore more articles",exact:true}).isVisible(),true);
  await page.getByRole("link",{name:"Search articles",exact:true}).click();await page.waitForURL(origin+"/blog/#blog-query");assert.equal(await page.locator("#blog-query").evaluate(el=>el===document.activeElement),true);
  await page.goto(origin+"/research/");
+ for(const slug of ["nexus-behaviour-analysis","stemcut-stereo","agent-workflow-qa","polygon-quote-research"])assert.equal(await page.locator('main a[href="/projects/'+slug+'/"]').count(),1,"Research entry missing "+slug);
  await page.getByRole("link",{name:"Case studies",exact:true}).click();assert.equal(new URL(page.url()).hash,"#case-studies");
  await page.goto(origin+"/contact/");await page.waitForFunction(()=>!document.querySelector(".contact-send").disabled);
  assert.equal(await page.locator("input[name=website]").isVisible(),false);
