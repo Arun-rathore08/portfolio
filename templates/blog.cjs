@@ -22,7 +22,7 @@ for(let i=2;i<=totalPages;i++)page(archivePath(i),"AI and technology blog: Page 
     "service": "ai-agent-development"
   },
   "rag-llm-engineering": {
-    "description": "Explore retrieval-augmented generation (RAG), LLM applications, semantic retrieval, evidence grounding and practical evaluation of AI pipelines.",
+    "description": "Learn RAG architecture, hybrid search, vector databases, semantic retrieval, evidence grounding and LLM evaluation through practical engineering guides.",
     "intro": "Retrieval-augmented generation connects a language model with relevant evidence. A useful evaluation separates retrieval quality from answer quality: check whether the expected source was retrieved, whether the answer is supported and whether missing evidence is handled explicitly. The guide below explains why changing the model alone may not fix a retrieval problem.",
     "projects": [
       "ai-cv-ranking",
@@ -31,14 +31,14 @@ for(let i=2;i<=totalPages;i++)page(archivePath(i),"AI and technology blog: Page 
     "service": "rag-application-development"
   },
   "document-engineering-privacy": {
-    "description": "Explore document engineering, permanent PDF redaction, privacy checks and practical methods for validating sensitive information in digital files.",
+    "description": "Learn PDF processing, Python OCR, document accessibility, data extraction, permanent redaction and privacy verification through practical technical guides.",
     "intro": "Document privacy requires more than covering visible text. Check whether underlying text, metadata, attachments and other recoverable content still expose sensitive information. A redaction workflow should include verification of the exported file, not just visual inspection of its pages. Start with the redaction guide and explore the related inspection prototype.",
     "projects": [
       "pdf-proof"
     ]
   },
   "ai-engineering": {
-    "description": "Read practical AI engineering guides on local language models, real-time voice agents, natural language data analysis and reliable software integration.",
+    "description": "Practical AI engineering guides on Python, LLM applications, voice AI, workflow automation, data engineering, vector search and backend development.",
     "intro": "AI engineering combines model selection with backend design, data access and evaluation. These guides explore practical decisions about local inference, conversational latency and safe analysis of structured data, alongside the case studies that put those decisions into context.",
     "projects": [
       "voice-ai-agents",
