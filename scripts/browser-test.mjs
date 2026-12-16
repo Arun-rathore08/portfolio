@@ -50,6 +50,7 @@ try{
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
     assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
+    if(path==="/contact/"){const portrait=page.locator(".contact-portrait");assert.equal(await portrait.count(),1);await portrait.scrollIntoViewIfNeeded();await page.waitForFunction(()=>{const i=document.querySelector(".contact-portrait");return i.complete&&i.naturalWidth===760&&i.naturalHeight===711;});assert.equal(await portrait.getAttribute("src"),"/arun-contact-portrait.webp");assert.equal(await portrait.evaluate(i=>getComputedStyle(i).filter),"none");assert.equal(await portrait.evaluate(i=>getComputedStyle(i).opacity),"1");}
     if(path==="/projects/"||path==="/blog/"){
      const cards=await page.locator("main .editorial-list").first().evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,border:getComputedStyle(grid.querySelector(".card")).borderTopWidth,radius:parseFloat(getComputedStyle(grid.querySelector(".card")).borderTopLeftRadius)}));
      assert.equal(cards.columns,width<768?1:width<1280?2:3,"Card columns "+width+" "+path);

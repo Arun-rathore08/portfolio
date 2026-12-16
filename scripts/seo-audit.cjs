@@ -137,6 +137,7 @@ for(const s of servicesRecords){
   assert.ok(pages.get("/contact/").includes('href="'+route+'#service-brief"'),"Missing service brief link on contact "+route);
 }
 const contact=pages.get("/contact/");
+assert.ok(contact.includes('src="/arun-contact-portrait.webp" width="760" height="711"')&&fs.statSync(path.join(root,"arun-contact-portrait.webp")).size<=100000,"Contact portrait missing or oversized");
 assert.ok(contact.includes('id="portfolio-contact-form"')&&contact.includes('method="post" action="/api/contact"')&&contact.includes('id="contact-message-hint"'),"Contact form integration or guidance missing");
 for(const h of pages.values())for(const m of h.matchAll(/href="(\/[^"#?]*?)#(service-brief|portfolio-contact-form)"/g)){assert.ok(pages.get(m[1])?.includes('id="'+m[2]+'"'),"Broken service enquiry anchor "+m[0]);}
 for(const [route,h] of pages){
