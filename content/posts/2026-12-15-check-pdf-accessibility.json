@@ -2,23 +2,75 @@
   "slug": "check-pdf-accessibility",
   "title": "How to Check PDF Accessibility: A Practical Checklist",
   "seoTitle": "How to Check PDF Accessibility: A Practical Checklist",
-  "description": "Learn how to check PDF accessibility before publishing. Compare automated checks with manual tests for headings, image descriptions, tables, and form fields.",
+  "description": "Use a practical PDF accessibility checklist to test tags, reading order, alt text, tables and forms with Acrobat, PAC, veraPDF and manual screen reader checks.",
   "date": "2026-12-15",
   "category": "Document engineering & privacy",
   "sections": [
     {
-      "heading": "How to check PDF accessibility before publishing",
+      "heading": "PDF accessibility checklist: what to test before publishing",
       "paragraphs": [
         "To check PDF accessibility, run an automated report on the final export, then test the tasks a reader needs to complete. Confirm that the PDF has usable text and a meaningful structure. Use a screen reader to find a heading and understand a table or image. If the document is interactive, use only the keyboard to follow links and complete the form. Record what actually passed and what still needs review. A clean automated report is not a substitute for those steps.",
-        "Start with the file readers will receive, not the editable source or a previous export. Write down its revision and intended use. For a public registration form, opening the form is not enough: a reader needs to find a deadline, identify required fields and understand any errors. Those tasks determine what to test. If there is a formal requirement, identify the applicable standard and version first. PDF/UA addresses accessible PDF structure and behaviour, while WCAG covers broader accessibility requirements. A tool report applies only to the rules and profile it checked."
-      ]
+        "Start with the file readers will receive, not the editable source or a previous export. Write down its revision and intended use. For a public registration form, opening the form is not enough: a reader needs to find a deadline, identify required fields and understand any errors. Those tasks determine what to test. If there is a formal requirement, identify the applicable standard and version first. PDF/UA addresses accessible PDF structure and behaviour, while WCAG covers broader accessibility requirements. A tool report applies only to the rules and profile it checked.",
+        "PDF/UA is a PDF-specific technical standard, with separate PDF/UA-1 and PDF/UA-2 profiles. WCAG evaluates accessibility outcomes, including alternatives to non-text content, contrast and keyboard operation. Passing the machine-verifiable rules of a PDF/UA profile does not establish that every applicable WCAG criterion or human accessibility requirement is met. Record the required version and scope before testing."
+      ],
+      "table": {
+        "caption": "PDF accessibility release checklist: evidence and common fixes",
+        "columns": [
+          "Check",
+          "Expected result",
+          "If it fails"
+        ],
+        "rows": [
+          [
+            "Document basics",
+            "Meaningful title, correct language, readable text",
+            "Set document properties; correct OCR errors"
+          ],
+          [
+            "Tags and headings",
+            "Semantic structure matches the content",
+            "Correct source heading styles and export tags"
+          ],
+          [
+            "Reading order",
+            "Content is announced in a meaningful sequence",
+            "Inspect and repair tag order"
+          ],
+          [
+            "Images",
+            "Equivalent information is available; decorative graphics do not interrupt reading",
+            "Add useful alt text or adjacent explanation; mark decoration as artifacts"
+          ],
+          [
+            "Tables",
+            "Data cells have appropriate header associations",
+            "Rebuild or correct table headers"
+          ],
+          [
+            "Links and forms",
+            "Meaningful names, logical keyboard focus, usable errors",
+            "Repair link text, field labels and tab order"
+          ],
+          [
+            "Visual accessibility",
+            "Adequate contrast and no color-only instructions",
+            "Adjust colors and provide textual cues"
+          ],
+          [
+            "Release evidence",
+            "Automated results plus manual task outcomes recorded",
+            "Fix, export again and retest"
+          ]
+        ]
+      }
     },
     {
-      "heading": "1. Run the automated check and confirm the basics",
+      "heading": "1. Choose a PDF accessibility checker: Acrobat, PAC or veraPDF",
       "paragraphs": [
         "Open the export in Acrobat Pro and run its accessibility check, or use PDF Accessibility Checker (PAC) to inspect the structure and applicable validation results. Save the report and note the tool version and rules used. For each failure, locate the affected content before editing it. For items flagged for manual review, create specific tasks rather than changing their status to passed. If the tool could not run a check, mark it untested.",
         "Verify that the document title is useful and the default language matches its main text. These are separate from the filename. Check a page from each layout for usable text, especially if the export mixes digital pages and scans. Try selecting a sentence and compare it with what the reader voices. Searchable text can still contain recognition errors, and a selectable header does not make an image-only body usable. If you need OCR, compare names, numbers and instructions with the page, then check the resulting structure separately.",
-        "An automated checker can report that tags exist. It cannot by that fact alone establish that a paragraph is marked as a paragraph, a section heading is meaningful, or a description conveys the point of a chart. Open the tag tree or structure preview and compare several sections against the visible document. Inspect pages at a layout change, near a page break and wherever a key task depends on the content."
+        "An automated checker can report that tags exist. It cannot by that fact alone establish that a paragraph is marked as a paragraph, a section heading is meaningful, or a description conveys the point of a chart. Open the tag tree or structure preview and compare several sections against the visible document. Inspect pages at a layout change, near a page break and wherever a key task depends on the content.",
+        "In recent Acrobat Pro versions, open All tools, choose Prepare for accessibility, and run the accessibility check. Menu labels can differ across versions. For repeatable batch validation, veraPDF can run machine-verifiable PDF/UA-1 or PDF/UA-2 rules and provide structured results. Select the intended validation profile rather than treating every validation failure as the same issue."
       ],
       "reading": [
         {
@@ -28,10 +80,35 @@
           "anchor": "how to make a scanned PDF searchable",
           "after": "."
         }
-      ]
+      ],
+      "table": {
+        "caption": "PDF accessibility checker comparison",
+        "columns": [
+          "Tool",
+          "Best use",
+          "What still needs manual review"
+        ],
+        "rows": [
+          [
+            "Adobe Acrobat Pro",
+            "Inspect and remediate tags, reading order and form properties",
+            "Meaningful reading order, alternatives, contrast and task usability"
+          ],
+          [
+            "PAC",
+            "Inspect validation findings and logical structure",
+            "Semantic correctness and actual assistive-technology behavior"
+          ],
+          [
+            "veraPDF",
+            "Repeatable machine validation against a selected PDF/UA profile",
+            "Human-verifiable requirements; not a document remediation or screen reader test"
+          ]
+        ]
+      }
     },
     {
-      "heading": "2. Test headings, images and tables as a reader",
+      "heading": "2. Test PDF reading order, headings, alt text and table headers",
       "paragraphs": [
         "Use a PDF viewer that works with your screen reader. Start at the top, navigate by headings, then read the important sections in sequence. A person looking for a deadline should not have to read the front matter and every preceding paragraph. Compare the heading levels with the document hierarchy, and look for content that is skipped, announced twice or placed in a different section. Do not judge the tag order from a copy-and-paste result alone.",
         "For each meaningful image in a representative layout, ask what a reader must learn from it. A chart description such as “bar chart” names the format but does not convey which category leads or by how much. If a nearby paragraph already provides the relevant values and relationship, avoid repeating the whole thing. Decorative elements should not interrupt navigation. Check whether linked text makes sense on its own rather than relying on wording such as “here.”",
@@ -49,10 +126,11 @@
       ]
     },
     {
-      "heading": "3. Complete one real task with the keyboard",
+      "heading": "3. Test keyboard navigation and screen reader form accessibility",
       "paragraphs": [
         "Put the pointer aside. Tab through the links and fields, use Shift+Tab to move backward, and check that focus is visible and follows the order needed to finish the task. In a form, confirm that the screen reader announces each field's label and role, and that required status and error instructions are understandable. Test with disposable example values in a safe copy so you do not submit personal details or create a real registration.",
-        "Do not substitute a structure preview for this test. A preview is useful for seeing what tags expose, but it does not tell you whether the final document works in the reader and viewer combination you expect people to use. If it works in one viewer but not another, record both outcomes and investigate whether the issue is in the export or the viewer. Do not report the untested combinations as supported."
+        "Do not substitute a structure preview for this test. A preview is useful for seeing what tags expose, but it does not tell you whether the final document works in the reader and viewer combination you expect people to use. If it works in one viewer but not another, record both outcomes and investigate whether the issue is in the export or the viewer. Do not report the untested combinations as supported.",
+        "For example, use NVDA with a compatible desktop PDF viewer on Windows, or another supported assistive technology and viewer combination appropriate to your audience. Test heading navigation, links, table navigation and form controls where relevant. Document the actual software versions and outcomes; these combinations are suggested test environments, not results of a completed benchmark."
       ]
     },
     {
@@ -63,7 +141,7 @@
       ]
     },
     {
-      "heading": "Record evidence, retest the export and report limits",
+      "heading": "Record PDF accessibility results, fix failures and retest",
       "paragraphs": [
         "Keep a short review record with the file revision, checker profile, viewer and screen reader versions, pages examined and the outcome for each task. Use distinct outcomes for passed, failed, not applicable and not tested. If you sampled several pages, name the sample. If the PDF includes a complex appendix you did not inspect, say so. Scope is more useful than a blanket claim that the PDF is accessible.",
         "Fix the source where possible so the next export does not reintroduce the problem. Check the new PDF even when the source already passes its own checker. Exporters may change the structure, and post-export operations such as merging pages or replacing a form can affect your earlier results. Retest the affected tasks and retain the results against the final file.",
@@ -76,6 +154,13 @@
           "before": "For an example of a local tool with a narrower scope, see ",
           "anchor": "the PDF Proof case study",
           "after": ". Its machine-only PDF/UA-1 check does not replace these manual tests."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-data-extraction-python",
+          "before": "If extracted text or table rows differ from the visible document, use ",
+          "anchor": "the Python PDF data extraction guide",
+          "after": " to understand extraction limitations; successful extraction alone is not proof of accessibility."
         }
       ]
     }
@@ -100,6 +185,11 @@
     {
       "title": "University of Washington: Checking PDFs for accessibility",
       "url": "https://www.washington.edu/accesstech/documents/check-pdfs/"
+    },
+    {
+      "title": "veraPDF: PDF/UA validation and machine-verifiable requirements",
+      "url": "https://docs.verapdf.org/validation/"
     }
-  ]
+  ],
+  "modified": "2026-12-16"
 }
