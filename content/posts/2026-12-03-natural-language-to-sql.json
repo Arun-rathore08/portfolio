@@ -1,7 +1,7 @@
 {
   "slug": "natural-language-to-sql",
   "title": "Natural Language to SQL: How to Build Reliable Data Analysis",
-  "seoTitle": "Natural Language to SQL for Data Analysis",
+  "seoTitle": "Natural Language to SQL with Python: A Practical Guide",
   "description": "Build a natural language to SQL workflow with Python, approved metrics, read-only queries, and checks that catch correct-looking but wrong answers.",
   "date": "2026-12-03",
   "category": "AI engineering",
