@@ -1,0 +1,122 @@
+{
+  "slug": "fastapi-background-tasks-vs-celery",
+  "title": "FastAPI Background Tasks vs Celery: Which Should You Use?",
+  "seoTitle": "FastAPI Background Tasks vs Celery: When to Use Each",
+  "description": "Compare FastAPI background tasks vs Celery for Python jobs. Learn when to use a durable queue and how to test export recovery after a worker stops.",
+  "date": "2026-12-17",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "FastAPI Background Tasks vs Celery at a glance",
+      "paragraphs": [
+        "When comparing FastAPI background tasks vs Celery, ask what should happen if the worker stops. Use FastAPI background tasks for small, best-effort work that can safely disappear if your API worker stops. Use Celery, or another durable worker setup, when an accepted job needs to survive a restart, be retried, or run on separately managed capacity. Decide what your API promises the caller before you pick a library.",
+        "Imagine a customer clicks Export to download a report. You can regenerate a cache entry if an API process dies before warming it. Losing an accepted export is different: the customer may wait for a file that will never arrive. Even if both operations usually take two seconds, the export deserves a record that survives a restart and a way to recover unfinished work."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "For the broader API design decision, see ",
+          "anchor": "how to choose between JSON, streaming and jobs in FastAPI",
+          "after": "."
+        }
+      ],
+      "table": {
+        "caption": "Choose the worker model by what the caller expects",
+        "columns": [
+          "Work",
+          "Suggested starting point",
+          "Failure to plan for"
+        ],
+        "rows": [
+          [
+            "Best-effort cache warm-up",
+            "FastAPI BackgroundTasks",
+            "Missed warm-up after a process stop"
+          ],
+          [
+            "Accepted report export",
+            "Durable job record and separate worker",
+            "Lost handoff, worker stop or duplicate delivery"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What happens after the response?",
+      "paragraphs": [
+        "FastAPI's BackgroundTasks schedules functions to run after the response has been sent. The functions still run in the application process. Starlette runs a synchronous background function in its thread pool; an asynchronous function still needs to avoid blocking the event loop. Using async syntax does not move CPU-heavy work to a separate process, and using a thread does not create a recovery record.",
+        "If the process stops abruptly before a task finishes, you cannot recover the task from a built-in queue because there isn't one. When you attach multiple tasks to one response, Starlette runs them in order; an exception in one prevents those after it from running. Don't put an essential operation behind an unrelated best-effort callback and expect it to execute independently.",
+        "Celery sends a message through a broker so a separate worker can execute it. You can reserve different worker capacity for short jobs and expensive ones. You also take on a broker, worker deployment, queue monitoring and failure handling. Durability depends on the full configuration, including broker persistence, acknowledgement timing, retries and recovery, not just on choosing Celery."
+      ]
+    },
+    {
+      "heading": "Turn an accepted export into a tracked job",
+      "paragraphs": [
+        "Here is an illustrative report export, not a benchmark or a production implementation. The API first writes a job row with a generated ID, the report parameters and its owner. If a successful write is part of your acceptance promise, return HTTP 202 only after that write commits. Give the client a status URL in the Location header. The status response can tell the client whether the export is pending, running, succeeded or failed, and provide a result link when it is ready. Authorize access to the status and file independently of how hard an ID is to guess.",
+        "If you save the job and then send a Celery message in a separate operation, there is a failure window. The database can commit and the web process can stop before publishing. One way to close that gap is to insert an outbox row in the same transaction as the job. An independent dispatcher reads pending rows and submits them to the broker. Use a broker acknowledgement mechanism appropriate to your transport before marking dispatch complete, and monitor old undelivered rows.",
+        "A dispatcher can send a message and stop before marking the outbox entry sent, so the worker must handle duplicates. Give each logical export a stable job ID. Claim work atomically; if a claim can expire, prevent a worker whose claim expired from publishing a final result after another worker takes over. Store output under a controlled, job-specific path or publish a result pointer only after a successful write. A duplicate message for a job already marked complete should return without creating a second visible export."
+      ]
+    },
+    {
+      "heading": "Decide how failures should recover",
+      "paragraphs": [
+        "Acknowledgement, retries and idempotency solve different problems. Acknowledgement tells the broker it can stop tracking a delivery. A retry requests another attempt after a particular failure. Idempotency means reprocessing the same logical job doesn't create a second visible outcome. Enabling a retry does not make a task idempotent, and marking a task done in your application database does not acknowledge its broker message.",
+        "Celery normally acknowledges a task before it executes. Late acknowledgement moves that boundary for suitable idempotent tasks, but does not guarantee redelivery for all forms of worker termination. Celery also documents a worker-lost policy with a risk of repeated requeues. Pick the policy for your broker and worker configuration, then test what actually happens. For a report export, retry a transient storage timeout with bounded backoff. Treat permanently invalid parameters as a terminal failure with a short reason the user can act on.",
+        "Track how long the oldest pending job has waited, how many jobs run out of retries, and how long workers take once they start. A short API response time says nothing about the queue wait. Keep a documented way to recover stale claims or reconcile jobs that are missing a result. For a small service with an existing database, a database-backed worker can also be a reasonable choice, provided you design and operate claiming, retries and monitoring yourself."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "If your workers also call external tools, see ",
+          "anchor": "how to make retries safe for tool calls",
+          "after": " before retrying operations with side effects."
+        }
+      ]
+    },
+    {
+      "heading": "Test what happens when a worker stops",
+      "paragraphs": [
+        "Use a synthetic report in a disposable staging setup. First record a successful export and its state transitions. Next, start another export and stop the API process after the job transaction commits but before the broker receives it. Restart the services. The expected outcome is that the dispatcher finds the pending outbox record and the status URL eventually returns a single usable export. If the job stays pending indefinitely, you have found a handoff failure, even if the API returned 202 correctly.",
+        "Repeat with a worker shutdown during generation, and then with a duplicate delivery after the file is written. Define a bounded recovery time for the staging test. Check the status record and the resulting file, not just the worker logs. Record the broker, acknowledgement settings and shutdown conditions alongside what you observed. Graceful shutdown and abrupt termination can produce different results; passing one case does not establish the other.",
+        "Start with the simplest system that meets the promise. A missed cache warm-up is often acceptable, so keep it in FastAPI if it stays small. For an export someone expects to download later, keep a durable job record and choose a worker that can recover it. If the existing API already serves production traffic, move one job type first and run the failure tests before moving the rest."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For help implementing those checks in an existing service, see ",
+          "anchor": "Python backend development",
+          "after": " for the kinds of work and acceptance criteria to scope."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "FastAPI: Background tasks",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+    },
+    {
+      "title": "Starlette: Background tasks",
+      "url": "https://www.starlette.dev/background/"
+    },
+    {
+      "title": "Starlette: Thread pool",
+      "url": "https://www.starlette.dev/threadpool/"
+    },
+    {
+      "title": "Celery: Tasks and acknowledgements",
+      "url": "https://docs.celeryq.dev/en/stable/userguide/tasks.html"
+    },
+    {
+      "title": "Microsoft Azure: Asynchronous Request-Reply pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply"
+    },
+    {
+      "title": "Chris Richardson: Transactional outbox pattern",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+    }
+  ]
+}
