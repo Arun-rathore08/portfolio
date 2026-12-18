@@ -1,0 +1,139 @@
+{
+  "slug": "moq-vs-case-pack",
+  "title": "MOQ vs Case Pack: Calculate a Valid Reorder in Excel",
+  "seoTitle": "MOQ vs Case Pack: Calculate a Valid Reorder in Excel",
+  "description": "Learn the difference between MOQ and case pack, then use an Excel formula to round reorders to full cartons without hiding supplier or storage limits.",
+  "date": "2026-12-18",
+  "category": "AI engineering",
+  "projects": [
+    "stockzero"
+  ],
+  "sections": [
+    {
+      "heading": "MOQ vs case pack: a minimum is not a multiple",
+      "paragraphs": [
+        "MOQ vs case pack comes down to two different questions. Minimum order quantity (MOQ) is the smallest positive quantity the supplier accepts. Case pack is the number of units in a carton. If the supplier only sells full cartons, the order must be a multiple of that pack size as well as meeting the minimum. Buying the minimum alone can produce an order the supplier cannot ship.",
+        "Suppose you need 70 sleeves of foil trays, the supplier requires at least 100 sleeves, and a carton contains 24 sleeves. Four cartons provide 96, which is below the minimum. Five cartons provide 120 and are the smallest valid purchase. The buyer should see both numbers: the warehouse needs 70 sleeves, but the supplier can sell 120 under those terms.",
+        "This is an illustrative calculation for one item, one supplier and one replenishment decision. It starts after you have established the net quantity needed. A reorder point tells you when to review an item; it does not tell you how many cartons to buy."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "For the earlier decision, see the ",
+          "anchor": "reorder point formula in Excel",
+          "after": " and its worked example with dated deliveries."
+        }
+      ]
+    },
+    {
+      "heading": "Confirm the order unit before writing the formula",
+      "paragraphs": [
+        "Read the supplier quote or order guide and write down three things: the unit the warehouse counts, the unit the supplier invoices, and the permitted order increment. In the example, the warehouse counts sleeves, while the supplier ships cartons of 24 sleeves. If someone mistakes 100 sleeves for 100 cartons, the same workbook would suggest an order 24 times as large as intended.",
+        "Check the difference between an inner pack and an outer carton. A carton might contain six sleeves of four trays each. If you count sleeves, its pack size is six, not 24. If you count trays, it is 24. Keep the requirement, MOQ and multiple in one base unit until the final calculation, then convert the output into the supplier's order unit.",
+        "A case pack is not always the order multiple. Some suppliers sell broken cases, while others require pallet layers or allow mixed cartons under specific terms. A minimum spend across multiple products is a different constraint again. Confirm whether the MOQ applies to a single item, a set of variants or the whole purchase order before putting it into a row-level formula.",
+        "Ask for two acceptable order quantities when the supplier's terms are ambiguous. A quote that says “minimum 100, increments of 24” might mean whole cartons starting from zero, so 120 and 144 are valid. It could instead mean a starter lot of 100 plus separately sold increments of 24, so 100 and 124 are valid. The formula below assumes the first rule. Do not change the rounding base unless the supplier confirms the second rule."
+      ]
+    },
+    {
+      "heading": "Build a reorder quantity formula in Excel",
+      "paragraphs": [
+        "Use column A for the item code, B for the net requirement, C for the supplier's minimum, and D for the order multiple in base units. In E2, enter =IF(B2<=0,0,CEILING.MATH(MAX(B2,C2),D2)). The IF returns zero when no order is needed. MAX takes the larger of the requirement and the minimum. CEILING.MATH then rounds it up to the nearest permitted multiple.",
+        "Put the number of cartons in F2 with =E2/D2 only where D is also the number of units per carton. If the supplier requires orders in multiples of two cartons, D is twice the carton size. Divide the result by the actual carton size, not by D, to get cartons for the purchase order. Keep both quantities in the export so the buyer can check the conversion without opening the formula.",
+        "Set up input validation before copying the row. The requirement and MOQ should be numeric, with the MOQ zero only when the supplier confirms there is no minimum. The multiple must be a positive whole number in the chosen unit. Treat a missing quote, missing requirement or invalid pack size as a review item; don't let a blank cell silently mean that a supplier condition does not apply.",
+        "To diagnose a suggested quantity, add two review columns. With the example layout, =IF(B2<=0,0,MAX(0,C2-B2)) shows how many extra units came from the MOQ. Then =IF(B2<=0,0,E2-MAX(B2,C2)) shows what the carton rule added. In the 70-sleeve row, the minimum adds 30 and the carton adds 20. Neither column changes the order. They let a buyer see which supplier term is worth discussing."
+      ],
+      "table": {
+        "caption": "Illustrative results for a 100-sleeve MOQ and 24-sleeve cartons",
+        "columns": [
+          "Net requirement",
+          "Suggested sleeves",
+          "Cartons",
+          "Reason"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "0",
+            "No order is needed"
+          ],
+          [
+            "70",
+            "120",
+            "5",
+            "Minimum raises the order, then full cartons round it up"
+          ],
+          [
+            "120",
+            "120",
+            "5",
+            "Requirement already meets both rules"
+          ],
+          [
+            "121",
+            "144",
+            "6",
+            "The next complete carton covers the final sleeve"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Flag conflicts instead of cutting the order to fit",
+      "paragraphs": [
+        "Suppose the suggested 120 sleeves exceed a receiving limit of 110. It is tempting to cap the purchase at 110 or round down to four cartons. Neither works: 110 is not a full-carton quantity, and 96 misses the 100-sleeve minimum. If 110 is a hard cap, no order can satisfy both the supplier terms and the cap. Mark the row for review rather than silently sending an invalid order.",
+        "Write down what the cap actually means. A limit of 110 sleeves on one purchase order is not the same as space for 110 additional sleeves at delivery. For capacity, account for usable shelves and the stock expected to remain when the delivery arrives. A buyer may be able to agree to split receipts or a different pack size, but those terms must come from the supplier. The workbook should not assume them.",
+        "If the cap is a preference rather than a hard limit, show the excess and its cost without changing the calculation. For the 70-sleeve requirement, ordering 120 brings in 50 extra sleeves. A buyer can weigh shelf space, cash tied up and likely demand before approving. A valid quantity is the smallest order that meets the stated rules, not proof that it is the best commercial purchase.",
+        "The opposite case is also worth checking. If the requirement is 121 and the cap is 130, then five cartons are valid for the supplier and fit the cap, but they leave one sleeve of demand uncovered. That is a partial fill, not a valid result for the original request. A buyer might accept it and record the residual shortage or source the last sleeve elsewhere. Keep that exception visible rather than rewriting the demand input to 120."
+      ]
+    },
+    {
+      "heading": "What to show the buyer before export",
+      "paragraphs": [
+        "Keep the raw requirement, confirmed MOQ, order multiple, proposed units, cartons and any constraint conflict together on the buyer's review sheet. Add the supplier and the quote date. It should be possible to see whether a recommendation changed because demand rose, the supplier changed its packaging, or the previous buyer accepted an exception.",
+        "Test a no-order row, a row under the MOQ, a row exactly on a carton boundary and a row one unit over. Then test the cap conflict. If a spreadsheet calculates 120 but an ERP proposes a different quantity, compare the item, site and purchase-unit settings first. Also verify whether the ERP is sizing the same order: its own target stock or order-sizing policy may be different from your net requirement.",
+        "Use the result as a reviewed purchase suggestion. It does not choose the supplier, handle cross-item minimum spend, decide how to allocate scarce shelf space, or issue an order. Keeping those decisions separate makes the calculation easier to audit. It also makes it easier to explain why a forecast for 70 sleeves produces a draft for five cartons rather than three.",
+        "When copying the sheet to another warehouse, confirm that the same supplier agreement applies there. The price list may show one carton size nationally while a local distributor offers different increments or a different minimum. A shared product code is not enough to identify the order rule. In a master table, pair the item with its supplier and receiving site so the correct quote is used for each row."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "For an example of a separate buyer-reviewed planning workflow, see ",
+          "anchor": "the StockZero project",
+          "after": "."
+        },
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "If the input requirement looks wrong, check whether ",
+          "anchor": "stockouts are hiding demand in the sales history",
+          "after": " before adjusting supplier rules."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Excel: CEILING.MATH function",
+      "url": "https://support.microsoft.com/en-us/excel/functions/ceiling-math-function"
+    },
+    {
+      "title": "Microsoft Dynamics 365: Default order settings",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/production-control/default-order-settings"
+    },
+    {
+      "title": "Microsoft Dynamics 365: Unit sequence groups and purchase quantities",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/unit-measure-stocking-policies"
+    },
+    {
+      "title": "Odoo 18: Reordering rules and quantity multiples",
+      "url": "https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/product_management/product_replenishment/reordering_rules.html"
+    },
+    {
+      "title": "SAP Ariba: Catalog format and order quantities",
+      "url": "https://help.sap.com/doc/dd9aea80f0181014be7acfccf54895cf/2611/en-US/CatalogFormat.pdf"
+    }
+  ]
+}
