@@ -118,8 +118,8 @@
       "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
     },
     {
-      "title": "OpenTelemetry: GenAI conventions, project location",
-      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+      "title": "OpenTelemetry: Generative AI semantic conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai"
     },
     {
       "title": "OpenTelemetry: Handling sensitive telemetry data",
