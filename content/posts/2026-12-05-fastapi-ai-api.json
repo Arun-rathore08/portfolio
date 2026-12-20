@@ -131,6 +131,13 @@
           "before": "If the endpoint invokes tools or an agent workflow, extend these tests with the approach described in",
           "anchor": "AI agent testing and workflow failure evaluation",
           "after": "so that HTTP correctness is not mistaken for workflow correctness."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "For a test setup that swaps the real adapter for a fake, see",
+          "anchor": "FastAPI Dependency Overrides",
+          "after": "for a route-testing example that does not call live services."
         }
       ]
     },

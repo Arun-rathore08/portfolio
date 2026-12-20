@@ -154,6 +154,13 @@
           "before": "See the ",
           "anchor": "Universal AI Platform project",
           "after": " for the documented local handoff design."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-agent-handoff-context",
+          "before": "Use the",
+          "anchor": "AI agent handoff context guide",
+          "after": "to decide which task details, evidence and open questions should move to the next agent."
         }
       ]
     }
