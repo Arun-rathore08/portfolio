@@ -1,0 +1,99 @@
+{
+  "slug": "postgresql-explain-analyze",
+  "title": "PostgreSQL EXPLAIN ANALYZE: Find the First Bad Estimate",
+  "seoTitle": "PostgreSQL EXPLAIN ANALYZE: Find the First Bad Estimate",
+  "description": "Learn to read PostgreSQL EXPLAIN ANALYZE, compare estimated and actual rows, interpret loops and buffers, and test a fix before adding another index.",
+  "date": "2026-12-20",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Start with the first estimate that explains the slowdown",
+      "paragraphs": [
+        "Use PostgreSQL EXPLAIN ANALYZE to answer two separate questions: where did the database do the work, and where did it expect a different amount of work? An expensive-looking join at the top may be reacting to an underestimated filter much further down. Adding an index for the join before checking the input often leaves the same cause in place.",
+        "Start with EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) on a representative read query in a safe test environment. Compare estimated and actual rows at important scans and joins. Find the first large mismatch that could explain the work above it, then use loops and buffers to see whether that mismatch actually mattered. Fix one cause and rerun with the same parameters."
+      ]
+    },
+    {
+      "heading": "Read PostgreSQL EXPLAIN ANALYZE without mixing its numbers",
+      "paragraphs": [
+        "Plain EXPLAIN shows the plan PostgreSQL expects to use without executing the statement. EXPLAIN ANALYZE executes it and adds observations. An estimated cost is in planner units, not milliseconds. An estimated row count describes rows emitted by a node, not every row it examines. Likewise, a filter node can emit few rows while processing many candidates.",
+        "For a node with multiple loops, the displayed actual rows are an average per execution. Compare that average with the estimate for one execution, then multiply by loops to approximate total rows emitted. An inner scan estimated at two rows but returning 30 per loop is off by about 15 times. If it ran 400 times, it emitted roughly 12,000 rows in all. Do not compare 12,000 to the estimate of two. The text output may round the average on some releases.",
+        "If timing is enabled, node times likewise reflect per-execution timing when repeated, and parent timings include child work. Do not sum all the nodes to estimate wall time. If a node says it was never executed, or a LIMIT caused the parent to stop consuming early, do not treat the resulting small count as a failed estimate for the full operation."
+      ]
+    },
+    {
+      "heading": "Use buffers to tell a bad estimate from expensive work",
+      "paragraphs": [
+        "A shared hit means the block was already in PostgreSQL's shared buffer cache. A shared read means it had to be brought into that cache; the operating system might still have served it from memory. Neither number alone is a disk-latency measurement. A parent includes its children's buffer activity, so adding the parent and child counts together double-counts the same work.",
+        "A large hit count on a frequently repeated inner scan can still be a problem. That scan may revisit the same blocks hundreds of times. Conversely, a sequential scan that reads most of a table can be appropriate when the query needs most of that table. Compare representative runs under similar cache conditions, and note whether startup latency or finishing the whole operation matters to the endpoint.",
+        "Look at Index Cond, Filter and Rows Removed by Filter together. If a scan narrows candidates with one condition and discards most of them with a second, it may be doing more work than the final row count suggests. That is evidence for investigating the access path, not an automatic instruction to create a new index."
+      ]
+    },
+    {
+      "heading": "Reproduce a row estimate error with correlated filters",
+      "paragraphs": [
+        "In a scratch PostgreSQL database, create a temporary table with 100,000 rows. Give each of 100 warehouses 1,000 orders. Make every order in warehouse 1 open and every order elsewhere closed. With ordinary statistics, the planner can estimate the two filters separately: warehouse 1 is about 1% of the table and open is also about 1%. Treating them as independent gives roughly 10 rows. The fixture contains exactly 1,000 matching orders. Because statistics can be sampled, use the actual plan output rather than expecting an exact estimate of 10.",
+        "After recording the baseline, create multicolumn dependency statistics and run ANALYZE again. The second plan should show whether the estimate moved closer to the observed count. These statistics describe the relationship between columns; they do not create an index or make the scan itself cheaper. This deliberately small example isolates the estimate, not a speed benchmark.",
+        "In one local run using PGlite 0.6.3 (PostgreSQL 19), the estimate moved from 9 to 993 rows while the scan returned 1,000 in both runs. Both plans still used a sequential scan and filtered out 99,000 rows. The fixture is a temporary table, so its table buffers are reported as local, not shared. The observed row counts illustrate the diagnosis; the timings on a second, warmer run are not a fair performance comparison."
+      ],
+      "code": "CREATE TEMP TABLE orders_demo AS\nSELECT w AS warehouse_id,\n       CASE WHEN w = 1 THEN 'open' ELSE 'closed' END AS status\nFROM generate_series(1, 100) AS warehouse(w)\nCROSS JOIN generate_series(1, 1000) AS order_number(n);\nANALYZE orders_demo;\nEXPLAIN (ANALYZE, BUFFERS, TIMING OFF)\nSELECT * FROM orders_demo WHERE warehouse_id = 1 AND status = 'open';\nCREATE STATISTICS orders_demo_dep (dependencies)\n  ON warehouse_id, status FROM orders_demo;\nANALYZE orders_demo;\nEXPLAIN (ANALYZE, BUFFERS, TIMING OFF)\nSELECT * FROM orders_demo WHERE warehouse_id = 1 AND status = 'open';"
+    },
+    {
+      "heading": "Change the thing the evidence points to",
+      "paragraphs": [
+        "If a single-column predicate is badly estimated after a large load, check whether its statistics are stale before you try another index. If separate filters are estimated reasonably but their combination is not, look for correlation and check whether extended statistics apply. Functional dependency statistics can help with simple equality conditions against constants; do not assume they will fix a join between two tables or a range predicate.",
+        "If estimates are close but a scan still visits many blocks to return a small fraction of its candidates, test whether a better-matched access path reduces that work. Indexes have write and storage costs, so check a common query and a less common parameter value before calling the change a win. An index should match the query's filters and order, not simply contain a column that appears in WHERE.",
+        "When the plan looks reasonable but the application is slow, look outside the plan. Pool waits, locks, result transmission, and client-side decoding can all affect end-to-end time. Compare the database observations with request traces rather than assuming every millisecond belongs to the plan. Keep at least one real database test for the query itself, even if the endpoint tests normally replace the storage dependency."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "postgresql-keyset-pagination",
+          "before": "For a worked example of matching an index to an API query, see the ",
+          "anchor": "PostgreSQL keyset pagination guide",
+          "after": " and compare its first-page and continuation queries."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "To separate API behavior from database behavior, see the ",
+          "anchor": "FastAPI dependency overrides guide",
+          "after": " for isolated route testing."
+        }
+      ]
+    },
+    {
+      "heading": "Capture a safe before-and-after comparison",
+      "paragraphs": [
+        "Use the same query you intend to ship: a count can use a different plan than a query that loads full records, and a parameter from one warehouse may not represent another. On staging, label samples with the data shape and whether the query is prepared, so someone else can reproduce the comparison.",
+        "Record the query shape, representative parameters, PostgreSQL major version, settings that differ between environments, relevant row estimates and actuals, and the observed buffer work. Retry with both selective and common inputs. Success is an improvement that matches the diagnosis, such as fewer repeated buffer accesses or more accurate input estimates that improve a join choice, not just a different plan name.",
+        "EXPLAIN ANALYZE executes the statement. Start with a disposable database, especially for writes or statements that call functions with side effects. Rolling back a write is not a universal substitute: sequences and effects outside the database may not be undone. Even a read can be expensive or wait on locks. Start with plain EXPLAIN when running the statement is not safe, and use timeouts and test data when collecting execution evidence."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL 18: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/18/using-explain.html"
+    },
+    {
+      "title": "PostgreSQL 18: EXPLAIN reference",
+      "url": "https://www.postgresql.org/docs/18/sql-explain.html"
+    },
+    {
+      "title": "PostgreSQL 18: Statistics Used by the Planner",
+      "url": "https://www.postgresql.org/docs/18/planner-stats.html"
+    },
+    {
+      "title": "PostgreSQL 18: CREATE STATISTICS",
+      "url": "https://www.postgresql.org/docs/18/sql-createstatistics.html"
+    },
+    {
+      "title": "GitLab database engineering: Understanding EXPLAIN plans",
+      "url": "https://docs.gitlab.com/development/database/understanding_explain_plans/"
+    }
+  ]
+}
