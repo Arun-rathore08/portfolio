@@ -22,7 +22,8 @@
         "llm-regression-testing",
         "mcp-server-security",
         "codex-vs-claude-code-vs-cursor",
-        "llm-structured-output"
+        "llm-structured-output",
+        "ai-agent-tool-call-retries"
       ],
       "service": "ai-agent-development",
       "hub": true
@@ -39,7 +40,9 @@
         "llm-regression-testing",
         "fastapi-ai-api",
         "pgvector-filtered-vector-search",
-        "hybrid-search-rag"
+        "hybrid-search-rag",
+        "pgvector-vs-qdrant",
+        "llm-semantic-caching"
       ],
       "service": "rag-application-development",
       "hub": true
@@ -57,7 +60,8 @@
         "natural-language-to-sql",
         "fastapi-ai-api",
         "llm-regression-testing",
-        "llm-structured-output"
+        "llm-structured-output",
+        "llm-semantic-caching"
       ],
       "hub": true
     },
@@ -132,7 +136,9 @@
         "how-to-check-pdf-metadata",
         "pdf-reading-order",
         "python-ocr-libraries",
-        "make-scanned-pdf-searchable"
+        "make-scanned-pdf-searchable",
+        "check-pdf-accessibility",
+        "pdf-data-extraction-python"
       ],
       "hub": true
     },
@@ -312,6 +318,35 @@
       "cohabi-crm",
       "crm-automation",
       "voice-ai-agents"
+    ],
+    "make-scanned-pdf-searchable": [
+      "pdf-proof"
+    ],
+    "python-ocr-libraries": [
+      "pdf-proof"
+    ],
+    "ai-agent-tool-call-retries": [
+      "unified-ai-system",
+      "agent-workflow-qa"
+    ],
+    "llm-structured-output": [
+      "ai-cv-ranking",
+      "crm-automation"
+    ],
+    "llm-semantic-caching": [
+      "unified-ai-system",
+      "ai-cv-ranking"
+    ],
+    "pgvector-vs-qdrant": [
+      "ai-cv-ranking",
+      "unified-ai-system"
+    ],
+    "check-pdf-accessibility": [
+      "pdf-proof"
+    ],
+    "pdf-data-extraction-python": [
+      "pdf-proof",
+      "automated-presentations"
     ]
   },
   "articleRelated": {
@@ -439,6 +474,46 @@
       "n8n-vs-python",
       "how-ai-receptionists-work",
       "real-time-ai-voice-agent"
+    ],
+    "make-scanned-pdf-searchable": [
+      "check-pdf-accessibility",
+      "pdf-data-extraction-python",
+      "how-to-check-pdf-metadata"
+    ],
+    "python-ocr-libraries": [
+      "make-scanned-pdf-searchable",
+      "pdf-data-extraction-python",
+      "check-pdf-accessibility"
+    ],
+    "ai-agent-tool-call-retries": [
+      "llm-regression-testing",
+      "mcp-server-security",
+      "langgraph-multi-agent-architecture"
+    ],
+    "llm-structured-output": [
+      "ai-agent-tool-call-retries",
+      "fastapi-ai-api",
+      "evaluate-rag-before-changing-models"
+    ],
+    "llm-semantic-caching": [
+      "pgvector-filtered-vector-search",
+      "hybrid-search-rag",
+      "llm-regression-testing"
+    ],
+    "pgvector-vs-qdrant": [
+      "llm-semantic-caching",
+      "llm-regression-testing",
+      "fastapi-ai-api"
+    ],
+    "check-pdf-accessibility": [
+      "python-ocr-libraries",
+      "how-to-check-pdf-metadata",
+      "how-to-redact-a-pdf-permanently"
+    ],
+    "pdf-data-extraction-python": [
+      "python-ocr-libraries",
+      "check-pdf-accessibility",
+      "python-data-cleaning"
     ]
   },
   "homepage": {
