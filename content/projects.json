@@ -1226,7 +1226,8 @@
         "heading": "PDF redaction verification and hidden text",
         "paragraphs": [
           "A visible black rectangle does not necessarily remove text from the underlying PDF. PDF Proof investigates this distinction using synthetic fixtures and PDFium-based text extraction. The CLI checks selected native text and additional sources such as document information, annotation content, form values and supported structural text. It can compare supplied terms exactly or with normalization and produce findings without exposing the supplied term values.",
-          "The tool is designed for verification, not editing or removing content. For example, a reviewer may have a final PDF and a private list of identifiers that should no longer appear. A native-text check can locate an identifier even when a drawing object covers it. A separate overlap observation may help the reviewer investigate, but it does not establish whether the final rendered pixels conceal the text."
+          "The tool is designed for verification, not editing or removing content. For example, a reviewer may have a final PDF and a private list of identifiers that should no longer appear. A native-text check can locate an identifier even when a drawing object covers it. A separate overlap observation may help the reviewer investigate, but it does not establish whether the final rendered pixels conceal the text.",
+          "In a synthetic release exercise, a black rectangle left a made-up identifier extractable. PDF Proof flagged the identifier in the defective export; the corrected export no longer triggered that known-term finding. An incomplete required inspection cannot give a clear result. Use this as a second check, not approval to release a document."
         ]
       },
       {
@@ -1239,7 +1240,7 @@
       {
         "heading": "OCR for scanned PDFs and inspection limits",
         "paragraphs": [
-          "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses Tesseract English and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release.",
+          "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses local Tesseract with English or Hindi language data and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release.",
           "The documented OCR run uses local Tesseract and Poppler with English language data. It examines at most 25 rendered pages, subject to size and time limits. OCR observations contain page locations but no asserted word bounds or confidence values. Image recognition can miss text, especially on complex or low-quality scans. A completed OCR stage does not make full privacy coverage complete."
         ]
       },
@@ -1274,7 +1275,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-20",
     "searchQuery": "PDF privacy checker",
     "projectStatus": "Early local CLI and browser preview",
     "evidence": {
@@ -1783,6 +1784,7 @@
         "heading": "Excel inventory planning and supplier-constrained order quantities",
         "paragraphs": [
           "The current experimental planner accepts confirmed mappings across CSV, XLSX and XLS files. It checks whether the inputs are ready, forecasts demand, and combines dated stock, expected receipts and supplier rules to propose quantities. The buyer reviews the result before exporting a draft Excel order. StockZero does not send an order to a supplier.",
+          "Suppose the plan shows a shortfall of 26 units, with 24 units per carton and a 36-unit supplier minimum. The draft suggests 48 units, or two cartons. One carton leaves a shortfall and fails the minimum; two cartons satisfy both rules. The buyer still reviews the draft, and no order is placed automatically.",
           "The supplier engine uses exact integer quantities, purchase-unit conversions, minimum order quantities, pack multiples, calendars and explicit price tiers. Draft orders remain subject to review. One documented synthetic case shows that 12 pieces and 24 pieces can have the same total cost at a quantity discount, so a simple constant-price budget cap can incorrectly reject an affordable lot.",
           "The December 9 release records 331 tests, with CI passing on Linux, Windows and macOS. Native spreadsheet verification covered LibreOffice on Linux, not Windows Excel or the macOS spreadsheet interface. The forecast comparison did not justify replacing the empirical method with the neural forecast. The next evidence gate is a customer shadow pilot that compares reviewed drafts with actual purchasing decisions without placing orders."
         ]
@@ -1809,7 +1811,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-20",
     "searchQuery": "inventory replenishment software",
     "projectStatus": "Local replenishment planner; customer validation pending",
     "evidence": {

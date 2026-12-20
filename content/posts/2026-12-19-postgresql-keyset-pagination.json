@@ -1,0 +1,135 @@
+{
+  "slug": "postgresql-keyset-pagination",
+  "title": "PostgreSQL Keyset Pagination: Build a Stable Cursor",
+  "seoTitle": "PostgreSQL Keyset Pagination: Build a Stable Cursor",
+  "description": "Use PostgreSQL keyset pagination with a composite cursor and matching index. Test timestamp ties, page boundaries, and concurrent changes before release.",
+  "date": "2026-12-19",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "PostgreSQL keyset pagination starts from the last row",
+      "paragraphs": [
+        "PostgreSQL keyset pagination fetches the next page by comparing rows with the last item you returned. For a newest-first activity feed, sort by created_at DESC, id DESC and pass both values back in the cursor. The next query asks for rows whose (created_at, id) pair is below that boundary. It does not ask the database to skip a count of earlier rows.",
+        "Use it for an API where people browse forward through an ordered list, such as an order history or an event feed. Keep OFFSET for shallow result sets where jumping straight to page 12 matters. PostgreSQL still has to compute rows skipped by OFFSET. A matching index can make a keyset query more selective, but the cursor is not a performance guarantee. Look at the second-page plan, not just the first-page response time.",
+        "The example uses a fictional event feed to show ordering, not production performance. Each event has a non-null creation timestamp and a unique, non-null numeric ID. Both stay unchanged after insertion. Multiple events can share a timestamp, including when they were inserted as part of the same batch. The ID makes the order deterministic even when that happens."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "If this list sits behind a Python API, see the ",
+          "anchor": "FastAPI API design guide",
+          "after": " for where to put route and storage logic."
+        }
+      ]
+    },
+    {
+      "heading": "Build the cursor from both sort columns",
+      "paragraphs": [
+        "Suppose the page size is two. With the rows below, the first response is 42 then 41. Its next cursor points to the timestamp and ID of row 41. A strict less-than comparison on timestamps alone would jump to 09:59 and miss row 40. A less-than-or-equal comparison on timestamps alone would leave rows 42 and 41 eligible again. The composite cursor lets row 40 pass while excluding both rows already seen.",
+        "For the initial request use ORDER BY created_at DESC, id DESC LIMIT 3 and omit the boundary predicate. For page two, add WHERE (created_at, id) < ($1::timestamptz, $2::bigint), keeping the same ORDER BY and LIMIT. Bind the last returned timestamp and ID as parameters. PostgreSQL compares the first value in the pair, then compares the second only when the first values are equal. If the allowed page size changes, use the newly accepted size plus one.",
+        "Fetch one extra row to tell whether more results were visible to this query. Return at most two and build the next cursor from the second row you actually returned, not the third row you only peeked at. On page one the peek is row 40. Pointing the cursor at it would exclude it on page two. If the fetch fits within the requested size, return no next cursor.",
+        "Put the first-page and continuation queries in separate repository methods, or build the SQL from a small set of known query shapes. The first method takes no boundary. The second takes the decoded timestamp and ID and adds the strict comparison. Both must use the same filters and projection. Avoid a branch that quietly drops the boundary when parsing fails: it turns a bad cursor into an apparently successful first page, which is hard for API clients to diagnose."
+      ],
+      "table": {
+        "caption": "Illustrative event order with a page size of two",
+        "columns": [
+          "Timestamp on the same UTC day",
+          "Event ID",
+          "Expected response"
+        ],
+        "rows": [
+          [
+            "10:00:00",
+            "42",
+            "Page 1, first row"
+          ],
+          [
+            "10:00:00",
+            "41",
+            "Page 1, cursor boundary"
+          ],
+          [
+            "10:00:00",
+            "40",
+            "Page 2, first row"
+          ],
+          [
+            "09:59:00",
+            "39",
+            "Page 2, final row"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Match the index to the sort and the filter",
+      "paragraphs": [
+        "For a feed that always filters by account_id, start by evaluating a B-tree index on (account_id, created_at DESC, id DESC). Keep the account predicate and tuple boundary in the same query: equality on the leading field, a boundary on the ordered pair. The first page has the account predicate too. If you add a query that lists across all accounts, do not assume this index is right for that access pattern.",
+        "Use EXPLAIN (ANALYZE, BUFFERS) on representative read-only queries. Compare first and later pages, including a cursor deep in a large account and a small account where the planner might reasonably choose a different plan. Look at how many rows are read to return one page, whether a sort is needed, and whether conditions appear as index conditions or as filters applied to rows already scanned. Select realistic columns: fetching a full payload can change I/O compared with an ID-only test.",
+        "Both keys descend in this example. If the UI instead sorts created_at DESC and id ASC, the simple tuple comparison above does not implement that order. Use a boundary that selects older timestamps or, for an equal timestamp, larger IDs. Then check the plan with a matching mixed-direction index. If an ordered field can be null, choose explicit null ordering and a boundary that matches it rather than assuming a tuple comparison will handle it."
+      ]
+    },
+    {
+      "heading": "Keep the API cursor exact",
+      "paragraphs": [
+        "Return a next_cursor token rather than asking the client to assemble one from display values. Preserve the timestamp at database precision and keep a bigint ID as text where the consumer might round large numbers. Formatting the timestamp to milliseconds for display and then returning that same value in the cursor can move the boundary, even if the order looked correct with test data.",
+        "Bind the cursor to the sort and filters it belongs to. If the user changes from all orders to cancelled orders, start again rather than applying a cursor from the old result set. Validate token format, supported version, field types and page-size limits. Encoding is not authorization. Derive the account scope from the authenticated request and enforce it on every query, regardless of what the cursor says.",
+        "A cursor marks a position, not a snapshot. Across separate requests, a newer event inserted above the boundary will usually appear only when the feed is refreshed. A newly visible older event can appear on a later page. Deletes can remove rows you would otherwise have seen. Mutable sort keys can introduce repeats or misses. If a customer needs a fixed export or an audit-grade count, design a bounded snapshot or a dedicated export job instead of making that promise for an interactive feed."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-background-tasks-vs-celery",
+          "before": "If a fixed export takes noticeable time, see ",
+          "anchor": "when to move FastAPI work to a durable worker",
+          "after": " rather than holding an HTTP request open."
+        }
+      ]
+    },
+    {
+      "heading": "Test the second page before shipping",
+      "paragraphs": [
+        "Load the four illustrative rows into a test table; keep the shared timestamp and return two rows at a time. Assert the exact ID order on both pages and that the final cursor is absent. Repeat with a row count exactly equal to the page size and with an empty result. Add two timestamps that differ only below millisecond precision and verify that the token round-trips both without changing their order.",
+        "Test a changed filter, a malformed cursor and a cursor presented under a different account. Then exercise one insert above and one below the boundary in separate requests and document which results the API promises. If a page repeats, decode its boundary and compare it with the final returned row. If results are right but slow, inspect the later-page plan with the actual account filter and bound values before adding another index.",
+        "If the interface needs a Previous button, treat that as a separate test case. Starting from the first row currently displayed, reverse the SQL sort and boundary to fetch the nearest earlier rows. Reverse those rows again for display. Without that last reversal, Previous may show the right rows in the wrong order. This still does not promise a fixed page number under concurrent inserts, so label navigation by direction rather than pretending it is a numbered archive.",
+        "Record the page size and whether a cursor was supplied in application telemetry, without logging the raw token or private row data. This helps distinguish a client that is accidentally requesting the first page again from a query that is scanning too many rows. Before rolling out a new sort order, version the token and decide how old tokens should fail. A clear restart instruction is better than interpreting an old boundary using the new order."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For related API and database work, see ",
+          "anchor": "Python backend development",
+          "after": "."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Row constructor comparison",
+      "url": "https://www.postgresql.org/docs/current/functions-comparisons.html#ROW-WISE-COMPARISON"
+    },
+    {
+      "title": "PostgreSQL: Indexes and ORDER BY",
+      "url": "https://www.postgresql.org/docs/current/indexes-ordering.html"
+    },
+    {
+      "title": "PostgreSQL: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    },
+    {
+      "title": "PostgreSQL: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    },
+    {
+      "title": "PostgreSQL: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "GitLab: Pagination performance guidelines",
+      "url": "https://docs.gitlab.com/development/database/pagination_performance_guidelines/"
+    }
+  ]
+}

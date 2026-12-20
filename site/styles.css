@@ -602,3 +602,6 @@ main>section#blog-featured{padding-block:20px 24px}
 /* Temporary portrait-free layout, until a replacement is supplied. */
 .hero.home-hero.without-portrait,.about-profile.without-portrait{grid-template-columns:minmax(0,1fr)}
 @media(max-width:767px){.home-hero.without-portrait .eyebrow,.home-hero.without-portrait h1{padding-inline-end:0}}
+
+/* Contact portrait is identical in light and dark themes. */
+.contact-portrait{display:block;width:100%;height:auto;aspect-ratio:760/711;object-fit:cover;border-radius:12px;filter:none;opacity:1;mix-blend-mode:normal;margin:0 0 16px}.contact-layout .contact-person-name{margin:0 0 4px}.contact-person-role{margin:0 0 16px;color:var(--muted)}.contact-collaboration{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.contact-collaboration h2{margin:0 0 12px}.contact-collaboration>div{min-width:0;overflow-wrap:anywhere}@media(max-width:767px){.contact-collaboration{grid-template-columns:1fr}.contact-portrait{max-width:480px}}

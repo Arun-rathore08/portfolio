@@ -1,0 +1,129 @@
+{
+  "slug": "transactional-outbox-pattern",
+  "title": "Transactional Outbox Pattern: Test the Crash Window",
+  "seoTitle": "Transactional Outbox Pattern: Test the Crash Window",
+  "description": "Use the transactional outbox pattern to commit data and events together. Test relay crashes, duplicate delivery, and idempotent consumers in PostgreSQL.",
+  "date": "2026-12-19",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "What the transactional outbox pattern actually guarantees",
+      "paragraphs": [
+        "The transactional outbox pattern saves a business change and the event that describes it in the same database transaction. A separate relay publishes the event after commit. This removes the gap where an order is saved but the process crashes before recording that a message needs to be sent. It does not make the database and the broker commit together, and it does not guarantee that the message is delivered exactly once.",
+        "Consider a fictional order service. It changes order 42 to confirmed, and a separate warehouse service creates a pick task when it hears about that confirmation. If you publish before committing the order, the warehouse might start work on an order that never committed. If you commit the order before recording anything about the event, a crash can leave a confirmed order that the warehouse never sees. The outbox replaces this pair of independent writes with one local transaction.",
+        "Use the pattern when the business update and eventual downstream notification must agree, and the two systems do not share a transaction. If the whole operation fits in one database and no other component needs an event, a second table and relay may only add work. A best-effort callback is also reasonable for nonessential activity where dropping a message is an explicit, acceptable trade-off."
+      ],
+      "reading": [
+        {
+          "slug": "fastapi-background-tasks-vs-celery",
+          "before": "The ",
+          "anchor": "FastAPI background-job comparison",
+          "after": " explains when best-effort work is enough and when to use a durable worker.",
+          "kind": "article"
+        }
+      ]
+    },
+    {
+      "heading": "Write both rows before you publish anything",
+      "paragraphs": [
+        "In PostgreSQL, begin a transaction, update the order, and insert an outbox row before committing. Give the event its own stable ID, an event type such as OrderConfirmed, the order ID, a schema version and the data the warehouse actually needs. Store retry and publication state separately from the payload. If the order update affected no eligible row, do not emit a success event. If the insert fails, roll back the order update too.",
+        "The relay must reuse the stored event ID on every attempt. Generating an ID when the relay sends means the same row looks like a different event on the second delivery. Also distinguish event deduplication from request deduplication. If a client retries a confirmation request after a timeout and your application creates two outbox rows with different IDs, consumer deduplication by event ID will not collapse those rows. Guard the logical transition, or bind a client idempotency key to the original result.",
+        "Use a minimal payload rather than copying the entire order record. For this example the warehouse needs a stable order reference and revision. It does not need customer notes. A historical event should describe what committed at the time. Rebuilding its payload from the current order at each attempt can attach different facts to the same event ID."
+      ]
+    },
+    {
+      "heading": "Publish with a relay and expect a repeat",
+      "paragraphs": [
+        "Start with a polling relay if a short delay is acceptable. Select a bounded batch of unpublished rows whose next attempt is due. For multiple workers, PostgreSQL SELECT FOR UPDATE SKIP LOCKED can stop them from claiming the same locked row at the same time. It deliberately skips locked rows and is suitable for queue-like access, not for obtaining a consistent view or promising delivery order.",
+        "A simple relay can keep its claim transaction open while publishing, then set published_at after the broker acknowledges acceptance. Use small batches and bounded network timeouts so row locks and connections do not sit open during a broker outage. A lease-based relay can commit the claim before calling the broker, but then it needs an expiry, recovery of abandoned claims and an ownership check when recording completion. An expired lease is not proof that the first worker never published.",
+        "If the broker accepts the event but the relay dies before saving published_at, the next relay sees pending work and may send the same event again. A timeout is similarly ambiguous because the broker could have accepted the message even if the response was lost. Never mark a message published before sending just to avoid repeats: that reverses the failure into a silently missing event.",
+        "Polling is not the only relay. A change data capture connector can read committed changes from a database log and route outbox inserts to a broker. It trades the polling loop for connector operations, offsets, monitoring and retention obligations. Do not switch merely to remove consumer deduplication or assume that either relay gives global ordering. If order revisions must be applied in sequence, design and test that rule for each order."
+      ]
+    },
+    {
+      "heading": "Deduplicate where the warehouse changes state",
+      "paragraphs": [
+        "In the warehouse database, start a transaction and insert the event ID into a processed-events table under a unique constraint. With PostgreSQL, INSERT with ON CONFLICT DO NOTHING and RETURNING can distinguish a new marker from an already committed one. Create the pick task only when the marker was inserted. Commit both changes before acknowledging the message. If task creation fails, roll back the marker too so redelivery can try again.",
+        "Do not perform an irreversible HTTP call between the marker insert and commit and assume the database can undo it. The warehouse example works because both the marker and the task are in one transaction. For an external effect, use an idempotency key accepted by the destination, or maintain a separate durable attempt record and reconcile ambiguous responses. Marking an event processed before an external call risks losing the call; marking it afterward risks repeating it.",
+        "Keep deduplication records at least as long as the events can reasonably be redelivered or replayed, including during manual recovery. Decide separately whether a rebuilt projection should start with an empty deduplication table. For existing live consumers, deleting markers to force replay can create new side effects rather than repair state."
+      ],
+      "reading": [
+        {
+          "slug": "unified-ai-system",
+          "before": "For a related implementation context, see the ",
+          "anchor": "Unified AI System project write-up",
+          "after": ". The warehouse example here is illustrative.",
+          "kind": "project"
+        }
+      ]
+    },
+    {
+      "heading": "Reproduce the crash window in a small test",
+      "paragraphs": [
+        "Use two test databases or separate logical stores and a fake broker that records every accepted publish. Seed one unconfirmed order. Run a successful confirmation and check for one committed order transition and one pending event. Then start with a fresh fixture for every failure case below. A deliberate fail point directly after the broker records acceptance lets you exercise the important window without depending on timing.",
+        "Restart from persisted state, not from objects retained by the failed process. In the relay-crash test, assert that the fake broker sees the same event ID twice and the warehouse stores exactly one pick task. In the consumer-crash test, distinguish failures before and after commit. A single in-memory set of seen IDs does not test whether a process restart preserves deduplication.",
+        "After correctness, watch the age of the oldest pending event, retry counts and the number of events parked for review. An increasing oldest age is more informative than a queue count alone during a burst of traffic. Route malformed payloads for investigation after bounded retries, but retain enough metadata to diagnose them and replay safely. Investigate a missing task by tracing the order ID to the outbox event, broker acceptance, consumer marker and task row rather than resending blindly."
+      ],
+      "table": {
+        "caption": "Illustrative failure tests and expected persisted results",
+        "columns": [
+          "Failure checkpoint",
+          "Expected result after recovery"
+        ],
+        "rows": [
+          [
+            "Before the order transaction commits",
+            "Order remains unconfirmed; no outbox event is published."
+          ],
+          [
+            "After commit, before relay runs",
+            "Order is confirmed; the pending event is available to publish."
+          ],
+          [
+            "After broker acceptance, before the relay records success",
+            "The same event ID can arrive twice; one pick task is committed."
+          ],
+          [
+            "After warehouse commit, before broker acknowledgement",
+            "Redelivery is acknowledged without creating another pick task."
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "slug": "ai-agent-observability",
+          "before": "For correlating work across calls, the ",
+          "anchor": "observability guide",
+          "after": " shows how to trace outcomes without logging full payloads.",
+          "kind": "article"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "Chris Richardson: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+    },
+    {
+      "title": "PostgreSQL: SELECT and SKIP LOCKED",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html"
+    },
+    {
+      "title": "PostgreSQL: INSERT and ON CONFLICT",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    },
+    {
+      "title": "Debezium: Reliable data exchange with the outbox pattern",
+      "url": "https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/"
+    },
+    {
+      "title": "Microsoft Azure: Transactional outbox with Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos"
+    }
+  ]
+}

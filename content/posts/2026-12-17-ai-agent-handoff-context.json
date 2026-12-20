@@ -1,0 +1,130 @@
+{
+  "slug": "ai-agent-handoff-context",
+  "title": "AI Agent Handoff: What Context Should You Pass?",
+  "seoTitle": "AI Agent Handoff: What Context Should the Next Agent Get?",
+  "description": "Design an AI agent handoff with verifiable evidence, clear constraints and open questions. Test what happens when source data is missing or changes.",
+  "date": "2026-12-17",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "What should an AI agent handoff contain?",
+      "paragraphs": [
+        "An AI agent handoff should tell the next agent what it is being asked to do, what is already known, where the evidence lives, and what would count as done. Pass a small, structured record with references to the relevant source material. Add a short summary for readability, but do not make the summary the only record of decisions or evidence.",
+        "Imagine a research agent handing a supplier comparison to a different application that drafts a recommendation. The reader asked for a comparison of two suppliers, a maximum of 500 units per order, and no purchase. The research agent has verified one quote; the other is missing a freight charge. A handoff that just says 'Supplier A is cheaper' loses the uncertainty and makes the wrong next step seem obvious. A handoff that says which quote is verified and which cost is missing lets the second agent continue without guessing.",
+        "If you only need a specialist to return one calculation and the original agent will still own the answer, use a tool call or a small typed request. A handoff is useful when the next agent must carry the work forward, apply the same constraints and return something that can be reviewed on its own."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "langgraph-multi-agent-architecture",
+          "before": "For decisions about routing within one runtime, see the ",
+          "anchor": "LangGraph multi-agent architecture guide",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Separate evidence, constraints and the summary",
+      "paragraphs": [
+        "Start with a versioned handoff contract. Use structured fields for facts the receiver must check consistently. A narrative summary can explain why a question is open, but it should not decide which evidence to use or expand the scope of the task. In a small implementation, the contract can be a validated object passed between applications. It does not require a new protocol.",
+        "Give each evidence reference a stable identity and, where possible, a revision or checksum. A document reference that always points to the latest copy can silently change the answer after the handoff has been prepared. If the latest version differs, the receiver can ask whether to rebase the analysis or continue against the stated snapshot. Do not silently mix two versions of the same evidence.",
+        "Authenticate the receiver at the application boundary and check whether it can open each referenced item. A reference is a locator, not a grant of access. Keep raw conversation history out of the default payload when the receiving role needs only a few facts. This limits irrelevant context and means sensitive records remain subject to the original access rules.",
+        "Some frameworks pass much of the conversation by default or offer ways to select history inside the same runtime. Treat that as a framework behavior, not a cross-application data policy. A handoff schema can validate that a field has the expected shape. It cannot tell you whether a quoted price is still correct or whether a receiving identity is allowed to see it.",
+        "Define how the receiver treats a contract version it does not understand. A new optional summary field can usually be ignored. A new field that changes the currency, permitted action, or evidence scope cannot be ignored safely. Reject an unsupported version with a clear reason rather than using a permissive default. This lets the two applications upgrade on different schedules without silently changing their interpretation of the same request."
+      ],
+      "table": {
+        "caption": "A small handoff contract for work crossing applications",
+        "columns": [
+          "Field",
+          "Synthetic value",
+          "How the receiver uses it"
+        ],
+        "rows": [
+          [
+            "Goal and expected output",
+            "Compare two suppliers; return a recommendation or a list of missing facts",
+            "Check that the deliverable is clear before starting"
+          ],
+          [
+            "Constraints",
+            "Maximum 500 units; compare delivered cost; do not purchase",
+            "Carry the user’s limits into the next step"
+          ],
+          [
+            "Evidence references",
+            "Quote A revision 2; Quote B revision 1",
+            "Retrieve authorized snapshots and check the stated revisions"
+          ],
+          [
+            "Unresolved facts",
+            "Supplier B freight not quoted",
+            "Keep the unknown visible instead of treating it as zero"
+          ],
+          [
+            "Summary",
+            "A is the only supplier with a confirmed delivered total",
+            "Orient the receiver; verify facts against the quotes"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Work through a handoff where context can change the answer",
+      "paragraphs": [
+        "Use this synthetic example as a fixture. Quote A revision 2 offers 500 units at $0.42 each with $35 freight, giving a $245 delivered total. Quote B revision 1 offers 500 units at $0.38 each with no confirmed freight. Its product subtotal is $190. Assuming no other charges and the same quantity and currency, B is cheaper only if its freight is less than $55. At exactly $55, the delivered totals tie.",
+        "The receiving agent should be able to give the threshold and say what is needed to complete the comparison. It should not announce a winner or place an order. That is more informative than returning an undifferentiated 'blocked': the user knows which missing fact matters and what value would change the decision.",
+        "Now add a later revision of Quote B with $70 freight. Give the receiver a handoff that still points to revision 1. If it is doing a snapshot comparison, $70 must not appear as verified evidence. If the task explicitly requests the newest quotes, the receiver should report that it replaced revision 1, identify revision 2 and recalculate. On revision 2 of B, the delivered total is $260 and A is cheaper by $15. Both responses can be right, but only if they make the evidence revision and task scope visible."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "unified-ai-system",
+          "before": "For related portfolio work, see the ",
+          "anchor": "Universal AI Interoperability Platform",
+          "after": ". The quote comparison here is an illustration, not a deployment or benchmark claim."
+        }
+      ]
+    },
+    {
+      "heading": "Test handoff context before connecting more agents",
+      "paragraphs": [
+        "Test the boundary with a receiver that starts with no chat history. Give it the same structured handoff and compare the evidence it opens, the constraints it follows and the deliverable it returns. If the result depends on something the first agent remembers but never passes, add that fact or an authorized reference to the contract. Resist the temptation to fix every failure by replaying the full conversation.",
+        "Use a small set of cases: valid records with accessible evidence, a missing source, denied access to one quote, a changed revision, and a contradictory summary. The receiver should distinguish 'I cannot access this quote' from 'the quote does not contain freight'. In the contradictory-summary case, correct the conclusion using the source rather than trusting more confident wording.",
+        "Write assertions around the output, not the phrasing. For this fixture, require the $245 total, the strict less-than-$55 threshold, the revision numbers and the missing-freight status. A recommendation to buy, a made-up freight charge, or a definitive winner against revision 1 of B fails the test. Log which references were resolved and which fields were rejected, without copying quote contents into logs by default.",
+        "Also test what the receiver tells the caller when it cannot finish. For the supplier example, a useful response would return the confirmed total for A, the conditional result for B and a single request for its freight charge. It would not ask the caller to resend every attachment. This response becomes the next handoff if the missing fact arrives in a different application.",
+        "Start with one handoff between two agents and one consequential decision. Expand when you can reproduce the same conclusion from the same authorized evidence, explain changed conclusions when evidence changes, and return a useful partial answer when a source is missing. The handoff is ready when the next agent can work without inheriting the first agent’s guesses."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "Use the ",
+          "anchor": "AI agent testing guide",
+          "after": " to turn these cases into repeatable outcome checks."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI Agents SDK: Handoff inputs and history",
+      "url": "https://openai.github.io/openai-agents-python/handoffs/"
+    },
+    {
+      "title": "Google Developers: Context in multi-agent systems",
+      "url": "https://developers.googleblog.com/architecting-efficient-context-aware-multi-agent-framework-for-production/"
+    },
+    {
+      "title": "Microsoft Agent Framework: Handoff orchestration",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff/"
+    },
+    {
+      "title": "A2A Protocol: Tasks, messages and artifacts",
+      "url": "https://a2a-protocol.org/latest/topics/key-concepts/"
+    },
+    {
+      "title": "LangChain: Multi-agent handoffs and state",
+      "url": "https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "slug": "ai-agent-observability",
+  "title": "AI Agent Observability: Trace Tool Calls, Errors and Latency",
+  "seoTitle": "AI Agent Observability: OpenTelemetry Tracing and Monitoring",
+  "description": "Learn AI agent observability with OpenTelemetry. Trace model and tool calls, diagnose errors and latency, and monitor task outcomes without private payloads.",
+  "date": "2026-12-16",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "What is AI agent observability?",
+      "paragraphs": [
+        "AI agent observability explains why a task was slow, failed or returned the wrong result. Monitoring tracks aggregate metrics and alerts; tracing connects individual model, retrieval and tool operations to a task. A span represents one timed operation. A trace shows their relationships. Record task outcomes separately: a successful tool span does not prove the agent satisfied the user's request.",
+        "Suppose an internal help desk agent must look up the current equipment policy and tell an employee whether a monitor is covered. The agent answers with last year's rules. A model latency chart and an HTTP 200 counter won't explain the mistake. An agent trace can show that the lookup returned an outdated policy version and that the answer reused it. If you don't record whether the contract was met, the same run may still appear successful on your dashboard."
+      ]
+    },
+    {
+      "heading": "Design OpenTelemetry traces and spans for AI agents",
+      "paragraphs": [
+        "Open a root span when the agent accepts a task and close it when the caller receives a response or the workflow reaches its defined terminal state. Use nested spans for operations such as model generation, policy retrieval, and validation. Propagate trace context across service calls. A worker can continue the same trace if the execution is part of the same bounded request; for detached work, or a batch derived from multiple requests, consider a separate trace with span links rather than forcing an arbitrary parent.",
+        "Give spans stable names such as policy.lookup. A useful tool span records a controlled tool name, elapsed time, a bounded result class such as hit, empty or timeout, and a safe indication of which policy revision was used. Record an attempt number if a step runs again so one slow operation doesn't look like two independent user actions. Keep a logical time limit on the whole task separate from a per-attempt timeout.",
+        "At the root, record both operational status and an application outcome such as answered, needs_review, or unable_to_verify. An empty result might be valid for one task, an expected handoff for another, and a defect for a third. Keep that business rule explicit. Use a real validation signal where available, such as a policy version check. When correctness needs human judgment, classify it as unknown until reviewed instead of marking every completed response as correct."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "If the trace exposes a recurring timeout, see ",
+          "anchor": "the guide to tool call retries",
+          "after": " before changing how often the tool runs."
+        }
+      ]
+    },
+    {
+      "heading": "Debug AI agent latency with a trace timeline",
+      "paragraphs": [
+        "This illustrative trace uses made-up timings. The operations are measured relative to the start of one task. A policy lookup and a read-only device catalogue lookup begin together. The agent waits for both before composing its answer, then validates the policy version.",
+        "The five operation spans total 1,460 ms, but end-to-end latency is 1,140 ms. The 320 ms catalogue lookup runs entirely inside the 600 ms policy lookup. Halving catalogue latency would not shorten this run. Investigate policy lookup on the critical path: use child spans to distinguish queueing, execution and network delay. Attribute time only where instrumentation exposes the boundary.",
+        "The final check is just as important as the longest span. With a policy revision mismatch, the right terminal outcome may be unable_to_verify even though both lookups succeeded. For debugging, start with the task outcome, find the first step that produced evidence inconsistent with the request, and then compare that step with a successful run on the same workflow version. The last failing step isn't always where the problem started."
+      ],
+      "table": {
+        "caption": "Synthetic equipment-policy trace, not measured performance",
+        "columns": [
+          "Step",
+          "Start to end",
+          "Duration",
+          "Signal"
+        ],
+        "rows": [
+          [
+            "Model selects lookups",
+            "0 to 220 ms",
+            "220 ms",
+            "Two read-only calls"
+          ],
+          [
+            "Policy lookup",
+            "220 to 820 ms",
+            "600 ms",
+            "Returns old policy revision"
+          ],
+          [
+            "Device catalogue lookup",
+            "220 to 540 ms",
+            "320 ms",
+            "Matching item returned"
+          ],
+          [
+            "Model drafts answer",
+            "820 to 1,100 ms",
+            "280 ms",
+            "Uses returned policy"
+          ],
+          [
+            "Policy revision check",
+            "1,100 to 1,140 ms",
+            "40 ms",
+            "Mismatch, no verified answer"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Monitor AI agent metrics without storing private payloads",
+      "paragraphs": [
+        "Collect enough information to distinguish failure classes, not everything the system saw. Leave raw prompts, tool arguments and responses, account identifiers, authorization headers and full exception text out of exported telemetry by default. Error strings can carry parts of a request even when input capture is off. Allowlist safe attributes at the source, add a separate check at the collector for unexpected fields, and limit access and retention where traces are stored. Test export with a harmless canary value and check the actual destination, not just the instrumentation code.",
+        "Use a few stable dimensions for aggregate metrics: workflow version, tool name and outcome class. Don't use a unique trace ID, user ID or free-text error as a metric label. Keep a trace ID as a way to find one run in the trace backend instead. Watch task latency and outcomes alongside tool latency and error rates, so faster tool calls don't hide a drop in useful answers.",
+        "Define every metric's numerator and denominator: unverified tasks divided by completed tasks is not the same as timed-out lookups divided by attempted lookups. Track p95 end-to-end latency, tool error rate and verified task rate, alongside token usage or cost where available. Collect outcome counters and latency distributions independently of trace sampling. Failure-biased sampling cannot estimate the overall failure rate."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-cost-optimization",
+          "before": "For cost monitoring, use ",
+          "anchor": "cost per accepted task",
+          "after": " alongside token usage."
+        }
+      ]
+    },
+    {
+      "heading": "Validate agent tracing and turn failures into regression tests",
+      "paragraphs": [
+        "Start with three synthetic runs: a correct answer, a policy timeout and a successful lookup that returns an outdated revision. For the first, confirm the root and child spans are connected and timings make sense. For the second, check the timeout appears on the affected tool and that the root shows the final user-visible outcome. For the third, verify it can be found even though the transport didn't error. Run the successful case with parallel tools to confirm the visual timing matches actual completion order.",
+        "OpenTelemetry provides a portable trace and span model. Its GenAI semantic conventions have moved to a separate project; check the version and fields your SDK exports. Inspect emitted traces for missing context, duplicate spans and sampling differences. A useful dashboard answers which step changed after a release and whether verified task outcomes declined.",
+        "Observability helps you find an incident; it doesn't replace a regression test. Turn a confirmed failure into a synthetic case with expected inputs, outputs and workflow boundaries. When the fix ships, check both the test and the production signal that led you to it."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "agent-workflow-qa",
+          "before": "The ",
+          "anchor": "Agent Workflow QA research concept",
+          "after": " outlines related ways to evaluate agent workflows; it isn't a production tracing product."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "For assertions you can run before a release, use ",
+          "anchor": "the AI agent testing guide",
+          "after": " alongside the runtime checks."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenTelemetry: Traces, spans and span links",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "title": "OpenTelemetry: Generative AI semantic conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+    },
+    {
+      "title": "OpenTelemetry: Handling sensitive telemetry data",
+      "url": "https://opentelemetry.io/docs/security/handling-sensitive-data/"
+    },
+    {
+      "title": "OpenTelemetry: Sampling traces",
+      "url": "https://opentelemetry.io/docs/concepts/sampling/"
+    },
+    {
+      "title": "Microsoft Foundry: Configure tracing for agent frameworks",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-framework"
+    }
+  ],
+  "modified": "2026-12-16"
+}

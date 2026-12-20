@@ -26,7 +26,7 @@
       ],
       [
         "Multi-agent workflows",
-        "Separate responsibilities across specialist agents, such as a planner, a retrieval agent and a reviewer, when independent roles make the process easier to maintain."
+        "Separate responsibilities across specialist agents, such as a planner, a retrieval agent and a reviewer, when independent roles make the process easier to maintain. In a documented local test of my Unified AI prototype, an unapproved text task was blocked. An explicit test approval then let it run. This was a local approval check, not a production deployment or a test across independent apps."
       ],
       [
         "Tool-connected AI",
@@ -85,7 +85,7 @@
       "llm-regression-testing",
       "ai-agents-vs-agentic-ai"
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-20",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
@@ -436,7 +436,7 @@
       ],
       [
         "Real-time applications",
-        "Build event-driven services and WebSocket communication for use cases such as chat or live status updates, with appropriate user and connection isolation."
+        "I worked on real-time messaging for a learning platform using Django Channels and Redis alongside Django REST Framework APIs. In a separate three-message fixture, replay restored a missed message without duplicates. That fixture did not run the private LMS, Redis or a WebSocket connection."
       ],
       [
         "Data migration and processing",
@@ -493,7 +493,7 @@
       "natural-language-to-sql",
       "n8n-vs-python"
     ],
-    "modified": "2026-12-08",
+    "modified": "2026-12-20",
     "engagement": {
       "fit": "For teams developing an AI application, database-backed API, integration or real-time feature. The framework and data architecture are selected for the existing system, workload and maintenance requirements.",
       "checks": [

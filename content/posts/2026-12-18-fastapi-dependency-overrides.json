@@ -1,0 +1,127 @@
+{
+  "slug": "fastapi-dependency-overrides",
+  "title": "FastAPI Dependency Overrides: Test Routes Without Live Services",
+  "seoTitle": "FastAPI Dependency Overrides: Test Routes in Isolation",
+  "description": "Use FastAPI dependency overrides to test routes without live services. Learn how to replace repositories, restore fixtures, and keep integration tests honest.",
+  "date": "2026-12-18",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "How FastAPI Dependency Overrides Work",
+      "paragraphs": [
+        "FastAPI dependency overrides let you test an endpoint without talking to its real database, model provider or another external service. Set app.dependency_overrides[original_dependency] to a replacement callable before sending a test request. FastAPI runs the replacement wherever it would resolve the original dependency. Remove or restore the mapping afterward so one test cannot change how the next one runs.",
+        "The useful boundary is usually the thing you cannot afford, control or reset reliably. For an order lookup endpoint, that might be the repository that reads from PostgreSQL. Override that repository and FastAPI still handles the request path, parameter validation, status codes and response serialization. If you mock the entire route, those checks disappear. If you test against a real service every time, a network or credential problem can hide a straightforward application bug.",
+        "An override is not a patch for every call to a function with the same name. It applies when FastAPI resolves the dependency through Depends or another supported dependency declaration. A direct call made in your own code does not consult the mapping. Separate the object creation from its use so the replacement has an obvious place to enter."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "See the ",
+          "anchor": "FastAPI API design guide",
+          "after": " for deciding where application code and infrastructure should meet."
+        }
+      ]
+    },
+    {
+      "heading": "Choose what to keep real",
+      "paragraphs": [
+        "Match the replacement to the question the test answers. A fast route test can use a small fake repository with fixed rows and no networking. A database integration test can keep the production repository and substitute a session connected to a disposable database. A provider contract test should exercise the real integration against an authorized test endpoint or a faithful protocol fixture. None of those tests proves all three layers work.",
+        "Keep auth and permission checks real when they are the behavior under test. Returning a fixed user makes sense for a response-shape test; it cannot prove that a rejected token stays rejected. Give authorization its own test group with actual permission logic and both allowed and denied requests. The same distinction applies to database constraints: a fake that allows everything cannot tell you whether a duplicate insert fails."
+      ],
+      "table": {
+        "caption": "Choose the dependency boundary by the evidence you need",
+        "columns": [
+          "Question",
+          "Replace",
+          "Keep real"
+        ],
+        "rows": [
+          [
+            "Does the route return the right response?",
+            "Repository or external client",
+            "Routing, validation and serialization"
+          ],
+          [
+            "Does PostgreSQL enforce the constraint?",
+            "Production database connection",
+            "Repository, migrations and a disposable PostgreSQL instance"
+          ],
+          [
+            "Does the HTTP adapter handle a provider error?",
+            "Network transport or sandbox endpoint",
+            "Request construction, status handling and error mapping"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "A small test for an order lookup",
+      "paragraphs": [
+        "Consider an illustrative GET /orders/{order_id} endpoint. It declares Depends(get_order_repository) and returns the order as JSON. The route maps a missing record to 404 and a repository timeout to 503. Make an app instance for the test and install a replacement that returns a fake repository. Give the fake one record: order 42 with status ready. Have it record which ID the route requests. Do not connect the fake to a database, and do not reuse an object that accumulates calls across tests.",
+        "First send GET /orders/42. Expect 200, the agreed JSON fields and a repository call with 42. Then request 999 and expect 404. Make a separate fake raise the timeout that the production adapter exposes and expect 503. Finally, pass a non-integer identifier and check both the validation response and that the repository method was not called. Do not assume the dependency factory itself was skipped, because dependency resolution and request validation can overlap.",
+        "This example is a test design, not a report of a deployed application. You can reproduce it with one route, a fixture that builds a fresh app and three fake repository behaviors. To make accidental use of the original obvious in this test, use a test configuration with no production credentials and an original dependency that fails if invoked. That way a broken override produces a useful failure instead of reaching a live service. A suite that only checks 200 can miss an override that never ran."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-background-tasks-vs-celery",
+          "before": "For an endpoint that accepts work rather than returning a completed result, see ",
+          "anchor": "FastAPI background tasks vs Celery",
+          "after": " for the separate recovery question."
+        }
+      ]
+    },
+    {
+      "heading": "Install and restore the override in a fixture",
+      "paragraphs": [
+        "Put setup and teardown in a function-scoped pytest fixture. Create the app, install the override, open the test client and yield it to the test. On exit, close the client and restore the previous mapping. If a shared fixture already installed overrides, restore the entry you changed rather than clearing everyone else's settings. A fresh app per test is simpler when construction is cheap. It also avoids two tests using different replacements on the same mutable dictionary.",
+        "If startup creates resources, manage that lifecycle explicitly. Use TestClient as a context manager to run application lifespan, and supply safe test settings before startup. Replacing a request dependency does not automatically replace a separate database client that your startup code creates directly. For an async test that uses HTTPX ASGITransport, handle lifespan separately when the app needs it.",
+        "For a database integration test, choose a setup that matches the feature you need to verify. SQLite can be enough for a smoke test, but it cannot establish that PostgreSQL-specific queries, types or concurrency behavior work. When testing code that commits, use a disposable database or an external transaction that actually contains those commits. SQLAlchemy documents joining a session to an external transaction with a savepoint; verify that the driver supports the behavior and that an uncommitted write does not leak across tests."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For the broader design context, see ",
+          "anchor": "Python backend development",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "When a FastAPI dependency override is not working",
+      "paragraphs": [
+        "Check the dictionary key first. It must be the callable registered in Depends. A wrapper that looks like the same function, an already-created return value or a different import of a similarly named dependency may not be the key the route uses. Check that the test client points to the app instance you configured. With an app factory, creating a second app after installing overrides on the first leaves the second untouched.",
+        "Next inspect the replacement's parameters. FastAPI resolves the replacement as a dependency, so a required argument on a stub can become a required request parameter and cause an unexpected 422. Prefer a small callable that closes over the fixture value. If the production dependency uses yield for resource lifetime, give cleanup to the test fixture or the replacement dependency instead of assuming the production teardown still runs.",
+        "If failure appears only when the whole suite runs, suspect shared state. Run the failing test alone, then immediately after a test with a different override. Compare which dependency was called, whether startup ran and which database connection the app opened. Keep one explicit assertion at each boundary: the response is correct, the replacement was called and no production resource was used. Once those hold, add integration tests only for behavior the fake cannot verify."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "FastAPI: Testing dependencies with overrides",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+    },
+    {
+      "title": "Starlette: TestClient and lifespan",
+      "url": "https://starlette.dev/testclient/"
+    },
+    {
+      "title": "FastAPI: Async tests",
+      "url": "https://fastapi.tiangolo.com/advanced/async-tests/"
+    },
+    {
+      "title": "pytest: Fixture setup and teardown",
+      "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+    },
+    {
+      "title": "SQLModel: Test applications with FastAPI",
+      "url": "https://sqlmodel.tiangolo.com/tutorial/fastapi/tests/"
+    },
+    {
+      "title": "SQLAlchemy: Joining a session into an external transaction",
+      "url": "https://docs.sqlalchemy.org/en/20/orm/session_transaction.html#joining-a-session-into-an-external-transaction-such-as-for-test-suites"
+    }
+  ]
+}

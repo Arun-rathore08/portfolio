@@ -1,0 +1,107 @@
+{
+  "slug": "llm-cost-optimization",
+  "title": "LLM Cost Optimization: Measure Cost per Accepted Task",
+  "seoTitle": "LLM Cost Optimization: Reduce API Costs Without Quality Loss",
+  "description": "Learn how to reduce LLM API costs using model routing, prompt caching and batching. Measure cost per accepted task and test quality before rollout.",
+  "date": "2026-12-16",
+  "category": "AI engineering",
+  "sections": [
+    {
+      "heading": "Start LLM cost optimization with the work that gets done",
+      "paragraphs": [
+        "LLM cost optimization starts with what a useful result costs, not what one request costs. Cost per accepted task = total API spend / number of accepted tasks. Count retries, fallback calls and failed attempts in the total. If no tasks are accepted, report the metric as undefined, not zero. Set minimum quality and maximum latency separately. A cheap result that leaves work undone is not a saving.",
+        "For a support-ticket workflow, define an accepted task before changing the model: it must pick the right queue, include the required fields and avoid unsupported claims. A response that parses but chooses the wrong queue fails. Record whether a human had to repair it. If human review is part of the workflow, track its time and cost separately at first so a reduction in the API bill cannot hide a rise in manual work."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "For examples of why a valid response can still fail, see ",
+          "anchor": "why valid JSON is not enough",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Calculate LLM API costs from actual usage",
+      "paragraphs": [
+        "Assign one task ID to all calls and the final decision. For each call, multiply each disjoint billed token count by its price per million tokens and divide by one million. Add separately billed tools or request fees. Use the resolved model and applicable rates, including cache reads and writes where relevant. Do not count cached tokens twice if they are included in total input usage. Reconcile estimated spend against provider billing; local token estimates are useful for budgets, not invoices.",
+        "Take a representative batch of recent tasks and split it into useful groups: ordinary tickets, long inputs, unusual categories and cases where a wrong decision would be costly. Record the acceptance rate and median and 95th-percentile completion times for each group. Averages can hide that one difficult slice accounts for most fallbacks or that rushed users get slower answers. Preserve this baseline so you can retest it after each change."
+      ]
+    },
+    {
+      "heading": "Remove unnecessary calls and tokens before switching models",
+      "paragraphs": [
+        "Look for predictable work your application can do without a model. Parse a known date format, reject a missing required field or retrieve a record using its ID in ordinary code. For tasks that still need a model, remove repeated instructions and unrelated tool output. Reduce the amount of retrieved context only after checking that the evidence needed for the answer survives. Cap output with a concise format, but track truncation and incomplete outputs so cheaper responses do not just produce more retries.",
+        "Shorten one input at a time and run the same tasks again. For instance, replace a long ticket thread with the latest enquiry and only the earlier messages required to interpret it. Test exceptions such as an invoice number mentioned once at the beginning. If quality drops for that slice, preserve the missing context or keep the original route for those tickets. If a call returns a transient failure, use a bounded retry policy; sending unchanged input again after a deterministic validation failure may only add spend."
+      ]
+    },
+    {
+      "heading": "Compare model routing costs at the same quality floor",
+      "paragraphs": [
+        "Suppose a synthetic set contains 1,000 support tickets. In this illustration a strong model costs $0.008 per call, a smaller model costs $0.003, the quality floor is 98%, and exactly one fallback is allowed. These are hypothetical effective call costs and invented outcomes for the example, not vendor rates or measured model results. Tool and human costs are held out of this calculation; include them when they differ between real workflows.",
+        "An all-strong-model run spends $8.00 and accepts 985 tasks, or about $0.00812 per accepted task. Small-first sends all 1,000 through the smaller model, then sends 200 flagged cases to the stronger model. It spends $3.00 plus $1.60, or $4.60. If it accepts 970 tasks, the cost per accepted task is about $0.00474. It is cheaper but falls below the 98% floor, so do not ship that policy.",
+        "Widen the fallback rule to catch ambiguous cases. With 350 fallbacks, spend is $5.80; 982 acceptances give about $0.00591 per accepted task, roughly 27% below the baseline. This clears the illustrative quality floor, but check rare categories and the latency of sequential calls before rollout. Calibrate the fallback rule on labelled development examples and evaluate it on separate held-out tasks, not the model's self-reported confidence alone."
+      ]
+    },
+    {
+      "heading": "Reduce LLM inference costs with batching and prompt caching",
+      "paragraphs": [
+        "Batch work that can wait, such as classifying an archive overnight. Check the provider's supported models, turnaround and rate limits rather than assuming the same discount applies everywhere. Asynchronous batch results can include failed or expired records. Keep a stable ID per input, reconcile the completed results, and retry only the unfinished work if appropriate. An interactive ticket reply with a short deadline is a poor batch candidate even when the unit price is lower.",
+        "Prompt caching reuses input computation, not completed answers. Keep repeated instructions and other stable material in a shared prefix where the provider supports prefix caching. Measure actual cache hits on representative traffic and check model-specific read, write and retention rules. Cache writes can cost extra, so compare total billed cost rather than assuming that a warm-cache benchmark represents savings."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-semantic-caching",
+          "before": "If you want to reuse answers rather than input computation, see ",
+          "anchor": "the semantic caching guide",
+          "after": " for its separate correctness risks."
+        }
+      ]
+    },
+    {
+      "heading": "Decide what to roll out and what to watch",
+      "paragraphs": [
+        "Change one main lever per trial. Re-run the same held-out tasks with the same acceptance rules and compare overall and per-slice quality, end-to-end latency, fallbacks, cost per accepted task and manual rework. For low-traffic categories, show the counts behind percentages and avoid drawing conclusions from one or two successes. A lower mean cost does not compensate for more unsupported actions or a breached latency target.",
+        "Roll out to a small, representative share of traffic first and keep the previous policy available. Watch for shifts in prompt size, cache usage or the proportion of cases sent to the strong model. Define when to roll back, such as a critical category dropping below its quality floor or sustained latency outside the service target. If a policy meets the quality bar but barely changes spend, keep the simpler configuration. Start with the largest measured source of waste, not the lever with the biggest advertised discount."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For a reusable quality gate, see ",
+          "anchor": "the LLM regression testing guide",
+          "after": "."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI API: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "title": "OpenAI API: Batch processing and completion windows",
+      "url": "https://developers.openai.com/api/docs/guides/batch"
+    },
+    {
+      "title": "Anthropic Claude API: Prompt caching and usage accounting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "Google Gemini API: Understand and count tokens",
+      "url": "https://ai.google.dev/gemini-api/docs/tokens"
+    },
+    {
+      "title": "FinOps Foundation: Unit economics",
+      "url": "https://www.finops.org/framework/capabilities/unit-economics/"
+    },
+    {
+      "title": "OpenAI API: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    }
+  ],
+  "modified": "2026-12-16"
+}

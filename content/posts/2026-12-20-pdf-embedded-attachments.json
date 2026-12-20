@@ -1,0 +1,137 @@
+{
+  "slug": "pdf-embedded-attachments",
+  "title": "PDF Embedded Attachments: Check Before You Share",
+  "seoTitle": "PDF Embedded Attachments: How to Check Before Sharing",
+  "description": "Learn how to check PDF embedded attachments locally, distinguish attached files from links, and document what your review covered before sharing the final PDF.",
+  "date": "2026-12-20",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "List PDF embedded attachments without opening them",
+      "paragraphs": [
+        "To check PDF embedded attachments, open the exact PDF you plan to share in Acrobat and look at the Attachments side panel. For a repeatable local check, use the list-only mode of a tool such as Poppler’s pdfdetach. Start by recording names and whether inspection succeeded. You do not have to extract or launch the attachments to establish that they are present.",
+        "A PDF may look like a short report while also carrying a separate spreadsheet or another PDF. The attached file travels with the report when it is sent. Reviewing the visible pages is therefore not enough to answer whether a handoff includes only the material you intended to release.",
+        "Keep this check separate from metadata inspection. Clearing the author and title does not remove a spreadsheet. Finding no attachments does not establish that page text, comments, forms or metadata are safe. Record each check separately so the next reviewer understands what was actually inspected."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-check-pdf-metadata",
+          "before": "Use the",
+          "anchor": "PDF metadata checklist",
+          "after": "for author, date and XMP fields."
+        }
+      ]
+    },
+    {
+      "heading": "Distinguish an attachment, an external link and an image",
+      "paragraphs": [
+        "An embedded attachment contains file bytes inside the PDF. A web link instead points out to a URL and does not carry the target file by itself. A photograph drawn on a page usually lives as a PDF image resource, not as a standalone attachment that would appear in an ordinary file list. If the goal is to prevent unintended disclosures, images and links still deserve their own checks.",
+        "A PDF can expose attached files through a document-level list as well as on individual pages, where a file attachment annotation may look like a paperclip. The PDF format also supports associated files, which express a relationship between a file and content in the PDF. An invoice can carry structured data intended for another system. The visual invoice and the machine-readable attachment may contain different details, so approving one is not the same as approving both.",
+        "Do not use the lack of a visible paperclip as evidence that there are no attachments. Skip relying on a single reader preview for an important release. A panel or a command reports what that tool can enumerate; the file structure and the tool determine what is covered."
+      ]
+    },
+    {
+      "heading": "Build a repeatable local review",
+      "paragraphs": [
+        "First, confirm you are inspecting the final export. Duplicate filenames are common when drafts move between a downloads folder, a shared drive and an email attachment picker. Record the filename and the revision or export time so another reviewer can find the same copy. If your release process computes a file digest, record that as well so the checked version and the sent version can be matched.",
+        "In Acrobat on Windows, open Menu, View, Show/Hide, Side panels, Attachments. On macOS, start from View. Inspect the list without selecting Open Attachment. For a local terminal check, run pdfdetach -list \"release.pdf\". QPDF also offers a list-attachments mode for its embedded-file table. Compare the outputs only within their documented scope, rather than assuming that two tools enumerate every kind of embedded content identically.",
+        "Record the tool and version, the result, and any warning. If an attachment name is unexpected, hold the file until someone can verify its purpose. If a file cannot be opened with the access you have or the parser fails, mark the attachment check incomplete. Do not silently interpret the error as zero attachments. Never open an unknown executable or other payload just to complete this inventory."
+      ],
+      "table": {
+        "caption": "Record outcomes without overstating coverage",
+        "columns": [
+          "Observed result",
+          "Record",
+          "Next action"
+        ],
+        "rows": [
+          [
+            "Expected supporting file listed",
+            "Found and expected",
+            "Check that the attachment is itself approved"
+          ],
+          [
+            "Unexpected supporting file listed",
+            "Found and unexpected",
+            "Hold and obtain a corrected export"
+          ],
+          [
+            "Complete list operation, no items",
+            "None found in the tool’s scope",
+            "Carry on with the other release checks"
+          ],
+          [
+            "Tool could not inspect the file",
+            "Incomplete",
+            "Resolve access or escalate for review"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Walk through a fictional public release",
+      "paragraphs": [
+        "Imagine a conference organiser has approved a two-page schedule for public sharing. The source bundle also carries speakers-contacts.csv containing internal coordinator details. The PDF preview looks correct on both pages. In this example the attachment list contains speakers-contacts.csv, which changes the decision: the schedule is not ready to go out, even though the page layout cleared review.",
+        "The organiser returns to the source settings, turns off the unwanted file attachment and generates a fresh public copy. The reviewer inventories the new export rather than trusting a note that says the attachment was removed. If the second pass succeeds and finds nothing in the reviewed scope, record that result for the new file. If the old file was signed, follow the appropriate release and signing workflow for the replacement instead of assuming the existing signature applies to the edited copy.",
+        "The opposite case also matters. If the release is supposed to include an approved registration template, a missing attachment is a release error, not an automatic pass. An allowlist can state the expected name and purpose. A familiar name is not proof the correct file was attached, so check the actual approved version through your organisation’s safe review process."
+      ]
+    },
+    {
+      "heading": "What to record when two tools disagree",
+      "paragraphs": [
+        "Suppose the desktop reader shows a paperclip beside a page but the command-line tool returns no listed files. Do not resolve the disagreement by choosing the tool that gives the preferred answer. Record the page number, the visible annotation, the exact command and its exit status. Then ask a reviewer familiar with PDF structure to identify what the annotation refers to and whether the chosen command inspected that mechanism.",
+        "Conversely, if the command lists an attachment that the viewer does not display, preserve the name in the review log but do not extract it to see whether it is important. The next step is to check against the approved handoff manifest or repeat the review in an approved reader that understands the file structure. An unexplained difference should stay open until the review scope is understood."
+      ]
+    },
+    {
+      "heading": "Know where a checklist stops",
+      "paragraphs": [
+        "An attachment inventory is not a malware assessment, a comprehensive inspection of historic PDF revisions, or a guarantee that the document contains no sensitive data. A nested PDF can carry additional content of its own. When attachments are intentionally included, confirm that the consent and review process covers them as separate documents rather than treating them as invisible appendices.",
+        "Use plain release notes: name the exact export, distinguish detected, none found in scope and incomplete, and keep the results alongside separate checks for metadata and redacted content. The useful outcome is a release decision that a second person can reproduce, not a single green badge.",
+        "For document engineers, carry these result states through to downstream systems. A batch report should not count blocked or failed files as clean simply because neither produced an attachment list. Separate tool coverage from the release decision: one describes evidence, and the other applies the organisation’s rules."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "See the",
+          "anchor": "permanent PDF redaction guide",
+          "after": "for checking content intentionally removed from the visible pages."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "For a related local project, see",
+          "anchor": "PDF Proof",
+          "after": "and its scope limits for document inspection."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe Acrobat: Find attachments in the side panel",
+      "url": "https://helpx.adobe.com/in/acrobat/desktop/edit-documents/use-links-and-attachments/open-attachment.html"
+    },
+    {
+      "title": "PDF Association: Files inside PDF",
+      "url": "https://pdfa.org/files-inside-pdf/"
+    },
+    {
+      "title": "QPDF: Command-line inspection and attachment operations",
+      "url": "https://qpdf.readthedocs.io/en/stable/cli.html"
+    },
+    {
+      "title": "Poppler: pdfdetach manual",
+      "url": "https://manpages.debian.org/trixie/poppler-utils/pdfdetach.1.en.html"
+    },
+    {
+      "title": "Defense Logistics Agency: Guide to embedded PDF attachments",
+      "url": "https://quicksearch.dla.mil/qsPdfs/PDF_Embedded_Attachments_Guide.pdf"
+    }
+  ]
+}

@@ -123,6 +123,13 @@
       "reading": [
         {
           "kind": "article",
+          "slug": "check-pdf-accessibility",
+          "before": "Once the reading sequence is right, use the",
+          "anchor": "PDF accessibility checklist",
+          "after": "to check headings, alt text, tables and forms in the final export."
+        },
+        {
+          "kind": "article",
           "slug": "how-to-check-pdf-metadata",
           "before": "For a separate document-property review, see",
           "anchor": "how to check PDF metadata",
@@ -146,7 +153,7 @@
     },
     {
       "title": "Adobe Acrobat Pro: Reading Order tool",
-      "url": "https://helpx.adobe.com/acrobat/using/touch-reading-order-tool-pdfs.html"
+      "url": "https://helpx.adobe.com/acrobat/desktop/make-pdfs-accessible/fix-tags-and-reading-order/touch-reading-order-tool-pdfs.html"
     },
     {
       "title": "Adobe Acrobat Pro: Inspect and edit PDF tags",
@@ -155,10 +162,6 @@
     {
       "title": "PAC: Visually check the document structure and screen reader preview",
       "url": "https://pac.pdf-accessibility.org/en/resources/quickstart-guide/visually-check-the-document-structure"
-    },
-    {
-      "title": "Adobe Acrobat Pro: Verify accessibility and recognize scanned text",
-      "url": "https://helpx.adobe.com/ie/acrobat/using/create-verify-pdf-accessibility.html"
     },
     {
       "title": "ACL 2012: Technical background on extracting text streams from PDF",
@@ -177,5 +180,5 @@
       "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/tests/test_phase_four_accessibility.py"
     }
   ],
-  "modified": "2026-12-11"
+  "modified": "2026-12-20"
 }
