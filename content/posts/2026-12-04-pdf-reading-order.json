@@ -123,6 +123,13 @@
       "reading": [
         {
           "kind": "article",
+          "slug": "check-pdf-accessibility",
+          "before": "Once the reading sequence is right, use the",
+          "anchor": "PDF accessibility checklist",
+          "after": "to check headings, alt text, tables and forms in the final export."
+        },
+        {
+          "kind": "article",
           "slug": "how-to-check-pdf-metadata",
           "before": "For a separate document-property review, see",
           "anchor": "how to check PDF metadata",
@@ -173,5 +180,5 @@
       "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/tests/test_phase_four_accessibility.py"
     }
   ],
-  "modified": "2026-12-11"
+  "modified": "2026-12-20"
 }
