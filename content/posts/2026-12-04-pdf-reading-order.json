@@ -146,7 +146,7 @@
     },
     {
       "title": "Adobe Acrobat Pro: Reading Order tool",
-      "url": "https://helpx.adobe.com/acrobat/using/touch-reading-order-tool-pdfs.html"
+      "url": "https://helpx.adobe.com/acrobat/desktop/make-pdfs-accessible/fix-tags-and-reading-order/touch-reading-order-tool-pdfs.html"
     },
     {
       "title": "Adobe Acrobat Pro: Inspect and edit PDF tags",
@@ -155,10 +155,6 @@
     {
       "title": "PAC: Visually check the document structure and screen reader preview",
       "url": "https://pac.pdf-accessibility.org/en/resources/quickstart-guide/visually-check-the-document-structure"
-    },
-    {
-      "title": "Adobe Acrobat Pro: Verify accessibility and recognize scanned text",
-      "url": "https://helpx.adobe.com/ie/acrobat/using/create-verify-pdf-accessibility.html"
     },
     {
       "title": "ACL 2012: Technical background on extracting text streams from PDF",
