@@ -26,7 +26,7 @@
       ],
       [
         "Multi-agent workflows",
-        "Separate responsibilities across specialist agents, such as a planner, a retrieval agent and a reviewer, when independent roles make the process easier to maintain."
+        "Separate responsibilities across specialist agents, such as a planner, a retrieval agent and a reviewer, when independent roles make the process easier to maintain. In a documented local test of my Unified AI prototype, an unapproved text task was blocked. An explicit test approval then let it run. This was a local approval check, not a production deployment or a test across independent apps."
       ],
       [
         "Tool-connected AI",
@@ -85,7 +85,7 @@
       "llm-regression-testing",
       "ai-agents-vs-agentic-ai"
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-20",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
