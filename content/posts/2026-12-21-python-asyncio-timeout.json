@@ -1,0 +1,98 @@
+{
+  "slug": "python-asyncio-timeout",
+  "title": "Python asyncio Timeout: Share One Deadline Across Calls",
+  "seoTitle": "Python asyncio Timeout: Share One Deadline Across Calls",
+  "description": "Use Python asyncio timeout and timeout_at to share one request deadline across calls, choose when to use wait_for, and test cancellation and cleanup.",
+  "date": "2026-12-21",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Give the caller one budget, not each call a fresh timeout",
+      "paragraphs": [
+        "A Python asyncio timeout is most useful when it answers the same question as your caller: how long can this whole operation take? A service may need to look up a record, fetch optional details and format the result. If each call independently gets 400 milliseconds, a request that needs both can take close to 800 milliseconds before formatting, even though each call met its own limit.",
+        "On Python 3.11 and later, put those awaits under one asyncio.timeout block when a single function owns the operation. Use asyncio.timeout_at when the absolute deadline was computed earlier, for example before a request entered a queue. Give transport calls shorter limits where they help classify failures, but do not let those transport limits reset the budget. Keep one owner responsible for deciding what to return when time runs out."
+      ]
+    },
+    {
+      "heading": "Choose asyncio.timeout, timeout_at or wait_for",
+      "paragraphs": [
+        "Use asyncio.timeout(seconds) as a scope around a sequence of awaits. When the time expires, it cancels the current task. If cancellation propagates back through the context manager, the caller can catch the resulting TimeoutError outside the async with block. Handle expected timeouts at the layer that can choose a useful response, rather than converting every exception into a timeout. If a dependency can also raise TimeoutError, distinguish that error at its own boundary before the two paths converge.",
+        "Use asyncio.timeout_at(deadline) when multiple pieces must respect the same cutoff. Its clock is the event loop's monotonic clock, obtained with loop.time(), not a Unix timestamp or a datetime. Pass the absolute deadline down within the same loop or pass a remaining duration across a process boundary under a documented protocol. Do not compare monotonic timestamps from different hosts.",
+        "Use asyncio.wait_for when you want to bound a single awaitable. It cancels that awaited work on timeout and waits for cancellation to finish, so it can take longer than the nominal limit. Repeating wait_for with the same duration for a series of calls does not create a shared deadline. On Python 3.10, where asyncio.timeout and timeout_at are not available, wait_for around a single coroutine that owns the sequence is one alternative."
+      ]
+    },
+    {
+      "heading": "Try a Python asyncio timeout with two local stages",
+      "paragraphs": [
+        "This illustrative fixture uses no network, credentials or third-party libraries. It gives two stages a shared 200 millisecond budget. The first stage normally completes after a short sleep. The second stage deliberately waits much longer than the remaining budget. The assertion checks the outcome and cleanup order, not an exact elapsed time. On a severely overloaded runner even the first short stage may consume the whole budget; don't use this as a latency benchmark.",
+        "Try three variations in a scratch file. Make the optional stage fast and expect the no-timeout path, changing the final assertion accordingly. Move the timeout inside each stage and watch how that changes the budget that each stage owns. Finally, replace the optional stage's sleep with an unset asyncio.Event and have the test signal when that stage starts. In CI, prefer that synchronization over asserting that an operation finished within a few milliseconds. Use a separate outer test guard so a broken fixture cannot hang the suite."
+      ],
+      "code": "import asyncio\n\nasync def demo():\n    loop = asyncio.get_running_loop()\n    cleaned = []\n    async def stage(name, delay):\n        try:\n            await asyncio.sleep(delay)\n        finally:\n            cleaned.append(name)\n    try:\n        async with asyncio.timeout_at(loop.time() + 0.2):\n            await stage(\"lookup\", 0.02)\n            await stage(\"optional\", 2)\n    except TimeoutError:\n        assert cleaned == [\"lookup\", \"optional\"]\n        print(\"deadline expired; both cleanup handlers ran\")\n    else:\n        raise AssertionError(\"expected timeout\")\n\nasyncio.run(demo())"
+    },
+    {
+      "heading": "Keep transport limits and the request deadline separate",
+      "paragraphs": [
+        "An HTTPX read timeout controls how long it waits for a chunk of data; it is not by itself a limit on how long the complete request and body can take. HTTPX also provides connect, write and pool timeouts. Tune those around the failure you want to detect, then use the outer asyncio deadline for the caller's overall operation. aiohttp's ClientTimeout has a total HTTP request option, but an HTTP request limit still does not include earlier work such as a database lookup or later work such as response validation.",
+        "Suppose an interactive endpoint has 600 milliseconds for two dependencies and response assembly. If the first dependency uses 350 milliseconds, the rest of the work must fit in what remains, not another 600 milliseconds. Reserve time for response assembly rather than spending the whole allowance on optional work. For a harmless optional field, a clearly marked partial response can be useful; for missing information that changes the meaning of the response, return a failure instead of silently claiming success."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-ai-api",
+          "before": "For the wider API design, see ",
+          "anchor": "building AI APIs with FastAPI",
+          "after": " and its examples of route-level failure contracts."
+        }
+      ]
+    },
+    {
+      "heading": "Treat cancellation as a request to stop, not proof that work stopped",
+      "paragraphs": [
+        "Use finally blocks or async context managers to release resources your coroutine owns. Avoid swallowing CancelledError. If you catch it to perform cleanup, generally re-raise it afterward. Async cancellation is cooperative: blocking synchronous work on the event-loop thread can keep the scheduled timeout from running on time. Moving blocking work off the loop can help keep the loop responsive, but timing out the wait does not guarantee a running thread stopped.",
+        "The same distinction applies to external services. A request may time out locally after the remote service accepted it. For writes, log a stable operation identifier, check the operation status when supported and retry only under a documented idempotency contract. With concurrent child work, prefer an explicit owner such as TaskGroup instead of leaving fire-and-forget tasks running after the request exits. If the tasks should survive the request, move that work to a separately owned job with its own timeout and monitoring."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "For the retry side of this problem, see the ",
+          "anchor": "guide to preventing duplicate actions on tool-call retries",
+          "after": "."
+        }
+      ]
+    },
+    {
+      "heading": "Test the result and what happened after the cutoff",
+      "paragraphs": [
+        "Cover success with budget remaining, expiry while the first dependency is waiting, expiry after the first succeeds, and cancellation initiated by the caller rather than your own timer. Check resource release, whether children finished or were cancelled, and whether optional fields are marked accurately. Also exercise a fast dependency failure so a transport error doesn't vanish into an unrelated timeout counter.",
+        "One useful failure test is a deadline that expires before any downstream work starts. Create a deadline in the past, enter timeout_at, and immediately await a checkpoint before attempting an external request. An expired asyncio deadline schedules cancellation on the next loop iteration; it does not prevent synchronous statements at the beginning of the block from running. For a side effect that must not start after the deadline, check the remaining budget before initiating it. Even then, whether the remote side performed the action is a separate question.",
+        "In a trace, record the route's configured time budget, which stage was active at expiry, and whether cleanup or a retry ran. Avoid recording input contents or credentials. Start with one deadline where the request begins and test what happens when the first call spends most of it. That is where separate per-call timers most often hide the behavior your caller will notice."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 3.14: asyncio coroutines, tasks and timeouts",
+      "url": "https://docs.python.org/3.14/library/asyncio-task.html"
+    },
+    {
+      "title": "Python 3.14: Event loop clock",
+      "url": "https://docs.python.org/3.14/library/asyncio-eventloop.html#asyncio.loop.time"
+    },
+    {
+      "title": "HTTPX: Timeout types",
+      "url": "https://www.python-httpx.org/advanced/timeouts/"
+    },
+    {
+      "title": "aiohttp: Client timeouts",
+      "url": "https://docs.aiohttp.org/en/stable/client_quickstart.html#timeouts"
+    },
+    {
+      "title": "AnyIO: Cancellation and timeouts",
+      "url": "https://anyio.readthedocs.io/en/stable/cancellation.html"
+    }
+  ]
+}
