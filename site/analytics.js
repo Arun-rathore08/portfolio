@@ -1,11 +1,13 @@
 (()=>{
 "use strict";
-const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",SITE_ORIGIN=document.body.dataset.siteOrigin||"",HOST=SITE_ORIGIN.replace(/^https:\/\//,""),KEY="portfolio-analytics-consent-v2",TTL=180*86400000;
+const ID="G-PSCKNXMB4E",CONTAINER="GTM-M6NPMK34",SITE_ORIGIN=document.body.dataset.siteOrigin||"",HOST=SITE_ORIGIN.replace(/^https:\/\//,""),KEY="portfolio-analytics-consent-v2",TTL=180*86400000,EXCLUDE_KEY="portfolio-analytics-excluded-v1";
 const banner=document.getElementById("analytics-consent"),settings=[...document.querySelectorAll("[data-privacy-settings]")];
 if(!banner)return;
 const production=/^https:\/\/[a-z0-9.-]+$/.test(SITE_ORIGIN)&&location.origin===SITE_ORIGIN;
 const denied={analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
 let active=false,loaded=false,choice=null,returnFocus=null,readTimer=null;
+const readExcluded=()=>{try{return localStorage.getItem(EXCLUDE_KEY)==="1"}catch{return false}};
+let excluded=readExcluded();
 const readChoice=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&["granted","denied"].includes(v.choice)&&Number.isFinite(v.expires)&&v.expires>Date.now())return v.choice}catch{}return null};
 const saveChoice=value=>{try{localStorage.setItem(KEY,JSON.stringify({choice:value,expires:Date.now()+TTL}))}catch{}};
 const clearCookies=()=>{try{for(const item of document.cookie.split(";")){const key=item.trim().split("=")[0];if(!/^(?:_ga(?:_|$)|_clck$|_clsk$)/.test(key))continue;for(const domain of ["","; Domain="+HOST,"; Domain=."+HOST])document.cookie=key+"=; Max-Age=0; Path=/"+domain+"; SameSite=Lax; Secure"}}catch{}};
@@ -26,7 +28,7 @@ function observeReading(){
  document.addEventListener("visibilitychange",()=>{last=Date.now()});readTimer=setInterval(sample,1000);sample()
 }
 function start(){
- if(active||!production||loaded||choice!=="granted")return;
+ if(active||!production||loaded||excluded||choice!=="granted")return;
  active=true;loaded=true;window["ga-disable-"+ID]=false;
  window.dataLayer=window.dataLayer||[];
  window.gtag=function(){window.dataLayer.push(arguments)};
@@ -42,6 +44,29 @@ function start(){
  if(kind==="service")event("service_view",{content_slug:slug,content_type:kind});
  if(kind==="blog")observeReading()
 }
+// Browser-local testing exclusion is independent of analytics consent and never sends a marker to either provider.
+function applyExclusion(next){
+ if(next===excluded)return;
+ excluded=next;
+ if(excluded){const wasLoaded=loaded;disable();if(wasLoaded)location.reload()}
+ else start()
+}
+function exclusionCommand(){
+ if(!production)return;
+ const hash=location.hash;
+ if(hash!=="#analytics-exclude"&&hash!=="#analytics-restore")return;
+ const next=hash==="#analytics-exclude";
+ // Strip the command before handling it so refreshing or sharing the page does not repeat it.
+ try{window.history.replaceState(window.history.state,"",location.pathname+location.search)}catch{window.alert("Could not clear the analytics command. No preference was changed.");return}
+ if(!window.confirm(next?"Exclude analytics for this browser?":"Remove analytics exclusion for this browser? Your privacy choice still applies."))return;
+ try{
+  if(next)localStorage.setItem(EXCLUDE_KEY,"1");else localStorage.removeItem(EXCLUDE_KEY);
+  if(readExcluded()!==next)throw new Error("Preference not saved");
+ }catch{window.alert("Could not save the browser preference. No persistent exclusion was confirmed.");return}
+ applyExclusion(next);
+ window.alert(next?"Analytics excluded for this browser.":"Browser exclusion removed. Your privacy choice still applies.")
+}
+window.addEventListener("hashchange",exclusionCommand);
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!banner.hidden){ev.preventDefault();if(choice===null)choose("denied");else hide();}});
 function show(trigger){returnFocus=trigger||null;banner.hidden=false;if(trigger)banner.querySelector('button').focus()}
 function hide(){const inside=banner.contains(document.activeElement);banner.hidden=true;if(returnFocus){returnFocus.focus();returnFocus=null}else if(inside)document.getElementById("main")?.focus({preventScroll:true})}
@@ -64,8 +89,9 @@ document.addEventListener("click",ev=>{
  if(u.origin===location.origin&&u.pathname.replace(/\/$/,"")==="/contact")event("contact_click",{...context,contact_method:"contact_page"})
  }catch{}
 },true);
-window.addEventListener("storage",ev=>{if(ev.key!==KEY&&ev.key!==null)return;const next=readChoice();if(next===choice)return;choice=next;if(next==="granted"){hide();start()}else{const wasLoaded=loaded;disable();if(wasLoaded)location.reload();else if(next===null)show();else hide()}});
+window.addEventListener("storage",ev=>{if(ev.key!==KEY&&ev.key!==EXCLUDE_KEY&&ev.key!==null)return;const next=readChoice(),changed=next!==choice;choice=next;if(ev.key===EXCLUDE_KEY||ev.key===null)applyExclusion(readExcluded());if(!changed)return;if(next==="granted"){hide();start()}else{const wasLoaded=loaded;disable();if(wasLoaded)location.reload();else if(next===null)show();else hide()}});
 try{localStorage.removeItem("portfolio-analytics-consent-v1")}catch{}
 choice=readChoice();
-if(choice==="granted")start();else{disable();if(choice===null)show()}
+exclusionCommand();
+if(excluded){disable();if(choice===null)show()}else if(choice==="granted")start();else{disable();if(choice===null)show()}
 })();
