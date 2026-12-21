@@ -1,0 +1,106 @@
+{
+  "slug": "python-contextvars",
+  "title": "Python ContextVars: Keep Request IDs Across Async Tasks",
+  "seoTitle": "Python ContextVars: Keep Request IDs Across Async Tasks",
+  "description": "Use Python ContextVars to keep request IDs separate across asyncio tasks. Test task inheritance, token resets, and what crosses thread or queue boundaries.",
+  "date": "2026-12-21",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Use Python ContextVars for request-scoped metadata",
+      "paragraphs": [
+        "Python ContextVars let concurrent requests use the same logging helper without sharing one global request ID. Bind the ID at the start of the request, read it wherever the current task logs, and restore the previous value in a finally block. Use explicit arguments when a value is part of the operation itself, such as the order ID to fetch. Context is useful for metadata that many layers need but few layers should change.",
+        "Consider an agent service that retrieves a document and then records a trace event. While the first request waits for retrieval, a second request starts and sets its own ID. A module-level string can make the first request log under the second ID. Thread-local storage is not the fix when both requests share an event-loop thread. A ContextVar binding follows the execution context, so the two tasks can interleave without sharing that binding. The same pattern works for a simple API without any model calls."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-observability",
+          "before": "For the wider tracing design, see ",
+          "anchor": "AI agent observability",
+          "after": " and what a trace needs to explain a run."
+        }
+      ]
+    },
+    {
+      "heading": "Set the binding at the request boundary and reset it",
+      "paragraphs": [
+        "Declare a ContextVar once at module scope. Give optional metadata a safe default such as None, or omit the default if a missing value should fail loudly. Call set when the request enters your application and keep the returned token. In finally, pass that token to reset. This restores the previous binding, which matters when an inner operation temporarily uses an evaluation run ID. Setting the variable to None at the end would erase the outer binding instead of restoring it.",
+        "Keep values small and preferably immutable: a trace ID, a request ID, or a short phase name. Copying a context does not deep-copy its values. If you put a dictionary in a ContextVar and then mutate it in place, another task that inherited the same dictionary can see those changes. Store separate values or set a new immutable value. Avoid keeping full prompts, credentials, or user records in context, and do not treat a request ID as proof of identity or permission."
+      ]
+    },
+    {
+      "heading": "Predict what a child task will inherit",
+      "paragraphs": [
+        "An ordinary await of a coroutine runs it as part of the current task. If the coroutine sets a ContextVar and forgets to reset it, later code in that task can see the changed value. By contrast, asyncio.create_task normally starts with a copy of the current context at the point you create the task. Set the request ID before creating the task. A later parent rebind does not update the child's copy, and a child rebind does not update the parent's binding.",
+        "That snapshot is helpful for short work that belongs to the request. It surprises people when an independent background task retains a request ID after the handler has returned. If the work belongs to a separate job, give it its own job ID and pass the parent correlation ID explicitly when you need to connect the two. On Python 3.11 and later, create_task accepts an explicit context; a fresh Context can prevent accidental inheritance. It does not supervise the task or give it durable delivery."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-background-tasks-vs-celery",
+          "before": "If the job needs to survive a process restart, compare ",
+          "anchor": "FastAPI background tasks and Celery",
+          "after": " before deciding where it should run."
+        }
+      ]
+    },
+    {
+      "heading": "Test task inheritance without a live model or timing guesses",
+      "paragraphs": [
+        "This fixture holds a child behind an event, changes its parent's binding, then releases the child. The child should keep the ID from task creation, the parent should retain its new binding, and cleanup should restore the parent's prior value. The assertion is about observable state, not about how quickly the scheduler runs. A broken fixture that reads a single global ID would instead see the updated parent value.",
+        "To extend the check, run two top-level request tasks that bind different IDs and synchronize them at the same point. Assert that each recorded log event has the right ID, that a nested override restores the outer ID, and that the same cleanup happens if a stage raises. For an end-to-end check, put the assertions around your logging adapter or ASGI test client rather than asserting only that ContextVar works in isolation."
+      ],
+      "code": "import asyncio\nfrom contextvars import ContextVar\n\nrequest_id = ContextVar(\"request_id\", default=None)\n\nasync def main():\n    ready = asyncio.Event()\n\n    async def child():\n        await ready.wait()\n        return request_id.get()\n\n    original = request_id.set(\"request-a\")\n    try:\n        task = asyncio.create_task(child())\n        updated = request_id.set(\"request-b\")\n        try:\n            ready.set()\n            assert await task == \"request-a\"\n            assert request_id.get() == \"request-b\"\n        finally:\n            request_id.reset(updated)\n        assert request_id.get() == \"request-a\"\n    finally:\n        request_id.reset(original)\n    assert request_id.get() is None\n\nasyncio.run(main())"
+    },
+    {
+      "heading": "Handle threads, middleware, and queues explicitly",
+      "paragraphs": [
+        "Asyncio.to_thread propagates the current context into the thread call. Do not count on changes made in the worker coming back into the caller. When using a thread executor directly, pass needed fields explicitly or capture a fresh copy_context per submission and run the worker under that copy. A Context cannot be entered concurrently, and passing the same copy to multiple workers is not a substitute for making a separate copy per job. Neither approach automatically carries context across a process or network boundary.",
+        "In a separately running queue worker, put only the metadata you need in the job payload and bind it again when processing the job. For a FastAPI or Starlette app, check your middleware order with a real request test. Starlette documents that BaseHTTPMiddleware can prevent ContextVar changes made downstream from propagating back up. If upstream code needs to read those changes, prefer a pure ASGI middleware design or pass the values explicitly. If all you need is an ID in downstream logs, bind it before dispatch and test the actual path rather than rewriting the stack on principle.",
+        "A simple debugging sequence is to record three fields: the expected request ID, the ID read by the receiving task, and the boundary it crossed. If the first downstream log is missing the ID, check whether the variable was set before task creation. If only the worker is missing it, check whether the ID was included in the job payload. If IDs cross between requests, look for an ordinary global, a shared mutable object, or a deliberately reused Context before adding more logging."
+      ]
+    },
+    {
+      "heading": "Choose the right test for each boundary",
+      "paragraphs": [
+        "Before shipping, pick one representative path: an API request starts an agent run, the run invokes a mocked lookup, and the result reaches your logger. Verify that the trace carries the expected request ID within the run, that concurrent requests keep separate IDs, and that a missing ID produces an intentional fallback. Then test the worker handoff separately with a serialized job. The first test protects task-local behavior; the second protects your explicit transport contract.",
+        "Start by listing the boundaries your app actually crosses. If all work stays in one request task, binding and reset may be enough. If work branches into tasks, test inheritance. If it leaves the process, serialize the correlation ID and rebind it at the destination. These checks make a trace easier to trust, but do not establish that the agent chose the right tool or produced a correct answer. Test those outcomes separately."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "agent-workflow-qa",
+          "before": "For the related research direction, see the ",
+          "anchor": "Agent Workflow QA concept",
+          "after": ". It is a concept, not the source of this fixture."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 3.12 documentation: Context Variables",
+      "url": "https://docs.python.org/3.12/library/contextvars.html"
+    },
+    {
+      "title": "Python 3.12 documentation: Coroutines and Tasks",
+      "url": "https://docs.python.org/3.12/library/asyncio-task.html"
+    },
+    {
+      "title": "PEP 567: Context Variables",
+      "url": "https://peps.python.org/pep-0567/"
+    },
+    {
+      "title": "Python Logging Cookbook: Use of contextvars",
+      "url": "https://docs.python.org/3.12/howto/logging-cookbook.html#use-of-contextvars"
+    },
+    {
+      "title": "Starlette documentation: Middleware",
+      "url": "https://www.starlette.dev/middleware/"
+    }
+  ]
+}
