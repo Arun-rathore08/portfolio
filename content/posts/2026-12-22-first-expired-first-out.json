@@ -1,0 +1,166 @@
+{
+  "slug": "first-expired-first-out",
+  "title": "First Expired First Out (FEFO): Plan Stock by Expiry",
+  "seoTitle": "First Expired First Out (FEFO): Plan Stock by Expiry",
+  "description": "Use first expired first out (FEFO) to plan perishable stock. Track lot expiry, project daily demand and choose reorders without counting unusable stock.",
+  "date": "2026-12-22",
+  "category": "AI engineering",
+  "projects": [
+    "stockzero"
+  ],
+  "sections": [
+    {
+      "heading": "First expired first out means earliest eligible expiry",
+      "paragraphs": [
+        "First expired first out (FEFO) is an inventory rotation method that selects the eligible batch with the earliest expiry date first. It differs from first in, first out (FIFO), which selects stock by arrival order. If a delivery received yesterday expires before a delivery received last week, FEFO picks yesterday's delivery first. It does not mean shipping stock that has already expired.",
+        "Rotation is only one part of purchasing. A warehouse might hold 30 units and expect demand for 30 units over four days, yet still run short because some units stop being usable before the customers need them. A buyer needs a daily inventory projection that accounts for both demand and the dates each batch can still fulfill it.",
+        "Think of this as two separate decisions: which eligible lot should fulfill today's demand, and what quantity needs to arrive for tomorrow's demand? The first is a picking policy; the second is a replenishment policy. Even a correctly configured FEFO warehouse can order too much if its forecasts ignore shelf life. Conversely, a good forecast cannot prevent waste when warehouse staff take newer batches first."
+      ]
+    },
+    {
+      "heading": "Build a lot ledger before forecasting purchases",
+      "paragraphs": [
+        "Use one unique lot identifier per product and receiving location. Record the order date, expected receipt, actual receipt, quantity received, label expiry date, any quality holds and the last date the stock can be allocated to a specific customer. A purchase date is useful for measuring supplier lead time, but it is not an expiration date. Two deliveries of the same SKU can have different remaining shelf lives.",
+        "Keep separate dated movements for receipts, transfers, sales or internal usage, returns and write-offs. Include units and an explicit reason for adjustments. A stock count that differs from the ledger is a reconciliation problem, not automatically spoilage. Compare opening stock plus inward movements minus outward movements against closing stock. Investigate differences before trusting recommendations.",
+        "Use the actual shelf-life and customer rules provided by the business. A minimum remaining shelf-life condition may require a delivery to arrive several days before a labeled expiry. Then dispatch time and transport duration matter as well. A product may still be physically present yet be unavailable for a particular order. Do not convert an allocation cutoff into a physical expiry date or assume the item must be thrown away immediately.",
+        "When historical records omit which lot was used, FEFO is a plausible reconstruction assumption only if the operation actually follows that policy. Preserve the inference and flag uncertainty. If you only have monthly sales totals, you cannot reconstruct daily expiry or spoilage reliably. Start with data quality and batch tracking rather than manufacturing daily sales numbers."
+      ]
+    },
+    {
+      "heading": "A worked FEFO example: total stock is not usable stock",
+      "paragraphs": [
+        "Consider an illustrative distributor with two batches of the same product. Lot A arrived earlier and contains 20 units expiring on day 8; lot B arrived later and contains 10 units expiring on day 3. For this example, the customer requires two days of remaining shelf life at delivery, so A is eligible through day 6 and B through day 1. The expected daily demand is 6, 8, 9 and 7 units. Total opening inventory equals total forecast demand of 30 units. There are no additional receipts in the initial scenario.",
+        "On day 1, use six units from lot B because it has the earlier eligibility cutoff. Four remain and are ineligible for this customer from day 2. Lot A then covers eight units on day 2 and nine on day 3. On day 4, only three eligible units remain to serve seven units of demand. The four units from B still physically held are not eligible for that customer."
+      ],
+      "table": {
+        "caption": "Illustrative daily FEFO inventory projection with no receipts",
+        "columns": [
+          "Day",
+          "Demand",
+          "Eligible units used",
+          "Units newly ineligible",
+          "Eligible stock after demand",
+          "Shortage"
+        ],
+        "rows": [
+          [
+            "1",
+            "6",
+            "6 from B",
+            "0",
+            "24",
+            "0"
+          ],
+          [
+            "2",
+            "8",
+            "8 from A",
+            "4 from B",
+            "12",
+            "0"
+          ],
+          [
+            "3",
+            "9",
+            "9 from A",
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            "7",
+            "3 from A",
+            "0",
+            "0",
+            "4"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "For the non-expiry-aware starting point, see ",
+          "anchor": "the reorder point formula",
+          "after": " and extend that calculation with dated lot eligibility."
+        }
+      ]
+    },
+    {
+      "heading": "Calculate how much to reorder with expiry and supplier limits",
+      "paragraphs": [
+        "The snapshot suggested no purchase, but the daily projection reveals a four-unit shortage on day 4. If the supplier can deliver by the start of day 4 and sells full cartons of six units, one carton is the smallest allowed order covering that shortage. The new lot must remain eligible on day 4. Compare the three options of ordering zero, six or twelve units before choosing a proposal.",
+        "Under these assumptions, zero leaves four unmet units. Six covers the shortage and leaves two eligible units at the end of the horizon. Twelve covers the same shortage and leaves eight eligible units. More stock provides a buffer against unexpectedly high demand, but it also raises the quantity exposed to a later expiry. The smallest feasible purchase is not necessarily optimal when shortages are expensive or delivery is unreliable.",
+        "If a supplier cannot deliver before day 5, even a large day 5 order cannot cover an earlier unmet day 4 requirement. Record that gap separately. If newer stock arrives with too little remaining shelf life, it cannot cover that customer even if the receipt arrives on time. Compare supply dates and eligibility with the demand date before rounding the requirement to a carton multiple.",
+        "Test delayed receipts and changes in the expiry date, low demand and a higher-demand scenario. Include order constraints such as minimum order quantity, carton multiples and receiving capacity. If no feasible option meets those constraints, show the buyer an exception rather than dropping demand or silently violating supplier terms."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "moq-vs-case-pack",
+          "before": "For the exact order rounding rule, see ",
+          "anchor": "MOQ vs case pack",
+          "after": " before applying the result to a supplier order."
+        }
+      ]
+    },
+    {
+      "heading": "Use daily sales history without confusing sales and demand",
+      "paragraphs": [
+        "Build daily records of quantities sold or used, inventory movements, stockout intervals and actual waste. A full year is a reasonable starting target to observe weekdays and annual events; two years can help distinguish a recurring annual pattern from one exceptional week. These are data collection targets, not a guarantee that every product has enough observations for a reliable forecast. Short-life inventory needs a forecast at a frequency that matches receipt and eligibility decisions.",
+        "Begin with a simple baseline, such as the same weekday in recent weeks, adjusted for confirmed closure dates or scheduled events. Use stockout flags when a shelf was empty: zero sales in that period may represent missed demand rather than disinterest. Track demand that is not observed separately from known sales. Compare the baseline with more complex methods using rolling historical cutoffs so no future sales or expiry outcomes leak into an earlier decision.",
+        "Judge the purchase policy on more than forecast error. Reconstruct what the planner would have known on each historical order date and simulate allocation, receipts and stock changes. Compare proposed purchasing with a realistic baseline using the same demand and supply assumptions. If the baseline omits actual emergency orders or disposal records, treat any cost difference as simulated rather than measured savings."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "Before choosing a forecast, check whether ",
+          "anchor": "stockouts are hiding demand",
+          "after": " in your existing sales history."
+        }
+      ]
+    },
+    {
+      "heading": "Measure waste, service and the reasons behind each exception",
+      "paragraphs": [
+        "Record actual disposal separately from projected ineligibility. The worked example has four units that can no longer fulfill a given customer's shelf-life rule, but those units are not confirmed physical waste. Another permitted channel may accept them, or the goods may later be written off. Keep the commercial eligibility status and the physical ledger separate until an actual movement is recorded.",
+        "Useful review columns include units requested, fulfilled and unfilled by day, units due to become ineligible, actual recorded waste by cause, receipts, suggested order units, expected remaining shelf life at receipt and closing stock. Define the fill rate as fulfilled demand divided by requested demand for the scoped period, and use a separately defined waste measure with a consistent denominator. Report denominators and missing records alongside the percentages.",
+        "Start a supervised pilot with one location, one supplier and a handful of repeatedly purchased SKUs. Run the model alongside current buying without issuing orders automatically. Test opening stock with mixed expiries, an unrecorded lot, a delayed delivery, an order minimum conflict and a customer with stricter shelf-life requirements. Require the planner to explain which units it counted, which it excluded and why the buyer sees a particular reorder quantity.",
+        "The value of an expiry-aware planner is the visibility it gives the buyer into future eligible stock, not a claim that FEFO eliminates waste. High-quality batch records, sensible forecasts and an explicit human review remain necessary. A separate local replenishment prototype such as StockZero illustrates buyer-reviewed draft orders; the example here is a proposed extension of that decision model, not a verified StockZero expiry feature or customer result."
+      ],
+      "reading": [
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "See ",
+          "anchor": "StockZero's documented replenishment workflow",
+          "after": " for the existing prototype scope and validation limitations."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Business Central: Picking by FEFO",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/warehouse-picking-by-fefo"
+    },
+    {
+      "title": "Microsoft Dynamics 365: Master planning for items with shelf life",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/planning-optimization/shelf-life"
+    },
+    {
+      "title": "Odoo 19 documentation: FEFO removal strategy",
+      "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/shipping_receiving/removal_strategies/fefo.html"
+    },
+    {
+      "title": "Oracle Supply Planning 26D: Minimum remaining shelf life constraints",
+      "url": "https://docs.oracle.com/en/cloud/saas/readiness/scm/26d/scp26d/26D-sc-planning-wn-f50284.htm"
+    },
+    {
+      "title": "SAP Integrated Business Planning: How shelf life planning works",
+      "url": "https://help.sap.com/docs/SAP_INTEGRATED_BUSINESS_PLANNING/343592b029c94595896e51477ca08505/205c9b86bc974c7a967e2639180c4121.html?locale=en-US&state=PRODUCTION&version=2608"
+    }
+  ]
+}
