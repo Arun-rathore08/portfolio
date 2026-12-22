@@ -1,0 +1,219 @@
+{
+  "slug": "claude-opus-5-6-sonnet-5-6",
+  "title": "Claude Opus 5.6 and Sonnet 5.6: Benchmarks and Pricing",
+  "seoTitle": "Claude Opus 5.6 and Sonnet 5.6: Benchmarks and Pricing",
+  "description": "Compare Claude Opus 5.6 and Sonnet 5.6 with their 5.5 predecessors using Anthropic’s official benchmarks, API prices, safeguards and migration changes.",
+  "date": "2026-12-22",
+  "category": "RAG & LLM engineering",
+  "sections": [
+    {
+      "heading": "What changed in Claude Opus 5.6 and Sonnet 5.6?",
+      "paragraphs": [
+        "Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6 on December 21, 2026. The two models retain the API prices of their respective 5.5 predecessors, while introducing capability improvements and changes that matter to developers upgrading existing applications. This article compares the four models using Anthropic's own release announcement, product documentation and migration guides. It does not include independent benchmark runs or claims of performance outside those published sources."
+      ]
+    },
+    {
+      "heading": "Claude Opus 5.6 vs Opus 5.5 and Sonnet 5.6 vs Sonnet 5.5",
+      "paragraphs": [
+        "The following selected scores come from Anthropic's December 21 announcement. Both predecessor columns are taken from the same release comparison, rather than from older benchmark versions. FrontierCode concerns agentic coding work; AutomationBench covers business workflows and BenchCAD measures visual reasoning with tools. The figures use different evaluation scales, so the intelligence index values are scores rather than percentages.",
+        "Anthropic reports scores at each model's highest effort setting unless otherwise specified. The two new models' FrontierCode values are marked Xhigh. These are not results from identical default-effort API configurations.",
+        "Sonnet 5.6's Terminal-Bench score is lower than Sonnet 5.5's, despite the improvements elsewhere. The comparison therefore does not establish a gain on every test."
+      ],
+      "table": {
+        "caption": "Selected benchmark scores from Anthropic’s December 21, 2026 announcement",
+        "columns": [
+          "Evaluation",
+          "Opus 5.5",
+          "Opus 5.6",
+          "Sonnet 5.5",
+          "Sonnet 5.6"
+        ],
+        "rows": [
+          [
+            "FrontierCode 2.0 Main",
+            "47.3%",
+            "57.6%",
+            "42.2%",
+            "52.1%"
+          ],
+          [
+            "Terminal-Bench 4.1",
+            "69.2%",
+            "73.0%",
+            "68.8%",
+            "67.9%"
+          ],
+          [
+            "Terminal-Bench-Science 0.1",
+            "58.7%",
+            "79.3%",
+            "59.9%",
+            "74.9%"
+          ],
+          [
+            "AA Intelligence Index v5.1",
+            "55",
+            "65",
+            "52",
+            "59"
+          ],
+          [
+            "AutomationBench 1.5",
+            "27.0%",
+            "63.0%",
+            "35.0%",
+            "50.0%"
+          ],
+          [
+            "BenchCAD 2.1 (with tools)",
+            "65.3%",
+            "91.4%",
+            "60.9%",
+            "82.0%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What Anthropic reports about Opus 5.6",
+      "paragraphs": [
+        "Anthropic positions Opus 5.6 for extended software engineering and analytical tasks. Its Opus model overview identifies a 1 million-token context window, a maximum output of 128,000 tokens and medium as the default reasoning effort.",
+        "In a ten-minute browser-based Linux simulation challenge reported in the launch announcement, Opus 5.6 succeeded in three of five trials; Opus 5.5 did not complete the task. The new model also demonstrated improved visual reasoning in a computer-controlled puzzle exercise: five successful trials versus none.",
+        "The official Opus 5.6 changes guide describes code-driven simulations, three-dimensional scenes and animations. These are software-generated outputs. Anthropic distinguishes that capability from having a dedicated image or video generation model.",
+        "The documentation also describes changed working behavior in longer runs. Opus 5.6 may inspect more material when performing research with document or search tools, and it may begin using tools before presenting a plan. Anthropic recommends focused research prompts and explicit requests for progress when needed. These observations describe model behavior documented by the provider, not a measurement of how much time any individual engineering team will save."
+      ]
+    },
+    {
+      "heading": "What Anthropic reports about Sonnet 5.6",
+      "paragraphs": [
+        "The Sonnet 5.6 model overview presents Sonnet as a faster model for tasks with a defined scope, including editing code, analysing data, producing content and using tools within agent workflows. Like Opus, it supports a 1M-token context window and 128K maximum output.",
+        "Anthropic's announcement reports an internal presentation-editing exercise in which Sonnet 5.6 completed all 1,048 requested modifications. Sonnet 5.5 missed 44. Anthropic also reports 34% more corrected visual design defects in its testing. These measurements refer to the specific evaluations described in the announcement."
+      ]
+    },
+    {
+      "heading": "Claude 5.6 API pricing and availability",
+      "paragraphs": [
+        "The base prices below are quoted per million tokens in US dollars. The earlier Opus 5.5 announcement and Sonnet 5.5 announcement, together with the current model pages, confirm that neither model tier has a higher base token price in release 5.6.",
+        "Unchanged token rates do not necessarily mean unchanged costs per completed task. Anthropic's announcement gives a concrete example: Sonnet 5.6 costs approximately 10% more in Claude Code at default settings, because it includes more tools in its context. It also reports improved results for Sonnet 5.6 at low effort compared with Sonnet 5.5.",
+        "According to the official product changelog, both models are offered on paid Claude plans and Sonnet 5.6 is available on Free. Enterprise accounts initially need an owner to enable the new models; the changelog describes a January 5 update to access and defaults subject to existing settings and opt-outs. The models are also available on AWS, Google Cloud and Microsoft Foundry."
+      ],
+      "table": {
+        "caption": "Base API pricing per million tokens (USD)",
+        "columns": [
+          "Model",
+          "Input",
+          "Output"
+        ],
+        "rows": [
+          [
+            "Claude Opus 5.5",
+            "$4",
+            "$20"
+          ],
+          [
+            "Claude Opus 5.6",
+            "$4",
+            "$20"
+          ],
+          [
+            "Claude Sonnet 5.5",
+            "$2",
+            "$10"
+          ],
+          [
+            "Claude Sonnet 5.6",
+            "$2",
+            "$10"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What changes when migrating the API from 5.5?",
+      "paragraphs": [
+        "The Claude API identifiers are claude-opus-5-6 and claude-sonnet-5-6. Anthropic's Opus migration guide and Sonnet migration guide explain why changing only the model identifier may not be sufficient.",
+        "For Sonnet specifically, the Sonnet 5.6 changes guide confirms these differences:",
+        "Adaptive thinking is mandatory. The earlier option to deactivate thinking now produces an HTTP 400 error. Anthropic's migration advice for workloads previously using disabled thinking is low effort.",
+        "Medium replaces high as the default effort. Developers who require high effort must configure it explicitly.",
+        "Reasoning blocks may appear before text in a response, and use part of the output token budget.",
+        "Both new models allow up to 256 strict tools in a request, versus 20 in the preceding 5.5 versions.",
+        "Anthropic also documents changes shared by both releases. Structured-output requests can terminate with schema_enforcement_failed instead of returning conforming JSON. Replaying thinking blocks after altering earlier messages or tools may produce a conversation-binding error. Nonstandard JSON Schema keywords and the extended batch-output beta are no longer handled as they were by the 5.5 models. The migration guides explain how to handle these differences.",
+        "For streaming clients, the timing of reasoning summaries changes. Anthropic's documentation says that 5.6 returns each summary after the reasoning finishes, whereas 5.5 could stream the summary while reasoning was underway. The rest of the response continues to stream. Opus 5.6 can send empty thinking-delta events during this period. Its migration guide recommends updating progress indicators and client timeout handling accordingly.",
+        "A migration may also affect tool definitions and conversation history. Anthropic documents higher schema complexity limits on both models, but stricter handling of unsupported schema keywords. In its MCP connector, a server name containing a colon is one example that may be rejected even though it worked before. The documentation recommends testing server names and replacing unsupported configurations rather than assuming the previous request format remains valid.",
+        "For batch workloads, the documentation says the 300K-output beta previously supported by the 5.5 models does not extend the new models' standard 128K output limit. Requests that exceed the limit return an error. This is distinct from the 1M context window, which describes how much material the model can take into account, rather than the maximum length of the response."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "For related background, see ",
+          "anchor": "LLM structured output",
+          "after": "."
+        },
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "For reviewing upgrade behavior, see ",
+          "anchor": "LLM regression testing",
+          "after": ". Neither guide is evidence of testing these releases."
+        }
+      ]
+    },
+    {
+      "heading": "Safety and retention changes",
+      "paragraphs": [
+        "Anthropic's release describes stricter safeguards in high-risk biology, cybersecurity, cryptography and certain AI-research tasks. The restrictions may cause refusals or routing to an older model. Anthropic acknowledges possible false positives.",
+        "The Opus 5.6 changes guide states that self-service access requires 30-day retention, unlike Opus 5.5. Eligible organizations may obtain zero data retention. The official Opus migration guide provides the requirements for checking the data-handling arrangement before migration.",
+        "The provider also specifies that eligible enterprise users can access Opus 5.6 with zero data retention. Anthropic's announcement describes Enterprise Frontier Safeguards as an option for organizations to store encrypted data themselves while automated abuse monitoring takes place. That arrangement should not be confused with the default self-service retention policy."
+      ]
+    },
+    {
+      "heading": "Summary",
+      "paragraphs": [
+        "Anthropic's published comparison shows improved scores in several coding, professional-work and visual-reasoning evaluations, with a lower Terminal-Bench 4.1 result for Sonnet 5.6. Base API prices remain unchanged, while the release introduces stricter safeguards and changes to request handling. The results and specifications here describe Anthropic's published evidence as of the release date, not independently tested performance."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "December 21 announcement",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "title": "Opus model overview",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+    },
+    {
+      "title": "Official Opus 5.6 changes guide",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6"
+    },
+    {
+      "title": "Sonnet 5.6 model overview",
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+    },
+    {
+      "title": "Opus 5.5 announcement",
+      "url": "https://www.anthropic.com/claude-opus-5-5"
+    },
+    {
+      "title": "Sonnet 5.5 announcement",
+      "url": "https://www.anthropic.com/claude-sonnet-5-5"
+    },
+    {
+      "title": "Official product changelog",
+      "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6"
+    },
+    {
+      "title": "Official Opus migration guide",
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/migration-guide"
+    },
+    {
+      "title": "Sonnet migration guide",
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide"
+    },
+    {
+      "title": "Sonnet 5.6 changes guide",
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6"
+    }
+  ]
+}
