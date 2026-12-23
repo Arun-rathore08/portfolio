@@ -92,7 +92,8 @@
       "heading": "A worked CSV cleaning example",
       "paragraphs": [
         "Here is a small synthetic sales export you can reproduce in a spreadsheet or pandas. Assume identical repeated records are confirmed export duplicates, quantity must be numeric, and zero is valid. Read the identifiers as strings, remove only exact repeats, convert quantity to a number and flag missing or invalid quantities before computing totals.",
-        "I checked this six-row fixture with pandas 2.2.3. The result had three retained rows, one duplicate removed and two rows held for review. Order 0017 retained its leading zeros and both distinct line numbers. The retained total was 1,600 cents, or 16.00 in the same currency. This is a fixture result, not a production data-quality benchmark."
+        "I checked this six-row fixture with pandas 2.2.3. The result had three retained rows, one duplicate removed and two rows held for review. Order 0017 retained its leading zeros and both distinct line numbers. The retained total was 1,600 cents, or 16.00 in the same currency. This is a fixture result, not a production data-quality benchmark.",
+        "To repeat the exact fixture, run python examples/python_data_cleaning_fixture.py with pandas 2.2.3. The script checks row reconciliation, the two review reasons, retained identifiers and the total in integer cents. The source file is linked in the references."
       ],
       "table": {
         "caption": "Synthetic CSV input and cleaning decisions",
@@ -201,7 +202,11 @@
     {
       "title": "StockZero: confirmed mappings, import reconciliation and profile drift",
       "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/IMPORT_GUIDE.md"
+    },
+    {
+      "title": "Runnable six-row CSV cleaning fixture (portfolio repository)",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/main/examples/python_data_cleaning_fixture.py"
     }
   ],
-  "modified": "2026-12-11"
+  "modified": "2026-12-23"
 }

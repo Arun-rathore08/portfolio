@@ -51,6 +51,13 @@
           "before": "For document properties and XMP that need a separate inspection, follow the guide to",
           "anchor": "checking PDF metadata before sharing",
           "after": "and record which metadata sources were actually reviewed."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-embedded-attachments",
+          "before": "For attachments that are distinct from visible page content, see how to",
+          "anchor": "check PDF embedded attachments locally",
+          "after": "and document which files were listed without opening them."
         }
       ]
     },
@@ -298,7 +305,7 @@
     }
   ],
   "seoTitle": "How to Redact a PDF Permanently and Verify Hidden Text",
-  "modified": "2026-12-12",
+  "modified": "2026-12-23",
   "downloads": [
     "pdf-inspection-corpus"
   ]
