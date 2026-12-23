@@ -1,0 +1,194 @@
+{
+  "slug": "pdf-signature-validation",
+  "title": "PDF Signature Validation: Check Trust and Document Changes",
+  "seoTitle": "PDF Signature Validation: Check Trust and Document Changes",
+  "description": "Learn PDF signature validation locally. Check certificate trust, signed revisions, later edits and timestamps, and record a defensible review decision.",
+  "date": "2026-12-23",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "What PDF signature validation can tell you",
+      "paragraphs": [
+        "PDF signature validation checks whether a certificate-based digital signature verifies, whether the certificate is trusted under the applicable policy, and whether the document changes after signing are acceptable. These checks answer different questions. A signature can remain cryptographically valid for an earlier document revision even when the copy you received includes additional content.",
+        "Imagine receiving a signed purchase agreement as an email attachment. A handwritten name and a green check mark appear on the last page. Before accepting the agreement, you need to establish which bytes the signer approved, whether the signer’s certificate is acceptable, and whether newer revisions altered the agreement. The appearance alone cannot establish any of those things.",
+        "A typed name, a picture of a handwritten signature, or a scanned paper signature is not necessarily a certificate-based digital signature. Conversely, a PDF can contain a cryptographic signature without a prominent visible signature image. Open the document in a trusted application that supports signature validation and check the signature panel rather than searching the page for a name. An unsigned PDF cannot become cryptographically verified simply by confirming its appearance."
+      ]
+    },
+    {
+      "heading": "Separate cryptographic integrity from certificate trust",
+      "paragraphs": [
+        "A PDF digital signature binds a signing key to a digest of specified document bytes. A validator recomputes the digest from the signed byte ranges and checks the signature against the signer's certificate. A matching digest helps show that the covered bytes were not altered. Correct digest calculation alone does not identify the human being behind the key.",
+        "Certificate validation is a distinct step. It attempts to establish a chain from the signing certificate to a trusted authority using information available to the validator. Key usage, certificate validity, revocation information and the chosen validation policy matter. A certificate can be self-signed or issued by an authority your application does not trust. The cryptographic check may succeed even when the identity check cannot establish trust.",
+        "A trusted certificate is not proof that a transaction is authorized. A reviewer must still compare the identified signer and signing authority against the expected parties. An unknown certificate should not be added to a trusted list merely to make a validation warning disappear. Obtain the intended trust anchor or verify the certificate through an independently established channel before trusting it."
+      ],
+      "table": {
+        "caption": "Read each result as a separate piece of evidence",
+        "columns": [
+          "Check",
+          "Evidence",
+          "What it cannot establish alone"
+        ],
+        "rows": [
+          [
+            "Cryptographic integrity",
+            "Signature verifies over its covered bytes",
+            "Trusted signer or later changes"
+          ],
+          [
+            "Certificate trust",
+            "Accepted chain and policy evaluation",
+            "Authority to approve this transaction"
+          ],
+          [
+            "Revision coverage",
+            "Which revision or byte ranges were signed",
+            "Whether all permitted modifications are acceptable to your process"
+          ],
+          [
+            "Timestamp and revocation",
+            "Time evidence and certificate status under the validator's policy",
+            "Correctness of the content or commercial terms"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Inspect the signed revision, not only the latest PDF",
+      "paragraphs": [
+        "PDF supports incremental updates: an application can append changes without rewriting the original file. In a workflow with two signers, the second signer may add a new signed revision. The first signature can still verify against the bytes of the first revision. A mature validator must evaluate both the original signature coverage and any later changes.",
+        "A signature's ByteRange identifies what parts of the file are covered by its digest, excluding the space that contains the signature itself. If additional data was appended afterward, those later bytes were not cryptographically covered by that earlier signature. Their presence is not automatically fraudulent: an allowed additional signature, form field completion or timestamp may be legitimate. Whether it is permitted depends on the signing policy and the actual changes.",
+        "Consider a fictional agreement in which the first signer approved a price of ten thousand units. Another signer then signs the document as part of the approved process. That may be an expected update. If an unrelated page revision changes the price instead, the fact that an older signature still verifies does not approve the new amount. Compare the version covered by the earlier signature with the current document and apply your organization's acceptance policy. The purpose is to identify exactly what was approved, not to count green icons.",
+        "Document certification signatures may restrict subsequent changes, and approval signatures serve different roles in a signing process. Use a validator that evaluates the modification policy and flags suspicious updates. A tool that reports only the digest outcome cannot by itself resolve the meaning of a later revision."
+      ]
+    },
+    {
+      "heading": "How to verify a digital signature in Acrobat locally",
+      "paragraphs": [
+        "Save the original attachment as received. Do not print it to a new PDF, optimize it, flatten the form, remove metadata or re-save it before validation. Keep the original unchanged and record a file hash if your handoff process needs to demonstrate that the checked bytes match the received bytes.",
+        "In desktop Adobe Acrobat, open the original and use the digital signature tools to validate all signatures. Select individual signatures to inspect their properties, certificate information, timestamp status and document change information. The available menu labels depend on version and platform; the linked Acrobat guide describes the current validation workflow. Use the signed-version view when a previous revision needs comparison.",
+        "Record the result of each signature individually, including signer identity, certificate trust and change status. Note whether the application is validating at the current time, signing time or a trusted timestamp, because validation settings can affect the outcome. Do not disable certificate checks or change trust settings merely to obtain a passing report. An unreachable status service or missing chain is not evidence that a certificate is safe.",
+        "The document itself can remain local during these checks. However, certificate validation may contact a certificate authority or revocation service, depending on the tool and settings. A strictly offline process may need previously supplied certificates and validation material, and it may be unable to settle every question. Verify the network policy before processing confidential documents."
+      ]
+    },
+    {
+      "heading": "Inspect signatures with local command-line tools",
+      "paragraphs": [
+        "Engineers can supplement a desktop inspection with a read-only command. Poppler's pdfsig command reports information for signatures in a PDF, including certificate identity, signing time, signed ranges and whether the whole document is covered. Its certificate configuration and revocation checks affect results. Use it to gather evidence, not as a replacement for an approved trust policy.",
+        "Another option is pyHanko, a Python library and command-line tool with a signature validation command. Its documentation distinguishes cryptographic integrity, validity, certificate trust, coverage and analysis of incremental updates. The basic command below is documented for a local file; use the tool's documented validation context and trust configuration when judging real documents.",
+        "Run the example only on a permitted test file. Do not use production secrets or assume the default trust store matches your organization's requirements. Capture the version, exact command, validation context and relevant result fields. A parser error, unsupported signature or missing validation evidence must remain an unresolved check instead of being mapped to a successful result."
+      ],
+      "code": "pdfsig signed-sample.pdf\npyhanko sign validate --pretty-print signed-sample.pdf"
+    },
+    {
+      "heading": "Treat certificate expiry and timestamps carefully",
+      "paragraphs": [
+        "A signature may have a signer-supplied signing time, a timestamp issued by a trusted timestamp authority, or both. A timestamp from a trusted authority provides evidence about when the signature existed, whereas a plain time value from the signer does not give the same independent proof. Inspect how the time was established rather than reading the displayed date as an unqualified guarantee.",
+        "Certificates can expire or be revoked. Expiry after signing does not by itself settle whether a historical signature is acceptable: the chosen validation policy, a reliable time reference and evidence of certificate status at the relevant time are important. Long-term validation can preserve certificates, revocation material and timestamps with a signature so historical evaluation is possible later, but the existence of a PDF signature is not proof all required historical evidence is available.",
+        "If the tool reports incomplete trust evidence or an unknown revocation status, record that uncertainty. For a consequential document, resolve the issue through the established issuing party or approved signature validation process before accepting it. Do not infer a legal conclusion from a generic technical status."
+      ]
+    },
+    {
+      "heading": "Turn validation into a review record",
+      "paragraphs": [
+        "Suppose a document intake system receives five synthetic test cases. Define the expected decision before running the validator. Include both cases that should pass a narrowly defined policy and cases that should hold the document. These are illustrative acceptance tests, not results from an executed benchmark. They help expose a policy that accidentally treats missing evidence as success.",
+        "Keep the review tied to the exact file: record a digest of the original PDF, document revision, validation tool and version, date, trust configuration and each signature result. Limit the evidence shared with other users. A report may contain certificate subjects, filenames or document locations that are not intended for wider distribution.",
+        "When a document has several signatures, evaluate every signature required by the business process. A valid early approval does not compensate for a failed required final approval. Keep the original file and results, and record separately whether the document was accepted, held for review or rejected under your actual policy."
+      ],
+      "table": {
+        "caption": "Illustrative test matrix for a signed-document intake policy",
+        "columns": [
+          "Synthetic scenario",
+          "Expected disposition",
+          "Reason"
+        ],
+        "rows": [
+          [
+            "Trusted, intact final revision; expected signer",
+            "Accept if other required checks pass",
+            "Evidence matches policy"
+          ],
+          [
+            "Visible signature image only",
+            "Hold if digital signature required",
+            "No cryptographic signature evidence"
+          ],
+          [
+            "Signature intact, certificate untrusted",
+            "Hold",
+            "Identity trust unresolved"
+          ],
+          [
+            "Older signature valid, later change unexplained",
+            "Hold",
+            "Current revision not approved"
+          ],
+          [
+            "Parser or certificate status unavailable",
+            "Incomplete / hold",
+            "Required evidence missing"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep privacy inspection and signature verification separate",
+      "paragraphs": [
+        "A valid digital signature does not show that redaction removed hidden text, that embedded files are suitable for release, or that a PDF is accessible. It authenticates covered material under a signature policy; it does not establish that the signed material is appropriate to distribute. Complete separate privacy and accessibility inspections before signing a release copy when possible.",
+        "If an already signed document needs redaction or sanitization, do not silently alter it and distribute it as though the original signature still applies. Follow the approved document replacement and signing process, then validate the new signed export. The original remains evidence of what was originally signed.",
+        "PDF Proof is a related local document privacy and accessibility inspection project with scoped checks and coverage reports. Its portfolio description does not establish cryptographic signature verification or previous PDF revision analysis. Use a dedicated digital signature validator for that task, and keep its results separate from a privacy inspection report. The objective is a reproducible release decision with explicit scope, not a single badge claiming every aspect of the document is safe."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "Use the",
+          "anchor": "permanent PDF redaction guide",
+          "after": "for checking whether underlying content was removed."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-embedded-attachments",
+          "before": "Consult the",
+          "anchor": "PDF embedded attachment checklist",
+          "after": "when a release may contain additional files."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See",
+          "anchor": "PDF Proof",
+          "after": "for the local inspection project's documented scope and limitations."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe Acrobat: Validate digital signatures",
+      "url": "https://helpx.adobe.com/in/acrobat/desktop/e-sign-documents/manage-digital-signatures/validate-digital-sign.html"
+    },
+    {
+      "title": "Adobe Acrobat: Signature validation preferences",
+      "url": "https://helpx.adobe.com/in/acrobat/desktop/e-sign-documents/manage-digital-signatures/set-preferences.html"
+    },
+    {
+      "title": "pyHanko: Validating PDF signatures",
+      "url": "https://docs.pyhanko.eu/en/latest/cli-guide/validation.html"
+    },
+    {
+      "title": "PDF Association: ISO 32000-2 interactive features errata",
+      "url": "https://pdf-issues.pdfa.org/32000-2-2020/clause12.html"
+    },
+    {
+      "title": "Debian Poppler: pdfsig manual",
+      "url": "https://manpages.debian.org/trixie/poppler-utils/pdfsig.1.en.html"
+    },
+    {
+      "title": "European Commission: Digital Signature Service technical documentation",
+      "url": "https://ec.europa.eu/digital-building-blocks/DSS/webapp-demo/doc/dss-documentation.html"
+    }
+  ]
+}
