@@ -386,11 +386,13 @@
     "articles": [
       "ai-lead-generation-automation",
       "n8n-vs-python",
+      "transactional-outbox-pattern",
+      "ai-agent-tool-call-retries",
       "ai-agent-approval-testing",
       "ai-agent-testing",
       "fastapi-ai-api"
     ],
-    "modified": "2026-12-12",
+    "modified": "2026-12-23",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [

@@ -54,6 +54,13 @@
           "before": "For the import step, use the",
           "anchor": "CSV data cleaning checklist",
           "after": "to keep missing records and real zeros separate."
+        },
+        {
+          "kind": "article",
+          "slug": "first-expired-first-out",
+          "before": "For perishable goods, physical inventory and stock saleable on a future date may differ. See",
+          "anchor": "first expired first out (FEFO) stock planning",
+          "after": "for a worked expiry example; do not count expired units as usable availability."
         }
       ]
     },
@@ -154,5 +161,5 @@
       "url": "https://arxiv.org/abs/2505.16319"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-23"
 }
