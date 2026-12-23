@@ -105,7 +105,7 @@
         "When deciding whether to switch, separate compatibility, query execution and operational cost. A pandas workflow may depend on an index, Python object columns, third-party extensions or existing visualization interfaces. Polars often expresses transformations using typed columns and expressions; rewriting a Python row-wise function without changing the underlying algorithm may not solve the bottleneck. Start with a small transformation that has a measurable performance problem.",
         "For a representative migration test, use the same input snapshot for both libraries. Include a duplicate lookup key, a null join key, an empty group and a monetary total. Choose the intended business behavior before comparing results. Verify the output schema and data types as well as totals; timestamp precision, missing values and categorical representations can affect downstream consumers.",
         "Separate file-read time, transformation time and output conversion. Record the peak memory of the full process, including conversions required by downstream pandas consumers. Compare cold runs and warm runs under the same CPU and memory limits. If both libraries meet the required budget, migration and maintenance cost may matter more than a small timing difference. Published benchmark results are useful for selecting workloads to measure, not for promising a speedup on your data.",
-        "For example, a dashboard processing a few thousand rows may be constrained by network retrieval or rendering instead of DataFrame operations. A scheduled Parquet aggregation scanning many files may benefit more from lazy projection and filtering. Measure these as distinct workloads rather than treating one library as a universal winner. No new benchmark result is claimed in this article."
+        "For example, a dashboard processing a few thousand rows may be constrained by network retrieval or rendering instead of DataFrame operations. A scheduled Parquet aggregation scanning many files may benefit more from lazy projection and filtering. Measure these as distinct workloads rather than treating one library as a universal winner. The checklist describes how to compare pipelines; the controlled example below reports one workload, not a general performance claim."
       ],
       "table": {
         "caption": "Practical comparison before migration",
@@ -190,5 +190,5 @@
       "url": "https://github.com/Arun-rathore08/portfolio/actions/runs/48698902485"
     }
   ],
-  "modified": "2026-12-11"
+  "modified": "2026-12-23"
 }
