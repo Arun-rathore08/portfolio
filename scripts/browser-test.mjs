@@ -261,7 +261,7 @@ try{
    assert.equal(state.configured,productionOrigin,label+" must run the unmodified build");
    assert.equal(state.events.includes("analytics_consent_granted"),shouldLoad,label);
    assert.equal(state.events.includes("clarity_consent_granted"),shouldLoad,label);
-   const googleOrClarity=attempted.filter(raw=>/(^|\\.)(googletagmanager\\.com|google-analytics\\.com|analytics\\.google\\.com|clarity\\.ms)$/.test(new URL(raw).hostname));
+   const googleOrClarity=attempted.filter(raw=>{const hostname=new URL(raw).hostname;return ["googletagmanager.com","google-analytics.com","analytics.google.com","clarity.ms"].some(domain=>hostname===domain||hostname.endsWith("."+domain));});
    assert.deepEqual(googleOrClarity,shouldLoad?["https://www.googletagmanager.com/gtm.js?id=GTM-M6NPMK34"]:[],label);
    if(hash){assert.equal(state.excluded,"1",label);assert.equal(state.hash,"",label);}
    assert.deepEqual(errors,[],label);
