@@ -1208,7 +1208,7 @@
       "Use synthetic fixtures and document-local finding locations.",
       "Avoid placing matched sensitive term values in reports."
     ],
-    "limitations": "Optional English OCR is limited to 25 pages and is for review only; the repository’s corpus run verified OCR on Linux. Embedded file contents and previous PDF revisions are outside scope. Selected accessibility checks do not establish PDF/UA conformance or replace screen-reader review. Process isolation is not a security sandbox.",
+    "limitations": "Optional English or Hindi OCR is limited to 25 pages and is for review only. The historical corpus run verified OCR on Linux; separate synthetic integration tests cover Linux, Windows and Intel macOS. Embedded file contents and previous PDF revisions are outside scope. Selected accessibility checks do not establish PDF/UA conformance or replace screen-reader review. Process isolation is not a security sandbox.",
     "flow": [
       "Local PDF",
       "Bounded inspection",
@@ -1241,7 +1241,8 @@
         "heading": "OCR for scanned PDFs and inspection limits",
         "paragraphs": [
           "A reviewer can check an authorized PDF for a known sensitive term. Optional OCR uses local Tesseract with English or Hindi language data and Poppler to inspect rendered pages, within a 25-page limit. OCR findings are for human review and do not expand the narrow native-text CI gate. A report with no matches does not prove the PDF is safe to release.",
-          "The documented OCR run uses local Tesseract and Poppler with English language data. It examines at most 25 rendered pages, subject to size and time limits. OCR observations contain page locations but no asserted word bounds or confidence values. Image recognition can miss text, especially on complex or low-quality scans. A completed OCR stage does not make full privacy coverage complete."
+          "The documented corpus OCR run uses local Tesseract and Poppler with English language data. It examines at most 25 rendered pages, subject to size and time limits. OCR observations contain page locations but no asserted word bounds or confidence values. Image recognition can miss text, especially on complex or low-quality scans. A completed OCR stage does not make full privacy coverage complete.",
+          "Separate synthetic integration tests exercised English and Hindi OCR on Linux, Windows and Intel macOS. Each platform passed three tests using two synthetic images. This verifies the tested integration, not general OCR accuracy or redaction safety."
         ]
       },
       {
@@ -1275,7 +1276,7 @@
         ]
       }
     ],
-    "modified": "2026-12-20",
+    "modified": "2026-12-23",
     "searchQuery": "PDF privacy checker",
     "projectStatus": "Early local CLI and browser preview",
     "evidence": {
@@ -1367,6 +1368,11 @@
           "title": "Packaged CLI and browser preview verification",
           "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/efa0c9f27332b57d05dd6803108506d912a3583b/docs/phase-five-integration.md",
           "description": "Fresh-wheel verification for the CLI and browser preview. Package tests do not establish customer acceptance."
+        },
+        {
+          "title": "English and Hindi OCR integration evidence across three platforms",
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/2a1cc05de213ecd74e9705227dbb7edbce98bd4a/docs/pilot-os-ocr-results.json",
+          "description": "Recorded synthetic OCR integration tests on Linux, Windows and Intel macOS; not a real-world recognition accuracy benchmark."
         }
       ],
       "note": "The sample preserves its original native-text scope: OCR and accessibility did not run in that sample. The larger corpus audit is evidence about robustness, not proof of complete redaction, accessibility conformance or detection accuracy. The corpus measurements describe the recorded audit, not independent customer validation or a general detection rate.",
@@ -1545,7 +1551,7 @@
     "title": "Universal AI Interoperability Platform",
     "category": "Independent project",
     "summary": "Local MCP prototype for shared AI context, artifacts and agent handoffs.",
-    "stack": "Python · MCP · SQLite · JSON contracts",
+    "stack": "Python · MCP · SQLite · PostgreSQL · JSON contracts",
     "problem": "A unified AI system needs to coordinate tools and agent workflows while retaining clear authorization boundaries. Combining multiple services without defined trust rules can create inconsistent access and hard-to-debug failures.",
     "contribution": "I developed an early local context-sharing prototype with an MCP stdio server, revision-aware handoffs, artifact exchange, paginated discovery and local write audit metadata.",
     "approach": "Configure trusted local hosts with a shared SQLite store and a fixed project identity. Publish and retrieve context revisions, exchange bounded artifacts and create handoffs referencing exact revisions.",
@@ -1555,7 +1561,7 @@
       "Limit artifact exchange and avoid caller-supplied paths.",
       "Treat retrieved content as untrusted data."
     ],
-    "limitations": "Local trusted deployment; optional bounded SQLite vector search complements literal search. Production storage protection, audit integrity, real identity-provider integration and permission-controlled cross-host exchange remain unverified.",
+    "limitations": "Local prototype with the original trusted SQLite path and a separate, tested disposable native PostgreSQL path. Optional bounded SQLite vector search complements literal search. Production storage protection, audit integrity, real identity-provider integration and permission-controlled cross-host exchange remain unverified.",
     "flow": [
       "Trusted local MCP host",
       "Project identity",
@@ -1609,7 +1615,9 @@
         "paragraphs": [
           "The current public README and implementation-status inventory describe optional local model generation, durable text tasks, explicit approval records, transactional outbox delivery and Temporal/LangGraph coordination. The local demonstration can pause for a fresh decision and reuse a completed parent result when the graph resumes. A bounded A2A adapter supports selected text-task operations; external conformance remains unverified.",
           "The repository also documents payload-bound coding and connector approvals, local execution isolation, access-policy checks, credential-broker composition and recovery controls. These are implemented local or experimental capabilities with stated dependencies. The reviewed scenario is not evidence that Codex, Claude and other independent applications can exchange permission-controlled context in production.",
-          "For an integration review, distinguish a source-backed capability from a live provider acceptance test. Real identity-provider setup, independent assessment, production operations and cross-application verification are still outstanding."
+          "For an integration review, distinguish a source-backed capability from a live provider acceptance test. Real identity-provider setup, independent assessment, production operations and live cross-host provider verification are still outstanding.",
+          "A later disposable native PostgreSQL acceptance scenario uses two MCP SDK subprocesses to exchange a pinned handoff, executes a separately approved HTTP task, promotes derived knowledge after independent review, performs a separately approved connector request and consumes durable task events. On December 23 the required PostgreSQL CI job passed 33 tests (workflow 51292218316, job 158446085511). The same job verified an offline Codex app-server and a separate SDK principal exchanging pinned context, artifacts and handoffs with live authorization checks.",
+          "The combined scenario uses a deterministic model fixture, mocked identity introspection and a mock connector on disposable infrastructure. It does not establish real external business effects, live multi-provider AI interoperability or production deployment. Network TLS, local model execution and other provider integration checks remain separate evidence gates."
         ]
       },
       {
@@ -1627,7 +1635,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-23",
     "searchQuery": "MCP shared context platform",
     "projectStatus": "Local MCP prototype with optional semantic memory and experimental authenticated HTTP integration",
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
@@ -1725,9 +1733,19 @@
           "title": "Current implementation status and deferred production gates",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md",
           "description": "Documents the experimental HTTP MCP factory, local task execution, A2A adapter and phased security work."
+        },
+        {
+          "title": "Native PostgreSQL end-to-end interoperability scenario",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/62a5a5c74d1e16daaa19f5d42de493e6d189b52a/docs/phase3-native-end-to-end.md",
+          "description": "Documented pinned handoffs, independently approved HTTP tasks, knowledge promotion, separate connector approvals and durable events in a disposable fixture."
+        },
+        {
+          "title": "Native MCP stdio and offline Codex acceptance",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/62a5a5c74d1e16daaa19f5d42de493e6d189b52a/docs/phase3-postgresql-mcp-stdio.md",
+          "description": "Native PostgreSQL MCP transport, pinned context and document exchange, authorization boundaries and remaining deployment limits."
         }
       ],
-      "note": "The recorded Claude Code and Codex checks do not prove shared context exchange across independent hosts. The current stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
+      "note": "The original separate Claude Code and Codex smoke checks do not prove shared context exchange across independent hosts. The later native PostgreSQL fixture verifies pinned exchange in disposable infrastructure, not independently deployed AI products. The original stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
     }
   },
   {
@@ -1807,11 +1825,12 @@
         "heading": "Release evidence and customer acceptance",
         "paragraphs": [
           "The December 9 technical release records 331 tests passing on each of Linux, Windows and macOS, and 22 unchanged regression inputs. Native LibreOffice checks passed on Linux. The repository also reports a nine-state and viewport browser audit. These results establish the tested local scope, not certification for arbitrary spreadsheets or native Windows Excel and macOS spreadsheet interfaces.",
-          "The experimental neural forecasting methods remain unpromoted. The documented FreshRetail comparison does not support replacing the empirical method with a neural default. Reliable service targets and genuine purchasing savings require representative demand, confirmed business rules and prospective shadow cycles. No live customer purchasing approval or operational savings are claimed."
+          "The experimental neural forecasting methods remain unpromoted. The documented FreshRetail comparison does not support replacing the empirical method with a neural default. Reliable service targets and genuine purchasing savings require representative demand, confirmed business rules and prospective shadow cycles. No live customer purchasing approval or operational savings are claimed.",
+          "The later December 20 CI run 50631154163 passed 390 tests on each of Linux, Windows and macOS. Separate command-line import, forecasting, planning, review and export checks passed, as did worker cancellation and cleanup checks. These are automated checks for the recorded repository revision, not customer acceptance or native Windows Excel and macOS spreadsheet interface verification."
         ]
       }
     ],
-    "modified": "2026-12-20",
+    "modified": "2026-12-23",
     "searchQuery": "inventory replenishment software",
     "projectStatus": "Local replenishment planner; customer validation pending",
     "evidence": {
@@ -1913,6 +1932,11 @@
           "title": "Current Phase 2 technical completion report",
           "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/PHASE_2_FINAL_REPORT.md",
           "description": "Separates current implementation, historical evidence, calibration failures and external acceptance. Includes links to the documented platform verification and release evidence."
+        },
+        {
+          "title": "Combined release evidence ledger and acceptance gates",
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/14126de91b96fa67cc8920d104f983520c185425/STOCKZERO_FINAL_COMPLETION_REPORT.md",
+          "description": "Pinned combined release evidence records the 390-test clean-environment suite, phase checks and unresolved customer acceptance gates."
         }
       ],
       "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied. The later Phase 2 validation records a separate experimental planner and does not retroactively validate earlier forecast-only costs."
