@@ -1,0 +1,179 @@
+{
+  "slug": "sqlalchemy-connection-pool",
+  "title": "SQLAlchemy Connection Pool: Fix Timeouts in FastAPI",
+  "seoTitle": "SQLAlchemy Connection Pool: Fix Timeouts in FastAPI",
+  "description": "Diagnose SQLAlchemy connection pool timeouts in FastAPI. Calculate a safe PostgreSQL connection budget, measure checkout waits and release sessions correctly.",
+  "date": "2026-12-23",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "What a SQLAlchemy connection pool timeout tells you",
+      "paragraphs": [
+        "A SQLAlchemy connection pool timeout means a database operation could not obtain a connection from its application's pool within the configured wait. It does not necessarily mean PostgreSQL has reached its server connection limit. Before raising the pool size, find out why the existing connections are occupied and how many connections the database can actually support.",
+        "Imagine a FastAPI service that retrieves documents from PostgreSQL, calls an external language model and saves the answer. During a burst of requests, some requests fail even though most SQL queries are quick. A transaction opened before the model call can keep a connection checked out throughout the network wait. When this happens across several requests, a larger pool can postpone the failure without fixing the cause.",
+        "Start by distinguishing failures during checkout, failures while opening a physical database connection and errors during a SQL statement. Capture the exception type and timing of each phase. They require different remedies, so an application should not treat every database exception as a signal to retry."
+      ]
+    },
+    {
+      "heading": "Understand pool_size, max_overflow and pool_timeout",
+      "paragraphs": [
+        "A SQLAlchemy 2.0 Engine backed by QueuePool creates physical connections as work requires them. When a connection is returned, it can be reused by another operation. The pool is not a cache of query results. It avoids repeatedly establishing and closing the underlying database connection.",
+        "For a bounded QueuePool, pool_size is the number of persistent connections it can retain, max_overflow allows temporary extra connections, and pool_timeout controls how long a caller waits for a connection when all available slots are occupied. Overflow connections are discarded when returned rather than retained beyond the persistent capacity. A pool does not open its full allocation simply because you created the Engine.",
+        "For example, a pool with size 5 and overflow 2 can have seven connections checked out concurrently. If an eighth operation arrives while all seven are occupied, it waits until one is returned or the checkout timeout expires. Increasing the checkout timeout lets the request wait longer; it does not make any of those seven operations finish sooner. Do not confuse pool_timeout with a driver's network connection timeout or PostgreSQL's statement timeout."
+      ],
+      "table": {
+        "caption": "Three limits with different purposes",
+        "columns": [
+          "Setting",
+          "What it controls",
+          "What it does not fix"
+        ],
+        "rows": [
+          [
+            "pool_size",
+            "Retained pool capacity",
+            "Slow transactions"
+          ],
+          [
+            "max_overflow",
+            "Additional temporary connections",
+            "Unbounded application concurrency"
+          ],
+          [
+            "pool_timeout",
+            "Maximum wait for a pool slot",
+            "Slow SQL or network requests"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Calculate a connection budget across FastAPI workers",
+      "paragraphs": [
+        "Count pools per process, not just per deployment. Suppose PostgreSQL permits 100 concurrent connections. Reserve a conservative 20 for administration, monitoring, migrations and other workloads, including any reserved server slots. The remaining application allowance is 80. This is an illustrative allocation, not PostgreSQL's default reservation policy.",
+        "Now assume three application replicas, each running two worker processes, with a single Engine in each worker. If pool_size is 8 and max_overflow is 4, each pool can use up to 12 connections. Six pools therefore have an upper bound of 72. Eight connections remain within the application allocation, but a rolling deployment that temporarily adds another replica adds two more pools and increases the possible total to 96. That would exceed the allowance even if the final deployment fits.",
+        "Write down the maximum number of simultaneously running workers, background processes and independently created engines. Multiply each group by its own pool size plus overflow, then add the groups. Include autoscaling and overlapping releases. Use a finite overflow limit and keep a margin for operational access. If eight workers must share 80 application connections, a per-worker bound of 10 leaves no spare capacity inside that allowance.",
+        "The calculated number is a ceiling, not a prediction of average use. Pick a smaller initial cap and measure real checkout contention under representative load. Raising PostgreSQL's max_connections also increases resource requirements; it is not a substitute for a deployment-wide budget."
+      ],
+      "table": {
+        "caption": "Illustrative worst-case connection budget",
+        "columns": [
+          "Deployment state",
+          "Worker pools",
+          "Maximum application connections"
+        ],
+        "rows": [
+          [
+            "Three replicas, two workers each",
+            "6",
+            "6 × (8 + 4) = 72"
+          ],
+          [
+            "Four replicas during rollout",
+            "8",
+            "8 × (8 + 4) = 96"
+          ],
+          [
+            "Available application allocation",
+            "Not applicable",
+            "80"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Release the session before waiting for unrelated services",
+      "paragraphs": [
+        "Create the Engine and session factory once per worker, then create a Session for a defined unit of work. SQLAlchemy sessions acquire connections as needed and can retain them while a transaction is active. After successful work, commit when a write needs to persist; on failure, roll back; close the session when finished. Closing returns transactional resources to the pool rather than permanently closing every underlying socket.",
+        "In FastAPI a dependency that yields a session can arrange cleanup on exceptions as well as normal completion. Check the lifetime of the dependency against your actual FastAPI version and response type. A streaming response may have different cleanup timing from an ordinary JSON response. Avoid keeping an open transaction throughout an external API call, a stream that lasts several minutes or a user approval step.",
+        "For the document example, read the relevant records in a short session and copy the required values into a plain data structure. Release the session before calling the model. Once the answer is ready, start another transaction to store it with the relevant document version and operation identifier. If a document changes between those two steps, validate that version or handle the conflict rather than blindly saving an outdated result.",
+        "Splitting a transaction is only safe when the business operation can tolerate the gap. A money transfer or multi-record inventory update may require atomicity. In such cases keep the related writes together and move unrelated work outside the transaction; do not split the writes simply to reduce pool pressure."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "Use ",
+          "anchor": "FastAPI dependency overrides",
+          "after": " to exercise resource cleanup and exception paths in route tests."
+        },
+        {
+          "kind": "article",
+          "slug": "transactional-outbox-pattern",
+          "before": "For durable work after a committed write, consider the ",
+          "anchor": "transactional outbox pattern",
+          "after": " and test its crash boundaries."
+        }
+      ]
+    },
+    {
+      "heading": "Diagnose the bottleneck before changing pool settings",
+      "paragraphs": [
+        "Record checkout wait, time holding the connection, query duration and transaction duration separately. Report the number of checked-out connections per worker alongside request concurrency and timeout counts. A checkout event alone cannot measure the preceding wait; time the application's acquisition call and use pool checkout/checkin events to observe how long a connection remains borrowed.",
+        "At the database, examine active statements, transactions left open while idle, lock waits and connection counts. If checkout wait is high but SQL execution is brief, examine how long application code retains the session. If statements themselves are slow, investigate query plans and lock contention. If sessions are not being returned after exceptions, correct the cleanup path before trying additional capacity.",
+        "Do not log credentials, raw connection strings or personal query parameters. A request ID and operation name usually provide enough context to correlate pool timing with a trace. Compare percentile latencies under repeatable concurrency rather than averaging away the occasional timeout."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "postgresql-explain-analyze",
+          "before": "For slow SQL operations, use the ",
+          "anchor": "PostgreSQL EXPLAIN ANALYZE guide",
+          "after": " to inspect actual execution rather than guessing from endpoint latency."
+        }
+      ]
+    },
+    {
+      "heading": "Test pool exhaustion and recovery without production data",
+      "paragraphs": [
+        "Use a disposable database or a local file-backed SQLite test Engine configured explicitly with QueuePool, pool_size 2, max_overflow 0 and pool_timeout 1. Check out both available connections and keep them open while requesting a third. Expect a SQLAlchemy TimeoutError from acquisition, not a query cancellation. Return one connection, then request another and verify that acquisition succeeds. Finally release every connection and confirm the pool reports zero checked-out connections.",
+        "Repeat the test with an exception raised inside the unit of work and after a cancelled request. Verify cleanup, rollback and subsequent successful acquisition. Use synchronization points to hold the first two connections rather than relying on arbitrary sleeps between concurrent requests. These are reproducible acceptance steps with expected outcomes, not a benchmark or a claim that a particular production deployment was tested.",
+        "Then test the actual FastAPI route under a fixed request mix. Compare the original long transaction with a short database phase followed by an external-service wait. Keep the request mix, timeout policy and database capacity constant. If the revised design releases connections sooner, it should reduce pressure; the actual improvement depends on your timings and workload."
+      ]
+    },
+    {
+      "heading": "When pre-ping, async pools and PgBouncer help",
+      "paragraphs": [
+        "Pool pre-ping checks a connection's usability on checkout, which helps when idle connections have been dropped by the server or network. It cannot guarantee that an active transaction will survive a database restart. Handle mid-transaction disconnects at the operation boundary and retry only if you can establish that it is safe to repeat the complete work.",
+        "An async FastAPI route needs a compatible async driver and SQLAlchemy async Engine when database access is asynchronous. SQLAlchemy normally selects AsyncAdaptedQueuePool for that Engine rather than the synchronous QueuePool. Use an AsyncSession per concurrent task; switching to async does not remove the database connection limit or make sharing one mutable session safe.",
+        "PgBouncer can further multiplex client connections onto a smaller set of PostgreSQL server connections. Its transaction pooling mode releases a server connection after a transaction, so check compatibility with session-dependent features before adopting it. Budget the proxy's client connections separately from PostgreSQL's actual backend connections, and account for the application pools above the proxy."
+      ]
+    },
+    {
+      "heading": "Choose the smallest safe fix",
+      "paragraphs": [
+        "A useful order of operations is to verify cleanup, shorten unnecessary transaction lifetimes, observe SQL and locking, calculate the process-wide connection ceiling, then tune the pool and retest. Align checkout waiting with the overall request deadline and use bounded admission or deliberate overload responses rather than unlimited overflow. Keep retries bounded and safe for the operation being retried.",
+        "The objective is not to eliminate every moment of queueing. It is to keep the database within a known connection budget and allow requests to complete or fail predictably, without retaining scarce connections during work that does not need them."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "SQLAlchemy 2.0 connection pooling",
+      "url": "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+    },
+    {
+      "title": "SQLAlchemy error reference",
+      "url": "https://docs.sqlalchemy.org/en/20/errors.html"
+    },
+    {
+      "title": "SQLAlchemy session lifecycle",
+      "url": "https://docs.sqlalchemy.org/en/20/orm/session_basics.html"
+    },
+    {
+      "title": "FastAPI dependencies with yield",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/"
+    },
+    {
+      "title": "PostgreSQL connection settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "title": "PgBouncer configuration",
+      "url": "https://www.pgbouncer.org/config.html"
+    }
+  ]
+}
