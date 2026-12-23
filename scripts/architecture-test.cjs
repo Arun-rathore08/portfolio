@@ -59,6 +59,18 @@ if(previousOrigin){
  const rules=normal["_redirects"].trim().split("\n").filter(line=>line.startsWith(previousOrigin+"/"));
  const map=new Map(rules.map(line=>{const [from,to,code]=line.split(/\s+/);assert.equal(code,"301!");return [from,to]}));
  assert.equal(map.size,rules.length,"Duplicate old host redirects");
+ const publishedIndexFiles=Object.keys(normal).filter(file=>file.endsWith("index.html"));
+ const allRules=normal["_redirects"].trim().split("\n").map(line=>line.split(/\s+/));
+ const currentRules=allRules.filter(([from])=>from.startsWith(assets.siteOrigin+"/"));
+ const currentMap=new Map(currentRules.map(([from,to,code])=>{assert.equal(code,"301!");return [from,to]}));
+ assert.equal(currentMap.size,currentRules.length,"Duplicate current host redirects");
+ assert.equal(currentMap.size,publishedIndexFiles.length,"Only generated index filenames can redirect on the current host");
+ for(const file of publishedIndexFiles){
+  const route="/"+file.slice(0,-"index.html".length),target=assets.siteOrigin+route;
+  assert.equal(map.get(previousOrigin+"/"+file),target,"Missing old index filename redirect "+file);
+  assert.equal(currentMap.get(assets.siteOrigin+"/"+file),target,"Missing current index filename redirect "+file);
+  assert.ok(!currentMap.has(target),"Pretty current route must not redirect "+route);
+ }
  for(const route of pathsOf(normal,assets.siteOrigin)){
   assert.equal(map.get(previousOrigin+route),assets.siteOrigin+route,"Missing migration redirect "+route);
   if(route!=="/")assert.equal(map.get(previousOrigin+route.slice(0,-1)),assets.siteOrigin+route,"Missing slashless redirect "+route);

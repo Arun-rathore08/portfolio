@@ -8,7 +8,7 @@ Owner supplied successful IPv4 and IPv6 HTTPS HTTP 200 checks. Root domain is no
 ## Repository changes
 - Central canonical origin controls HTML canonicals, Open Graph, structured data, sitemap, robots, RSS, analytics location and contact API origin.
 - IndexNow uses the new origin; historical cached old-host manifests are rejected by host validation and the existing plugin verifies the new live manifest before submission.
-- Explicit forced 301 rules map old-host pages (including slashless variants), legacy aliases and discovery files to corresponding new URLs. Unknown routes, verification files and API endpoints are excluded. Keep the old hostname attached.
+- Explicit forced 301 rules map old-host pages (including slashless variants), legacy aliases and discovery files to corresponding new URLs. Explicit generated `index.html` filenames on both hosts also redirect to the new slash-terminated canonical, including `/index.html` to the homepage. Unknown routes, verification files and API endpoints are excluded. Keep the old hostname attached.
 - Live release checks verify new-host pages and redirects against the exact main commit.
 - No content or keyword retargeting; no new email hosting setup.
 
