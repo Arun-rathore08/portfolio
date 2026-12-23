@@ -71,7 +71,7 @@
         "The choice depends on model capabilities, data requirements, latency and budget. Existing OpenAI or Azure OpenAI integrations can be assessed alongside other suitable providers."
       ],
       [
-        "How much does custom AI agent development cost?",
+        "How much does it cost to hire an AI agent developer?",
         "The estimate depends on workflow complexity, provider usage, integration access and evaluation requirements. A scoped proof of concept can establish feasibility before committing to a larger implementation."
       ]
     ],
@@ -85,7 +85,7 @@
       "llm-regression-testing",
       "ai-agents-vs-agentic-ai"
     ],
-    "modified": "2026-12-20",
+    "modified": "2026-12-23",
     "engagement": {
       "fit": "For teams that need an AI assistant to retrieve information, call approved tools or execute a defined business workflow. Start with a bounded task rather than giving an agent unrestricted access to systems.",
       "checks": [
