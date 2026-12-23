@@ -230,3 +230,18 @@ for(const p of projectRecords){
 const contextInbound=new Map([...projectRecords.map(p=>"/projects/"+p.slug+"/"),...articleRoutes].map(r=>[r,new Set()]));
 for(const [route,html] of pages){if(!/^\/(projects|blog)\/[^/]+\/$/.test(route)&&!/^\/services\/[^/]+\/$/.test(route)&&route!=="/research/"&&route!=="/")continue;const main=html.split('<main id="main"')[1]?.split("</main>")[0]||"";for(const m of main.matchAll(/href="(\/[^"#?]*)"/g)){if(route!==m[1]&&contextInbound.has(m[1]))contextInbound.get(m[1]).add(route);}}
 console.log(JSON.stringify({contextualContentPages:contextInbound.size,withoutDetailOrResearchInbound:[...contextInbound].filter(([,s])=>!s.size).map(([r])=>r),curatedArticleProjectMaps:Object.keys(curated.articleProjects).length,curatedArticleRelations:Object.keys(curated.articleRelated).length,curatedProjectRelations:Object.keys(curated.projectRelated).length}));
+
+// Keep benchmark provenance on the evidence page; metadata should link to it and state its narrower limits.
+const redactionPage=pages.get("/blog/how-to-redact-a-pdf-permanently/");
+const metadataPage=pages.get("/blog/how-to-check-pdf-metadata/");
+const benchmarkRevision="a8dab11878254368d9a83d62bfa63f2ba99cdca3";
+assert.ok(redactionPage.includes(benchmarkRevision)&&redactionPage.includes("All nine seeded corpus cases passed")&&redactionPage.includes("Full inspection remained explicitly partial"),"Redaction evidence lost its benchmark provenance or limits");
+assert.ok(!metadataPage.includes("A subsequent CI run tested PDF Proof itself")&&metadataPage.includes("the seeded Info and XMP markers")&&metadataPage.includes("the run still reported partial inspection"),"Metadata article must give a scoped summary, not repeat the full benchmark");
+
+const pythonServiceReading=pages.get("/services/python-backend-development/").split("<h2>Related technical reading</h2><ul>")[1]?.split("</ul>")[0]||"";
+const pythonServiceArticles=[...pythonServiceReading.matchAll(/href="\/blog\/([^/"]+)\/"/g)].map(m=>m[1]);
+assert.deepEqual(pythonServiceArticles.slice(0,4),["fastapi-ai-api","fastapi-dependency-overrides","postgresql-keyset-pagination","sqlalchemy-connection-pool"],"Python backend reading must prioritize relevant API testing and database guides");
+for(const slug of pythonServiceArticles.slice(1,4)){
+ const guide=pages.get("/blog/"+slug+"/");
+ assert.ok([...guide.matchAll(/<section class="article-section"[^>]+>([\s\S]*?)<\/section>/g)].some(([,section])=>section.includes('href="/services/python-backend-development/"')),"Missing contextual Python backend service backlink from "+slug);
+}

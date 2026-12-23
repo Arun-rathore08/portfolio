@@ -303,7 +303,16 @@
         "A useful synthetic test has one file with Info only, one with XMP only, and a third with conflicting invented titles. Your report should distinguish these cases even if one viewer displays the same title for two of them. A fourth fixture with an unreadable metadata source should produce an unresolved inspection, not a blank field interpreted as safe.",
         "When an approved editor removes regular metadata, recheck XMP independently. When a tool updates XMP, verify that other properties were not unintentionally retained or removed. The pypdf documentation describes these separate operations; neither action is a forensic guarantee about historical bytes, attachments or every object-specific metadata stream. Keep the source file and the exact release candidate separate, then inspect the latter after the approved sanitization process.",
         "The published synthetic inspection corpus includes an Info-only fixture, an XMP-only fixture, a clean control and a combined case with additional channels. The reference PyMuPDF checks matched all expected flags in nine files. The generator can reproduce these inputs for independent parser testing; the recorded run does not establish PDF Proof coverage, prior-revision recovery or detection of all object-specific metadata.",
-        "A subsequent CI run tested PDF Proof itself at revision a8dab11878254368d9a83d62bfa63f2ba99cdca3. All nine seeded corpus cases passed after correcting the fixture expectation for the attachment description: PyMuPDF copies the filename into that field by default. All seven seeded channel types were found, the clean control had no supplied-term findings, all input hashes remained unchanged and the supplied marker was absent from the JSON report and captured process output. Full inspection remained explicitly partial in every case, with OCR disabled and unsupported fields remaining. This result is scoped to the supplied synthetic markers, not a privacy certification."
+        "PDF Proof's follow-up run found the seeded Info and XMP markers. That confirms coverage of those supplied examples only: the run still reported partial inspection, with OCR disabled and unsupported fields left unchecked. A clean result is not evidence that all metadata was removed."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "how-to-redact-a-pdf-permanently",
+          "before": "For the full fixture results and their limits, see the inspection evidence in the guide to ",
+          "anchor": "permanently redacting and verifying a PDF",
+          "after": "."
+        }
       ]
     },
     {

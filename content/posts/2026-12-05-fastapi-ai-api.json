@@ -2,7 +2,7 @@
   "slug": "fastapi-ai-api",
   "title": "Building AI APIs with FastAPI: From Model Calls to Reliable Backends",
   "seoTitle": "Building AI APIs with FastAPI: A Practical Guide",
-  "description": "Learn how to build AI APIs with FastAPI in Python, validate requests, manage async LLM calls, stream responses and handle production failures reliably.",
+  "description": "Build an AI API with FastAPI and test it without a model key. Learn request validation, async LLM calls, streaming, and how to handle timeouts.",
   "date": "2026-12-05",
   "category": "AI engineering",
   "projects": [
