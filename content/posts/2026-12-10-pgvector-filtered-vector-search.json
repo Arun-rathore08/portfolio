@@ -2,7 +2,7 @@
   "slug": "pgvector-filtered-vector-search",
   "title": "pgvector Filtered Vector Search: Why HNSW Returns Fewer Results",
   "seoTitle": "pgvector Filtered Vector Search: Fix Missing Results",
-  "description": "When pgvector filtered vector search returns too few rows, check the query plan, compare with exact search, and tune HNSW against a recall baseline.",
+  "description": "Diagnose pgvector filtering when metadata filters return too few vector search results. Check the query plan, compare exact search and tune HNSW against recall.",
   "date": "2026-12-10",
   "category": "AI engineering",
   "services": [
