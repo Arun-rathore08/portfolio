@@ -223,6 +223,51 @@ try{
   }finally{await c.close();}
  }
  assert.equal(conversionChecks,2);
+ // Test the first-party analytics gate across origins. Every request is fulfilled locally or blocked.
+ const analyticsGateCases=[
+  ["production granted",productionOrigin,"granted",false,"",true],
+  ["production denied",productionOrigin,"denied",false,"",false],
+  ["production excluded",productionOrigin,"granted",true,"",false],
+  ["production opt-out command",productionOrigin,"granted",false,"#analytics-exclude",false],
+  ["Netlify preview","https://deploy-preview-1--arunrathore.netlify.app","granted",false,"",false],
+  ["legacy Netlify","https://arunrathore.netlify.app","granted",false,"",false],
+  ["localhost","http://localhost:8123","granted",false,"",false],
+  ["loopback",origin,"granted",false,"",false],
+  ["automated test","https://portfolio.example.test","granted",false,"",false]
+ ];
+ for(const [label,siteOrigin,choice,excluded,hash,shouldLoad] of analyticsGateCases){
+  const c=await browser.newContext({serviceWorkers:"block"}),attempted=[];
+  await c.addInitScript(({key,choice,excluded})=>{
+   localStorage.setItem(key,JSON.stringify({choice,expires:Date.now()+86400000}));
+   if(excluded)localStorage.setItem("portfolio-analytics-excluded-v1","1");
+   window.confirm=()=>true;
+  },{key,choice,excluded});
+  await c.route("**/*",async r=>{
+   const req=r.request(),url=new URL(req.url());
+   // Observe the real browser's attempted loader call, then block it and all other non-site requests.
+   if(url.origin!==siteOrigin){attempted.push(req.url());return r.abort();}
+   if(req.method()!=="GET"||url.pathname.startsWith("/api/"))return r.abort();
+   try{
+    let file=resolve(dist,"."+decodeURIComponent(url.pathname));
+    if(file!==dist&&!file.startsWith(dist+sep))return r.abort();
+    if((await stat(file)).isDirectory())file=resolve(file,"index.html");
+    return r.fulfill({status:200,contentType:types[extname(file)]||"application/octet-stream",body:await readFile(file)});
+   }catch{return r.fulfill({status:404,body:"Not found"});}
+  });
+  try{
+   const p=await c.newPage(),errors=[];p.on("pageerror",err=>errors.push(err.message));
+   const response=await p.goto(siteOrigin+"/"+hash,{waitUntil:"load"});assert.equal(response.status(),200,label);
+   const state=await p.evaluate(()=>({configured:document.body.dataset.siteOrigin,events:(window.dataLayer||[]).map(x=>x.event),excluded:localStorage.getItem("portfolio-analytics-excluded-v1"),hash:location.hash}));
+   assert.equal(state.configured,productionOrigin,label+" must run the unmodified build");
+   assert.equal(state.events.includes("analytics_consent_granted"),shouldLoad,label);
+   assert.equal(state.events.includes("clarity_consent_granted"),shouldLoad,label);
+   const googleOrClarity=attempted.filter(raw=>{const hostname=new URL(raw).hostname;return ["googletagmanager.com","google-analytics.com","analytics.google.com","clarity.ms"].some(domain=>hostname===domain||hostname.endsWith("."+domain));});
+   assert.deepEqual(googleOrClarity,shouldLoad?["https://www.googletagmanager.com/gtm.js?id=GTM-M6NPMK34"]:[],label);
+   if(hash){assert.equal(state.excluded,"1",label);assert.equal(state.hash,"",label);}
+   assert.deepEqual(errors,[],label);
+   console.log("Analytics network gate:",label,googleOrClarity.length?"one GTM loader attempt (blocked)":"zero analytics requests");
+  }finally{await c.close();}
+ }
  // Verify source-linked visual assets at mobile and desktop widths.
  const evidenceCtx=await browser.newContext({viewport:{width:390,height:900}});
  await evidenceCtx.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
