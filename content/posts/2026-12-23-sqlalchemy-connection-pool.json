@@ -123,6 +123,13 @@
           "before": "For slow SQL operations, use the ",
           "anchor": "PostgreSQL EXPLAIN ANALYZE guide",
           "after": " to inspect actual execution rather than guessing from endpoint latency."
+        },
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For help diagnosing connection pressure in an existing API, see the ",
+          "anchor": "Python backend development service",
+          "after": "."
         }
       ]
     },
