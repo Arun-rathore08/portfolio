@@ -2,7 +2,7 @@
   "slug": "ai-agent-approval-testing",
   "title": "AI Agent Approval Testing: What Happens After the Pause?",
   "seoTitle": "AI Agent Approval Testing: Stale Decisions and Restarts",
-  "description": "Test AI agent approvals after a pause. Catch stale drafts, competing reviewer decisions and duplicate resumes before an approved action takes effect.",
+  "description": "Test human-in-the-loop AI agents after an approval pause. Catch stale drafts, competing reviewer decisions and duplicate resumes before actions take effect.",
   "date": "2026-12-08",
   "category": "AI agents & MCP",
   "projects": [
