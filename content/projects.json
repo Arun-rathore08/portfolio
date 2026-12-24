@@ -1256,16 +1256,16 @@
       {
         "heading": "PDF accessibility inspection and reading-order regression",
         "paragraphs": [
-          "The public Phase 4 verification notes document a constrained comparison of tagged content against a reviewer-approved baseline. Synthetic fixtures include visually identical pages with swapped tags, a two-column layout with a sidebar, and ambiguous duplicate blocks. In the installed-wheel smoke check, the swapped-tag fixture reports an order-change finding while the corrected fixture does not.",
+          "The Phase 4 verification notes document a constrained comparison of tagged content against a reviewer-approved baseline. Synthetic fixtures include visually identical pages with swapped tags, a two-column layout with a sidebar, and ambiguous duplicate blocks. In the installed-wheel smoke check, the swapped-tag fixture reports an order-change finding while the corrected fixture does not.",
           "Optional veraPDF covers selected PDF/UA-1 machine checks. Unresolved mappings and missing human screen-reader agreement still limit the accessibility findings. Treat them as review signals, not a certificate of PDF/UA conformance."
         ]
       },
       {
         "heading": "Documented PDF corpus and regression test results",
         "paragraphs": [
-          "The public corpus audit records 3,042 completed test invocations: 3,033 public source entries and nine locally supplied PDFs. There were 2,995 distinct content hashes, so these totals do not represent 3,042 unique documents. The audit checked JSON and HTML reporting, exit-policy consistency, masked terms and unchanged PDF fingerprints. All full-scope runs returned 2, as expected for incomplete coverage.",
+          "The corpus audit records 3,042 completed test invocations: 3,033 public source entries and nine locally supplied PDFs. There were 2,995 distinct content hashes, so these totals do not represent 3,042 unique documents. The audit checked JSON and HTML reporting, exit-policy consistency, masked terms and unchanged PDF fingerprints. All full-scope runs returned 2, as expected for incomplete coverage.",
           "Across 60 source-labelled TB3 fixtures, the audit observed all 207 expected document-and-term combinations at least once. This is term-presence evidence for those fixtures, not per-occurrence recall or an estimate of real-world redaction accuracy. The recorded run also completed 297 PDF/UA-1 validator executions. Filename-based rule expectations matched in 285 cases, while 12 differed in rule identifier.",
-          "The documented regression run passed 190 tests with real OCR and veraPDF enabled. These are results from a recorded repository audit, not a new benchmark executed for this page. The linked audit explains fixture provenance, unsupported mappings and the clean-wheel verification."
+          "The documented regression run passed 190 tests with real OCR and veraPDF enabled. These are results from a recorded repository audit, not a new benchmark executed for this page. The repository audit documents fixture provenance, unsupported mappings and the clean-wheel verification."
         ]
       },
       {
@@ -1360,7 +1360,7 @@
           "description": "Installed-wheel fixtures, swapped-tag detection, validator coverage and the pending human review gate."
         },
         {
-          "title": "Public PDF corpus audit",
+          "title": "PDF corpus audit of public documents",
           "privateRepository": true,
           "description": "Robustness audit covering 3,033 public PDF entries, not a count of unique files or a measure of detection accuracy."
         },
@@ -1578,7 +1578,7 @@
       {
         "heading": "MCP shared context platform for AI agents",
         "paragraphs": [
-          "The public implementation provides a local standard-input/output MCP server configured for one project and fixed local identity. Compatible hosts can publish and retrieve context, exchange artifacts and create handoffs. A handoff refers to the exact revision of the context it depends on, rather than assuming the latest text is identical to what the sending agent reviewed."
+          "The documented implementation provides a local standard-input/output MCP server configured for one project and fixed local identity. Compatible hosts can publish and retrieve context, exchange artifacts and create handoffs. A handoff refers to the exact revision of the context it depends on, rather than assuming the latest text is identical to what the sending agent reviewed."
         ]
       },
       {
@@ -1605,7 +1605,7 @@
       {
         "heading": "Local semantic memory and permission-aware retrieval",
         "paragraphs": [
-          "The newer public implementation adds optional local embedding-based search alongside literal SQLite search. Semantic retrieval records the context ID, exact revision and content hash. Stale or unindexed revisions are excluded, and membership is checked before embedding and again before returning results.",
+          "The newer implementation adds optional local embedding-based search alongside literal SQLite search. Semantic retrieval records the context ID, exact revision and content hash. Stale or unindexed revisions are excluded, and membership is checked before embedding and again before returning results.",
           "The repository records a December 3 smoke test with Ollama 0.32.15 and all-minilm. Three contexts were embedded, a paraphrased account-recovery question ranked the expected context first, and revoking membership prevented retrieval. This is one documented local test, not a broad retrieval-quality benchmark or a demonstration that independent commercial AI hosts can share authorized context.",
           "The documented semantic implementation chunks text, pins the embedding model digest and excludes stale revisions until reindexed. Retrieval checks current membership before embedding and before results are returned. Its bounded SQLite scan refuses collections beyond its configured limits. Similarity scores are not probabilities of correctness, and embedding storage requires the same private-host protections as source context."
         ]
@@ -1613,7 +1613,7 @@
       {
         "heading": "Approved agent tasks with Temporal, LangGraph and A2A",
         "paragraphs": [
-          "The current public README and implementation-status inventory describe optional local model generation, durable text tasks, explicit approval records, transactional outbox delivery and Temporal/LangGraph coordination. The local demonstration can pause for a fresh decision and reuse a completed parent result when the graph resumes. A bounded A2A adapter supports selected text-task operations; external conformance remains unverified.",
+          "The repository README and implementation-status inventory describe optional local model generation, durable text tasks, explicit approval records, transactional outbox delivery and Temporal/LangGraph coordination. The local demonstration can pause for a fresh decision and reuse a completed parent result when the graph resumes. A bounded A2A adapter supports selected text-task operations; external conformance remains unverified.",
           "The repository also documents payload-bound coding and connector approvals, local execution isolation, access-policy checks, credential-broker composition and recovery controls. These are implemented local or experimental capabilities with stated dependencies. The reviewed scenario is not evidence that Codex, Claude and other independent applications can exchange permission-controlled context in production.",
           "For an integration review, distinguish a source-backed capability from a live provider acceptance test. Real identity-provider setup, independent assessment, production operations and live cross-host provider verification are still outstanding.",
           "A later disposable native PostgreSQL acceptance scenario uses two MCP SDK subprocesses to exchange a pinned handoff, executes a separately approved HTTP task, promotes derived knowledge after independent review, performs a separately approved connector request and consumes durable task events. On December 23 the required PostgreSQL CI job passed 33 tests (workflow 51292218316, job 158446085511). The same job verified an offline Codex app-server and a separate SDK principal exchanging pinned context, artifacts and handoffs with live authorization checks.",
@@ -1630,8 +1630,8 @@
       {
         "heading": "Local execution security, operational controls and remaining gates",
         "paragraphs": [
-          "The public implementation-status record describes local controls for project access policy, credential handling, signed action admission, isolated execution and recovery. Recorded tests include local inference and a reviewed coding action using an isolated Linux runtime. Separate connector fixtures demonstrate the intended business-action approval flow. These checks are limited to the stated dependencies and configurations.",
-          "A production platform would still need independently validated identity-provider integration, credential rotation and distributed recovery, operational monitoring and cross-host acceptance. Local SQLite write metadata is not a tamper-evident audit system. The project remains a prototype with explicit external gates; the public documentation should be consulted before relying on any particular deployment assumption."
+          "The implementation-status record describes local controls for project access policy, credential handling, signed action admission, isolated execution and recovery. Recorded tests include local inference and a reviewed coding action using an isolated Linux runtime. Separate connector fixtures demonstrate the intended business-action approval flow. These checks are limited to the stated dependencies and configurations.",
+          "A production platform would still need independently validated identity-provider integration, credential rotation and distributed recovery, operational monitoring and cross-host acceptance. Local SQLite write metadata is not a tamper-evident audit system. The project remains a prototype with explicit external gates; the documented limitations should be reviewed before relying on any particular deployment assumption."
         ]
       }
     ],
@@ -1641,7 +1641,7 @@
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
     "evidence": {
       "heading": "MCP server architecture: revision-aware AI context sharing",
-      "intro": "The public implementation includes a local stdio MCP server, SQLite context store, artifact store, handoff store and experimental FastAPI foundation. Its documented local tests are distinct from real cross-application interoperability.",
+      "intro": "The documented implementation includes a local stdio MCP server, SQLite context store, artifact store, handoff store and experimental FastAPI foundation. Its documented local tests are distinct from real cross-application interoperability.",
       "steps": [
         [
           "Trusted local host",
@@ -1665,7 +1665,7 @@
         ]
       ],
       "table": {
-        "caption": "Implementation status recorded in the public roadmap evidence",
+        "caption": "Implementation status recorded in the repository roadmap",
         "columns": [
           "Component",
           "Evidence and scope"
@@ -1794,7 +1794,7 @@
       {
         "heading": "Inventory policy simulation and service-level trade-offs",
         "paragraphs": [
-          "The public validation notes now also compare lead-time-only and lead-time-plus-review inventory targets on three synthetic eight-week holdouts. The simulation accounts for open orders, backorders, lead times, weekly demand, immediate fill and assumed holding and shortage costs. In those scenarios the lead-plus-review target had higher immediate fill and lower simulated costs than the lead-only target, but also higher ending inventory.",
+          "The validation notes also compare lead-time-only and lead-time-plus-review inventory targets on three synthetic eight-week holdouts. The simulation accounts for open orders, backorders, lead times, weekly demand, immediate fill and assumed holding and shortage costs. In those scenarios the lead-plus-review target had higher immediate fill and lower simulated costs than the lead-only target, but also higher ending inventory.",
           "The comparison does not establish realized savings or a universally superior reorder policy. Its starting stock, demand, lead times and cost assumptions are synthetic, and the short holdout windows limit the conclusions. The repository distinguishes the forecast evaluation from policy simulations and documents additional closed-loop diagnostics."
         ]
       },
@@ -1990,7 +1990,7 @@
       {
         "heading": "Project status and evaluation boundaries",
         "paragraphs": [
-          "The public README describes an early concept and proposed synthetic evaluation fixture. It states that no runnable evaluation engine, test suite, metrics or hosted service has been demonstrated. The first implementation milestone would be a reproducible fixture format and a deterministic assertion mechanism, followed by integration with an actual agent trace.",
+          "The repository README describes an early concept and proposed synthetic evaluation fixture. It states that no runnable evaluation engine, test suite, metrics or hosted service has been demonstrated. The first implementation milestone would be a reproducible fixture format and a deterministic assertion mechanism, followed by integration with an actual agent trace.",
           "Related portfolio articles cover AI agent testing, approval testing and LangGraph workflow design. Their separate illustrative examples and experiments are not evidence that Agent Workflow QA implements those features. The concept page is intended for readers interested in the design of an evaluation system, not for people looking to install a finished QA product."
         ]
       }
@@ -1999,8 +1999,8 @@
     "searchQuery": "AI agent workflow testing project",
     "projectStatus": "Repository initialization and concept",
     "evidence": {
-      "heading": "Public concept scope and evidence boundary",
-      "intro": "The public README defines the intended workflow-testing contract and explicitly states that no evaluation runner or benchmark has been demonstrated.",
+      "heading": "Concept scope and evidence boundary",
+      "intro": "The repository README defines the intended workflow-testing contract and explicitly states that no evaluation runner or benchmark has been demonstrated.",
       "sources": [
         {
           "title": "Current project README",
