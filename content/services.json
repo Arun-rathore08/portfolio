@@ -375,7 +375,7 @@
         "No. Rules and standard integrations are often more predictable and economical. Use AI for tasks that genuinely require language understanding or flexible extraction."
       ],
       [
-        "Can you improve an existing n8n workflow instead of replacing it?",
+        "Can I hire an n8n developer to improve an existing workflow?",
         "Yes, if the workflow and representative failure cases can be shared safely. Start by reviewing trigger behavior, field mappings, retries and duplicate handling; retain existing components when they meet the requirements."
       ],
       [
@@ -392,7 +392,7 @@
       "ai-agent-testing",
       "fastapi-ai-api"
     ],
-    "modified": "2026-12-23",
+    "modified": "2026-12-24",
     "engagement": {
       "fit": "For teams with repetitive processes, data entry, CRM routing or reporting across systems. Choose a deterministic workflow wherever possible and use a language model only for steps that need language understanding or extraction.",
       "checks": [
@@ -483,7 +483,7 @@
         "Python-based migration jobs can use identifier mappings, validation and progress tracking to transfer records between supported databases and APIs. Attachment handling and reconciliation require separate checks."
       ],
       [
-        "Can you extend an existing Django or FastAPI application?",
+        "Can I hire a Python developer to extend an existing Django or FastAPI application?",
         "Yes, subject to reviewing the existing code, dependency versions, data model and tests. An incremental change can be preferable to rewriting a working backend."
       ]
     ],
@@ -494,7 +494,7 @@
       "sqlalchemy-connection-pool",
       "python-data-cleaning"
     ],
-    "modified": "2026-12-20",
+    "modified": "2026-12-24",
     "engagement": {
       "fit": "For teams developing an AI application, database-backed API, integration or real-time feature. The framework and data architecture are selected for the existing system, workload and maintenance requirements.",
       "checks": [
