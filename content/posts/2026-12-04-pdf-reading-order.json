@@ -173,15 +173,15 @@
     },
     {
       "title": "PDF Proof: nested replacement text validation and resolver v6",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/docs/private-pilot.md"
     },
     {
       "title": "PDF Proof: reading-order regression tests",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/tests/test_phase_four_accessibility.py"
     },
     {
       "title": "PDF Proof: resolver v7 baseline approval and duplicate/widget limitations",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/2a1cc05de213ecd74e9705227dbb7edbce98bd4a/README.md"
     }
   ],
   "modified": "2026-12-23"

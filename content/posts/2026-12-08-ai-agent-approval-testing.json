@@ -158,11 +158,11 @@
     },
     {
       "title": "Unified AI Platform: payload-bound coding and connector approvals",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-approved-actions.md"
     },
     {
       "title": "Unified AI Platform: task revisions and recovery",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
     },
     {
       "title": "Runnable approval race fixture (standard-library Python)",

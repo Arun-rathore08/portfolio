@@ -1202,7 +1202,7 @@
     "problem": "PDFs can contain text or metadata that remains extractable even when its visible appearance suggests otherwise. Accessibility checks also require understanding document structure and reading order, not just checking that text exists.",
     "contribution": "I built a local CLI and browser preview to check selected PDF text, metadata, annotations and form values. It supports exact and normalized term matching and exports reports without including the matched sensitive terms.",
     "approach": "Inspect files on the same machine, run only the requested checks, and report what was completed, skipped or left unresolved. The browser interface and reports work locally without uploading the PDF to a cloud service.",
-    "privateRepository": true,
+    "url": "https://github.com/08arunrathore-debug/pdf-proof",
     "decisions": [
       "Report partial or failed inspection rather than imply that an unchecked source is safe.",
       "Use synthetic fixtures and document-local finding locations.",
@@ -1336,42 +1336,42 @@
       "sources": [
         {
           "title": "Actual generated JSON inspection report",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/sample-native-text.json",
           "description": "Recorded inventory, coverage and scoped policy result."
         },
         {
           "title": "Actual generated offline HTML report",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/sample-native-text.html",
           "description": "Original repository report artifact."
         },
         {
           "title": "PDF/UA corpus validation notes",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/docs/verapdf-corpus-validation.md",
           "description": "Documented Linux veraPDF 1.30.4 comparison: one passing fixture and one failing fixture with three failed checks."
         },
         {
           "title": "Native-text policy gate tests",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/b298d48aa32be37b63adc89ae34994e8c1de925e/tests/test_native_gate.py",
           "description": "Assertions cover exit codes, policy status, skipped stages and suppression of synthetic matched terms."
         },
         {
           "title": "Phase 4 verification and unresolved reading-order mappings",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/803c924043c1d8b808569e2e4f13132ad332d169/docs/phase-four-accessibility.md",
           "description": "Installed-wheel fixtures, swapped-tag detection, validator coverage and the pending human review gate."
         },
         {
           "title": "PDF corpus audit of public documents",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/efa0c9f27332b57d05dd6803108506d912a3583b/docs/public-corpus-audit.md",
           "description": "Robustness audit covering 3,033 public PDF entries, not a count of unique files or a measure of detection accuracy."
         },
         {
           "title": "Packaged CLI and browser preview verification",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/efa0c9f27332b57d05dd6803108506d912a3583b/docs/phase-five-integration.md",
           "description": "Fresh-wheel verification for the CLI and browser preview. Package tests do not establish customer acceptance."
         },
         {
           "title": "English and Hindi OCR integration evidence across three platforms",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/2a1cc05de213ecd74e9705227dbb7edbce98bd4a/docs/pilot-os-ocr-results.json",
           "description": "Recorded synthetic OCR integration tests on Linux, Windows and Intel macOS; not a real-world recognition accuracy benchmark."
         }
       ],
@@ -1555,7 +1555,7 @@
     "problem": "A unified AI system needs to coordinate tools and agent workflows while retaining clear authorization boundaries. Combining multiple services without defined trust rules can create inconsistent access and hard-to-debug failures.",
     "contribution": "I developed an early local context-sharing prototype with an MCP stdio server, revision-aware handoffs, artifact exchange, paginated discovery and local write audit metadata.",
     "approach": "Configure trusted local hosts with a shared SQLite store and a fixed project identity. Publish and retrieve context revisions, exchange bounded artifacts and create handoffs referencing exact revisions.",
-    "privateRepository": true,
+    "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform",
     "decisions": [
       "Reference exact context revisions in handoffs.",
       "Limit artifact exchange and avoid caller-supplied paths.",
@@ -1696,52 +1696,52 @@
       "sources": [
         {
           "title": "Implementation status and integration evidence",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/docs/implementation-status.md",
           "description": "Roadmap-by-roadmap evidence and explicit unmet exit criteria."
         },
         {
           "title": "SQLite context revision example",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/platform_core/README.md",
           "description": "Documented local publish, update and retrieve operations."
         },
         {
           "title": "Local MCP setup and limitations",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/README.md",
           "description": "Server transport, tool scope and trusted identity assumptions."
         },
         {
           "title": "Semantic project memory and documented Ollama smoke test",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/semantic-memory.md",
           "description": "Local model configuration, observed retrieval and revocation test, revision checks and scalability limits."
         },
         {
           "title": "Updated platform implementation status",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md",
           "description": "Phase-by-phase local and experimental capabilities with deferred external acceptance gates."
         },
         {
           "title": "Durable local tasks and remaining limits",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md",
           "description": "Task lifecycle, approval, idempotency and delivery contract."
         },
         {
           "title": "Local security and operations acceptance",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-local-acceptance.md",
           "description": "Documented local controls and remaining production acceptance checks."
         },
         {
           "title": "Current implementation status and deferred production gates",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md",
           "description": "Documents the experimental HTTP MCP factory, local task execution, A2A adapter and phased security work."
         },
         {
           "title": "Native PostgreSQL end-to-end interoperability scenario",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/62a5a5c74d1e16daaa19f5d42de493e6d189b52a/docs/phase3-native-end-to-end.md",
           "description": "Documented pinned handoffs, independently approved HTTP tasks, knowledge promotion, separate connector approvals and durable events in a disposable fixture."
         },
         {
           "title": "Native MCP stdio and offline Codex acceptance",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/62a5a5c74d1e16daaa19f5d42de493e6d189b52a/docs/phase3-postgresql-mcp-stdio.md",
           "description": "Native PostgreSQL MCP transport, pinned context and document exchange, authorization boundaries and remaining deployment limits."
         }
       ],
@@ -1759,7 +1759,7 @@
     "contribution": "I built a local workflow to map sales and stock spreadsheets, forecast demand, apply supplier rules and export draft orders for human review. The original weekly TabICL forecasting workflow remains available.",
     "approach": "Confirm how each source file maps to the planner, review dated stock and incoming orders, then generate a proposal that accounts for lead times, pack sizes and minimum order quantities. A buyer checks the result before exporting the draft to Excel.",
     "limitations": "Observed retail sales can understate demand during stockouts, and simulated costs are not measured savings. The local planner does not transmit orders or connect to a live ERP. No customer shadow pilot or purchasing sign-off has been completed.",
-    "privateRepository": true,
+    "url": "https://github.com/08arunrathore-debug/stockzero",
     "description": "StockZero is a local inventory replenishment planning prototype. It maps sales and stock spreadsheets, forecasts demand and applies dated receipts and supplier rules to prepare draft Excel orders for buyer review.",
     "seoTitle": "StockZero: Inventory Replenishment and Demand Forecasting",
     "seoDescription": "StockZero is an inventory forecasting and replenishment planning tool with Excel imports, demand prediction, supplier constraints and draft purchase orders.",
@@ -1900,42 +1900,42 @@
       "sources": [
         {
           "title": "Recorded forecasting validation and benchmark",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/VALIDATION.md",
           "description": "Synthetic and retail-transaction evaluations, hardware-specific runtime and explicit cost assumptions."
         },
         {
           "title": "StockZero local workflow",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/README.md",
           "description": "Workbook inputs, rolling backtest and local Streamlit interface."
         },
         {
           "title": "Forecast pipeline regression tests",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/c18726058ac80f8f6f7190256f56ee57667d722e/tests/test_engine.py",
           "description": "Future-data leakage checks, duplicate weeks, cost sensitivity and export behavior."
         },
         {
           "title": "Updated periodic-review and closed-loop simulation notes",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/2a60e575dc576fed4861d942c054f5e7d0f596c1/VALIDATION.md",
           "description": "Documented inventory-policy diagnostic, calibration assumptions and limits of the synthetic and retail-transaction evaluations."
         },
         {
           "title": "December 9 local planner release",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/fd3ec6b9d71b2871bd07a15e8045421f78b1c1d3/PHASE_2_RELEASE.md",
           "description": "Records the 331-test release, local import-to-export workflow and the outstanding customer pilot."
         },
         {
           "title": "Replenishment and simulation validation",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/REPLENISHMENT_VALIDATION_REPORT.md",
           "description": "Documented quantity discounts, dated receipts, scenario planning and independent synthetic arithmetic checks."
         },
         {
           "title": "Current Phase 2 technical completion report",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/PHASE_2_FINAL_REPORT.md",
           "description": "Separates current implementation, historical evidence, calibration failures and external acceptance. Includes links to the documented platform verification and release evidence."
         },
         {
           "title": "Combined release evidence ledger and acceptance gates",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/stockzero/blob/14126de91b96fa67cc8920d104f983520c185425/STOCKZERO_FINAL_COMPLETION_REPORT.md",
           "description": "Pinned combined release evidence records the 390-test clean-environment suite, phase checks and unresolved customer acceptance gates."
         }
       ],
@@ -1953,7 +1953,7 @@
     "contribution": "I initialized a repository for exploring this problem.",
     "approach": "The repository contains licensing and setup files; implementation details are not yet documented.",
     "limitations": "An evaluation runner, trace collector and benchmark have not been implemented in the documented repository.",
-    "privateRepository": true,
+    "url": "https://github.com/08arunrathore-debug/agent-workflow-qa",
     "description": "Agent Workflow QA is an early project concept for AI agent workflow testing. It explores how to evaluate tool calls, permitted actions, state changes and failures using repeatable test cases. A runnable evaluation engine has not been demonstrated.",
     "seoTitle": "AI Agent Workflow Testing: Agent Workflow QA Concept",
     "seoDescription": "Explore a proposed AI agent workflow testing design for tool-call evaluation, trace assertions, regression cases and safe fallbacks. Not a released tool.",
@@ -2004,7 +2004,7 @@
       "sources": [
         {
           "title": "Current project README",
-          "privateRepository": true,
+          "url": "https://github.com/08arunrathore-debug/agent-workflow-qa/blob/551cb3345a1143642f97fdeb10d229c431540adc/README.md",
           "description": "Proposed synthetic evaluation fixture, development status and limitations."
         }
       ],

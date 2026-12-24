@@ -324,11 +324,11 @@
     },
     {
       "title": "Universal AI Platform: provider compatibility and implementation status",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/implementation-status.md"
     },
     {
       "title": "Universal AI Platform: provider compatibility smoke tests",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/provider-compatibility.md"
     },
     {
       "title": "Comparing AI coding agents: task-stratified pull request acceptance research",
