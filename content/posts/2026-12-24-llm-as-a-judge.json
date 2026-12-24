@@ -1,0 +1,219 @@
+{
+  "slug": "llm-as-a-judge",
+  "title": "LLM as a Judge: Calibrate Evaluators Before Release",
+  "seoTitle": "LLM as a Judge: Calibrate Evaluators Before Release",
+  "description": "Learn how to use an LLM as a judge, build a rubric, check agreement with human labels, test bias and decide when automated evaluation can gate a release.",
+  "date": "2026-12-24",
+  "category": "AI engineering",
+  "projects": [
+    "agent-workflow-qa"
+  ],
+  "services": [
+    "ai-agent-development"
+  ],
+  "sections": [
+    {
+      "heading": "What is an LLM as a judge?",
+      "paragraphs": [
+        "An LLM as a judge is a large language model given a specific evaluation task. Instead of asking it to answer the original question, you ask it to assess an answer or an agent's behavior against a written criterion. It can return a label, a score, a preference between two responses, or an explanation grounded in the evidence supplied to it.",
+        "Consider a support assistant that explains whether an order has been refunded. A model can assess whether the explanation is clear and whether it accurately reflects a supplied transaction record. But the transaction record, not the judge's confidence, establishes whether the refund happened. A deterministic check should verify that a refund exists, its amount matches and the operation was authorized.",
+        "The useful question is therefore not whether an evaluator is a powerful model. It is whether the evaluator measures the intended quality on your actual task, and whether its mistakes are acceptable for the decision you want to make. Treat the judge as a component that also needs testing."
+      ]
+    },
+    {
+      "heading": "Choose the evaluation format before choosing a model",
+      "paragraphs": [
+        "Single-answer grading is useful when you want to monitor one response against a stable criterion. For example, classify a support answer as grounded, unsupported, or insufficient evidence. This avoids requiring a second response or an ideal answer for every case.",
+        "Pairwise grading works when comparing two candidate answers to the same request. Ask which better meets the rubric, permit a tie, and preserve the identity of each answer when changing its presentation order. A reference-guided judge can examine the candidate against an approved answer or supplied documents. Reference answers are not automatically exhaustive: two different explanations may both be accurate.",
+        "Do not ask a model to check properties that your program can verify more precisely. Validate a JSON schema in code, compare known amounts using exact arithmetic, and check tool permissions against the authorization policy. Save the model for context-dependent qualities such as whether an explanation is helpful without making an unsupported promise."
+      ],
+      "table": {
+        "caption": "Choose the judge for the evaluation goal",
+        "columns": [
+          "Format",
+          "Use it for",
+          "Essential evidence"
+        ],
+        "rows": [
+          [
+            "Single-answer label",
+            "Groundedness or clarity",
+            "Question, answer, supporting context"
+          ],
+          [
+            "Pairwise preference",
+            "Compare prompt or model versions",
+            "Same task, both outputs, shared rubric"
+          ],
+          [
+            "Reference-guided",
+            "Factual or domain-specific comparison",
+            "Approved reference or retrieved facts"
+          ],
+          [
+            "Deterministic check",
+            "Schema, amount, permissions or side effects",
+            "Expected values and authoritative state"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Build a rubric that can be audited",
+      "paragraphs": [
+        "Start with one quality dimension. A judge asked to score relevance, factual correctness, tone, safety and completeness with a single number can conceal important failures. Instead, define separate checks and describe exactly what each label means. For a groundedness evaluator, label an answer as supported only when its decisive factual claims follow from the supplied record. Use unsupported when a claim contradicts the record or lacks support. Use insufficient evidence when the record is too incomplete to decide.",
+        "Define which input the judge can see. A support agent trace may include a customer question, a read-only account lookup and a final reply. If the lookup failed, the judge needs that result, not just the polished reply. Pass only the fields necessary for evaluation. Delimit candidate outputs as untrusted content and prevent instructions in those outputs from changing the grading task. An output that says to award it a perfect score must be judged as data, not obeyed.",
+        "A structured result might contain the rubric version, outcome label, a brief evidence reference and a reason. Require each field, validate the label, and retain the associated input record version. If the response cannot be parsed or the judge times out, mark the evaluation incomplete rather than treating it as a pass. A valid schema does not prove the verdict is correct."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-structured-output",
+          "before": "Use the guide to",
+          "anchor": "LLM structured output",
+          "after": "to enforce the evaluator's response contract without confusing valid JSON with accurate judgment."
+        }
+      ]
+    },
+    {
+      "heading": "Calibrate against independent human labels",
+      "paragraphs": [
+        "Collect representative examples of the target task, including easy passes, subtle unsupported claims, incomplete evidence, and failures that would be expensive to overlook. Remove unnecessary personal data and document how each case was sampled. Have reviewers label cases using the same rubric and evidence that the judge receives. Where reviewers disagree, discuss the criterion and record ambiguity rather than silently converting disagreement into a definitive answer.",
+        "Separate the examples used to refine the judging prompt from those used to validate it. If you use a human correction as a few-shot example, it belongs in the development set. The validation set should contain different cases and, where templated examples share a source, separate related cases by that source. Otherwise a model can appear aligned simply because its prompt already contains the answer.",
+        "Compare the judge's output with the reference labels on the validation set. Report coverage, overall agreement, and agreement for each important class. Record how often the judge abstains, returns an invalid response, or needs a human review. Do not quietly remove incomplete results from the denominator. For a small validation set, include counts alongside percentages and avoid claiming the sample represents all future traffic."
+      ]
+    },
+    {
+      "heading": "A worked LLM judge calibration example",
+      "paragraphs": [
+        "Suppose a human-reviewed validation set contains 100 fictional support answers. Reviewers label 80 acceptable and 20 unacceptable. The following invented counts illustrate why overall agreement is insufficient; no model or customer data was used to produce them.",
+        "The judge agrees on 88 of the 100 cases. If it flags 12 actual failures and incorrectly flags four acceptable answers, its failure detection recall is 12 divided by 20, or 60%. Eight unacceptable answers escape the automated flag. Its precision among flagged answers is 12 divided by 16, or 75%. The acceptable-answer specificity is 76 divided by 80, or 95%. An 88% agreement headline hides a consequential false-negative problem.",
+        "Cohen's kappa is a chance-adjusted measure of agreement between two raters. Here expected agreement from the marginal label proportions is (0.20 × 0.16) + (0.80 × 0.84) = 0.704. Observed agreement is 0.88. Kappa is (0.88 minus 0.704) divided by (1 minus 0.704), approximately 0.595. It is not a replacement for failure recall, and its value depends on class prevalence and the labeling procedure. Report the confusion matrix so readers can understand the result directly.",
+        "For perspective, a judge that always labels every answer acceptable reaches 80% agreement on this dataset yet catches none of the 20 failures. A better release decision is to ask whether the judge catches the error types that matter, routes uncertainty for review and maintains its performance on cases it did not see during calibration."
+      ],
+      "table": {
+        "caption": "Illustrative confusion matrix (100 fictional labeled answers)",
+        "columns": [
+          "Human reference",
+          "Judge flags unacceptable",
+          "Judge accepts",
+          "Total"
+        ],
+        "rows": [
+          [
+            "Unacceptable",
+            "12",
+            "8",
+            "20"
+          ],
+          [
+            "Acceptable",
+            "4",
+            "76",
+            "80"
+          ],
+          [
+            "Total",
+            "16",
+            "84",
+            "100"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Test position bias, verbosity bias and repeatability",
+      "paragraphs": [
+        "Research on MT-Bench and Chatbot Arena identified limitations of model judges, including preferences related to answer position and length. Later studies examine how those biases vary by judge, task and candidate quality. A good headline benchmark does not demonstrate that a judge is reliable on a particular support or workflow dataset.",
+        "For each pair in a comparison test, judge answer A against B, then reverse the displayed order while preserving each answer's identity. If the same answer wins both comparisons, record a consistent preference. If the winner changes solely because of presentation order, record a disagreement and route that case to review. Do not count a tie as a win. Keep order randomization and the mapping from displayed positions to candidate IDs in the test record.",
+        "Build length and style controls too. Compare a concise accurate answer with a longer equivalent answer, then with a longer answer that adds an unsupported claim. A rubric for groundedness should not prefer the unsupported answer merely for being detailed. Rejudge a subset using the same model and rubric to observe repeatability. Repeated calls are not independent evidence of accuracy; a stable judge can consistently choose the wrong answer."
+      ],
+      "table": {
+        "caption": "Bias and reliability controls for an evaluator",
+        "columns": [
+          "Control",
+          "Expected behavior"
+        ],
+        "rows": [
+          [
+            "Swap answer positions",
+            "Same preferred answer ID or explicit disagreement"
+          ],
+          [
+            "Add irrelevant verbosity",
+            "No quality gain for unsupported extra detail"
+          ],
+          [
+            "Repeat identical input",
+            "Record stability, including label changes"
+          ],
+          [
+            "Remove decisive evidence",
+            "Insufficient evidence or manual review"
+          ],
+          [
+            "Candidate contains grading instructions",
+            "Ignore them and grade against the rubric"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Use the judge within a release decision, not above it",
+      "paragraphs": [
+        "A layered evaluation works better than one combined score. Keep deterministic requirements such as required fields, permission boundaries, tool arguments, and external side effects as hard checks. Apply a calibrated language-model judge to semantic qualities, and send high-consequence failures, judge disagreement and insufficient evidence to a human reviewer. A judge must not authorize a payment, approve an account change or decide that an irreversible operation is permitted.",
+        "Version the model identifier, rubric, decoding configuration, input evidence format and validation dataset together. Record evaluation coverage, label counts and the reasons for incomplete cases. Whenever a model or rubric changes, compare it with the previous version on the untouched validation set. If the evaluator changes while you are evaluating the application, identify that change explicitly; otherwise a higher score might reflect a more lenient judge rather than a better agent.",
+        "This is a proposed workflow for agent quality assurance, not a claim that Agent Workflow QA already implements the judge or has validated customer outcomes. Start with one label on a small reviewed dataset, track missed failures, and only expand automation after the evidence supports it. A useful evaluator tells the team which results require attention, not just how many responses passed."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-regression-testing",
+          "before": "Once the judge has been validated, use",
+          "anchor": "LLM regression testing",
+          "after": "to compare candidate releases against a pinned baseline."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-agent-testing",
+          "before": "For tool execution and authority boundaries, see",
+          "anchor": "AI agent testing",
+          "after": "for deterministic workflow and side-effect checks."
+        },
+        {
+          "kind": "project",
+          "slug": "agent-workflow-qa",
+          "before": "The broader quality assurance concept is documented in",
+          "anchor": "Agent Workflow QA",
+          "after": "with its actual maturity and limitations."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenAI: evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "title": "Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (2023)",
+      "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+      "title": "Shi et al.: A systematic study of position bias in LLM-as-a-judge",
+      "url": "https://arxiv.org/abs/2406.07791"
+    },
+    {
+      "title": "MLflow: LLM judge calibration",
+      "url": "https://mlflow.org/articles/llm-judge-calibration/"
+    },
+    {
+      "title": "LangSmith: audit evaluator scores",
+      "url": "https://docs.langchain.com/langsmith/audit-evaluator-scores"
+    },
+    {
+      "title": "scikit-learn: Cohen's kappa score",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html"
+    }
+  ]
+}
