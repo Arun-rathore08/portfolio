@@ -357,7 +357,7 @@
     },
     {
       "title": "PDF Proof: supported metadata sources and privacy boundaries",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/a8dab11878254368d9a83d62bfa63f2ba99cdca3/README.md"
     },
     {
       "title": "Runnable synthetic PDF inspection corpus",

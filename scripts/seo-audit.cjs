@@ -108,7 +108,7 @@ while(queue.length){const route=queue.shift(),h=pages.get(route)||"";for(const m
 for(const url of included)assert.ok(depth.has(url.slice(origin.length)),"Indexable page unreachable from homepage "+url);
 const seoTopics=JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","seo-topics.json"),"utf8"));
 // Private source records must remain identifiable without publishing unusable hyperlinks.
-for(const [route,h] of pages)assert.ok(!/https:\/\/(?:www\.)?github\.com\/08arunrathore-debug\/(?:pdf-proof|stockzero|universal-ai-interoperability-platform|agent-workflow-qa)(?:[\/?"#]|$)/i.test(h),"Private repository URL exposed "+route);
+for(const [route,h] of pages)assert.ok(!/https:\/\/(?:www\.)?github\.com\/08arunrathore-debug\/(?:heat-ops|stemcut-stereo)(?:[\/?"#]|$)/i.test(h),"Private repository URL exposed "+route);
 for(const p of projectRecords)if(p.privateRepository===true){assert.equal(p.url,undefined);assert.ok(pages.get("/projects/"+p.slug+"/").includes("Source repository is private."));}
 const blogRecords=fs.readdirSync(path.join(__dirname,"..","content","posts")).filter(f=>f.endsWith(".json")).map(f=>JSON.parse(fs.readFileSync(path.join(__dirname,"..","content","posts",f),"utf8")));
 for(const p of blogRecords)for(const s of p.sources)if(s.privateRepository===true){assert.equal(s.url,undefined);assert.ok(pages.get("/blog/"+p.slug+"/").includes(require("../lib/render-helpers.cjs").e(s.title)+" (private repository)"),"Missing private blog reference "+p.slug);}

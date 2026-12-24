@@ -192,7 +192,7 @@
     },
     {
       "title": "Universal AI Platform: actual local MCP tools",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/platform_core/mcp_server.py"
     },
     {
       "title": "Model Context Protocol: server concepts",

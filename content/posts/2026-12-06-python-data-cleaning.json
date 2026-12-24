@@ -201,7 +201,7 @@
     },
     {
       "title": "StockZero: confirmed mappings, import reconciliation and profile drift",
-      "privateRepository": true
+      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/IMPORT_GUIDE.md"
     },
     {
       "title": "Runnable six-row CSV cleaning fixture (portfolio repository)",
