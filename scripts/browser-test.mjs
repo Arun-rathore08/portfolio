@@ -278,7 +278,16 @@ try{
    await evidencePage.goto(origin+"/projects/"+slug+"/");const img=evidencePage.locator(".project-evidence-visual img");
    await img.scrollIntoViewIfNeeded();await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-evidence-visual img");return el.complete&&el.naturalWidth>0});
    assert.ok(await img.getAttribute("alt"));assert.ok(await img.evaluate(el=>el.getBoundingClientRect().width<=document.documentElement.clientWidth));
-   assert.ok(await evidencePage.locator(".project-evidence-visual figcaption a").count());
+   const caption=evidencePage.locator(".project-evidence-visual figcaption");
+   const source=createRequire(import.meta.url)("../content/evidence-visuals.json")[slug];
+   assert.equal(await caption.count(),1);
+   assert.ok(await caption.textContent().then(text=>text.includes(source.sourceLabel)));
+   if(source.privateRepository===true){
+    assert.ok(await caption.textContent().then(text=>text.includes(source.sourceLabel+" (private repository)")));
+    assert.equal(await caption.locator("a").count(),0,"Private evidence must remain a visible citation, not an inaccessible link");
+   }else{
+    assert.equal(await caption.locator("a").getAttribute("href"),source.source,"Public evidence must retain its exact link");
+   }
   }
  }
  for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","crm-automation","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}

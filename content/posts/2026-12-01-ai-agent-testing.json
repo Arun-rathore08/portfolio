@@ -280,7 +280,7 @@
     },
     {
       "title": "Unified AI Platform: bounded delegation and recovery tests",
-      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-delegation.md"
+      "privateRepository": true
     },
     {
       "title": "OpenAI Agents SDK: deterministic workflow testing",

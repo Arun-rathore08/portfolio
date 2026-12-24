@@ -142,19 +142,19 @@
     },
     {
       "title": "StockZero: data needed for real-world replenishment validation",
-      "url": "https://github.com/08arunrathore-debug/stockzero/blob/main/REAL_DATA_VALIDATION.md"
+      "privateRepository": true
     },
     {
       "title": "StockZero: Phase 2 technical completion and limitations",
-      "url": "https://github.com/08arunrathore-debug/stockzero/blob/33c753c8929845f86e7048c126f3527ab1418bab/PHASE_2_FINAL_REPORT.md"
+      "privateRepository": true
     },
     {
       "title": "StockZero: adaptive forecast fixes and recorded limitations",
-      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/ADAPTIVE_FORECAST_FIXES.md"
+      "privateRepository": true
     },
     {
       "title": "StockZero: recorded model comparisons",
-      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/FORECAST_MODEL_COMPARISON.md"
+      "privateRepository": true
     },
     {
       "title": "FreshRetailNet-50K: stockout-annotated censored demand research dataset",

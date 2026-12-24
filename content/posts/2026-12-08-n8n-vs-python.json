@@ -229,7 +229,7 @@
     },
     {
       "title": "Unified AI Platform: transactional outbox and recovery",
-      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase2-tasks.md"
+      "privateRepository": true
     },
     {
       "title": "n8n: fault tolerance and workflow recovery",
