@@ -172,7 +172,7 @@
     },
     {
       "title": "StockZero: dated replenishment and supplier quantity rules",
-      "url": "https://github.com/08arunrathore-debug/stockzero/blob/2dc4980987600f1d82e180b16f7c50e9249e2c5c/POLICY_GUIDE.md"
+      "privateRepository": true
     },
     {
       "title": "Runnable dated receipt timing fixture",

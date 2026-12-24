@@ -196,11 +196,11 @@
     },
     {
       "title": "Universal AI Platform: implemented project and document access policies",
-      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-access-policy.md"
+      "privateRepository": true
     },
     {
       "title": "Universal AI Platform: prompt injection boundary evaluation",
-      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
+      "privateRepository": true
     }
   ],
   "modified": "2026-12-11"
