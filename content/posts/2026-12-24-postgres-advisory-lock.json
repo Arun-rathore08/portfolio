@@ -1,0 +1,195 @@
+{
+  "slug": "postgres-advisory-lock",
+  "title": "Postgres Advisory Lock: Coordinate Concurrent Workers",
+  "seoTitle": "Postgres Advisory Lock: Coordinate Concurrent Workers",
+  "description": "Use a Postgres advisory lock to coordinate workers. Compare transaction and session locks, test contention, and prevent duplicate work with durable state.",
+  "date": "2026-12-24",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "What a Postgres advisory lock actually protects",
+      "paragraphs": [
+        "A Postgres advisory lock lets independent processes agree that only one worker may perform a particular operation at a time. Unlike a row lock, the protected resource is a number chosen by the application. PostgreSQL coordinates requests for that number, but it does not automatically stop other statements from modifying your data. Every worker that participates must use the same locking convention.",
+        "Consider a service with three replicas that build a daily usage report for each tenant. Each replica can receive the same scheduled task. If tenant 42's report is already being prepared, another replica should avoid starting a conflicting update for that tenant. Meanwhile, tenant 91 should be able to continue independently. A lock keyed by the tenant and operation can express this requirement without locking the whole reports table.",
+        "Separate two questions before adding the lock. Do you need to stop simultaneous execution, or do you need to stop an already completed operation from being repeated tomorrow? A lock addresses the first question for its lifetime. A persistent record of completed operations addresses the second. For jobs and request retries, you often need both."
+      ]
+    },
+    {
+      "heading": "Choose the right advisory lock function and lifetime",
+      "paragraphs": [
+        "PostgreSQL provides both session-level and transaction-level advisory locks. An exclusive lock prevents a different session from acquiring a conflicting lock on the same key; shared variants allow compatible shared holders. Choose exclusive locks when multiple workers would otherwise carry out the same mutation.",
+        "Use the transaction-level form when the complete protected database decision and its related writes fit inside a single short transaction. Once the transaction commits or rolls back, PostgreSQL releases the lock. The try form returns a Boolean immediately if it cannot acquire the lock, so the application can explicitly defer the job instead of tying up a connection while waiting.",
+        "Session-level locks have a different lifetime. A database session can retain them across commits and rollbacks, and repeated acquisitions require matching releases. That behavior can be useful for a carefully controlled process spanning multiple transactions, but it also introduces a connection ownership problem. In a normal web application with a pool, the transaction form is a safer starting point for short work."
+      ],
+      "table": {
+        "caption": "Exclusive advisory lock choices",
+        "columns": [
+          "Function",
+          "Lifetime",
+          "Contention behavior"
+        ],
+        "rows": [
+          [
+            "pg_advisory_xact_lock",
+            "Current transaction",
+            "Waits"
+          ],
+          [
+            "pg_try_advisory_xact_lock",
+            "Current transaction",
+            "Returns true or false"
+          ],
+          [
+            "pg_advisory_lock",
+            "Database session",
+            "Waits"
+          ],
+          [
+            "pg_try_advisory_lock",
+            "Database session",
+            "Returns true or false"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Design a key that all workers interpret consistently",
+      "paragraphs": [
+        "Use the two-integer variant to make application ownership easy to inspect. Reserve the first signed 32-bit integer for a documented operation namespace and the second for a stable signed 32-bit resource identifier. For example, namespace 7301 could mean usage-report generation and 42 could mean tenant 42. A single 64-bit key is also supported, but the two key spaces are distinct. Mixing the variants for the same intended resource does not coordinate the callers.",
+        "Keep a registry of operation namespaces and the mapping from business identifiers to numeric lock keys. Do not use a process-randomized string hash. Two workers could map the same identifier to different numbers, and a collision can unnecessarily serialize unrelated work. If the business identifier does not fit the chosen integer range, use a persistent identifier mapping or a documented deterministic encoding with an understood collision risk.",
+        "Locks are local to one database. Sharing a key across unrelated databases or separate PostgreSQL clusters will not make their workers mutually exclusive. Route operations that require shared coordination to the same database, and treat failover or a broken connection as a reason to reassess ownership."
+      ]
+    },
+    {
+      "heading": "Reproduce contention in two database sessions",
+      "paragraphs": [
+        "Open two separate psql terminals connected to the same disposable PostgreSQL database. Run only the statements for session A first, then start session B while A's transaction remains open. The following is a reproducible exercise with documented expected outcomes, not a measured performance benchmark.",
+        "Session A should obtain true for the try-lock. Session B should obtain false for the same key and true for the different tenant key. Roll back B, then commit A. In a new transaction, B can acquire the original key again. The exercise isolates contention and release without relying on arbitrary timing or production data.",
+        "Keep the lock and protected commands on the same connection and in the same explicit transaction. A standalone try-lock in autocommit mode can return true while releasing the transaction-level lock as soon as that statement ends. Running the actual protected operation afterwards would no longer have the protection you expected."
+      ],
+      "code": "-- Session A: begin and leave open\nBEGIN;\nSELECT pg_try_advisory_xact_lock(7301, 42);\n-- Expected: true\n\n-- Session B: separate connection\nBEGIN;\nSELECT pg_try_advisory_xact_lock(7301, 42);\n-- Expected: false\nSELECT pg_try_advisory_xact_lock(7301, 91);\n-- Expected: true\nROLLBACK;\n\n-- Session A\nCOMMIT;\n\n-- Session B: retry in a new transaction\nBEGIN;\nSELECT pg_try_advisory_xact_lock(7301, 42);\n-- Expected: true\nROLLBACK;"
+    },
+    {
+      "heading": "Combine exclusion with durable job completion",
+      "paragraphs": [
+        "To test a report worker, define a completion table with a unique key on tenant_id and report_date. Keep the same tenant lock across the transaction that checks this record, writes the report and inserts the completion record. Under PostgreSQL's default Read Committed isolation, read the completion record after acquiring the lock. If the row already exists, return an already-completed outcome instead of repeating the work. A unique constraint remains important even if all the intended worker paths cooperate.",
+        "Imagine the following sequence. Worker A starts tenant 42's report for December 24 and obtains the lock. Worker B receives the same task, attempts the lock and gets false, so it defers. Worker A commits both the report and the completion record. Later, worker B receives the task again, acquires the lock and sees the committed completion record. It skips report generation. The lock did not remember the earlier success; the table did.",
+        "If A crashes before committing, the transaction rolls back when PostgreSQL ends that connection. There should be neither a completed report write nor a success marker from that uncommitted transaction, so B can retry. If A commits but loses its response, B can check the durable marker. For stronger isolation settings, handle serialization failures and establish the correct snapshot rather than assuming a read after locking always sees the latest commit.",
+        "Only database changes in that transaction are atomic. If the report worker emails a file or calls an external service, rolling back PostgreSQL cannot undo that external action. Persist the intent to dispatch in the database, commit it with the report, and use a separately retryable dispatcher with an idempotent recipient or reconciliation strategy. Do not hold a lock during a long network request merely to hide this boundary."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "transactional-outbox-pattern",
+          "before": "See the",
+          "anchor": "transactional outbox pattern",
+          "after": "for designing durable dispatch and testing the crash window."
+        }
+      ]
+    },
+    {
+      "heading": "Avoid leaking session locks through pooled connections",
+      "paragraphs": [
+        "A web service may release a logical database connection back to a pool without closing its underlying PostgreSQL session. Session-level advisory locks survive ordinary rollback, so the pool's usual transaction cleanup does not guarantee that those locks have disappeared. A later request might inherit the same underlying session, while a different request may be unable to acquire the key.",
+        "PgBouncer adds a second boundary. In transaction pooling mode, the client does not retain the same backend connection across transactions. PgBouncer explicitly lists session-level advisory locks as incompatible with that mode. A transaction-level advisory lock can be used within one transaction, where the client retains the backend for the duration of the work.",
+        "Do not swap the physical connection between acquisition and protected statements. In SQLAlchemy, keep the transaction context around both and return from it only after the related writes finish. If the try-lock returns false, the application must actually take the skip or retry branch. Avoid treating a successful SQL statement as evidence that the Boolean result was true.",
+        "For a job that takes minutes, prefer a short transactional claim and a durable job state with an owner token, bounded lease, heartbeat and conditional updates. When ownership may expire while an older worker continues running, use fencing or a verified state version at the resource being updated. Neither a lease nor an advisory lock alone provides exactly-once external side effects."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "sqlalchemy-connection-pool",
+          "before": "Review the",
+          "anchor": "SQLAlchemy connection pool guide",
+          "after": "for checkout lifetime and release behavior in FastAPI."
+        }
+      ]
+    },
+    {
+      "heading": "Monitor lock failures and test recovery",
+      "paragraphs": [
+        "Instrument the application with the operation namespace, safe resource identifier, lock attempt outcome, transaction duration and retry count. For requests that use blocking acquisition, measure the wait separately from the protected work. Repeated busy results may indicate a legitimately running job, a competing hot resource or a lock whose owner is stuck. They are not proof that the job completed.",
+        "PostgreSQL exposes advisory lock records in pg_locks. Inspect the locktype, database, classid, objid, objsubid, pid and granted fields to distinguish holders from waiters. Join the process identifier to pg_stat_activity when your monitoring permissions allow it, and use pg_blocking_pids for a waiting backend rather than guessing blockers solely from matching keys. Limit the frequency of production diagnostics and avoid logging sensitive query payloads.",
+        "Retest with an intentional rollback after the lock is acquired, a worker whose connection is closed, and repeated delivery after a committed result. For operations needing multiple keys, acquire them in a consistent order to reduce deadlocks. Keep the retry budget bounded, with backoff and a clear deadline. Alert on jobs that are repeatedly deferred instead of silently dropping their work.",
+        "If the requirement is to protect an existing row, start by evaluating a row lock or an atomic conditional update. If duplicate inserts are the entire problem, a unique constraint and conflict handling may be sufficient. Reserve advisory locks for application-defined coordination that cannot be expressed naturally as a single row or constraint."
+      ],
+      "table": {
+        "caption": "Acceptance checks for the report worker",
+        "columns": [
+          "Test",
+          "Expected outcome"
+        ],
+        "rows": [
+          [
+            "Two workers, same tenant",
+            "Only one enters the protected critical section"
+          ],
+          [
+            "Two workers, distinct tenants",
+            "Both can proceed independently"
+          ],
+          [
+            "Failure before commit",
+            "No partial report or success marker persists"
+          ],
+          [
+            "Retry after commit",
+            "No duplicate report is generated"
+          ],
+          [
+            "External dispatch retry",
+            "Reconcile or deduplicate the external action separately"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep the critical section small",
+      "paragraphs": [
+        "Start with a transaction-level try-lock around the smallest database operation that must be serialized. Document the key, record completion separately and test crash recovery. For unrelated work, avoid holding the transaction open, and choose an explicit handoff instead. The goal is not to prevent every duplicate attempt, but to ensure competing and repeated attempts cannot silently produce conflicting durable results."
+      ],
+      "reading": [
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "For related engineering work, see",
+          "anchor": "Python backend and API development",
+          "after": "including reliable database and workflow integration."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "PostgreSQL 18 explicit locking",
+      "url": "https://www.postgresql.org/docs/18/explicit-locking.html"
+    },
+    {
+      "title": "PostgreSQL 18 advisory lock functions",
+      "url": "https://www.postgresql.org/docs/18/functions-admin.html"
+    },
+    {
+      "title": "PostgreSQL pg_locks view",
+      "url": "https://www.postgresql.org/docs/18/view-pg-locks.html"
+    },
+    {
+      "title": "PostgreSQL INSERT and conflict handling",
+      "url": "https://www.postgresql.org/docs/18/sql-insert.html"
+    },
+    {
+      "title": "PgBouncer feature compatibility",
+      "url": "https://www.pgbouncer.org/features.html"
+    },
+    {
+      "title": "SQLAlchemy 2.0 connection pooling",
+      "url": "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+    },
+    {
+      "title": "PostgreSQL blocking process identification",
+      "url": "https://www.postgresql.org/docs/18/functions-info.html"
+    }
+  ]
+}
