@@ -2274,7 +2274,7 @@
     "limitations": "Lighting, camera position, gesture ambiguity and operating-system controls affect reliability.",
     "url": "https://github.com/Arun-rathore08/Hand-Gesture-Control",
     "description": "Webcam-based gestures for cursor movement, clicks, scrolling and device controls.",
-    "seoTitle": "Hand Gesture Recognition and Virtual Mouse with OpenCV",
+    "seoTitle": "MediaPipe Hand Gesture Recognition and OpenCV Virtual Mouse",
     "seoDescription": "Explore webcam hand gesture recognition using OpenCV and MediaPipe, with Python virtual mouse controls, scrolling and device-control experiments.",
     "heading": "Hand Gesture Recognition with OpenCV and MediaPipe",
     "detailSections": [
@@ -2314,7 +2314,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-24",
     "searchQuery": "hand gesture recognition using OpenCV and MediaPipe",
     "projectStatus": "Desktop gesture recognition prototype",
     "evidence": {
