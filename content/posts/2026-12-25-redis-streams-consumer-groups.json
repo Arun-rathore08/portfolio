@@ -1,0 +1,192 @@
+{
+  "slug": "redis-streams-consumer-groups",
+  "title": "Redis Streams: Reliable Consumer Groups and Recovery",
+  "seoTitle": "Redis Streams: Reliable Consumer Groups and Recovery",
+  "description": "Learn how Redis Streams consumer groups deliver jobs, acknowledge work, recover crashed workers and prevent duplicate side effects with durable event IDs.",
+  "date": "2026-12-25",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "When Redis Streams are a good fit",
+      "paragraphs": [
+        "Redis Streams let a backend record a sequence of events and let workers process those events at their own pace. Unlike a transient notification channel, a stream retains entries until they are removed. A consumer group also records which entries have been delivered but not acknowledged, so a different worker can recover unfinished work. These capabilities are useful for report generation, document processing and other background workflows in Python services.",
+        "The important promise is not exactly-once execution. A process can finish a database update and crash before acknowledging the message. Another process may later receive the same message and try the update again. The application needs a durable way to identify repeated work and make the second attempt safe.",
+        "Consider an illustrative reporting service. A producer publishes a report request with an event identifier, a tenant identifier and a report period. Several workers share a group responsible for generating the report. A second group can maintain a separate audit view of the requests. These groups have different responsibilities and do not share acknowledgments. The application still owns the report state and the business rules."
+      ],
+      "table": {
+        "caption": "Choose a Redis messaging mechanism by delivery requirement",
+        "columns": [
+          "Mechanism",
+          "Use when",
+          "Important limitation"
+        ],
+        "rows": [
+          [
+            "Pub/Sub",
+            "A live listener needs a notification",
+            "An offline subscriber misses the notification"
+          ],
+          [
+            "Stream with XREAD",
+            "A reader tracks its own position in a retained log",
+            "The reader manages its checkpoint"
+          ],
+          [
+            "Stream with a consumer group",
+            "Workers share tasks and need acknowledgment and recovery",
+            "Redelivery is possible; application handles duplicates"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How a Redis Streams consumer group handles messages",
+      "paragraphs": [
+        "XADD appends fields to the stream and returns an entry ID. Redis generates increasing IDs within a stream when the producer uses the asterisk form. The stream ID identifies that stored entry, not necessarily the business operation. Keep an explicit stable event_id field too, because retrying a producer after a lost response can append another entry for the same logical event.",
+        "XGROUP CREATE establishes a group's starting position. Choose 0 to process retained history, or the dollar sign to start after the most recent entry already present. Use MKSTREAM if the key may not exist. Provision groups deliberately, since creating a new group at the wrong position can accidentally skip old work or repeat an entire history. A BUSYGROUP response means the named group already exists; check that it is the intended group rather than resetting its position.",
+        "Workers use XREADGROUP with the greater-than ID to request entries not previously delivered to their group. Within a group, workers share deliveries; independent groups may each receive the same entry. A delivery enters the group's pending entries list, commonly called the PEL. XACK removes the pending record for that group. It does not delete the original stream entry or acknowledge the entry for another group.",
+        "Reading with ID 0 rather than the greater-than ID lets a consumer retrieve its own pending history. It is not a request to recover every other consumer's pending entries. Recovery of a failed worker requires a separate claim process."
+      ]
+    },
+    {
+      "heading": "Try a small crash-recovery exercise",
+      "paragraphs": [
+        "Use an isolated local Redis 7 or later instance with no production data. The exercise below uses a fresh stream name and a fixed synthetic entry ID to make it easier to observe the transitions. Run the commands in order in an interactive redis-cli session. The first consumer receives the request but deliberately does not acknowledge it. After the first XPENDING command, wait at least five seconds before entering XAUTOCLAIM.",
+        "The expected result after XREADGROUP is one delivered entry, followed by a pending count of one. XAUTOCLAIM should transfer the eligible entry to worker-b. XACK should then return one and the final XPENDING summary should show zero pending. XRANGE should still return the original entry. This is a reproducible command exercise with expected outcomes from the documented semantics; it was not run against a Redis server for this article.",
+        "For an actual worker, repeat the claim scan from its returned cursor until the scan completes, and revisit pending work periodically. An empty batch does not always mean there is nothing more to scan. In Redis 7 and later the reply also includes IDs that were cleared from the pending list because the underlying stream entries no longer exist. Treat those IDs as reconciliation evidence, not successful processing."
+      ],
+      "code": "XGROUP CREATE demo:reports:20261225 workers 0 MKSTREAM\nXADD demo:reports:20261225 1-0 event_id evt-101 tenant tenant-a\nXREADGROUP GROUP workers worker-a COUNT 1 STREAMS demo:reports:20261225 >\nXPENDING demo:reports:20261225 workers\nXAUTOCLAIM demo:reports:20261225 workers worker-b 5000 0-0 COUNT 10\nXACK demo:reports:20261225 workers 1-0\nXPENDING demo:reports:20261225 workers\nXRANGE demo:reports:20261225 - +"
+    },
+    {
+      "heading": "Commit business results before acknowledging work",
+      "paragraphs": [
+        "Use the logical event identifier in the destination database, not a temporary worker name or only the Redis stream entry ID. For a database-local effect, store a processed-event record under a unique constraint in the same transaction as the business mutation. If the identifier already exists with the expected payload identity, skip the duplicate mutation. If the same identifier arrives with conflicting business data, quarantine or reconcile it rather than treating it as an ordinary successful replay.",
+        "The order is important: begin the database transaction, attempt insertion into the processed-event table, apply the report update only if the insertion succeeded, then commit. Acknowledge the Redis message only after the transaction commits. If the entire transaction fails, the completion record and report update roll back together and the message remains eligible for recovery.",
+        "In a small synthetic Python and SQLite exercise for this article, the processed-event table had a primary key on event_id and the report table had one counter. Processing evt-101 incremented the counter once. Replaying the same event did not increment it. Processing evt-102 raised a deliberate exception before commit; both changes rolled back. Retrying evt-102 succeeded. The final counter was two, with two distinct processed-event rows. This validates the local transaction example, not Redis delivery, multi-worker concurrency, deployment performance or external services.",
+        "Do not apply the same guarantee to a call to an email provider, payment service or another external API. A database transaction cannot roll back an external action. Use a stable idempotency key that the recipient actually honors, or a reconciliation workflow that can establish whether an earlier call succeeded. In some cases the correct response is to stop for review rather than retry blindly."
+      ],
+      "table": {
+        "caption": "Failure windows and expected recovery behavior",
+        "columns": [
+          "Failure point",
+          "What remains",
+          "Safe action"
+        ],
+        "rows": [
+          [
+            "Before database commit",
+            "Uncommitted or rolled-back work and a pending entry",
+            "Retry the whole database transaction"
+          ],
+          [
+            "After commit but before XACK",
+            "Committed business state and a pending entry",
+            "Find the same event ID, skip mutation, then acknowledge"
+          ],
+          [
+            "After XACK",
+            "Completed work; no pending delivery in this group",
+            "Retain business completion record"
+          ],
+          [
+            "After an ambiguous external call",
+            "External state may be unknown",
+            "Reconcile or use provider-supported idempotency before retry"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "transactional-outbox-pattern",
+          "before": "Use the",
+          "anchor": "transactional outbox pattern",
+          "after": "when a database write and publishing an event must stay coordinated."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "For network tool calls, see",
+          "anchor": "AI agent tool call retries",
+          "after": "for deciding which operations can be replayed safely."
+        }
+      ]
+    },
+    {
+      "heading": "Set recovery thresholds from observed work duration",
+      "paragraphs": [
+        "XAUTOCLAIM transfers idle pending entries to a consumer. The idle threshold is not a proof that the old worker has stopped. A healthy worker might still be processing a long report when the threshold expires. After a claim, the old worker might continue, and the new worker might begin the same work. Choose a recovery threshold using measured processing durations and the required recovery time rather than an arbitrary small timeout.",
+        "For example, if a particular synthetic job normally takes 12 seconds, a five-second claim timeout is clearly too short. A threshold such as 60 seconds might be reasonable for an initial test of that workload, but it must be revisited with actual duration distributions. For expensive or highly variable jobs, track progress in a durable job state and use conditional ownership or fencing at the resource being updated.",
+        "Use bounded batches and a separate recovery loop so new entries can flow while stale entries are inspected. Monitor pending count, oldest idle time, delivery attempts, group lag when available, failure reasons and successful completions. These metrics distinguish an empty stream from a worker that repeatedly receives entries without finishing them. If the same entry keeps failing, move its payload and diagnostic context to a controlled failure record before acknowledging it. The failure record must exist durably first. Make the failure transfer itself replay-safe and avoid retaining sensitive fields in diagnostic logs."
+      ]
+    },
+    {
+      "heading": "Retention, persistence and missing entries",
+      "paragraphs": [
+        "Retaining a stream is an explicit capacity decision. Suppose a stream receives 20 entries per second during peak traffic, and consumers must be able to recover after two hours of downtime. At that peak rate the two-hour history contains 144,000 entries. This is an illustrative sizing calculation, not a memory benchmark. Measure the actual entry sizes, burst duration, overhead and multiple-group backlog before choosing a retention limit.",
+        "Trimming by length or age can remove entries before every group has completed them. Older Redis versions can retain pending references to deleted entries. Redis 8.2 introduced finer reference-aware options for operations such as XTRIM, including the ACKED option, which trims only eligible entries acknowledged by all groups. Verify your deployed version before selecting a policy. Acknowledgment-based retention also requires monitoring slow or abandoned groups so the stream does not grow without bound.",
+        "Redis stores data in memory and persistence depends on configuration. Snapshotting and append-only logging offer different loss windows, and asynchronous replication does not ensure every update will survive failover. Stream and group state can be affected. If events must survive a broker outage, maintain a durable source of truth that can reconstruct missing requests and run reconciliation. Test failure and restoration using the actual deployment configuration. Restrict credentials and network access, avoid putting secrets or unnecessary personal data in stream payloads, and keep audit retention separate from delivery retention."
+      ]
+    },
+    {
+      "heading": "Release checks for a Python worker",
+      "paragraphs": [
+        "Test the worker with at least two consumers and the same group, then with a separate group. Exercise a regular delivery, worker termination before acknowledgment, a duplicate logical event with two stream entry IDs, a failed transaction, a crash after commit, a long-running task during a claim, and a pending entry trimmed before recovery. Check the resulting database rows and group state, not only command return values. Verify that invalid payloads do not lead to partial business updates.",
+        "Measure actual task duration, queue wait and recovery time before setting production timeouts. Keep the database operation short and replay-safe. If the worker has an asynchronous Python runtime, bound the blocking read and business operation separately, and make shutdown clean so that uncommitted work is left recoverable. A consumer group's acknowledgment is useful coordination metadata, but the business store is the place to establish whether a task really finished."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-asyncio-timeout",
+          "before": "For an asynchronous worker, review",
+          "anchor": "Python asyncio timeout handling",
+          "after": "before adding nested deadlines and cancellation."
+        },
+        {
+          "kind": "service",
+          "slug": "python-backend-development",
+          "before": "See",
+          "anchor": "Python backend development",
+          "after": "for related API and background workflow engineering."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Redis Streams data type and consumer groups",
+      "url": "https://redis.io/docs/latest/develop/data-types/streams/"
+    },
+    {
+      "title": "Redis XGROUP CREATE command",
+      "url": "https://redis.io/docs/latest/commands/xgroup-create/"
+    },
+    {
+      "title": "Redis XREADGROUP command",
+      "url": "https://redis.io/docs/latest/commands/xreadgroup/"
+    },
+    {
+      "title": "Redis XACK command",
+      "url": "https://redis.io/docs/latest/commands/xack/"
+    },
+    {
+      "title": "Redis XAUTOCLAIM command",
+      "url": "https://redis.io/docs/latest/commands/xautoclaim/"
+    },
+    {
+      "title": "Redis XTRIM and reference-aware retention",
+      "url": "https://redis.io/docs/latest/commands/xtrim/"
+    },
+    {
+      "title": "Redis persistence and durability",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    },
+    {
+      "title": "Redis streaming with redis-py",
+      "url": "https://redis.io/docs/latest/develop/use-cases/streaming/redis-py/"
+    }
+  ]
+}
