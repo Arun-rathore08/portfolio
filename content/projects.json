@@ -2053,7 +2053,8 @@
         "heading": "Report streaming and current implementation limitations",
         "paragraphs": [
           "The workspace structure provides a starting point for a research application. It does not establish that every listed NLP, prediction or export capability works. Forecasting and strategy backtesting require separate evaluation, realistic costs and careful control of future-data leakage. No investment performance or financial recommendation is claimed.",
-          "The agent emits planning, search, synthesis and report-chunk events. It then emits a completion event. Its current handler explicitly skips report persistence and returns a temporary report identifier. The source contains the Gemini streaming integration, but no provider request was executed for this review. A report displayed in the interface should not be treated as a saved, verified research record."
+          "The agent emits planning, search, synthesis and report-chunk events. It then emits a completion event. Its current handler explicitly skips report persistence and returns a temporary report identifier. The source contains the Gemini streaming integration, but no provider request was executed for this review. A report displayed in the interface should not be treated as a saved, verified research record.",
+          "An offline source-level test executed the pinned event functions with a simulated publisher, fictional report chunks and inert planning and model helpers. Twenty assertions passed. The successful run emitted three trace events, one source-list event, three report chunks, twelve character-level token events and one completion event with a temporary report ID. The chunks and character events each reconstructed the same fictional text. An injected streaming failure propagated after partial output without a completion or explicit error event. This demonstrates the event contract and its error-handling limitation, not a working Redis, Gemini or financial research integration."
         ]
       },
       {
@@ -2107,7 +2108,7 @@
           "description": "Configures a model and streams generated text; no provider run executed in this review."
         }
       ],
-      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+      "note": "Source inspection and an isolated offline source-level event test only. Current runtime compatibility and end-to-end behavior were not independently verified."
     }
   },
   {
@@ -2160,6 +2161,7 @@
         "heading": "Proposed validation for read-only market data research",
         "paragraphs": [
           "A reproducible offline test should include equal quotes, differing token decimal scales and an unavailable data source. Check whether the output preserves the original quote context and rejects missing values. Use fictional inputs and compare integer-unit conversions with a reference calculation. Keep raw observations separate from any derived estimates.",
+          "An offline source-level Python test executed the pinned pricing definitions with fictional token metadata and inert router doubles. Eighteen assertions confirmed that 6- and 18-decimal metadata were retained, large integer quote inputs and the original route were passed through unchanged, and equal or empty output lists were returned verbatim. A simulated unavailable router raised its original exception. This wrapper does not normalize token units or reject empty output; callers need separate validation. No live quote, wallet, transaction, actual router client or Rust runtime was used.",
           "No trade, wallet access or live quote request was performed for this case-study update. The project does not establish profitable opportunities, reliable cost forecasts or investment results. Its purpose is to demonstrate the engineering challenges of comparing read-only market data across interfaces."
         ]
       }
@@ -2182,7 +2184,7 @@
           "description": "Historical comparison and filtering logic; no realized returns established."
         }
       ],
-      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+      "note": "Source inspection and a Python source-level test with inert fictional adapters. Current runtime compatibility, Rust execution and end-to-end behavior were not independently tested."
     }
   },
   {
@@ -2392,7 +2394,7 @@
       {
         "heading": "API acceptance checks and deployment boundaries",
         "paragraphs": [
-          "Useful tests would submit fictional valid data, omit a required field, use an invalid email and exceed the declared field limits. The expected result is one stored record for an accepted request and no new record for rejected input. The test should also distinguish database failure from validation failure.",
+          "An offline test executed the pinned view function with a simulated request and inert serializer and response objects. Twelve assertions confirmed the control flow: validation preceded saving, the accepted branch returned status 201, the rejected branch returned status 400 without saving, and an injected save failure propagated before a confirmation response. This was a source-level test, not a running Django REST Framework API or database. Actual model validation, POST-only dispatch, record persistence and abuse controls still need integration tests.",
           "The inspected handler does not implement explicit duplicate detection or rate limiting. Global framework configuration was not reviewed for those controls. Public deployment requires abuse prevention, appropriate retention and secure transport. No current deployment, integration test or security certification is claimed."
         ]
       }
@@ -2745,7 +2747,8 @@
         "heading": "Tkinter calculator and password generator",
         "paragraphs": [
           "The calculator reads numeric entries, performs a calculation and updates two output labels. The interface identifies kilograms and metres as its input units. The reviewed function does not catch invalid numbers or division by zero. It is a programming exercise, not a medical assessment tool.",
-          "The password generator accepts a length and selects letters and digits using Python's random module. A button callback displays the generated string. This illustrates iteration and string construction. The ordinary random module is not designed for cryptographic password generation. Input validation and secure randomness would need review before practical use."
+          "The password generator accepts a length and selects letters and digits using Python's random module. A button callback displays the generated string. This illustrates iteration and string construction. The ordinary random module is not designed for cryptographic password generation. Input validation and secure randomness would need review before practical use.",
+          "An offline test executed the pinned generator and button callback with simulated entry and label objects and deterministic seeded randomness for reproducibility. All 44 assertions passed: the default and five requested lengths returned the expected number of letters or digits, zero and negative lengths produced an empty result, and non-integer input raised an exception without updating the label. This confirms the learning exercise’s string-generation path and the need for input validation, not cryptographic password suitability. No actual password, credentials or graphical interface was used."
         ]
       },
       {
@@ -2819,7 +2822,7 @@
       {
         "heading": "Proposed browser API tests and project boundaries",
         "paragraphs": [
-          "Use fictional response fixtures to check valid weather data, an unknown city, missing fields and a failed network request. Include a city in a different timezone and check the expected units. Review keyboard submission, text labels and understandable error feedback without relying on background images.",
+          "An offline JavaScript test executed the pinned inline script with a simulated form, fictional weather response and disabled network access. Across three viewer timezones, 51 assertions checked form handling, metric temperature, current conditions, timestamp rendering and failure paths. The same sunrise and sunset were displayed according to each viewer timezone rather than the city offset. A simulated unknown city and failed request both retained the previous display and logged an error, confirming why visible error feedback is still needed. No live API, browser rendering or credential was used.",
           "The internship collection contains a similar weather exercise. This page focuses on the standalone browser integration. No live weather request, image service call or original application browser test was performed."
         ]
       }
@@ -2855,7 +2858,8 @@
         "heading": "Task model, priority ordering and persistence",
         "paragraphs": [
           "The TODO model stores a title, pending or completed status, a user relationship, creation date and priority. The form exposes title, status and priority. The home view orders tasks by the priority field. Unlike the separate JavaScript To-Do exercise, the Django design persists records in a database.",
-          "The priority field stores text values from one to ten. Sorting text is not the same as numeric sorting, so the intended order needs verification. The user relationship uses cascade deletion. Its retention behavior should match the intended account-deletion policy."
+          "The priority field stores text values from one to ten. Sorting text is not the same as numeric sorting, so the intended order needs verification. The user relationship uses cascade deletion. Its retention behavior should match the intended account-deletion policy.",
+          "An offline test executed the pinned home and creation view functions with simulated forms and a small adapter to an in-memory SQLite database. Thirteen assertions passed using fictional task rows. The text priority query returned 1, 10, 2, whereas a numeric reference query returned 1, 2, 10. The selected user filtered the displayed tasks, and the creation branch assigned the current user before saving through the adapter. A rejected form produced no new row. This verifies the source-level logic and the text-ordering limitation in the fixture, not actual Django authentication, validation or ORM integration."
         ]
       },
       {
@@ -3052,7 +3056,7 @@
         "heading": "Historical site scope and the current portfolio",
         "paragraphs": [
           "This project preserves an earlier stage of web development practice. It does not describe the architecture, professional information or contact workflow of my current portfolio. The older contact details and links may be outdated and are not repeated here.",
-          "Useful acceptance checks would cover broken internal links, missing assets and keyboard navigation. No old site deployment, contact submission or browser rendering was performed for this update. The current portfolio is the authoritative professional profile."
+          "A static source audit compared seven pinned HTML pages with the 35 entries in the historical repository tree. Of 84 explicitly declared local link and asset references, 83 matched a stored path, and all seven HTML pages were reachable from the homepage through local page links. One historical download link pointed to cv.zip, which was absent from that repository tree. This establishes a source-level missing target, not a live HTTP failure. External destinations, dynamic resources and keyboard navigation were not tested. No old site deployment, contact submission or browser rendering was performed; the current portfolio remains the authoritative professional profile."
         ]
       }
     ],
