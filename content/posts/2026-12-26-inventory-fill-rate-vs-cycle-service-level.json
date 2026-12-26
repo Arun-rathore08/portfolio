@@ -1,0 +1,116 @@
+{
+  "slug": "inventory-fill-rate-vs-cycle-service-level",
+  "title": "Inventory Fill Rate vs Cycle Service Level: How to Measure Stockouts",
+  "seoTitle": "Inventory Fill Rate vs Cycle Service Level: Worked Examples",
+  "description": "Compare inventory fill rate and cycle service level with worked examples, understand which demand and orders count, and avoid misleading stockout metrics.",
+  "date": "2026-12-26",
+  "category": "AI engineering",
+  "projects": [
+    "stockzero"
+  ],
+  "sections": [
+    {
+      "heading": "Two service measures answer different questions",
+      "paragraphs": [
+        "Inventory fill rate measures how much confirmed demand you satisfy immediately from available stock. Cycle service level asks how often a completed replenishment cycle passes without a shortage. A cycle with one missing unit and a cycle with fifty missing units both miss that cycle target. Item fill rate accounts for the quantity missing.",
+        "Define the eligible replenishment cycles and immediate fulfillment rule first. A cycle that is still in progress is not a completed observation. A sale shipped two days later may count towards a delivery measure, but should not retroactively count as immediate fulfillment if it was initially backordered. The definitions here describe observed inventory service for a single SKU, not delivery punctuality."
+      ]
+    },
+    {
+      "heading": "How to calculate fill rate and cycle service level",
+      "paragraphs": [
+        "For a period of confirmed demand, divide the sum of units filled immediately by the sum of units demanded. Multiply by 100 to express item fill rate as a percentage. For observed cycle service, divide the count of qualifying completed cycles with no shortage by the count of qualifying completed cycles. In this simplified example, each cycle has positive measured demand and all shortages are captured. No replenishment cycle should appear twice.",
+        "Do not average individual cycle percentages when cycle demand differs. If one cycle filled 90 of 100 units and another filled all 10, the combined result is 100/110, approximately 90.91%. A simple mean of 90% and 100% is 95%, which gives equal weight to two different quantities. Both can serve a purpose, but they are not the same measure."
+      ]
+    },
+    {
+      "heading": "The same 98% fill rate can hide a different shortage pattern",
+      "paragraphs": [
+        "Consider ten independent and fully observed replenishment cycles, each with demand of 100 units. In the first plan, one cycle is short by 20 units and nine cycles meet demand. In the second plan, five cycles are short by four units each. Both fill 980 of 1,000 demanded units.",
+        "The first has an observed cycle service level of 90%, while the second has 50%. Neither value alone identifies a universally better replenishment policy: the consequences depend on who experiences the shortages, which products are affected, and the costs of a shortage event versus each missing item."
+      ],
+      "table": {
+        "caption": "Two synthetic inventory patterns with identical item fill rates",
+        "columns": [
+          "Pattern",
+          "Demand / immediate fill",
+          "Item fill rate",
+          "Completed shortage-free cycles"
+        ],
+        "rows": [
+          [
+            "Concentrated shortage",
+            "1000 / 980",
+            "98%",
+            "9 / 10 (90%)"
+          ],
+          [
+            "Distributed shortage",
+            "1000 / 980",
+            "98%",
+            "5 / 10 (50%)"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Unit fill rate is not order or order-line fill rate",
+      "paragraphs": [
+        "Suppose one customer order requests 100 units and receives 99 immediately. Two other customer orders request one unit each and are filled completely. The unit fill rate is 101/102, or 99.02%. Only two out of three orders are completely fulfilled, so the observed complete-order share is 66.67%. A line-level metric requires grouping by order and product line before counting complete lines.",
+        "Define what counts as fulfilled at the moment of ordering and what qualifies as one order. Reorder cycles, customer order IDs and order-line IDs are different groupings. Do not add units across incompatible measurement bases or mistake a complete-order share for a cycle service level."
+      ]
+    },
+    {
+      "heading": "Run the synthetic inventory calculations in Python",
+      "paragraphs": [
+        "The standard-library fixture below uses exact fractions for the ratios and checks both shortage patterns, unequal cycle demand and complete-order share. The helper is deliberately narrow: each row has a distinct ID, positive integer confirmed demand and an integer count filled immediately (not Boolean values). For the order illustration, rows are grouped by complete customer order rather than replenishment cycle. The helper rejects unknown or impossible values rather than treating them as observed zero.",
+        "This fixture was run using Python 3.12.16; the four metric scenarios and seven invalid-input controls passed. This is an illustrative calculation, not a StockZero software test, customer dataset, simulated savings result or evidence of any achieved service level."
+      ],
+      "code": "\"\"\"Synthetic example for comparing observed item fill rate and cycle service.\nOne SKU, positive confirmed demand, complete cycles; not StockZero code or customer data.\n\"\"\"\nfrom fractions import Fraction\n\n\ndef metrics(cycles):\n    if not cycles or len({cycle_id for cycle_id, _, _ in cycles}) != len(cycles):\n        raise ValueError(\"require distinct, complete cycle IDs\")\n    for _, demand, immediate in cycles:\n        if type(demand) is not int or type(immediate) is not int:\n            raise ValueError(\"unknown/non-integer quantities in this simplified ledger\")\n        if demand <= 0 or not 0 <= immediate <= demand:\n            raise ValueError(\"need positive confirmed demand and valid immediate fill\")\n    return (\n        Fraction(sum(filled for _, _, filled in cycles), sum(demand for _, demand, _ in cycles)),\n        Fraction(sum(filled == demand for _, demand, filled in cycles), len(cycles)),\n    )\n\n\ndef pct(value):\n    return f\"{float(value) * 100:.2f}%\"\n\n\ndef main():\n    clustered = [(i, 100, 80 if i == 0 else 100) for i in range(10)]\n    dispersed = [(i, 100, 96 if i < 5 else 100) for i in range(10)]\n    assert metrics(clustered) == (Fraction(49, 50), Fraction(9, 10))\n    assert metrics(dispersed) == (Fraction(49, 50), Fraction(1, 2))\n    for label, rows in [(\"clustered shortage\", clustered), (\"dispersed shortage\", dispersed)]:\n        item, cycle = metrics(rows)\n        print(f\"{label}: item fill {pct(item)}; cycle service {pct(cycle)}\")\n    unequal_cycles = [(1, 100, 90), (2, 10, 10)]\n    assert metrics(unequal_cycles) == (Fraction(10, 11), Fraction(1, 2))\n    print(f\"unequal cycle demand: weighted item fill {pct(metrics(unequal_cycles)[0])}\")\n    order_rows = [(1, 100, 99), (2, 1, 1), (3, 1, 1)]\n    unit, complete_order_share = metrics(order_rows)\n    assert unit == Fraction(101, 102) and complete_order_share == Fraction(2, 3)\n    print(f\"order illustration: unit fill {pct(unit)}; complete order share {pct(complete_order_share)}\")\n    invalid = [[], [(1, 0, 0)], [(1, 2, 3)], [(1, None, 0)], [(1, 1, 1), (1, 1, 1)], [(1, True, 1)], [(1, 2, False)]]\n    for rows in invalid:\n        try:\n            metrics(rows)\n        except ValueError:\n            continue\n        raise AssertionError(f\"unexpected acceptance: {rows}\")\n    print(\"4 deterministic metric scenarios and 7 invalid input controls passed\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    {
+      "heading": "Use service measurements to review replenishment decisions",
+      "paragraphs": [
+        "Report service metrics alongside shortage units, waste, inventory value and delivery lead times. Hold the replenishment assumptions, demand series and starting stock fixed when comparing two candidate policies. A higher forecast accuracy or a more conservative reorder point alone does not guarantee the desired fill rate. In stockout periods, recorded sales are often less than actual demand, so a sales-only denominator can overstate observed fulfillment. Retain the coverage limitation rather than inventing missing orders.",
+        "The StockZero inventory-planning case study separates demand estimation from purchasing decisions and presents a reviewed experimental workflow. Its planning and simulation evidence should not be confused with guaranteed customer outcomes or automatically submitted supplier orders. Use explicit demand coverage and clear metric definitions before validating any replenishment proposal."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "inventory-forecasting-stockouts",
+          "before": "If demand is incomplete, start with",
+          "anchor": "inventory forecasting when stockouts hide demand",
+          "after": "to keep observed sales and unknown demand separate."
+        },
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "When the shortage pattern is understood, review the",
+          "anchor": "reorder point formula and dated receipts",
+          "after": "without assuming a target service percentage is guaranteed."
+        },
+        {
+          "kind": "project",
+          "slug": "stockzero",
+          "before": "For the broader experimental workflow, see",
+          "anchor": "the StockZero inventory forecasting project",
+          "after": "and its documented limitations."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Georgia Tech: Logistics Systems Design, Inventory Systems",
+      "url": "https://www2.isye.gatech.edu/~mgoetsch/cali/logistics_systems_design/inventory_systems/inventory_systems.pdf"
+    },
+    {
+      "title": "MITx Supply Chain and Logistics Fundamentals: Periodic Review Policies",
+      "url": "https://courses.edx.org/assets/courseware/v1/fee887275fe9bb399d5a2b8526254ef8/asset-v1%3AMITx%2BCTL.SC1x_1%2B3T2023%2Btype%40asset%2Bblock/W08_L2_PeriodicReviewPolicies_ANNOTATED.pdf"
+    },
+    {
+      "title": "Zoho Inventory: fill rate calculator and metric definitions",
+      "url": "https://www.zoho.com/us/inventory/free-fill-rate-calculator/"
+    }
+  ]
+}
