@@ -74,6 +74,7 @@
         "heading": "Weighted scoring and structured candidate assessments",
         "paragraphs": [
           "The public Pydantic schema contains requirement-level dimensions, pillar totals, evidence from the CV and job description, and an overall score. Behavioral anchors are bounded to one through five. The recomputation function converts an anchor to a ten-point scale, applies the configured dimension weight and aggregates the result in code. The scoring framework must be validated for the particular role; a numerical total is not a universal measure of employability.",
+          "A synthetic arithmetic check of the linked public scoring schema used two placeholder dimensions weighted 60% and 40%. Anchors of 4 and 3 produced 8/10 and 6/10, weighted contributions of 48 and 24, and a total of 72/100. Setting both anchors to 1 produced a total of 20; setting both to 5 produced 100; anchors of 0 and 6 were rejected. This check also exposes a boundary that must be validated before use: the public recomputation accepts dimension weights totaling 120% and can return 120/100. The pillar weight is not applied a second time, so the dimension weights must represent the intended global distribution. This is an arithmetic-only test of the public schema, not a candidate assessment, ranking accuracy result or fairness benchmark.",
           "The public ranking code also contains an evidence-related score adjustment and a similarity fallback. These branches should be distinguished when interpreting results. A candidate with incomplete text extraction or missing evidence should not be silently treated as having demonstrated a lower level of competence. Record the reason and allow a human to investigate the original document."
         ]
       },
@@ -1624,7 +1625,8 @@
         "heading": "MCP versus A2A in the interoperability design",
         "paragraphs": [
           "MCP connects a compatible host to context and tool capabilities. Agent2Agent (A2A) describes communication with other agents across application boundaries. In this prototype, revision-aware context and artifacts belong to the shared MCP foundation, while the bounded A2A adapter exposes selected text-task operations. The documented adapter targets A2A 0.3.0; streaming, continuation and external conformance remain deferred.",
-          "An illustrative workflow is a planner publishing a reviewed requirement, followed by a second task referencing that exact revision. The receiving task should not treat the requirement text as permission to execute an external action. Approval, current access and task identity must be evaluated separately. The local reviewed-execution demonstration is evidence of a constrained scenario, not independent AI applications collaborating in production."
+          "An illustrative workflow is a planner publishing a reviewed requirement, followed by a second task referencing that exact revision. The receiving task should not treat the requirement text as permission to execute an external action. Approval, current access and task identity must be evaluated separately. The local reviewed-execution demonstration is evidence of a constrained scenario, not independent AI applications collaborating in production.",
+          "A newer private A2A 0.3.0 boundary uses the native PostgreSQL task lifecycle instead of a separate dispatcher. In the disposable integration fixture, message/send creates a text intent awaiting approval; repeating the same message returns the existing task, while changing its payload is rejected. The fixture reads a synthetic completed artifact, permits cancellation only before approval and denies requests without verified peer identity or the required OAuth scope. It uses real disposable database roles, ASGI verified-peer metadata and test token introspection, not a live cross-vendor network. The corresponding PostgreSQL suite passed 33 tests; this is scoped integration evidence, not 33 A2A-specific tests, certified protocol conformance or a production deployment."
         ]
       },
       {
@@ -1743,6 +1745,11 @@
           "title": "Native MCP stdio and offline Codex acceptance",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/62a5a5c74d1e16daaa19f5d42de493e6d189b52a/docs/phase3-postgresql-mcp-stdio.md",
           "description": "Native PostgreSQL MCP transport, pinned context and document exchange, authorization boundaries and remaining deployment limits."
+        },
+        {
+          "title": "Private native PostgreSQL A2A task boundary",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/9fde7f984038c95b4ba8dc4c48785205292bc2ad/docs/phase3-native-a2a.md",
+          "description": "Pinned method contract, approval and authorization boundaries, disposable fixture and explicit conformance limits."
         }
       ],
       "note": "The original separate Claude Code and Codex smoke checks do not prove shared context exchange across independent hosts. The later native PostgreSQL fixture verifies pinned exchange in disposable infrastructure, not independently deployed AI products. The original stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
@@ -2227,6 +2234,7 @@
         "heading": "Air-canvas gesture testing and export acceptance",
         "paragraphs": [
           "A future acceptance test should cover a blank drawing, lost hand landmarks, changes in lighting and a page whose dimensions are smaller than the overlay. Check that an interrupted gesture does not create an unintended connecting stroke. Inspect the saved image and the exported document for clipping and overlap. Verify that a user's temporary files cannot be mixed with another user's files.",
+          "An offline synthetic trace of the pinned drawing-loop logic found that temporary landmark loss does not start a new stroke. With drawing points at (100, 100) and (300, 200), a missing-hand frame left both in one segment and requested a connecting line. A detected non-drawing gesture between the same points instead created two segments and no connecting line, consistently across all four color tracks. The trace used synthetic landmarks and recorded drawing calls, not a webcam, a rendered signature or a recognition-accuracy benchmark.",
           "The reviewed source demonstrates a computer vision drawing experiment and visual PDF placement. No camera session, actual signature, private PDF or document-signing operation was used in this portfolio update. A certificate-backed digital signature and identity verification require separate mechanisms. The prototype is not a legal or cryptographic signing service."
         ]
       }
@@ -2310,6 +2318,7 @@
         "heading": "Proposed evaluation for a webcam-based virtual mouse",
         "paragraphs": [
           "A reference test can use synthetic screen and camera dimensions to check that coordinate mapping stays inside the screen. A separate gesture test should cover a neutral pose, a deliberate click, a held gesture and a missing landmark. Count incorrect actions separately from missed gestures. No desktop input should be issued during an offline reference test.",
+          "An offline synthetic check exercised the pinned coordinate-conversion and cursor-movement condition with two camera/display size pairs. All 16 active mappings stayed within the respective screen bounds, including negative and beyond-edge inputs; the centers mapped to (960, 540) and (1280, 720). Four cases with the right-hand movement condition disabled made no cursor-position assignment. These 20 checks used synthetic landmarks and a recording mouse adapter, not a camera or actual desktop interaction. Click, scroll, motion stability and accessibility were not evaluated.",
           "The reviewed script includes camera and drawing feedback and a keyboard exit path. A more reliable hands-free interface would need accessible pause and recovery controls, deliberate activation and calibration. The current project is not a replacement for a validated accessibility device. No camera, live desktop action, recognition benchmark or latency measurement was performed for this update."
         ]
       }
@@ -2445,7 +2454,7 @@
         "heading": "Validation and historical project scope",
         "paragraphs": [
           "A future acceptance check should use fictional records to compare page membership and exported rows. Verify the task relationship, empty lists and invalid form input. Test the generated workbook with a spreadsheet reader and check that only authorized fields and records are exported.",
-          "The reviewed source demonstrates Django models, forms, list views and a spreadsheet export attempt. No actual export, production deployment or permission audit was performed for this update."
+          "An offline synthetic workbook test executed the pinned export-data preparation and worksheet-writing statements with fictional user and task records and an in-memory output adapter. The generated Excel workbook contained exactly the Users and Tasks sheets; all 23 user rows and 12 task rows, including nullable assignment references, matched on readback. Single-record and empty-data controls also passed. The test did not exercise Django database queries, pagination, HTTP download delivery, concurrent sessions or authorization. The text-mode response and shared filename remain implementation limitations."
         ]
       }
     ],
@@ -2566,7 +2575,7 @@
       {
         "heading": "Frontend interaction testing and project boundaries",
         "paragraphs": [
-          "A browser acceptance test would activate each tab and verify that exactly one panel is shown. Test keyboard navigation, focus visibility, narrow viewports and unavailable images. An accessible tab pattern should expose its selected state and support keyboard interaction. No browser test of the original application was run for this update.",
+          "An offline interaction test executed the pinned JavaScript against a simulated DOM derived from the three original tab IDs and panel IDs. All nine ordered tab-to-tab transitions, including repeated selections, and a separate twelve-click sequence retained exactly one active border and one visible matching panel; unrelated classes were unchanged. These checks cover the source-level click-state logic, not browser rendering, keyboard navigation, focus visibility, responsive layouts or accessibility. Those require separate browser acceptance tests.",
           "This is an unaffiliated learning project. It is not a functioning streaming service or an official Netflix website. No current subscription details, external service link or customer claims are included."
         ]
       }
@@ -2628,7 +2637,7 @@
         "heading": "Browser task-list acceptance and accessibility",
         "paragraphs": [
           "A representative test would add two fictional tasks, edit one twice, toggle completion and delete the other. Check that cancelled updates preserve the existing content. The stylesheet sets a fixed 400-pixel container width, and the HTML inputs lack explicit associated labels. Narrow-screen overflow and accessible input names need review.",
-          "These checks are proposed, not newly executed tests. This remains a small browser-side learning project rather than a production task manager."
+          "A synthetic offline trace executed the pinned JavaScript with a minimal DOM and prompt adapter. Eight checks passed: blank field rejection, input reset, literal text assignment, independent completion, editing, canceled editing and item deletion. The trace verified the state of two fictional tasks and retained the updated task when its peer was deleted. It did not exercise a real browser, repeated editing defaults, persistence or accessibility. This remains a small browser-side learning project rather than a production task manager."
         ]
       }
     ],
@@ -2681,7 +2690,7 @@
       {
         "heading": "Historical countdown and responsive layout",
         "paragraphs": [
-          "The car page includes a JavaScript countdown that updates once per second. Its target was June 1, 2024. When the target passes, the timer stops and displays an expired state. It is a historical interaction exercise, not an upcoming launch announcement.",
+          "The car page has a JavaScript countdown with a historical target of June 1, 2024, at 13:00. An offline test executed the pinned timer script with a fictional clock and simulated countdown element. Across three viewer timezones, six checks per timezone verified the days, hours, minutes and seconds, the exact zero display, expiry on the first negative interval and cancellation of the timer. The date has no explicit timezone, so the target instant differs between UTC, India and New York; the initial display is not updated until the first scheduled callback. No live launch or browser test was performed.",
           "Bootstrap column classes and wrapping team cards are source-level layout features. They do not prove usability at every screen width. The car hero has a fixed height, while team cards use a fixed width. The external Bootstrap scripts also need to load for the navigation toggle to work."
         ]
       },
@@ -2981,7 +2990,7 @@
       {
         "heading": "Cart validation and commercial scope",
         "paragraphs": [
-          "A future test could use fictional items to check adding, increasing, decreasing and removing quantities. Compare the displayed total with the sum of unit price times quantity. Test repeated additions, an empty cart and resizing with existing selections.",
+          "An offline synthetic interaction test executed the pinned cart script with six fictional menu records and a simulated DOM. All six category groups were created; nine add, duplicate-add, quantity-change and removal transitions produced the expected cart rows, distinct-item counts and totals, ending with an empty cart and zero total. The test also confirmed that the selected-item styling class remains after removal because the script clears a different class. Browser layout, repeated resizing, accessibility and real ordering were not tested.",
           "The project demonstrates a frontend menu and cart interface. No persistent order, server-side inventory check, payment processing or delivery service is established. No live order or browser execution was performed for this review."
         ]
       }
