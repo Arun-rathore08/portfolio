@@ -1,0 +1,120 @@
+{
+  "slug": "python-asyncio-taskgroup-vs-gather",
+  "title": "Python asyncio TaskGroup vs gather: What Happens When a Task Fails?",
+  "seoTitle": "Python asyncio TaskGroup vs gather: Failure and Cancellation",
+  "description": "Compare Python asyncio TaskGroup vs gather, understand sibling cancellation and ExceptionGroup, and choose a failure policy with a runnable Python example.",
+  "date": "2026-12-26",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Choose a failure policy before choosing an API",
+      "paragraphs": [
+        "Python asyncio TaskGroup and gather can both start concurrent tasks and wait for their results. The difference that matters in a backend is what the caller promises when one operation fails. A request that needs both a permissions check and a configuration read has a different failure policy from a batch that renders ten independent previews.",
+        "Use TaskGroup for work that belongs to one scope and should not leave sibling operations running after an unexpected failure. Use gather when the results are independent, or when preserving an ordered list of outcomes is the useful contract. Neither API makes blocking Python code asynchronous or increases the amount of CPU work a process can run in parallel."
+      ]
+    },
+    {
+      "heading": "How default asyncio.gather handles a failed task",
+      "paragraphs": [
+        "The default behavior of gather is to report the first observed exception to its awaiting caller. Other submitted tasks are not automatically cancelled merely because that exception was raised. They may continue if the event loop remains active. A short script that exits immediately after an error can hide this difference because the asyncio runner shuts down its remaining work.",
+        "If your code creates a task whose output is still needed, keep the task reference and define how to finish or cancel it after an error. Calling cancel on a gather object after it has already delivered its exception is not a reliable way to stop siblings. With return_exceptions=True, gather instead waits for the results and returns an ordered list that can contain exception objects. Check those items explicitly before reporting success."
+      ]
+    },
+    {
+      "heading": "How asyncio.TaskGroup propagates errors",
+      "paragraphs": [
+        "TaskGroup was introduced in Python 3.11. Within the group, create child tasks with the group create_task method. If a child raises an ordinary exception rather than cancellation, TaskGroup asks its siblings to stop and waits for their cleanup. The group can report multiple failures as an ExceptionGroup, which Python 3.11 also introduced. Use except* with the specific expected exception types when the caller can handle them; unmatched errors should remain visible.",
+        "The group is a lifetime and error boundary, not an external transaction. An API call may already have sent a request or a database write may already have committed before cancellation arrives. Use idempotent operations and explicit transaction or compensation policies for side effects. Do not swallow CancelledError merely to make a group look successful."
+      ]
+    },
+    {
+      "heading": "Run a controlled failure comparison locally",
+      "paragraphs": [
+        "This synthetic standard-library example uses asyncio.Event rather than guessed sleep durations. One task is deliberately held until another raises a ValueError. The default gather caller explicitly releases and joins its still-pending sibling. The TaskGroup case verifies that the sibling was cancelled and its finally block ran. The partial-results case verifies the ordered exception and successful value.",
+        "The three scenarios were run 20 times on Python 3.12.16. All 60 scenario runs passed. That is evidence for these observed failure and cleanup contracts, not a latency benchmark or proof of behavior for an external service. The example does not make a network call."
+      ],
+      "code": "\"\"\"Local synthetic concurrency example; Python 3.11+, standard library only.\"\"\"\nimport asyncio\n\n\nasync def sibling(started, release, events):\n    started.set()\n    try:\n        await release.wait()\n        events.append(\"sibling completed\")\n        return \"ok\"\n    finally:\n        events.append(\"sibling cleaned up\")\n\n\nasync def fail_after_sibling_started(started):\n    await started.wait()\n    raise ValueError(\"synthetic failure\")\n\n\nasync def default_gather():\n    started, release, events = asyncio.Event(), asyncio.Event(), []\n    task = asyncio.create_task(sibling(started, release, events))\n    try:\n        await asyncio.gather(fail_after_sibling_started(started), task)\n    except ValueError:\n        assert not task.done(), \"gather should leave this sibling pending\"\n    finally:\n        release.set()\n        result = await task  # Own and finish the outstanding task explicitly.\n    assert result == \"ok\" and events == [\"sibling completed\", \"sibling cleaned up\"]\n    return \"first error raised; sibling stayed pending and was explicitly joined\"\n\n\nasync def grouped():\n    started, release, events = asyncio.Event(), asyncio.Event(), []\n    try:\n        async with asyncio.TaskGroup() as group:\n            task = group.create_task(sibling(started, release, events))\n            group.create_task(fail_after_sibling_started(started))\n    except* ValueError as errors:\n        assert len(errors.exceptions) == 1\n    assert task.cancelled() and events == [\"sibling cleaned up\"]\n    return \"ExceptionGroup raised; sibling cancelled and cleanup completed\"\n\n\nasync def partial_results():\n    started, release, events = asyncio.Event(), asyncio.Event(), []\n    release.set()\n    results = await asyncio.gather(\n        fail_after_sibling_started(started),\n        sibling(started, release, events),\n        return_exceptions=True,\n    )\n    assert isinstance(results[0], ValueError) and results[1] == \"ok\"\n    assert events == [\"sibling completed\", \"sibling cleaned up\"]\n    return \"ordered error and successful result both returned\"\n\n\nasync def main():\n    for _ in range(20):\n        result = [await default_gather(), await grouped(), await partial_results()]\n    for name, detail in zip((\"gather\", \"TaskGroup\", \"gather(return_exceptions=True)\"), result):\n        print(f\"{name}: {detail}\")\n    print(\"60 deterministic scenario runs passed (20 runs × 3 scenarios).\")\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main())",
+      "table": {
+        "caption": "Observed behavior of the deterministic local experiment",
+        "columns": [
+          "Invocation",
+          "What the caller receives",
+          "What happened to the sibling"
+        ],
+        "rows": [
+          [
+            "gather (default)",
+            "ValueError",
+            "Stayed pending; explicitly joined"
+          ],
+          [
+            "TaskGroup",
+            "ExceptionGroup containing ValueError",
+            "Cancelled; cleanup completed"
+          ],
+          [
+            "gather(return_exceptions=True)",
+            "Ordered exception and success values",
+            "Completed; cleanup completed"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Keep concurrency limits and deadlines separate",
+      "paragraphs": [
+        "Both approaches can create more work than an upstream service permits. Choose a semaphore or worker queue when fan-out must be bounded, and share a request deadline rather than giving each child an unlimited independent retry budget. A group-level timeout can cancel the group; a child-level timeout can instead become a child failure. Decide whether partial data is allowed before combining these controls.",
+        "When fan-out calls use the same request identifier, give each child safe context for its logs and keep transport timeouts consistent with the parent deadline. A cancellation request can interrupt an await; it does not forcibly stop arbitrary synchronous code running on the event loop."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-asyncio-timeout",
+          "before": "For a shared request deadline, see",
+          "anchor": "Python asyncio timeout and timeout_at",
+          "after": "and decide where to enforce the budget."
+        },
+        {
+          "kind": "article",
+          "slug": "python-contextvars",
+          "before": "For consistent diagnostics, use",
+          "anchor": "Python ContextVars for request-scoped IDs",
+          "after": "rather than a shared mutable global."
+        }
+      ]
+    },
+    {
+      "heading": "Tests to run before a backend release",
+      "paragraphs": [
+        "Test the happy path, a single expected service failure, unexpected code failure, caller cancellation, and any permitted partial outcome. Check that the response and task lifetimes agree. A response that reports success while a required child is still running is a different failure from an expected optional result being unavailable. Assert what cleanup executed rather than relying on elapsed time alone.",
+        "For operations that write state, keep cancellation tests separate from the tests for transaction commit, retries and idempotency. A successful cancellation check is not proof that an external effect was reversed."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "For actions with external side effects, review",
+          "anchor": "AI agent tool call retries and duplicate-action protection",
+          "after": "before implementing automatic retries."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 3.12: Task groups, gather and cancellation",
+      "url": "https://docs.python.org/3.12/library/asyncio-task.html"
+    },
+    {
+      "title": "Python PEP 654: Exception groups and except*",
+      "url": "https://peps.python.org/pep-0654/"
+    },
+    {
+      "title": "Python 3.12: synchronization primitives",
+      "url": "https://docs.python.org/3.12/library/asyncio-sync.html"
+    }
+  ]
+}
