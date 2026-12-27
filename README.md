@@ -25,6 +25,8 @@ Verify production URLs and HTTP status; submit https://arunrathore.arunlabs.co.i
 Dedicated about, contact and service pages; expanded project case studies, category archives, paginated blog (12 posts/page), per-page filters, theme switch, breadcrumb navigation and JSON-LD, WebSite schema and generated PNG social card. Blog posts continue to use the same JSON format; optionally add `modified` (actual YYYY-MM-DD revision date). Search filters currently displayed archive cards; category links navigate the full topic archive. Single-post category pages are excluded from the sitemap and noindexed until a second post exists. Verify Netlify build, browser accessibility and Search Console separately. No claims of client results or unverified credentials.
 
 ## Editorial style
+Use first-person singular (I, me, my) when Arun speaks about his portfolio, services, responsibilities or availability. Use collective pronouns only when the context clearly refers to an actual team, collaboration, a quoted speaker or an instructional example. Do not imply an agency or team where none is established.
+
 
 Use natural, clear prose. Do not use em dashes (U+2014) in published content, including titles, metadata, headings, body copy and source labels. Prefer complete sentences, commas, colons or ordinary hyphens where appropriate. The static renderer rejects content containing this character. Verify articles before committing so daily publishing cannot break the production build.
 
