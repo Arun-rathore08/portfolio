@@ -1633,6 +1633,7 @@
         "heading": "Local execution security, operational controls and remaining gates",
         "paragraphs": [
           "The implementation-status record describes local controls for project access policy, credential handling, signed action admission, isolated execution and recovery. Recorded tests include local inference and a reviewed coding action using an isolated Linux runtime. Separate connector fixtures demonstrate the intended business-action approval flow. These checks are limited to the stated dependencies and configurations.",
+          "A later private external-action recovery console lets a human review and quarantine an expired unresolved claim, then record a bounded operator observation. Confirmation binds the actor, operation and evidence to a preview digest recomputed within the write transaction. The supervised PostgreSQL, TLS, Vault and Chromium fixture uses a synthetic interrupted claim. The resulting external effect remains unknown, provider verification remains false, and redispatch stays disabled. All four hosted workflows passed for the merged revision. This is scoped integration evidence, not independent provider verification or production recovery acceptance.",
           "A production platform would still need independently validated identity-provider integration, credential rotation and distributed recovery, operational monitoring and cross-host acceptance. Local SQLite write metadata is not a tamper-evident audit system. The project remains a prototype with explicit external gates; the documented limitations should be reviewed before relying on any particular deployment assumption."
         ]
       }
@@ -1750,6 +1751,11 @@
           "title": "Private native PostgreSQL A2A task boundary",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/9fde7f984038c95b4ba8dc4c48785205292bc2ad/docs/phase3-native-a2a.md",
           "description": "Pinned method contract, approval and authorization boundaries, disposable fixture and explicit conformance limits."
+        },
+        {
+          "title": "Native external-effect recovery and reconciliation",
+          "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/9577afc7a9af8a1b71fa8b06ff28261ce1fffa76/docs/phase3-native-action-recovery.md",
+          "description": "Consent-bound recovery, unverified operator findings, disabled redispatch and supervised fixture verification."
         }
       ],
       "note": "The original separate Claude Code and Codex smoke checks do not prove shared context exchange across independent hosts. The later native PostgreSQL fixture verifies pinned exchange in disposable infrastructure, not independently deployed AI products. The original stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
