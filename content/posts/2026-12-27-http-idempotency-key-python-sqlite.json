@@ -1,0 +1,172 @@
+{
+  "slug": "http-idempotency-key-python-sqlite",
+  "title": "HTTP Idempotency-Key: Prevent Duplicate POST Requests with Python and SQLite",
+  "seoTitle": "HTTP Idempotency-Key: Prevent Duplicate POST Requests",
+  "description": "Prevent duplicate POST requests with an idempotency key, a payload fingerprint and one SQLite transaction. See concurrent retries, rollback and replay tests.",
+  "date": "2026-12-27",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why a duplicate POST request is a database problem",
+      "paragraphs": [
+        "An HTTP idempotency key lets a client retry the same logical request without asking the server to create the same business effect again. Imagine POST /orders creates an order, commits it and loses the response. The client cannot infer from that timeout whether the order exists. A new POST without the original operation identity may create a second order.",
+        "RFC 9110 distinguishes idempotent methods by their intended server effect, not by identical responses. GET and other safe methods, PUT and DELETE have idempotent semantics; POST does not inherently make that promise. A server can document an idempotent POST operation, but sending an unfamiliar header to an API does not create that guarantee by itself."
+      ]
+    },
+    {
+      "heading": "Define the Idempotency-Key and payload contract",
+      "paragraphs": [
+        "Give each business operation an opaque client-generated identifier, such as a random UUID. Keep it unchanged across retries of that operation. A different key identifies a separate operation even when the payload is identical. In this example the server also computes a SHA-256 fingerprint over the validated order fields and the endpoint version. JSON object order does not matter, but changing quantity does.",
+        "The IETF Idempotency-Key HTTP Header Field is an active Internet-Draft, not a final RFC. Its proposed header uses a Structured Field string. For example, the wire header can be Idempotency-Key: \"order-operation-123\". The application function below receives the decoded token and a tenant identity supplied by trusted authentication code. It does not parse raw HTTP or authenticate a caller.",
+        "Scope keys to an authenticated principal or tenant and a documented operation. This single-endpoint example uses the database primary key (tenant, key) and includes the operation version in the fingerprint. A real multi-endpoint service should define the scope consistently in both its database schema and API contract. An idempotency key is not an access credential."
+      ],
+      "table": {
+        "caption": "Illustrative request identities and outcomes",
+        "columns": [
+          "Request",
+          "Key and payload",
+          "Expected behavior"
+        ],
+        "rows": [
+          [
+            "First order",
+            "Tenant A, k1, qty 3",
+            "Create one order; return 201"
+          ],
+          [
+            "Exact retry",
+            "Tenant A, k1, qty 3",
+            "Replay the stored response"
+          ],
+          [
+            "Changed order",
+            "Tenant A, k1, qty 4",
+            "Reject with 422"
+          ],
+          [
+            "New operation",
+            "Tenant A, k2, qty 3",
+            "Create a distinct order"
+          ],
+          [
+            "Other tenant",
+            "Tenant B, k1, qty 3",
+            "Independent operation"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Commit the order and replay response together",
+      "paragraphs": [
+        "Use two tables in the same SQLite database. The first contains the orders; the second stores the scoped key, fingerprint, response status and response body bytes. A lookup performed outside the write transaction leaves a race: both requests might observe no replay row before either inserts the order.",
+        "SQLite allows one writer at a time. Acquire a writer transaction with BEGIN IMMEDIATE before looking up the replay row. If the request already committed with the same fingerprint, return its recorded status and bytes. Reject a changed fingerprint without creating an order. Otherwise insert the order and replay record, then commit both. No successful response should leave the function before that commit completes.",
+        "This teaching example chooses a two-second bounded wait for SQLite writer acquisition. The Internet-Draft recommends a conflict response (409) when an original request with the same key is known to remain outstanding. SQLite writer contention alone does not establish that identity, so the local example waits and returns 503 if it cannot acquire the writer transaction within its chosen budget. The example does not implement the draft's complete response semantics."
+      ]
+    },
+    {
+      "heading": "Run a Python and SQLite idempotency test locally",
+      "paragraphs": [
+        "Save the complete code below as idempotency_demo.py and run python idempotency_demo.py. It needs only the standard library. The default creates a disposable SQLite file. Two separate connections contend using explicit event barriers: the first holds a write transaction until the second observes a lock, then releases it. The test compares both responses and the committed table counts rather than assuming a particular thread scheduling order.",
+        "The local on-disk run used Python 3.12.16 and SQLite 3.55.0. The six scenario gates below passed, including seven invalid-input checks. The optional --memory mode is a separate shared-cache fixture; that mode does not demonstrate on-disk persistence. No HTTP server, live customer data or external API is used."
+      ],
+      "code": "\"\"\"One-DB idempotency teaching example, no HTTP server or network.\nRun: python idempotency_demo.py          # disposable on-disk SQLite\n     python idempotency_demo.py --memory # shared in-process SQLite, not durable\nCore receives a decoded header key and trusted tenant identity; not an HTTP parser/auth layer.\n\"\"\"\nimport hashlib,json,re,sqlite3,sys,threading,time,tempfile\nfrom pathlib import Path\nfrom concurrent.futures import ThreadPoolExecutor\n\nSCHEMA=\"\"\"\nCREATE TABLE orders(\n id INTEGER PRIMARY KEY,\n tenant TEXT NOT NULL,\n sku TEXT NOT NULL,\n qty INTEGER NOT NULL CHECK(qty > 0)\n);\nCREATE TABLE replay(\n tenant TEXT NOT NULL,\n key TEXT NOT NULL,\n fingerprint BLOB NOT NULL,\n status INTEGER NOT NULL,\n body BLOB NOT NULL,\n PRIMARY KEY(tenant,key)\n) WITHOUT ROWID;\n\"\"\"\ndef connect(db):\n    return sqlite3.connect(db, uri=True, isolation_level=None, timeout=0.0)\ndef encode(value):\n    return json.dumps(value,sort_keys=True,separators=(\",\",\":\"),ensure_ascii=True).encode(\"ascii\")\ndef reply(code, title):\n    return code,encode({\"title\":title})\ndef create_order(db, tenant, key, payload, *, before_commit=None, on_lock=None):\n    # Decoded string from a real Structured Field parser in a real HTTP adapter.\n    # This example restricts application keys further; tenant is trusted upstream.\n    if not isinstance(tenant,str) or not re.fullmatch(r\"[A-Za-z0-9_-]{1,64}\",tenant):\n        return reply(400,\"invalid tenant\")\n    if not isinstance(key,str) or not re.fullmatch(r\"[A-Za-z0-9_-]{1,64}\",key):\n        return reply(400,\"invalid idempotency key\")\n    if (not isinstance(payload,dict) or set(payload)!={\"sku\",\"qty\"}\n        or not isinstance(payload[\"sku\"],str) or not re.fullmatch(r\"[A-Z0-9_-]{1,24}\",payload[\"sku\"])\n        or type(payload[\"qty\"]) is not int or not 1<=payload[\"qty\"]<=10000):\n        return reply(400,\"invalid order\")\n    sku,qty=payload[\"sku\"],payload[\"qty\"]\n    # One endpoint, one version, validated exact field semantics.\n    fingerprint=hashlib.sha256(b\"POST /orders v1\\n\"+encode({\"sku\":sku,\"qty\":qty})).digest()\n    c=connect(db)\n    try:\n        # Acquire the writer transaction BEFORE reading the replay row.\n        # A bounded wait is a chosen application policy, not the draft's\n        # recommendation to return 409 while the same key is outstanding.\n        deadline=time.monotonic()+2.0\n        while True:\n            try:\n                c.execute(\"BEGIN IMMEDIATE\")\n                break\n            except sqlite3.OperationalError as e:\n                # Also accepts SQLITE_LOCKED_SHAREDCACHE in the teaching memory test.\n                if (getattr(e,\"sqlite_errorcode\",0)&255) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):\n                    raise\n                if on_lock is not None:on_lock()\n                if time.monotonic()>=deadline:\n                    return reply(503,\"database busy; retry documented policy\")\n                time.sleep(.005)\n        old=c.execute(\"SELECT fingerprint,status,body FROM replay WHERE tenant=? AND key=?\",(tenant,key)).fetchone()\n        if old:\n            if old[0]!=fingerprint:\n                c.rollback()\n                return reply(422,\"key was used for a different request\")\n            c.commit()\n            return old[1],old[2]\n        order_id=c.execute(\"INSERT INTO orders(tenant,sku,qty) VALUES(?,?,?)\",(tenant,sku,qty)).lastrowid\n        status,body=201,encode({\"id\":order_id,\"sku\":sku,\"qty\":qty})\n        c.execute(\"INSERT INTO replay VALUES(?,?,?,?,?)\",(tenant,key,fingerprint,status,body))\n        if before_commit is not None:before_commit() # test injection only\n        c.commit()  # commit both the business mutation and replay bytes together\n        return status,body\n    except BaseException:\n        if c.in_transaction:c.rollback()\n        raise\n    finally:\n        c.close()\ndef test(db):\n    keeper=connect(db)\n    keeper.executescript(SCHEMA)\n    payload={\"sku\":\"BOX-12\",\"qty\":3}\n    def counts():\n        # separate connection sees only committed state\n        c=connect(db)\n        try:return tuple(c.execute(\"SELECT (SELECT COUNT(*) FROM orders),(SELECT COUNT(*) FROM replay)\").fetchone())\n        finally:c.close()\n    # Explicit deterministic contention: request A waits before commit, B\n    # must actually see acquisition failure on its separate connection.\n    held,locked,release=threading.Event(),threading.Event(),threading.Event()\n    def wait_first():\n        held.set()\n        if not release.wait(3):raise RuntimeError(\"test barrier timeout\")\n    with ThreadPoolExecutor(max_workers=2) as pool:\n        a=pool.submit(create_order,db,\"tenant-a\",\"duplicate\",payload,before_commit=wait_first)\n        try:\n            assert held.wait(2)\n            b=pool.submit(create_order,db,\"tenant-a\",\"duplicate\",payload,on_lock=locked.set)\n            assert locked.wait(2),\"concurrent duplicate did not contend\"\n        finally:\n            release.set()\n        first,duplicate=a.result(timeout=3),b.result(timeout=3)\n    assert first==duplicate and first[0]==201 and counts()==(1,1)\n    print(\"PASS concurrent duplicate separate connections: one actual write, exact replay\")\n    # Simulated lost response AFTER commit (not a network or crash test).\n    lost=create_order(db,\"tenant-a\",\"lost\",payload)\n    retried=create_order(db,\"tenant-a\",\"lost\",{\"qty\":3,\"sku\":\"BOX-12\"})\n    assert lost==retried and counts()==(2,2)\n    print(\"PASS lost response and reordered validated payload: committed response replay\")\n    assert create_order(db,\"tenant-a\",\"duplicate\",{\"sku\":\"BOX-12\",\"qty\":4})[0]==422 and counts()==(2,2)\n    print(\"PASS changed payload same scoped key: 422, no write\")\n    other=create_order(db,\"tenant-b\",\"duplicate\",payload)\n    independent=create_order(db,\"tenant-a\",\"new-key\",payload)\n    assert other[0]==independent[0]==201 and other[1]!=first[1] and independent[1]!=first[1] and counts()==(4,4)\n    print(\"PASS other tenant, other key: independent writes\")\n    def fail():raise RuntimeError(\"simulated before commit\")\n    try:create_order(db,\"tenant-a\",\"rolled-back\",payload,before_commit=fail)\n    except RuntimeError as e:assert str(e)==\"simulated before commit\"\n    else:raise AssertionError(\"expected injected rollback\")\n    assert counts()==(4,4)\n    ok=create_order(db,\"tenant-a\",\"rolled-back\",payload)\n    assert ok[0]==201 and counts()==(5,5)\n    print(\"PASS precommit failure rolls back both tables; retry creates one order\")\n    bad=[(\"\",payload),(\"x\\ny\",payload),(\"a\"*65,payload),(\"n\",{\"sku\":\"BOX-12\",\"qty\":True}),(\"n\",{\"sku\":\"BOX-12\",\"qty\":0}),(\"n\",{\"sku\":\"BOX-12\"}),(\"n\",{\"sku\":\"BOX-12\",\"qty\":3,\"extra\":1})]\n    assert all(create_order(db,\"tenant-a\",key,p)[0]==400 for key,p in bad)\n    assert counts()==(5,5)\n    print(\"PASS seven invalid inputs; no writes, final order/replay rows\",counts())\n    keeper.close()\nif __name__==\"__main__\":\n    print(\"SQLite\",sqlite3.sqlite_version,\"Python\",sys.version.split()[0])\n    if \"--memory\" in sys.argv:\n        print(\"shared in-memory proof, not disk durability\")\n        test(\"file:idempotency_fixture?mode=memory&cache=shared\")\n    else:\n        with tempfile.TemporaryDirectory() as d:\n            print(\"disposable on-disk proof\")\n            test(str(Path(d)/\"orders.sqlite\"))\n",
+      "table": {
+        "caption": "Observed outcomes in the disposable on-disk fixture",
+        "columns": [
+          "Scenario",
+          "Verified result"
+        ],
+        "rows": [
+          [
+            "Two concurrent duplicate requests",
+            "Same 201 response; orders/replay rows 1/1"
+          ],
+          [
+            "Simulated lost response; reorder JSON fields",
+            "Same response bytes; rows 2/2"
+          ],
+          [
+            "Same scoped key with changed quantity",
+            "422; rows remain 2/2"
+          ],
+          [
+            "Different tenant or different key",
+            "Two independent orders; rows 4/4"
+          ],
+          [
+            "Exception before commit; retry",
+            "Both inserts roll back; retry reaches 5/5"
+          ],
+          [
+            "Seven malformed sample requests",
+            "All return 400; rows remain 5/5"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Handle the second SQLite lock window at COMMIT",
+      "paragraphs": [
+        "BEGIN IMMEDIATE is not the only point at which SQLite can report a busy database. In rollback-journal mode a reader can prevent a writer from completing COMMIT. A separate local fixture held a reader open until the order and replay inserts had both executed. The commit then returned SQLITE_BUSY. The example rolled back the transaction and propagated the error. After releasing the reader, neither table contained a partial row; the same-key retry created exactly one order and one replay row.",
+        "Do not treat every database exception as proof that the business effect definitely failed. In the local fixture the explicit rollback was observed, but an HTTP disconnect after a real commit has a different outcome. Use a bounded policy for commit contention too, and do not rerun the business mutation as a new operation until the original effect is resolved. The code handles acquisition contention as described above; it does not return 503 for every possible lock error."
+      ]
+    },
+    {
+      "heading": "What this design does not guarantee in production",
+      "paragraphs": [
+        "This is a same-database technique, not a distributed exactly-once guarantee. The transaction does not roll back a payment, email or third-party HTTP call that already occurred. Use the destination's documented idempotency behavior or a durable outbox and reconciliation policy for remote effects. The two-table fixture is evidence for local transaction behavior, not an HTTP crash-recovery or power-loss experiment.",
+        "Define retention and expiration before deleting replay records. A sufficiently old retry after expiry may create a second effect unless your operation has an independent uniqueness guarantee. Set storage bounds and cleanup rules. Protect replayed data, recheck authorization before lookup and store any representation headers your endpoint promises to replay. This example stores only the status and body, not all HTTP headers.",
+        "Fingerprint only after validation and make sure it covers every input that changes the operation's meaning. A more complex endpoint may need to include path parameters, query values, version or representation-affecting headers. Document which errors are cached and how retryable contention is reported. Test both lost responses after commit and interrupted transactions before commit, then add an independent network failure test when an actual HTTP adapter is available."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "transactional-outbox-pattern",
+          "before": "For messages emitted after a database change, see the",
+          "anchor": "transactional outbox crash-window example",
+          "after": "instead of treating an external call as part of a local transaction."
+        },
+        {
+          "kind": "article",
+          "slug": "ai-agent-tool-call-retries",
+          "before": "For uncertain outcomes across tools, see",
+          "anchor": "AI agent tool call retries and duplicate-action protection",
+          "after": "and choose when to retry or reconcile."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "When you add an HTTP adapter, test it using",
+          "anchor": "FastAPI dependency overrides",
+          "after": "without contacting a live external service."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9110: HTTP Semantics, section 9.2.2, Idempotent Methods",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2"
+    },
+    {
+      "title": "IETF Internet-Draft: The Idempotency-Key HTTP Header Field (work in progress)",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09"
+    },
+    {
+      "title": "SQLite documentation: Isolation",
+      "url": "https://www.sqlite.org/isolation.html"
+    },
+    {
+      "title": "SQLite documentation: Transaction control",
+      "url": "https://www.sqlite.org/lang_transaction.html"
+    },
+    {
+      "title": "SQLite documentation: Shared-cache mode",
+      "url": "https://www.sqlite.org/sharedcache.html"
+    }
+  ]
+}
