@@ -1,0 +1,190 @@
+{
+  "slug": "inventory-in-transit-stock-transfer-reconciliation",
+  "title": "Inventory in Transit: Reconcile Stock Transfers and Partial Receipts",
+  "seoTitle": "Inventory in Transit: Stock Transfer Reconciliation",
+  "description": "Reconcile stock in transit with dispatch and partial receipt records. Calculate warehouse on-hand and the closing transfer pipeline without double-counting.",
+  "date": "2026-12-27",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "What is inventory in transit during a stock transfer?",
+      "paragraphs": [
+        "Inventory in transit is stock that has left one warehouse but has not yet been received at another. That sounds simple until the dispatch and receipt happen on different dates, a receiving team posts a partial quantity, or two exports contain the same receipt. The reconciliation needs the posted movement history, not just the transfer order's latest status.",
+        "This guide uses a two-step internal stock transfer. Infor LN describes in-transit quantities as goods issued from an origin warehouse that have not yet been received at their destination. Microsoft Business Central supports a mode that posts shipment and receipt separately, while its direct transfer modes follow different posting rules. SAP likewise documents one-step and two-step stock transfers. The ledger below is for the separate dispatch and receipt case, not every ERP transfer configuration.",
+        "Keep the quantity ordered, the quantity dispatched and the quantity received separate. If a transfer order requests 50 units but only 40 have actually been issued, the other 10 are still unshipped. They do not enter the transit balance just because someone created the order. At the destination, expected receipts are not present on-hand stock."
+      ]
+    },
+    {
+      "heading": "How to calculate the closing in-transit inventory balance",
+      "paragraphs": [
+        "For one transfer line expressed in a consistent base unit of measure, use this operational quantity equation: closing transit = opening transit + posted dispatches − posted receipts. A real ledger can include separately authorized losses, returns and corrections with their original movement references. The simple equation here excludes those events. A negative balance in this model is an exception to investigate, not a number to round up to zero.",
+        "Dispatch removes units from source on-hand and increases the transfer pipeline by the same amount. Receipt decreases the pipeline and increases destination on-hand by the received quantity. In a closed illustrative network with no sales, purchase receipts, losses or other movements, the sum of the warehouses' on-hand balances and the pipeline stays constant. Do not count a unit in both its receiving warehouse and the pipeline.",
+        "Use a stable identity at the grain needed to reconcile the movement: transfer line, SKU and base unit, plus lot or serial where the product requires it. Aggregating by item across all routes can conceal an over-receipt on one transfer behind unreceived stock on another. The example deliberately supports one SKU and one base unit, with an immutable route for each transfer ID."
+      ]
+    },
+    {
+      "heading": "Work through a partial receipt and a reporting cutoff",
+      "paragraphs": [
+        "Suppose Warehouse A has 100 units, Warehouse B has 20 and there is no opening transit. On December 26 at 10:00 UTC, A dispatches 40 units under transfer T1. B then receives 25 units at 16:00 UTC. The final 15 units are received exactly at midnight at the beginning of December 27.",
+        "The snapshot at midnight is exclusive: an event belongs to this snapshot only when its posting timestamp is earlier than the cutoff. The midnight receipt therefore belongs to the next reporting period. At the first day close, B has 45 units on hand, A has 60 and 15 remain in the pipeline. The combined modeled quantity is 120, not 135. Counting all 40 dispatched units in B while still carrying the outstanding 15 would double-count those 15 units.",
+        "A daily report should carry its reconciled closing pipeline into the next period as opening transit, or rebuild from the complete applicable history. It must not start with zero transit and process a receipt from yesterday's dispatch as if it had no preceding shipment. The code below uses the second approach for a fixture whose opening balances precede all events and whose opening pipeline is zero."
+      ],
+      "table": {
+        "caption": "Synthetic transfer quantity ledger at four exclusive snapshot cutoffs",
+        "columns": [
+          "Snapshot cutoff (UTC)",
+          "A on hand",
+          "B on hand",
+          "T1 in transit",
+          "Modeled network total"
+        ],
+        "rows": [
+          [
+            "Dec 26, 10:00",
+            "100",
+            "20",
+            "0",
+            "120"
+          ],
+          [
+            "Dec 26, 12:00",
+            "60",
+            "20",
+            "40",
+            "120"
+          ],
+          [
+            "Dec 27, 00:00",
+            "60",
+            "45",
+            "15",
+            "120"
+          ],
+          [
+            "Dec 28, 00:00",
+            "60",
+            "60",
+            "0",
+            "120"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Run a Python transfer-event reconciliation example",
+      "paragraphs": [
+        "Save the complete code below as transit_demo.py and run python transit_demo.py. It uses only Python's standard library. Each synthetic row carries an event ID, transfer ID, movement kind, UTC posting timestamp, trusted posting sequence and positive integer quantity. The reconciler selects rows strictly before the cutoff, ignores an identical replay of an included event, rejects conflicting versions of an included event ID and sorts by a deterministic posting order.",
+        "The per-transfer pipeline must stay nonnegative. A receipt is rejected if its quantity exceeds that transfer's currently outstanding dispatch, even when another transfer between the same warehouses has stock in transit. A dispatch is rejected when the source cannot cover it. Ambiguous same-time ordering and unsupported movement types are errors instead of being rearranged or silently accepted.",
+        "The local synthetic fixture passed 21 explicit checks, covering the four snapshots, cumulative dispatch and receipt totals, exact duplicate replay, independent transfers and invalid inputs. The displayed label network physical in the script means the model's warehouse balances plus pipeline under the no-loss assumption. It is not an observed physical count, a warehouse system measurement or a StockZero test."
+      ],
+      "code": "from dataclasses import dataclass, replace\nfrom datetime import datetime, timezone\n\nUTC = timezone.utc\ndef ts(day, hour=0):\n    return datetime(2026, 12, day, hour, tzinfo=UTC)\n\n@dataclass(frozen=True)\nclass Event:\n    event_id: str\n    transfer_id: str\n    kind: str\n    at: datetime\n    seq: int\n    qty: int\n\ndef reconcile(opening, transfers, events, cutoff):\n    \"\"\"One SKU, one base UOM, no opening pipeline, no external movements.\n    Transfer mapping is immutable: transfer_id -> (source, destination).\n    Event times are already validated, UTC posting timestamps.\n    The cutoff is exclusive; same-time rows use a trusted posting sequence.\n    \"\"\"\n    if cutoff.tzinfo is not UTC:\n        raise ValueError(\"cutoff must be UTC\")\n    if any(type(q) is not int or q < 0 for q in opening.values()):\n        raise ValueError(\"opening balances\")\n    for source, dest in transfers.values():\n        if source == dest or source not in opening or dest not in opening:\n            raise ValueError(\"transfer route\")\n    seen = {}\n    sort_keys = set()\n    for e in events:\n        if e.at.tzinfo is not UTC:\n            raise ValueError(\"event time must be UTC\")\n        if e.at >= cutoff:\n            continue\n        if e.event_id in seen:\n            if seen[e.event_id] != e:\n                raise ValueError(\"conflicting event ID\")\n            continue\n        if (e.at, e.seq) in sort_keys:\n            raise ValueError(\"ambiguous posting order\")\n        sort_keys.add((e.at, e.seq))\n        seen[e.event_id] = e\n    on_hand = dict(opening)\n    pipeline = dict.fromkeys(transfers, 0)\n    dispatched = dict.fromkeys(transfers, 0)\n    received = dict.fromkeys(transfers, 0)\n    for e in sorted(seen.values(), key=lambda r: (r.at, r.seq)):\n        if type(e.qty) is not int or e.qty <= 0 or e.transfer_id not in transfers:\n            raise ValueError(\"invalid quantity or transfer\")\n        source, dest = transfers[e.transfer_id]\n        if e.kind == \"dispatch\":\n            if e.qty > on_hand[source]:\n                raise ValueError(\"insufficient source stock\")\n            on_hand[source] -= e.qty\n            pipeline[e.transfer_id] += e.qty\n            dispatched[e.transfer_id] += e.qty\n        elif e.kind == \"receive\":\n            if e.qty > pipeline[e.transfer_id]:\n                raise ValueError(\"receipt exceeds outstanding dispatch\")\n            pipeline[e.transfer_id] -= e.qty\n            on_hand[dest] += e.qty\n            received[e.transfer_id] += e.qty\n        else:\n            raise ValueError(\"unsupported movement\")\n        assert sum(on_hand.values()) + sum(pipeline.values()) == sum(opening.values())\n    return on_hand, pipeline, dispatched, received\n\ndef demo():\n    opening = {\"A\": 100, \"B\": 20}\n    routes = {\"T1\": (\"A\", \"B\")}\n    rows = [\n        Event(\"D1\", \"T1\", \"dispatch\", ts(26, 10), 1, 40),\n        Event(\"R1\", \"T1\", \"receive\", ts(26, 16), 2, 25),\n        Event(\"R2\", \"T1\", \"receive\", ts(27), 3, 15),\n    ]\n    n = 0\n    def ck(test):\n        nonlocal n\n        assert test\n        n += 1\n    def reject(extra, message, events=rows):\n        try:\n            reconcile(opening, routes, events + extra, ts(28))\n        except ValueError as exc:\n            ck(str(exc) == message)\n        else:\n            raise AssertionError(\"expected rejection\")\n    a = reconcile(opening, routes, rows, ts(26, 10))\n    ck(a[:2] == ({\"A\":100,\"B\":20},{\"T1\":0}))\n    b = reconcile(opening, routes, rows, ts(26, 12))\n    ck(b[:2] == ({\"A\":60,\"B\":20},{\"T1\":40}))\n    c = reconcile(opening, routes, rows, ts(27))\n    ck(c[:2] == ({\"A\":60,\"B\":45},{\"T1\":15}))\n    ck(c[2:] == ({\"T1\":40},{\"T1\":25}))\n    d = reconcile(opening, routes, rows, ts(28))\n    ck(d[:2] == ({\"A\":60,\"B\":60},{\"T1\":0}))\n    ck(d[2:] == ({\"T1\":40},{\"T1\":40}))\n    ck(reconcile(opening,routes,list(reversed(rows))+[rows[1]],ts(28))==d)\n    for result in (a,b,c,d):\n        ck(sum(result[0].values())+sum(result[1].values())==120)\n    reject([replace(rows[1],qty=24)],\"conflicting event ID\")\n    reject([Event(\"R3\",\"T1\",\"receive\",ts(27,1),4,1)],\"receipt exceeds outstanding dispatch\")\n    reject([Event(\"R0\",\"T1\",\"receive\",ts(26,9),0,1)],\"receipt exceeds outstanding dispatch\")\n    reject([Event(\"D2\",\"T1\",\"dispatch\",ts(27,1),4,61)],\"insufficient source stock\")\n    reject([Event(\"D0\",\"T1\",\"dispatch\",ts(26,11),4,0)],\"invalid quantity or transfer\")\n    reject([Event(\"D0\",\"T1\",\"dispatch\",ts(26,11),4,True)],\"invalid quantity or transfer\")\n    reject([Event(\"D2\",\"T1\",\"dispatch\",ts(26,10),1,1)],\"ambiguous posting order\")\n    reject([Event(\"R3\",\"T2\",\"receive\",ts(27,1),4,1)],\"invalid quantity or transfer\")\n    ck(opening=={\"A\":100,\"B\":20})\n    separate={\"T1\":(\"A\",\"B\"),\"T2\":(\"A\",\"B\")}\n    extra=rows+[Event(\"D2\",\"T2\",\"dispatch\",ts(26,11),4,7)]\n    e=reconcile(opening,separate,extra,ts(28))\n    ck(e[:2]==({\"A\":53,\"B\":60},{\"T1\":0,\"T2\":7}))\n    print(\"passed assertions:\", n)\n    for label,result in zip((\"before dispatch\",\"after dispatch\",\"day cutoff\",\"after final receipt\"),(a,b,c,d)):\n        print(label, result[0], result[1], \"network physical\",sum(result[0].values())+sum(result[1].values()))\n\nif __name__ == \"__main__\":\n    demo()\n"
+    },
+    {
+      "heading": "Investigate duplicates, over-receipts and cutoff exceptions",
+      "paragraphs": [
+        "Do not treat a duplicate document number as sufficient evidence that two rows describe the same posting. A shipment can be split across lines, and a transfer line can have several legitimate receipts. Infor's transfer reporting documents multiple transactions per order line. Use stable posting-event identity, a trustworthy sequence and an explicit mapping from receipt and shipment lines to the same transfer grain.",
+        "A real reconciliation should keep original posting identities, payloads and revision references in a persistent audit trail. The fixture deduplicates only rows included in the requested snapshot. It does not validate conflicting identifiers outside that cutoff, maintain a durable idempotency record or solve replay of corrected history. Validate identifiers and movements across the full source ledger before using a historical report.",
+        "If a transfer remains open for an unusually long time, investigate shipment, receipt, reversal and correction records instead of treating the entire quantity as automatically received. Business Central documents corrective lines for a shipment that is undone before receipt. Infor also documents a receiving process and separate adjustments for an already released receipt. Apply your ERP's actual correction workflow and document what happened; this small program intentionally rejects unknown movement types rather than inventing correction rules."
+      ],
+      "table": {
+        "caption": "Observed fixture rejection and reconciliation rules",
+        "columns": [
+          "Input or event condition",
+          "Example behavior"
+        ],
+        "rows": [
+          [
+            "Same included event and identical contents",
+            "Ignore one replay; keep balance unchanged"
+          ],
+          [
+            "Same included event ID but changed quantity",
+            "Reject conflict"
+          ],
+          [
+            "Receipt exceeds this transfer's outstanding units",
+            "Reject over-receipt"
+          ],
+          [
+            "Receipt posted before dispatch",
+            "Reject receipt without pipeline"
+          ],
+          [
+            "Dispatch exceeds source on-hand",
+            "Reject insufficient source stock"
+          ],
+          [
+            "Zero or boolean quantity",
+            "Reject invalid quantity"
+          ],
+          [
+            "Ambiguous same-time posting order",
+            "Reject rather than guess"
+          ],
+          [
+            "Receipt references unknown transfer",
+            "Reject invalid transfer"
+          ]
+        ]
+      },
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-data-cleaning",
+          "before": "When the source is a spreadsheet or a CSV export, use the",
+          "anchor": "Python data cleaning checklist",
+          "after": "before reconciling movements so missing values and valid zeros are not confused."
+        }
+      ]
+    },
+    {
+      "heading": "Use the reconciled transit balance without overstating availability",
+      "paragraphs": [
+        "An expected arrival can influence a future replenishment projection, but do not add it to current destination on-hand before the receipt is posted. Conversely, a unit that has already left A should not be counted as still on hand there. Even received on-hand quantity may have reservations, quality holds or expiry conditions; receiving it does not make every unit immediately saleable.",
+        "Choose a business timezone and define one consistent reporting cutoff. Physical movement time and the posting timestamp can differ. A shipment that moved yesterday may only be recorded today, and a corrected movement may arrive after a report was closed. The demo uses only already validated UTC posting timestamps. It does not represent when a fact first became known, so it cannot reproduce a historical report as it was originally seen when late corrections arrive.",
+        "For production data, add transfer-line and SKU mapping, base-unit conversion, lot or serial tracking, opening transit, durable event storage and explicit rules for returns, damage, cancellations and adjustments. Test conservation only across the movements you model and compare with actual inventory records. This quantity ledger does not establish valuation, legal ownership, intercompany accounting, financial results, actual physical stock or real ERP integration."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "reorder-point-formula",
+          "before": "For future supply and timing, see the",
+          "anchor": "reorder point calculation guide",
+          "after": "and keep planning arrivals separate from present on-hand stock."
+        },
+        {
+          "kind": "article",
+          "slug": "first-expired-first-out",
+          "before": "For perishable items after receipt, consider",
+          "anchor": "first expired first out (FEFO) stock planning",
+          "after": "when deciding whether received stock is eligible to fill future demand."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Infor LN: Printing in-transit inventory",
+      "url": "https://docs.infor.com/ln/2026.11/en-us/lnolh/wholh/whom000820.html"
+    },
+    {
+      "title": "Microsoft Learn: Transfer items between locations",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-transfer-between-locations"
+    },
+    {
+      "title": "SAP Help: Transfer Postings and Stock Transfers overview",
+      "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/9e64bd534f22b44ce10000000a174cb4.html"
+    },
+    {
+      "title": "Infor: Receiving in-transit transfers",
+      "url": "https://docs.infor.com/ifsm/2026.10/en-us/ifsmolh/ifsminvmgtug/cmo1450797923428.html"
+    },
+    {
+      "title": "Microsoft Learn: Work with serial, lot and package numbers",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-work-item-tracking"
+    }
+  ]
+}
