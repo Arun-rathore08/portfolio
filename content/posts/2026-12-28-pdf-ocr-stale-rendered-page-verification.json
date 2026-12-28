@@ -1,0 +1,188 @@
+{
+  "slug": "pdf-ocr-stale-rendered-page-verification",
+  "title": "PDF OCR Verification: Detect Stale Rendered Pages Before Counting Coverage",
+  "seoTitle": "PDF OCR Verification: Detect Stale Rendered Page Data",
+  "description": "Verify PDF OCR coverage page by page. Prevent stale raster reuse, detect missing renderer output after a successful exit, and test the failure with Python.",
+  "date": "2026-12-28",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "Why a successful renderer exit can hide missing OCR coverage",
+      "paragraphs": [
+        "Suppose a PDF OCR pipeline processes a two-page document using the same temporary image path for each page. The renderer writes page one successfully. On page two it exits with code zero but writes nothing. The old image still exists, so a check that looks only at the return code and file presence accepts it. The OCR engine reads page one again, and the report incorrectly counts two pages as inspected.",
+        "PDF OCR verification needs to distinguish rendering the requested page, completing the recognition step, and checking the resulting document. A count of completed jobs or the presence of searchable text cannot establish that each requested page was actually processed. The first step is to verify the renderer output before the OCR consumer reads it."
+      ]
+    },
+    {
+      "heading": "Validate the page image before starting OCR",
+      "paragraphs": [
+        "A rendered page, or raster, is an image produced from a PDF page. Poppler provides pdftoppm for this purpose. Its -f and -l flags select the first and last pages to convert, -singlefile omits the numbered filename suffix, and -gray produces a grayscale PGM image. With -scale-to 2400, the long side is constrained to that pixel size. The following commands illustrate a single page with an existing private working directory and separately configured tools.",
+        "The second command should only run after the expected raster is validated. The renderer return code describes the subprocess outcome, not the identity or freshness of the resulting page data. A reusable filename must be cleared before rendering, or a fresh request-specific path must be used. Never continue with an old file simply because the latest process returned zero. Keep temporary page data private and limit its size and lifetime."
+      ],
+      "code": "pdftoppm -f 2 -l 2 -singlefile -scale-to 2400 -gray scan.pdf ./work/page\n# Run OCR only after verifying ./work/page.pgm was produced for this render.\ntesseract ./work/page.pgm stdout -l eng --oem 1"
+    },
+    {
+      "heading": "A two-page failure that looks like completed coverage",
+      "paragraphs": [
+        "The difference is visible in the synthetic test below. Page one writes a marker, and page two reports a successful exit without creating a new file. The unguarded consumer calls the existing file page two. The guarded consumer removes the old output before launching each request, so the absent file is detected and processing stops before the second page can be counted.",
+        "The guards are deliberately narrow. Require a zero return code, confirm that the expected file exists as a regular file, and reject output above a configured size limit. In the fixture the file contains inert text rather than pixel data. The downstream consumer only reads that marker and appends it to a list."
+      ],
+      "table": {
+        "caption": "Observed missing-output case in the synthetic two-page fixture",
+        "columns": [
+          "Requested page",
+          "Renderer result",
+          "Without freshness guard",
+          "With freshness guard"
+        ],
+        "rows": [
+          [
+            "1",
+            "Exit 0; writes SYNTHETIC-P1",
+            "Consumes page 1",
+            "Consumes page 1"
+          ],
+          [
+            "2",
+            "Exit 0; writes nothing",
+            "Reads stale SYNTHETIC-P1 as page 2",
+            "Missing file; stops before consuming page 2"
+          ],
+          [
+            "Final count",
+            "Both child processes exited 0",
+            "2 inspected (incorrect)",
+            "1 inspected; failed stage"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Reproduce OCR output freshness with Python subprocesses",
+      "paragraphs": [
+        "Save the following as stale_raster_demo.py and run it with Python. It launches actual child Python processes, uses an isolated temporary directory, and switches between the unguarded and guarded paths. Python subprocess.run returns a CompletedProcess object; with check=False the calling code decides how to handle a nonzero return code. A timeout bounds each synthetic invocation.",
+        "This is a standard-library subprocess test, not a real Poppler or Tesseract run. No PDF, image, recognized document content or OCR engine is involved. The fixture uses an intentionally small 64-byte output limit so the oversize case is easy to reproduce."
+      ],
+      "code": "\"\"\"Synthetic output-freshness test. No PDF, real rendering or OCR.\nA child Python process stands in for a renderer and writes inert page markers.\nThe downstream consumer only reads those markers, not recognized text.\n\"\"\"\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport tempfile\n\nLIMIT = 64\n\ndef fake_renderer(mode, page, path):\n    if page == 2 and mode == \"missing\":\n        return 0  # intentional: exit success without producing output\n    if page == 2 and mode == \"oversize\":\n        path.write_bytes(b\"x\" * (LIMIT + 1))\n    else:\n        marker_page = 1 if page == 2 and mode == \"wrong_fresh\" else page\n        path.write_text(f\"SYNTHETIC-P{marker_page}\", encoding=\"ascii\")\n    return 7 if page == 2 and mode == \"nonzero\" else 0\n\ndef inspect(mode, guard):\n    observed = []\n    returncodes = []\n    with tempfile.TemporaryDirectory() as directory:\n        raster = Path(directory) / \"page.raster\"\n        for requested_page in (1, 2):\n            if guard:\n                raster.unlink(missing_ok=True)\n            result = subprocess.run(\n                [sys.executable, \"-B\", str(Path(__file__).resolve()),\n                 \"--emit\", mode, str(requested_page), str(raster)],\n                check=False, timeout=5,\n                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,\n            )\n            returncodes.append(result.returncode)\n            if (result.returncode or not raster.is_file()\n                    or raster.stat().st_size > LIMIT):\n                return \"failed\", len(observed), tuple(observed), tuple(returncodes)\n            # A deliberately inert downstream consumer, not an OCR engine.\n            marker = raster.read_text(encoding=\"ascii\")\n            observed.append((requested_page, marker))\n        return \"partial\", len(observed), tuple(observed), tuple(returncodes)\n\ndef demo():\n    p1 = (1, \"SYNTHETIC-P1\")\n    p2 = (2, \"SYNTHETIC-P2\")\n    stale = (2, \"SYNTHETIC-P1\")\n\n    result = inspect(\"missing\", guard=False)\n    assert result == (\"partial\", 2, (p1, stale), (0, 0))\n    print(\"PASS negative control: both exits 0; absent page2 counted as stale page1\")\n\n    result = inspect(\"missing\", guard=True)\n    assert result == (\"failed\", 1, (p1,), (0, 0))\n    print(\"PASS guarded absent output: page2 not consumed; inspected=1\")\n\n    result = inspect(\"normal\", guard=True)\n    assert result == (\"partial\", 2, (p1, p2), (0, 0))\n    print(\"PASS two distinct fresh outputs; inspected=2\")\n\n    result = inspect(\"nonzero\", guard=True)\n    assert result == (\"failed\", 1, (p1,), (0, 7))\n    print(\"PASS nonzero exit rejected even when output exists\")\n\n    result = inspect(\"oversize\", guard=True)\n    assert result == (\"failed\", 1, (p1,), (0, 0))\n    print(\"PASS output exceeding size limit rejected\")\n\n    result = inspect(\"wrong_fresh\", guard=True)\n    assert result == (\"partial\", 2, (p1, stale), (0, 0))\n    print(\"PASS limitation control: newly written wrong marker is not detected\")\n\nif __name__ == \"__main__\":\n    if len(sys.argv) > 1 and sys.argv[1] == \"--emit\":\n        raise SystemExit(fake_renderer(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])))\n    demo()"
+    },
+    {
+      "heading": "What the six synthetic checks actually establish",
+      "paragraphs": [
+        "The fixture ran in Python 3.12.16, and all six assertions passed. The negative control demonstrates that an apparently successful two-page run can consume the first page twice. The freshness guard rejects absent output even when the renderer exits successfully. It also rejects a nonzero exit or an oversized file, and permits the two distinct markers when both renders produce output.",
+        "The last control is just as important: if the child writes a new file containing the wrong marker, the basic checks still accept it. Recreating the expected path after it is cleared establishes that output was produced under the isolated, trusted-renderer assumption. It does not establish that these bytes represent the requested page."
+      ],
+      "table": {
+        "caption": "Observed six-case output-freshness test results, not OCR accuracy measurements",
+        "columns": [
+          "Synthetic scenario",
+          "Observed result"
+        ],
+        "rows": [
+          [
+            "Missing page 2, no guard",
+            "2 consumed; second contains page 1 marker"
+          ],
+          [
+            "Missing page 2, guarded",
+            "Failed; 1 consumed"
+          ],
+          [
+            "Two distinct fresh outputs, guarded",
+            "Partial; 2 distinct markers consumed"
+          ],
+          [
+            "Nonzero exit with output present",
+            "Failed; 1 consumed"
+          ],
+          [
+            "Output exceeds 64-byte test limit",
+            "Failed; 1 consumed"
+          ],
+          [
+            "Fresh but wrong page 2 marker",
+            "Partial; 2 consumed; wrong marker not detected"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How PDF Proof records rendered-page OCR coverage",
+      "paragraphs": [
+        "The PDF Proof repository addresses the same failure in its optional local rendered-page OCR stage. The merged PR66 implementation removes the previous page.pgm path before each render. It invokes the configured external renderer for the selected page, or its built-in renderer, and rejects a nonzero return code, a missing regular file, or an output larger than 8 MiB. This happens before the OCR stage starts. The check does not independently validate page identity, nonempty image content or raster decodability.",
+        "The stage uses one bounded deadline and inspects up to 25 pages. Tesseract output is directed to a temporary text file opened for each invocation. The page counter only increases after the configured recognition work for that page finishes. A render failure leaves a failed stage with the number of already completed pages; a page cap is reported separately. Even the normal rendered-page OCR stage is labelled partial, because its observations alone cannot certify a whole document.",
+        "Three pinned regression tests mock the renderer and OCR subprocesses: missing output on page two for the external renderer, the same missing-output case for the built-in renderer, and two distinct fresh outputs. The missing-output cases retain the first-page finding and report one inspected page rather than reading the stale raster. The tests are source-level regression evidence, not a measurement of either real OCR engine. PDF Proof requires explicitly configured local executables and does not automatically install them. Its OCR findings require review of the original page."
+      ]
+    },
+    {
+      "heading": "Build coverage evidence without overstating verification",
+      "paragraphs": [
+        "A stronger pipeline should record the source document revision, requested page, renderer configuration and output path for each completed inspection. Isolate each job, validate expected output format and dimensions where appropriate, and increment the processed count only after the downstream stage succeeds. Distinguish requested, completed, skipped and failed pages. If a maximum page limit stops the workflow, report the actual inspected subset rather than claiming full-document coverage.",
+        "These are further engineering controls, not features established by the freshness guard alone. A checksum can help identify a file revision, but identical or blank pages can legitimately yield identical raster bytes. A digest is not a substitute for a trusted association between the document, page number and renderer output. When that association is uncertain, inspect the source page independently before relying on the result.",
+        "Finally, OCR output verification is separate from checking a saved searchable PDF. W3C technique PDF7 describes using OCR to recover actual text from scanned pages and checking the resulting text. Recognition quality, reading order, final text-layer coverage and accessibility require their own review. A partial OCR report must never be presented as proof that hidden content is absent or that the document is safe to share."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "make-scanned-pdf-searchable",
+          "before": "To inspect a finished searchable file, see",
+          "anchor": "how to make a scanned PDF searchable and verify the saved output",
+          "after": "for the separate document-level workflow."
+        },
+        {
+          "kind": "article",
+          "slug": "python-ocr-libraries",
+          "before": "For engine choice, language and page orientation tests, read",
+          "anchor": "the Python OCR library comparison",
+          "after": "rather than using this freshness fixture as an accuracy benchmark."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For accessible output, use",
+          "anchor": "the PDF reading order guide",
+          "after": "to check the actual text sequence and structure."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See",
+          "anchor": "PDF Proof",
+          "after": "for the local inspection project and its documented review limits."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Poppler: pdftoppm manual (Debian packaged documentation)",
+      "url": "https://manpages.debian.org/testing/poppler-utils/pdftoppm.1.en.html"
+    },
+    {
+      "title": "Tesseract: Command line usage",
+      "url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html"
+    },
+    {
+      "title": "Tesseract: Upstream command-line manual (stdout output)",
+      "url": "https://github.com/tesseract-ocr/tesseract/blob/main/doc/tesseract.1.asc"
+    },
+    {
+      "title": "Python 3.12: subprocess.run",
+      "url": "https://docs.python.org/3.12/library/subprocess.html#subprocess.run"
+    },
+    {
+      "title": "PDF Proof: PR66 rendered-page OCR implementation",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/46f086b448c99115e468fc957b79e969ec455936/pdfproof/ocr.py#L33-L131"
+    },
+    {
+      "title": "PDF Proof: pinned OCR freshness regression tests",
+      "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/46f086b448c99115e468fc957b79e969ec455936/tests/test_ocr_fresh.py"
+    },
+    {
+      "title": "W3C WAI: WCAG technique PDF7, OCR on scanned PDFs",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF7"
+    }
+  ]
+}
