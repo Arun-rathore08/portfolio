@@ -25,7 +25,6 @@ Reviewed 2026-12-11. Candidate queries describe target intent, not proven high s
 | /projects/voice-ai-agents/ | AI voice agent for lead generation | Implementation case study |
 | /projects/multi-agent-learning/ | LangGraph multi-agent system | Implementation case study |
 | /projects/supergpt/ | AI data analysis with Python | Implementation case study |
-| /projects/crm-automation/ | n8n CRM workflow automation | Implementation case study |
 | /projects/eyewear-classification/ | eyewear image classification with PyTorch | Implementation case study |
 | /projects/hr-data-migration/ | Python SQL Server REST API data migration | Implementation case study |
 | /projects/automated-presentations/ | Python PowerPoint report automation | Implementation case study |

@@ -36,6 +36,8 @@ assert.equal(new Set(indexableRoutes).size,indexableRoutes.length,"Duplicate sit
 const allAuditRoutes=[...new Set([...routes,...indexableRoutes,"/404.html"])];
 let browser;
 try{
+ assert.ok(!indexableRoutes.includes("/projects/crm-automation/"),"Withdrawn project must not be indexable");
+ assert.equal((await fetch(origin+"/projects/crm-automation/",{redirect:"manual"})).status,404,"Withdrawn project must be a real 404");
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
  let count=0,axeCount=0;
  for(const colorScheme of ["light","dark"]){
@@ -47,6 +49,7 @@ try{
    await page.setViewportSize({width,height:900});
    for(const path of ([390,1440].includes(width)?allAuditRoutes:routes)){
     const response=await page.goto(origin+path,{waitUntil:"load"});assert.equal(response.status(),200,path);
+    assert.equal(await page.locator('a[href="/projects/crm-automation/"],a[href="'+productionOrigin+'/projects/crm-automation/"]').count(),0,"No withdrawn project link on "+path);
     await page.locator("#theme-toggle").waitFor({state:"visible"});
     const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,h1:document.querySelectorAll("main h1").length,theme:document.documentElement.dataset.theme}));
     assert.equal(state.overflow,false,"Horizontal overflow "+colorScheme+" "+width+" "+path);assert.equal(state.h1,1,path);assert.equal(state.theme,colorScheme);
@@ -290,7 +293,7 @@ try{
    }
   }
  }
- for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","crm-automation","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}
+ for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});for(const slug of ["ai-cv-ranking","voice-ai-agents","multi-agent-learning","supergpt","eyewear-classification"]){await evidencePage.goto(origin+"/projects/"+slug+"/");const diagram=evidencePage.locator(".architecture-map"),table=evidencePage.locator("#flagship-example .evidence-table-wrap");assert.equal(await diagram.count(),1);assert.ok(await diagram.locator("li").count()>=3);assert.equal(await table.count(),1);assert.ok(await diagram.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await table.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"Flagship page overflows at "+width+" "+slug);}}
  for(const width of [320,390,768,1440]){await evidencePage.setViewportSize({width,height:900});await evidencePage.goto(origin+"/projects/stemcut-stereo/",{waitUntil:"load"});const illustration=evidencePage.locator(".project-concept-visual img");assert.equal(await illustration.count(),1);await illustration.scrollIntoViewIfNeeded();await evidencePage.waitForFunction(()=>{const el=document.querySelector(".project-concept-visual img");return el.complete&&el.naturalWidth===800&&el.naturalHeight===450;});assert.ok(await illustration.getAttribute("alt"));assert.ok(await illustration.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth+1));assert.ok(await evidencePage.locator(".project-concept-visual figcaption").textContent().then(s=>s.includes("not model output")));}
  for(const width of [320,390,768,1440]){
   await evidencePage.setViewportSize({width,height:900});

@@ -214,8 +214,7 @@
       "Recorded latency measurements in the agreed test environment, setup documentation and operational limitations."
     ],
     "projects": [
-      "voice-ai-agents",
-      "crm-automation"
+      "voice-ai-agents"
     ],
     "heading": "AI Voice Agent Development",
     "summary": "Real-time conversational AI calling and follow-up integration.",
@@ -305,24 +304,23 @@
   {
     "slug": "ai-workflow-automation",
     "title": "AI Workflow Automation",
-    "description": "I provide AI workflow automation services with n8n and Python for CRM integration, reporting and cross-system business processes. I use deterministic rules and APIs for predictable steps, with AI for tasks that genuinely need language understanding, such as classifying enquiries, extracting structured data or drafting a response for review. The scope starts with one documented workflow, its failure cases and the expected handover.",
+    "description": "I provide AI workflow automation services with Python for CRM integration, reporting and cross-system business processes. I use deterministic rules and APIs for predictable steps, with AI for tasks that genuinely need language understanding, such as classifying enquiries, extracting structured data or drafting a response for review. The scope starts with one documented workflow, its failure cases and the expected handover.",
     "deliverables": [
       "Process and integration map documenting triggers, transformations, destinations, exceptions and manual review points.",
-      "Scoped n8n workflows or Python components with approved webhooks, API contracts and environment configuration instructions.",
+      "Scoped Python workflow components with approved webhooks, API contracts and environment configuration instructions.",
       "Input validation, deduplication and bounded retries for relevant state-changing operations.",
       "Error reporting, reconciliation or recovery procedures, plus representative test cases for duplicate events and outages.",
       "Workflow export or source code as agreed, setup guide and instructions for maintaining integrations."
     ],
     "projects": [
-      "crm-automation",
       "hr-data-migration",
       "automated-presentations"
     ],
     "heading": "AI Workflow Automation Services & CRM Integration",
     "summary": "Integrate business systems and automate repetitive workflows using AI and APIs.",
     "seoTitle": "AI Workflow Automation and API Integration Services",
-    "seoDescription": "AI workflow automation and API integration with n8n and Python, including CRM routing, data processing, tested workflows and implementation handover.",
-    "stack": "n8n, Python, FastAPI, Django, REST APIs, webhooks, PostgreSQL, Redis and third-party CRM or communications integrations.",
+    "seoDescription": "AI workflow automation and API integration with Python, including CRM routing, data processing, tested workflows and implementation handover.",
+    "stack": "Python, FastAPI, Django, REST APIs, webhooks, PostgreSQL, Redis and third-party CRM or communications integrations.",
     "useCases": [
       [
         "Lead routing and first responses",
@@ -344,7 +342,7 @@
       ],
       [
         "Choose the workflow architecture",
-        "Use n8n for suitable integration-heavy workflows and Python services for complex validation, data processing or custom business logic."
+        "Choose appropriate integration tooling for straightforward workflows and Python services for complex validation, data processing or custom business logic."
       ],
       [
         "Implement safe execution",
@@ -373,10 +371,6 @@
       [
         "Does every automation need an LLM?",
         "No. Rules and standard integrations are often more predictable and economical. Use AI for tasks that genuinely require language understanding or flexible extraction."
-      ],
-      [
-        "Can I hire an n8n developer to improve an existing workflow?",
-        "Yes, if the workflow and representative failure cases can be shared safely. Start by reviewing trigger behavior, field mappings, retries and duplicate handling; retain existing components when they meet the requirements."
       ],
       [
         "How do you prevent duplicate CRM records when a webhook is retried?",

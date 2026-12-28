@@ -667,145 +667,6 @@
     }
   },
   {
-    "slug": "crm-automation",
-    "title": "CRM & AI Workflow Automation",
-    "category": "Business automation",
-    "summary": "Event-driven CRM integrations for lead routing and follow-up workflows.",
-    "stack": "n8n · APIs · Python · CRM",
-    "problem": "Sales and property enquiries arrive through multiple forms and messaging channels. Manual routing creates repetitive work and makes it harder to track whether a lead has been received, qualified or followed up.",
-    "contribution": "I worked on CRM workflow integrations, buyer and seller lead routing, event-based automation and third-party communications. The work includes integrating form submissions with the relevant CRM group and designing first-response workflows.",
-    "approach": "Validate event payloads, normalize fields, identify the appropriate pipeline, update CRM records and trigger permitted follow-ups. Keep test and live workflows distinct, and make retry behavior safe before enabling automatic responses.",
-    "url": "",
-    "decisions": [
-      "Separate buyer and seller routing rules.",
-      "Use stable identifiers and deduplication to prevent duplicate records or repeated actions.",
-      "Track delivery and failures; keep consequential actions under appropriate approval."
-    ],
-    "limitations": "Automatic responses depend on which integrations are enabled. Client data and internal endpoints remain confidential.",
-    "flow": [
-      "Form or event",
-      "Normalize",
-      "Route",
-      "CRM record",
-      "Follow-up"
-    ],
-    "heading": "n8n CRM Workflow Automation and Lead Routing",
-    "description": "CRM workflow integrations for buyer and seller lead routing, form submissions, event-based automation and third-party communication, with validation and retry-aware design.",
-    "seoTitle": "n8n CRM Workflow Automation and Buyer-Seller Lead Routing",
-    "seoDescription": "Explore n8n CRM workflow integration for buyer and seller lead routing, form validation, event reconciliation and first-response automation.",
-    "detailSections": [
-      {
-        "heading": "n8n CRM integration and buyer-seller lead routing",
-        "paragraphs": [
-          "The documented workflow separates buyer and seller enquiries rather than treating every incoming form as the same lead type. A form submission supplies a payload, which the integration must normalize to the CRM's expected field names and then route to the intended group. Keeping the mapping explicit makes it easier to trace why a record arrived in the wrong pipeline. Test and production entry points must remain distinct.",
-          "The documented integration work keeps buyer and seller enquiries in separate CRM groups. A mapping should describe which incoming fields are required and which destination accepts them. A contact can be relevant to more than one business process. Matching a contact is not enough to decide which workflow should receive a particular enquiry."
-        ]
-      },
-      {
-        "heading": "First-response automation and follow-up permissions",
-        "paragraphs": [
-          "A potential design for first replies checks whether the enquiry was received, whether its category is known and whether an automatic response is permitted. A missing contact field or unrecognized category should be surfaced rather than silently passed downstream. A business-hours rule requires a timezone-aware clock and explicit treatment of boundaries. These examples describe workflow design, not a claim that all production forms or automatic replies are enabled.",
-          "A first-response workflow should distinguish an incoming enquiry from permission to send another message. The configured business rules determine when a reply is allowed. A successful record update does not prove that a message was delivered. Track the response state separately from the lead state. The enabled production integrations and current timing rules have not been independently confirmed."
-        ]
-      },
-      {
-        "heading": "Webhook validation, duplicate prevention and retry design",
-        "paragraphs": [
-          "An integration should retain stable event identifiers and distinguish a rejected request from an uncertain network timeout. If the CRM accepted a request before a timeout, repeating it without a lookup can create a duplicate. Reconcile source events against destination records and track failures by stage. A useful operational measure is the number of valid enquiries successfully recorded, not merely the number of workflow executions.",
-          "A useful design assigns a stable event identity to the source submission. A repeated delivery of the same event is different from a new enquiry by the same contact. Before retrying an uncertain write, check whether the destination already recorded the event. Keep malformed or ambiguous payloads in a review path rather than guessing a destination."
-        ]
-      },
-      {
-        "heading": "Synthetic acceptance test for CRM lead routing",
-        "paragraphs": [
-          "A buyer enquiry and a seller enquiry may arrive with similar contact details but require different CRM destinations. A representative event record therefore needs a source-form identifier, the agreed lead category and a stable reference for reconciliation. The existing work separates buyer and seller paths; whether an automatic reply is allowed depends on the enabled workflow and its business rules.",
-          "A useful acceptance example starts with two fictional submissions, one for each route, and compares the resulting CRM group and normalized fields with the expected mapping. Replaying a submission should be evaluated separately from retrying an uncertain CRM response. This separates an integration that records a lead from one that merely accepts a webhook.",
-          "I ran a standalone reference fixture with five fictional events. Two valid events routed to the buyer and seller groups. One repeated event was flagged as a duplicate, and two invalid or unknown events were directed to review. The fixture uses an in-memory event map, not the actual n8n workflow or CRM. No messages were sent and no customer records were modified. It demonstrates expected routing behavior for a future integration test."
-        ]
-      },
-      {
-        "heading": "Operational reconciliation and workflow error handling",
-        "paragraphs": [
-          "A webhook response only confirms what the receiving endpoint reports. The business outcome is whether the expected CRM record exists in the intended group. A reconciliation report should compare accepted source events with destination records. It should distinguish invalid inputs, duplicate deliveries and uncertain write outcomes.",
-          "Record enough context to investigate a failure without copying personal data into unnecessary logs. A retry should preserve the original event identity. These are recommended acceptance controls; they are not verified claims about the deployed workflow's storage or retry guarantees."
-        ]
-      },
-      {
-        "heading": "Scope of the CRM automation implementation",
-        "paragraphs": [
-          "This project describes my integration work rather than the entire Cohabi or PropertyCRM platform. The private n8n workflow export, provider credentials and current activation state are not public. The related Cohabi case study covers the broader property sales application. This page focuses on the boundary between incoming enquiries and destination records.",
-          "Future validation should replay authorized test events, confirm the mapped CRM group and check duplicate handling. Follow-up tests should use a safe destination and verify that an opted-out contact is not messaged. No live campaign, delivery-rate benchmark or measured business improvement is claimed."
-        ]
-      }
-    ],
-    "modified": "2026-12-11",
-    "searchQuery": "n8n CRM workflow automation",
-    "projectStatus": "CRM workflow integration",
-    "flagship": {
-      "focus": "Event-driven lead routing and first-response workflow integration",
-      "proof": "Documented business workflow",
-      "context": "Buyer and seller routing and first-response design are documented; activation varies by integration. No client data or private workflow screenshots are public.",
-      "nodes": [
-        [
-          "Enquiry event",
-          "Receive an enabled form or approved event."
-        ],
-        [
-          "Normalize and validate",
-          "Check the required fields and event identity."
-        ],
-        [
-          "Route by lead type",
-          "Choose the buyer or seller workflow."
-        ],
-        [
-          "CRM record",
-          "Create or update the permitted record."
-        ],
-        [
-          "Follow-up state",
-          "Track the next action; review failures and retries."
-        ]
-      ],
-      "example": {
-        "title": "Example enquiry lifecycle",
-        "description": "Synthetic event and expected state transitions, not evidence of an enabled production auto-reply.",
-        "columns": [
-          "Event",
-          "Expected route",
-          "Failure handling"
-        ],
-        "rows": [
-          [
-            "Buyer enquiry",
-            "Buyer group",
-            "Record missing required fields for review."
-          ],
-          [
-            "Seller enquiry",
-            "Seller group",
-            "Do not cross-route lead types."
-          ],
-          [
-            "Repeated event",
-            "Same CRM record",
-            "Check existing event identity before retry."
-          ],
-          [
-            "CRM unavailable",
-            "Pending or failed state",
-            "Retry safely or route to manual review."
-          ]
-        ]
-      },
-      "checks": [
-        "Test each enabled form and verify the correct CRM group.",
-        "Compare accepted events with saved records to identify omissions.",
-        "Verify retry and duplicate behavior without sending unsolicited messages."
-      ]
-    }
-  },
-  {
     "slug": "eyewear-classification",
     "title": "AI-Powered Eyewear Classification",
     "category": "Computer vision",
@@ -3138,9 +2999,10 @@
         ]
       },
       {
-        "heading": "Custom real estate CRM versus workflow integration",
+        "heading": "Custom workflow automation within Cohabi CRM",
         "paragraphs": [
-          "Cohabi is a distinct full CRM application with property, buyer, seller and membership records. The existing n8n CRM workflow automation case study focuses on integration and lead routing rather than the entire sales application. Both address property-related workflows but demonstrate different technical scopes."
+          "Cohabi is a full CRM application with property, buyer, seller and membership records. I worked on its custom workflow functionality as part of the CRM itself. The workflow is structured around defined processing steps and decisions, similar to the pattern of a visual workflow automation platform such as n8n, but this implementation does not use n8n software. It is not a separate n8n integration project.",
+          "The documented workflow classifies incoming enquiries, matches them against existing contact records and routes buyer and seller enquiries to their appropriate CRM groups. Eligible email replies are handled through workflow steps and templates, with duplicate-reply checks and manual review where required. Routing a record is separate from permission to send a response. The guide describes these workflow capabilities, but the current activation, scheduling and operational outcomes of individual integrations have not been independently verified."
         ]
       },
       {

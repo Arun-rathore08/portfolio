@@ -71,7 +71,6 @@
       "intro": "Conversational workflows, lead qualification and follow-up routing.",
       "projects": [
         "voice-ai-agents",
-        "crm-automation",
         "nexus-behaviour-analysis"
       ],
       "articles": [
@@ -88,7 +87,6 @@
       "title": "n8n and Python workflow automation",
       "intro": "Business-event routing, data migration and structured report generation.",
       "projects": [
-        "crm-automation",
         "hr-data-migration",
         "automated-presentations",
         "cohabi-crm"
@@ -284,7 +282,6 @@
     ],
     "n8n-vs-python": [
       "cohabi-crm",
-      "crm-automation",
       "hr-data-migration"
     ],
     "natural-language-to-sql": [
@@ -316,7 +313,6 @@
     ],
     "ai-lead-generation-automation": [
       "cohabi-crm",
-      "crm-automation",
       "voice-ai-agents"
     ],
     "make-scanned-pdf-searchable": [
@@ -330,8 +326,7 @@
       "agent-workflow-qa"
     ],
     "llm-structured-output": [
-      "ai-cv-ranking",
-      "crm-automation"
+      "ai-cv-ranking"
     ],
     "llm-semantic-caching": [
       "unified-ai-system",
@@ -544,13 +539,8 @@
       "shuledirect"
     ],
     "voice-ai-agents": [
-      "crm-automation",
       "cohabi-crm",
       "nexus-behaviour-analysis"
-    ],
-    "crm-automation": [
-      "cohabi-crm",
-      "voice-ai-agents"
     ],
     "unified-ai-system": [
       "playwright-mcp",
@@ -571,7 +561,6 @@
       "supergpt"
     ],
     "cohabi-crm": [
-      "crm-automation",
       "voice-ai-agents"
     ],
     "playwright-mcp": [

@@ -8,7 +8,6 @@ Updated 2026-12-01. Project case studies target descriptive technical search int
 | /projects/voice-ai-agents/ | AI voice agent for lead generation |
 | /projects/multi-agent-learning/ | LangGraph multi-agent system |
 | /projects/supergpt/ | AI data analysis with Python |
-| /projects/crm-automation/ | n8n CRM workflow automation |
 | /projects/eyewear-classification/ | eyewear image classification with PyTorch |
 | /projects/hr-data-migration/ | Python SQL Server REST API data migration |
 | /projects/automated-presentations/ | Python PowerPoint report automation |

@@ -11,7 +11,9 @@ Search-result evidence: https://github.com/Sinaptik-AI/pandas-ai ; https://githu
 Evidence: existing project description and Dec 6 portfolio audit. Searches under both GitHub accounts returned no SuperGPT repository. Source, security, execution and accuracy independently unverified. Standalone synthetic aggregation computes North 200, South 120, total 320 from four fictional rows. It is not a run of SuperGPT or a benchmark.
 Headings: natural language; database and file analytics; execution safety; reference aggregation; data quality and accessible charts; implementation evidence.
 
-## CRM Automation
+## CRM Automation (withdrawn)
+
+Owner correction, 2026-12-28: the separate n8n project case study misrepresented Arun Rathore’s work. He clarified that the custom workflow functionality was part of Cohabi CRM, used a similar structured workflow pattern and did not use n8n software. The following is a historical SEO research record only; the proposed example fixture was not a run of the actual Cohabi workflow. Do not use this withdrawn section as separate professional experience evidence.
 Route: /projects/crm-automation/
 Primary: n8n CRM workflow automation.
 Secondary: buyer seller lead routing; CRM webhook integration; form submission automation; lead validation; first-response automation; webhook deduplication; retry-safe CRM integration; event reconciliation.
