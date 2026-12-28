@@ -2,7 +2,7 @@
   "slug": "pdf-ocr-stale-rendered-page-verification",
   "title": "PDF OCR Verification: Detect Stale Rendered Pages Before Counting Coverage",
   "seoTitle": "PDF OCR Verification: Detect Stale Rendered Page Data",
-  "description": "Verify PDF OCR coverage page by page. Prevent stale raster reuse, detect missing renderer output after a successful exit, and test the failure with Python.",
+  "description": "PDF OCR verification for pdftoppm pipelines: detect stale raster reuse and missing renderer output after a successful exit with a Python test.",
   "date": "2026-12-28",
   "category": "Document engineering & privacy",
   "projects": [
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "heading": "Validate the page image before starting OCR",
+      "heading": "Check pdftoppm output before starting OCR",
       "paragraphs": [
         "A rendered page, or raster, is an image produced from a PDF page. Poppler provides pdftoppm for this purpose. Its -f and -l flags select the first and last pages to convert, -singlefile omits the numbered filename suffix, and -gray produces a grayscale PGM image. With -scale-to 2400, the long side is constrained to that pixel size. The following commands illustrate a single page with an existing private working directory and separately configured tools.",
         "The second command should only run after the expected raster is validated. The renderer return code describes the subprocess outcome, not the identity or freshness of the resulting page data. A reusable filename must be cleared before rendering, or a fresh request-specific path must be used. Never continue with an old file simply because the latest process returned zero. Keep temporary page data private and limit its size and lifetime."
