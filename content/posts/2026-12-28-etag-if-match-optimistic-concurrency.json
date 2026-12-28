@@ -1,0 +1,180 @@
+{
+  "slug": "etag-if-match-optimistic-concurrency",
+  "title": "ETag and If-Match: Prevent Lost Updates in REST APIs",
+  "seoTitle": "ETag and If-Match: Prevent Lost Updates in REST APIs",
+  "description": "Use HTTP ETag and If-Match to prevent lost updates in REST APIs. See an atomic SQLite version check, stale-write rejection and reproducible concurrent tests.",
+  "date": "2026-12-28",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why two valid edits can lose data",
+      "paragraphs": [
+        "Suppose two editors open the same document with revision 1. One changes its title and saves; the other changes its summary using the older copy and saves a moment later. Both requests may be valid, but a full replacement containing the old title can undo the first edit. This is a lost update, even if the database processed each write correctly.",
+        "Optimistic concurrency control lets both readers work without holding a database lock while they edit. At save time, the server checks whether the state they reviewed is still current. The important part is that the check and the write happen together. A version check followed by an unconditional update in a different transaction does not solve the problem.",
+        "I use a small Python and SQLite example here because it makes the race visible without needing a live API, cloud service or external package. The goal is to preserve an accepted edit, not to benchmark database throughput."
+      ]
+    },
+    {
+      "heading": "How ETag and If-Match protect a REST API update",
+      "paragraphs": [
+        "An ETag is an opaque HTTP validator for a selected representation. For a simple resource with one stable representation, the server might return ETag: \"rev-1\" when a client retrieves the document. The client retains that quoted value and includes If-Match: \"rev-1\" in its later PUT or PATCH request.",
+        "If another client has already changed the document, its current strong validator is different. RFC 9110 requires strong comparison for If-Match; a weak tag such as W/\"rev-1\" cannot match under that comparison. A list of tags is an alternative set of acceptable validators, while the wildcard * tests whether a current representation exists. The wildcard does not prove that the caller reviewed the current revision.",
+        "The server must evaluate its preconditions before performing the requested mutation. A false If-Match condition must not apply the method; 412 Precondition Failed is the response used in this example. RFC 9110 also permits a success response in limited circumstances when the requested change is already reflected in the current state. This teaching endpoint deliberately uses the strict stale-write rejection policy.",
+        "An API can separately require a precondition and return 428 Precondition Required when it is absent, as described in RFC 6585. This is an endpoint policy, not a universal requirement for every REST API. Explain how callers obtain the current validator, and do not cache 428 responses."
+      ],
+      "table": {
+        "caption": "Illustrative update-only endpoint behavior",
+        "columns": [
+          "Request condition",
+          "Modeled outcome",
+          "Client action"
+        ],
+        "rows": [
+          [
+            "Current strong tag supplied",
+            "200 OK",
+            "Read the returned state and validator"
+          ],
+          [
+            "Old tag does not match",
+            "412 Precondition Failed",
+            "Reload and reconcile the edit"
+          ],
+          [
+            "Required condition absent",
+            "428 Precondition Required",
+            "Retrieve the current validator"
+          ],
+          [
+            "Malformed normalized input",
+            "400 Bad Request",
+            "Correct request validation errors"
+          ],
+          [
+            "Resource absent",
+            "404 Not Found",
+            "Check the target identifier"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Make the version comparison and write atomic",
+      "paragraphs": [
+        "At the data layer, the simplest compare-and-swap is an UPDATE whose WHERE clause contains both the resource identity and the expected revision. If the row still has that revision, the statement changes the body and increments the revision. If it has changed, zero rows match. Do not issue a second unconditional UPDATE after detecting that mismatch.",
+        "SQLite allows a single writer at a time. The example uses BEGIN IMMEDIATE to reserve the write transaction, then checks the affected row count and commits the updated body and revision together. A competing writer waits for the transaction to finish, and the old revision no longer matches. An exception before commit rolls back both fields.",
+        "Zero affected rows can also mean the document does not exist. In this update-only synthetic endpoint I check existence inside the same transaction and distinguish 404 from 412. A real HTTP adapter must first apply its normal authorization, validation and resource policy, then respect the conditional-request evaluation order in RFC 9110. Do not use a row-count test as a substitute for those checks."
+      ]
+    },
+    {
+      "heading": "Run the SQLite optimistic concurrency test in Python",
+      "paragraphs": [
+        "Save the complete example below as optimistic_concurrency_demo.py and run python optimistic_concurrency_demo.py. Two independent threads use separate SQLite connections and a barrier to ensure they both read revision 1 before either attempts its write. The result is deliberately independent of which editor wins.",
+        "The function accepts a normalized expected revision, not a raw HTTP header. It does not implement an HTTP parser, wildcard or tag-list evaluation, authentication, or an actual server. The returned integers model the endpoint behavior only. The example uses one fictional resource namespace and a fixed representation."
+      ],
+      "code": "\"\"\"Synthetic SQLite optimistic concurrency demo, not an HTTP server.\nRun with Python 3.10+; standard library only. One fixed representation.\nHTTP adapter must parse and evaluate a valid If-Match field using strong\ncomparison and supply the expected revision after authentication/validation.\nThe example does not parse header lists, wildcard values or weak tags.\n\"\"\"\nfrom concurrent.futures import ThreadPoolExecutor\nfrom contextlib import contextmanager\nfrom pathlib import Path\nimport sqlite3\nimport tempfile\nimport threading\n\nSCHEMA = \"\"\"\nCREATE TABLE documents(\n id INTEGER PRIMARY KEY,\n body TEXT NOT NULL,\n revision INTEGER NOT NULL CHECK(revision >= 1)\n);\nINSERT INTO documents VALUES(1, 'original', 1);\nINSERT INTO documents VALUES(2, 'unrelated', 1);\n\"\"\"\n\n@contextmanager\ndef connect(path):\n    db = sqlite3.connect(path, isolation_level=None, timeout=5)\n    try:\n        with db:\n            yield db\n    finally:\n        db.close()\n\ndef read(path, document_id):\n    with connect(path) as db:\n        row = db.execute(\n            \"SELECT body, revision FROM documents WHERE id=?\", (document_id,)\n        ).fetchone()\n    if row is None:\n        return None\n    return {\"body\": row[0], \"revision\": row[1], \"etag\": f'\"rev-{row[1]}\"'}\n\ndef conditional_update(path, document_id, expected, new_body, *, before_commit=None):\n    # expected is a normalized internal revision, not the raw HTTP header.\n    if expected is None:\n        return 428, None  # this illustrative endpoint requires a precondition\n    if type(expected) is not int or not 1 <= expected < 2**63 - 1:\n        return 400, None\n    if not isinstance(new_body, str) or not new_body or len(new_body) > 1024:\n        return 400, None\n    with connect(path) as db:\n        db.execute(\"BEGIN IMMEDIATE\")\n        changed = db.execute(\n            \"\"\"UPDATE documents SET body=?, revision=revision+1\n               WHERE id=? AND revision=?\"\"\",\n            (new_body, document_id, expected)\n        ).rowcount\n        if changed == 0:\n            exists = db.execute(\n                \"SELECT 1 FROM documents WHERE id=?\", (document_id,)\n            ).fetchone()\n            db.rollback()\n            return (412 if exists else 404), None\n        if before_commit is not None:\n            before_commit()  # local test injection only\n        body, revision = db.execute(\n            \"SELECT body, revision FROM documents WHERE id=?\", (document_id,)\n        ).fetchone()\n        db.commit()\n    return 200, {\"body\": body, \"revision\": revision, \"etag\": f'\"rev-{revision}\"'}\n\ndef init(path):\n    with connect(path) as db:\n        db.executescript(SCHEMA)\n\ndef test(path):\n    init(path)\n    gate = threading.Barrier(2)\n    def client(name):\n        snapshot = read(path, 1)\n        gate.wait(timeout=3)  # both readers must have version 1 before either writes\n        result = conditional_update(path, 1, snapshot[\"revision\"], name)\n        return snapshot, result\n\n    with ThreadPoolExecutor(max_workers=2) as workers:\n        outcomes = list(workers.map(client, [\"edit A\", \"edit B\"]))\n    assert all(s[\"revision\"] == 1 and s[\"etag\"] == '\"rev-1\"' for s, _ in outcomes)\n    status = sorted(r[0] for _, r in outcomes)\n    assert status == [200, 412]\n    winner = next(r[1] for _, r in outcomes if r[0] == 200)\n    assert winner[\"revision\"] == 2 and read(path, 1) == winner\n    print(\"PASS competing reads at revision 1: one accepted, one stale\")\n\n    assert conditional_update(path, 1, 1, \"old replay\")[0] == 412\n    assert read(path, 1) == winner\n    print(\"PASS stale retry cannot overwrite the winner\")\n\n    fresh = read(path, 1)\n    merged = fresh[\"body\"] + \" + reviewed addition\"\n    status, result = conditional_update(path, 1, fresh[\"revision\"], merged)\n    assert status == 200 and result[\"etag\"] == '\"rev-3\"'\n    assert read(path, 1) == result and result[\"body\"] == merged\n    print(\"PASS refresh and explicit reviewed update advances revision\")\n\n    assert conditional_update(path, 1, None, \"missing\")[0] == 428\n    for bad in (True, 0, -1, \"3\", 2**63 - 1):\n        assert conditional_update(path, 1, bad, \"invalid\")[0] == 400\n    for bad_body in (None, \"\", \"x\" * 1025):\n        assert conditional_update(path, 1, 3, bad_body)[0] == 400\n    assert conditional_update(path, 999, 1, \"absent\")[0] == 404\n    assert read(path, 1) == result and read(path, 2)[\"body\"] == \"unrelated\"\n    print(\"PASS missing/invalid preconditions and absent resource leave state intact\")\n\n    def fail():\n        raise RuntimeError(\"injected pre-commit failure\")\n    try:\n        conditional_update(path, 1, 3, \"must roll back\", before_commit=fail)\n    except RuntimeError as error:\n        assert str(error) == \"injected pre-commit failure\"\n    else:\n        raise AssertionError(\"expected rollback\")\n    assert read(path, 1) == result\n    print(\"PASS pre-commit failure rolls back body and revision\")\n\ndef negative_control(path):\n    init(path)\n    a, b = read(path, 1), read(path, 1)\n    assert a == b and a[\"revision\"] == 1\n    with connect(path) as db:\n        # Deliberately unsafe: a separate check before the UPDATE cannot\n        # bind that observation to the later mutation.\n        db.execute(\"UPDATE documents SET body=?, revision=revision+1 WHERE id=1\", (\"edit A\",))\n        db.execute(\"UPDATE documents SET body=?, revision=revision+1 WHERE id=1\", (\"edit B\",))\n    assert read(path, 1) == {\"body\":\"edit B\", \"revision\":3, \"etag\":'\"rev-3\"'}\n    print(\"PASS negative control: unconditional last write loses first edit\")\n\nif __name__ == \"__main__\":\n    with tempfile.TemporaryDirectory() as tmp:\n        root = Path(tmp)\n        test(root / \"conditional.sqlite\")\n        negative_control(root / \"negative.sqlite\")"
+    },
+    {
+      "heading": "What the concurrent fixture actually verified",
+      "paragraphs": [
+        "I ran six scenario checks on a disposable on-disk SQLite database using Python 3.12.16 and SQLite 3.55.0. I then repeated the scenarios across 20 independent fresh fixtures, with all 120 scenario checks passing. The test verifies state and revision rather than assuming the absence of an exception means the write succeeded.",
+        "The negative control is as important as the successful path. Both clients read revision 1, then perform unconditional writes in sequence. The final revision is 3, yet the second edit replaces the first. Incrementing a version counter alone is not enough unless the expected version also constrains the write."
+      ],
+      "table": {
+        "caption": "Observed results from six synthetic scenario checks",
+        "columns": [
+          "Scenario",
+          "Verified result"
+        ],
+        "rows": [
+          [
+            "Competing editors at revision 1",
+            "One modeled 200 and one 412; winner unchanged at revision 2"
+          ],
+          [
+            "Repeat old revision",
+            "412; no overwrite"
+          ],
+          [
+            "Reload and reviewed edit",
+            "200; revision 3"
+          ],
+          [
+            "Missing/invalid input or absent record",
+            "428/400/404; existing rows unchanged"
+          ],
+          [
+            "Injected pre-commit exception",
+            "Body and revision both rolled back"
+          ],
+          [
+            "Unconditional-write negative control",
+            "Second write overwrote first despite revision increment"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Use validators correctly and resolve conflicts deliberately",
+      "paragraphs": [
+        "A database revision is not automatically a strong ETag. A revision-derived tag works only when representation changes always advance that revision and the selected representation is stable for a given tag. Distinct negotiated variants, content codings or representation schema changes may require different validators. Scope the mutation to the authorized tenant and resource, and preserve authorization and the version guard together at the write boundary.",
+        "When a write returns 412, reload the current state and reconcile the intended changes with the newer edit. Automatically replacing the old tag and sending the original stale body can overwrite precisely the change you were trying to protect. Retry after a lost response is another problem: an idempotency key can identify a repeated logical operation, while If-Match rejects a change based on stale state. Some endpoints need both contracts.",
+        "A related pattern appears in my Unified AI Interoperability Platform. Its pinned local context-store implementation uses an expected version, current membership checks, a SQLite write transaction and a new immutable revision. That implementation illustrates the data-layer idea; it does not establish an HTTP ETag endpoint or production multi-tenant security.",
+        "Before deploying your own API, test raw HTTP header grammar, strong and weak tags, wildcard/list behavior, representation variants, concurrent authorization changes, lock timeouts and version exhaustion. The local fixture does not establish distributed consistency, network retry safety, web framework behavior or production performance."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "http-idempotency-key-python-sqlite",
+          "before": "For the separate problem of repeated requests, read the",
+          "anchor": "HTTP Idempotency-Key guide with Python and SQLite",
+          "after": "and compare the two contracts."
+        },
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "For HTTP adapter tests, see",
+          "anchor": "FastAPI dependency overrides",
+          "after": "to isolate dependencies from live services."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 9110: If-Match semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1"
+    },
+    {
+      "title": "RFC 9110: ETag comparison and selected representation",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-8.8.3.2"
+    },
+    {
+      "title": "RFC 9110: Evaluation of preconditions",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.2"
+    },
+    {
+      "title": "RFC 6585: 428 Precondition Required",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.html#section-3"
+    },
+    {
+      "title": "SQLite: Transaction behavior",
+      "url": "https://www.sqlite.org/lang_transaction.html"
+    },
+    {
+      "title": "SQLite: UPDATE statement",
+      "url": "https://www.sqlite.org/lang_update.html"
+    },
+    {
+      "title": "Python sqlite3: Cursor.rowcount",
+      "url": "https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Cursor.rowcount"
+    },
+    {
+      "title": "Unified AI: pinned local revision-aware write implementation",
+      "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/eab696245d4fd5ccd1933ca8c2f535cb6452fdc8/platform_core/context_store.py#L223-L267"
+    }
+  ]
+}
