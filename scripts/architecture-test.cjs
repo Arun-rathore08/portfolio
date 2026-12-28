@@ -97,3 +97,41 @@ assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+"/about/</lo
 assert.throws(()=>generate(posts.concat([cloned(posts[0])])),/duplicate slug/i);
 assert.throws(()=>render(cloned(projects),cloned(posts),cloned(services),assets,{...cloned(seo),clusters:[]}),/missing topic cluster/i);
 console.log(JSON.stringify({renderer:"deterministic",html:Object.keys(normal).filter(x=>x.endsWith(".html")).length,pagination:"pass",invalidContent:"rejected"}));
+
+// Explicit reviewed PostgreSQL RSS is independent of the mixed general feed.
+const pgSlugs=["postgres-advisory-lock","postgresql-explain-analyze","postgresql-keyset-pagination"];
+const pgFeed=normal["feed-postgresql.xml"];
+const pgItems=xml=>[...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m=>m[1]);
+const pgLinks=xml=>pgItems(xml).map(item=>item.match(/<link>([^<]+)<\/link>/)?.[1]);
+const {e:xmlEscape,bpath:blogPath}=require("../lib/render-helpers.cjs");
+assert.deepEqual(pgLinks(pgFeed),pgSlugs.map(s=>assets.siteOrigin+"/blog/"+s+"/"));
+assert.ok(pgFeed.includes('xmlns:dc="http://purl.org/dc/elements/1.1/"')&&pgFeed.includes('<language>en</language>'));
+assert.ok(pgFeed.includes('<title>Arun Rathore | PostgreSQL technical articles</title>')&&pgFeed.includes('<atom:link href="'+assets.siteOrigin+'/feed-postgresql.xml" rel="self" type="application/rss+xml"/>'));
+for(const [i,slug] of pgSlugs.entries()){
+ const p=posts.find(x=>x.slug===slug),url=assets.siteOrigin+blogPath(p),item=pgItems(pgFeed)[i];
+ assert.ok(item.includes("<title>"+xmlEscape(p.title)+"</title>"));
+ assert.ok(item.includes('<guid isPermaLink="true">'+url+'</guid>')&&item.includes("<dc:creator>Arun Rathore</dc:creator>"));
+ assert.ok(item.includes("<pubDate>"+new Date(p.date+"T00:00:00+05:30").toUTCString()+"</pubDate>"));
+ assert.ok(item.includes("<description>"+xmlEscape(p.description+"\n\n"+p.sections[0].paragraphs[0]+"\n\nAI-assisted editorial.")+"</description>"));
+ const html=normal["blog/"+slug+"/index.html"];
+ assert.ok(html.includes('<link rel="canonical" href="'+url+'">')&&html.includes('Published by <a href="/about/">Arun Rathore</a> · AI-assisted editorial'));
+ assert.ok(normal["feed.xml"].includes(url)&&normal["sitemap.xml"].includes(url));
+}
+assert.ok(!/\/services\/|\/projects\/|<a[ >]|<content:encoded>|<enclosure>|<author>/i.test(pgFeed),"No promotional links, markup or email required in curated feed");
+assert.ok(!normal["sitemap.xml"].includes("/feed-postgresql.xml")&&!normal["index.html"].includes("/feed-postgresql.xml")&&!normal["_redirects"].includes("/feed-postgresql.xml"));
+assert.deepEqual(pgLinks(migrated["feed-postgresql.xml"]),pgSlugs.map(s=>rehearsalOrigin+"/blog/"+s+"/"));
+assert.equal(expanded["feed-postgresql.xml"],pgFeed,"New posts must not be auto-syndicated");
+const finalizePg=require("../lib/search-output.cjs");
+const isolatedFeed=items=>finalizePg({origin:"https://feed.example.test",posts:items,assets:{},e:xmlEscape,bpath:blogPath,out:{},routes:[],lastmods:{}})["feed-postgresql.xml"];
+const selectedPg=cloned(posts.filter(p=>pgSlugs.includes(p.slug)));
+const tagProbe=cloned(selectedPg);tagProbe[0].title="A & B < C > D \"E\" 'F'";tagProbe[0].description="Literal </description> & text";tagProbe[0].sections[0].paragraphs[0]="<script>literal only</script> 💡";
+const escapedFeed=isolatedFeed(tagProbe);
+assert.ok(escapedFeed.includes("A &amp; B &lt; C &gt; D &quot;E&quot; &#39;F&#39;")&&escapedFeed.includes("Literal &lt;/description&gt; &amp; text")&&escapedFeed.includes("&lt;script&gt;literal only&lt;/script&gt; 💡"));
+assert.ok(!escapedFeed.includes("<script>"));
+assert.throws(()=>isolatedFeed(selectedPg.slice(1)),/exactly one reviewed PostgreSQL feed article/);
+assert.throws(()=>isolatedFeed(selectedPg.concat([cloned(selectedPg[0])])),/exactly one reviewed PostgreSQL feed article/);
+const invalidPg=cloned(selectedPg);invalidPg[0].description="bad\u0000xml";assert.throws(()=>isolatedFeed(invalidPg),/Invalid PostgreSQL feed text/);
+const invalidDatePg=cloned(selectedPg);invalidDatePg[0].date="2026-02-30";assert.throws(()=>isolatedFeed(invalidDatePg),/Invalid PostgreSQL feed publication date/);
+const unreviewedPg={...cloned(selectedPg[0]),slug:"postgresql-unreviewed-test",title:"PostgreSQL unreviewed title"};
+assert.equal(isolatedFeed(selectedPg.concat([unreviewedPg])),isolatedFeed(selectedPg));
+console.log(JSON.stringify({postgresqlFeed:"pass",reviewedItems:pgItems(pgFeed).length,ordinaryFeedUnchangedForPromotionScope:true}));
