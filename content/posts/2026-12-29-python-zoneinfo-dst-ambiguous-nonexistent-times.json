@@ -1,0 +1,211 @@
+{
+  "slug": "python-zoneinfo-dst-ambiguous-nonexistent-times",
+  "title": "Python zoneinfo DST: Detect Ambiguous and Nonexistent Local Times",
+  "seoTitle": "Python zoneinfo DST: Detect Ambiguous and Nonexistent Times",
+  "description": "Use Python zoneinfo and UTC round trips to detect ambiguous and nonexistent local times, require explicit choices, and test daylight saving boundaries.",
+  "date": "2026-12-29",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why one local time can identify two instants",
+      "paragraphs": [
+        "An appointment API receives 2025-11-02 01:30 and America/New_York. Which appointment did the caller mean? New York clocks moved backward that morning, so the same reading occurred twice. The first occurrence was 05:30 UTC and the second was 06:30 UTC. On March 9, the local time 02:30 never occurred at all.",
+        "For a Python datetime, daylight saving time (DST) is not just a formatting detail. A backend that accepts a wall-clock time and a time zone must determine whether the input identifies zero, one or two real instants before confirming an appointment. Converting everything to UTC is useful only after that question has been answered."
+      ]
+    },
+    {
+      "heading": "Understand local time, UTC and the fold attribute",
+      "paragraphs": [
+        "A naive datetime holds the calendar fields without a time zone. An IANA zone such as America/New_York describes the rules for a location. A UTC datetime identifies a moment on the shared timeline. Avoid using a fixed offset for a location whose civil-clock rules change.",
+        "When clocks move backward, a repeated interval is called a fold. Python uses fold=0 for its earlier occurrence and fold=1 for its later one. A clock moving forward creates a gap: local readings inside it do not correspond to real instants. Neither situation is necessarily an hour long. The fold value is not a summer-time flag.",
+        "Attaching a zone with replace(tzinfo=...) keeps the original wall-clock fields. In contrast, astimezone converts an already aware value to the target zone. Do not call astimezone on the raw naive input: it can interpret the value using the machine’s local zone rather than the caller’s selected zone."
+      ]
+    },
+    {
+      "heading": "Why attaching zoneinfo does not validate local time",
+      "paragraphs": [
+        "The synthetic test deliberately constructs 2025-03-09 02:30 in New York using both fold values. Python accepts both objects, with offsets of -05:00 and -04:00. Converting each to UTC and then back to New York yields 03:30 and 01:30, respectively. Neither output matches the original input.",
+        "The reverse transition reveals another trap. Two local aware datetimes for 2025-11-02 01:30 using the same cached ZoneInfo object compare equal despite having different offsets. The local set contains one element. After conversion to UTC, the two values are genuinely distinct and 3,600 seconds apart. Deduplicate actual UTC instants instead of local datetime objects.",
+        "These two failure cases explain why checking the offset alone, or choosing fold=0 for every input, is not a reliable validation policy."
+      ]
+    },
+    {
+      "heading": "Detect ambiguous and nonexistent times with a UTC round trip",
+      "paragraphs": [
+        "The helper below tries both fold values even when the caller’s naive datetime already contains one. It attaches the requested zone, converts to UTC, converts back to the same zone and compares the original calendar fields. A matching round trip is evidence that the candidate instant maps to that requested local time. Store matching candidates in a set in UTC and sort them chronologically.",
+        "An empty tuple means the local time does not exist. One element means the input identifies one instant. Two elements mean the caller needs to choose between occurrences. This uses the standard library introduced with zoneinfo in Python 3.9 and requires available IANA zone data. The helper intentionally rejects input that already has tzinfo."
+      ],
+      "code": "from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\n\nUTC = timezone.utc\n\n\ndef utc_candidates(local: datetime, zone_key: str) -> tuple[datetime, ...]:\n    \"\"\"Return the zero, one or two UTC instants matching a wall datetime.\n\n    The caller supplies local calendar components (tzinfo must be None)\n    and an IANA zone key. Any fold already on the naive input is ignored:\n    this function enumerates both interpretations, not a choice by caller.\n    \"\"\"\n    if not isinstance(local, datetime):\n        raise TypeError(\"local must be a datetime\")\n    if local.tzinfo is not None:\n        raise ValueError(\"local must have tzinfo=None\")\n\n    zone = ZoneInfo(zone_key)\n    matches = set()\n    for fold in (0, 1):\n        attached = local.replace(tzinfo=zone, fold=fold)\n        instant = attached.astimezone(UTC)\n        round_trip = instant.astimezone(zone).replace(tzinfo=None, fold=0)\n        if round_trip == local.replace(fold=0):\n            matches.add(instant)  # Deduplicate in UTC, not in local time.\n    return tuple(sorted(matches))"
+    },
+    {
+      "heading": "Require an explicit choice before confirming an appointment",
+      "paragraphs": [
+        "The resolver below is one strict policy for a one-time event. It asks the caller to choose a valid replacement for a gap and to select earlier or later for a repeated time. An ordinary time must not carry a redundant occurrence choice. An application can instead document a different gap policy, but it should not silently apply one to an appointment whose meaning is unclear.",
+        "For an ambiguous result, show the caller both local offsets and the corresponding instants. If the caller selects later for the New York November example, the resolver returns 06:30 UTC. Unknown zone names raise ZoneInfoNotFoundError rather than falling back to a fixed offset or the server’s timezone. The following code continues the helper above."
+      ],
+      "code": "class NonexistentLocalTime(ValueError):\n    pass\n\n\nclass AmbiguousLocalTime(ValueError):\n    pass\n\n\ndef resolve_local(local: datetime, zone_key: str, *, occurrence=None) -> datetime:\n    \"\"\"Example explicit one-time scheduling policy; not a recurrence engine.\"\"\"\n    if occurrence not in (None, \"earlier\", \"later\"):\n        raise ValueError(\"occurrence must be earlier, later, or omitted\")\n    choices = utc_candidates(local, zone_key)\n    if not choices:\n        raise NonexistentLocalTime(\"choose an existing local time\")\n    if len(choices) == 1:\n        if occurrence is not None:\n            raise ValueError(\"occurrence is only needed for an ambiguous time\")\n        return choices[0]\n    if occurrence is None:\n        raise AmbiguousLocalTime(\"choose an earlier or later occurrence\")\n    return choices[0] if occurrence == \"earlier\" else choices[1]"
+    },
+    {
+      "heading": "Test ordinary times, gaps and folds against historical dates",
+      "paragraphs": [
+        "I ran eight unittest methods using Python 3.12.16 and the installed system tzdb 2026c, with no network calls or new packages in the fixture. The cases below are synthetic inputs with known historical transitions. The tests also reject invalid input types, aware input, unknown zone keys and missing or invalid occurrence choices.",
+        "Australia/Lord_Howe demonstrates why a one-hour adjustment is not universal. The repeated interval and the gap tested there are both 30 minutes long. UTC and Kolkata examples have one matching instant at the specific times shown. The last New York case checks that fractional seconds survive the conversion."
+      ],
+      "table": {
+        "caption": "Observed UTC candidates from the historical test fixture",
+        "columns": [
+          "Local datetime (2025)",
+          "IANA time zone",
+          "Matching UTC instants"
+        ],
+        "rows": [
+          [
+            "Feb 15 09:30",
+            "America/New_York",
+            "Feb 15 14:30Z"
+          ],
+          [
+            "Mar 9 02:30",
+            "America/New_York",
+            "None (gap)"
+          ],
+          [
+            "Nov 2 01:30",
+            "America/New_York",
+            "Nov 2 05:30Z and 06:30Z"
+          ],
+          [
+            "Jan 15 09:30",
+            "Asia/Kolkata",
+            "Jan 15 04:00Z"
+          ],
+          [
+            "Oct 5 02:15",
+            "Australia/Lord_Howe",
+            "None (30-minute gap)"
+          ],
+          [
+            "Apr 6 01:45",
+            "Australia/Lord_Howe",
+            "Apr 5 14:45Z and 15:15Z"
+          ],
+          [
+            "Nov 2 01:30",
+            "UTC",
+            "Nov 2 01:30Z"
+          ],
+          [
+            "Nov 2 01:30:15.123456",
+            "America/New_York",
+            "Nov 2 05:30:15.123456Z and 06:30:15.123456Z"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Cross-check the resolver by walking forward through UTC",
+      "paragraphs": [
+        "The fixture performs a second comparison in the opposite direction. For four five-hour local windows, it enumerates real UTC minutes across a sufficiently wide interval. Every UTC minute is converted to the specified zone, and the resulting local minute is used as a lookup key. The list of UTC instants at each local minute is compared with the resolver.",
+        "The two methods agreed at all 1,204 tested local minutes. Both use the same installed time zone database, so this checks algorithmic consistency and expected boundaries rather than independently verifying the source of the civil-clock rules. It is neither a performance benchmark nor proof for every historical transition. The bounds of the forward enumeration were chosen for these dates and locations."
+      ],
+      "table": {
+        "caption": "Matching candidate counts for each inclusive 00:00 to 05:00 local window",
+        "columns": [
+          "Window (2025)",
+          "Zero",
+          "One",
+          "Two"
+        ],
+        "rows": [
+          [
+            "New York, Mar 9",
+            "60",
+            "241",
+            "0"
+          ],
+          [
+            "New York, Nov 2",
+            "0",
+            "241",
+            "60"
+          ],
+          [
+            "Lord Howe, Oct 5",
+            "30",
+            "271",
+            "0"
+          ],
+          [
+            "Lord Howe, Apr 6",
+            "0",
+            "271",
+            "30"
+          ],
+          [
+            "Total",
+            "90",
+            "1,024",
+            "90"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Store the confirmed UTC instant without losing the local intent",
+      "paragraphs": [
+        "For a one-time appointment, persist the chosen UTC instant. Keep the original local date, IANA zone and selected occurrence or offset if you need to explain how the user’s request was resolved. This also helps investigate a disagreement without interpreting the original text against whichever zone happens to be set on the server.",
+        "For a recurring local schedule such as an office appointment every Monday at 09:30, keep the civil-time recurrence rule and location. Resolve each occurrence under the relevant zone rules with an explicit gap and fold policy. Repeating a fixed UTC instant every seven days is not always equivalent to repeating the same local clock time. This helper resolves an individual occurrence; it is not a recurrence engine.",
+        "Check your deployment’s time zone data. Python’s zoneinfo reads system IANA data or falls back to the installed first-party tzdata package, if available. If neither has the requested key, the code fails rather than guessing. IANA updates its database as jurisdictions change their clock rules. Record the runtime data version where reproducibility matters and test against the data used in production. The example does not address leap seconds or datetime range extremes.",
+        "At an API boundary, return a clear validation error for missing or ambiguous local times and retain the user’s input until a choice is made. Add regression cases for normal weekdays, transition gaps, repeated intervals, non-hour offsets, unavailable keys and explicit choices. Test the actual API response and persistence separately from the helper."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "fastapi-dependency-overrides",
+          "before": "For backend validation tests, see",
+          "anchor": "FastAPI dependency overrides",
+          "after": "for isolating service dependencies."
+        },
+        {
+          "kind": "article",
+          "slug": "how-ai-receptionists-work",
+          "before": "For appointment-taking integrations, review",
+          "anchor": "how AI receptionists work",
+          "after": "and validate the booking boundary before confirming the event."
+        },
+        {
+          "kind": "article",
+          "slug": "python-asyncio-timeout",
+          "before": "For elapsed execution limits rather than civil-clock appointment times, read",
+          "anchor": "Python asyncio timeout",
+          "after": "to keep those separate concerns clear."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 3.12: zoneinfo, IANA time zone support",
+      "url": "https://docs.python.org/3.12/library/zoneinfo.html"
+    },
+    {
+      "title": "Python 3.12: datetime, date and time types",
+      "url": "https://docs.python.org/3.12/library/datetime.html"
+    },
+    {
+      "title": "PEP 495: Local Time Disambiguation",
+      "url": "https://peps.python.org/pep-0495/"
+    },
+    {
+      "title": "PEP 615: Support for the IANA Time Zone Database",
+      "url": "https://peps.python.org/pep-0615/"
+    },
+    {
+      "title": "IANA: Time Zone Database",
+      "url": "https://www.iana.org/time-zones"
+    }
+  ]
+}
