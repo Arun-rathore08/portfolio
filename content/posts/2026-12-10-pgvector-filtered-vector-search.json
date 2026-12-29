@@ -119,6 +119,15 @@
         "Build a small evaluation set using representative product versions, document categories and permission scopes. Include a common filter, a rare filter, an empty eligible set and a query whose nearest vectors mainly belong to an excluded group. Keep the query embeddings fixed while testing configuration changes.",
         "Use the exact query as the reference. Record the returned count, recall against the reference, query plan and latency before and after each change. For example, if only six passages qualify and five of the six reference IDs are retrieved, recall against the eligible baseline is five divided by six, or about 83%. The example is arithmetic, not a measured database benchmark. With no eligible rows, report recall as not applicable.",
         "Choose the least expensive configuration that meets your application's retrieval and latency requirements on the evaluation set. Repeat the checks after changes to the index, dataset distribution or extension version. If you cannot fill a result list within the latency budget, return the available authorized evidence and let the answer layer acknowledge missing context instead of silently relaxing a filter."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pgvector-vs-qdrant",
+          "before": "If tuning pgvector still leaves retrieval or operational targets unmet, use the",
+          "anchor": "pgvector vs Qdrant comparison",
+          "after": "to evaluate both engines against the same workload before deciding whether to migrate."
+        }
       ]
     },
     {

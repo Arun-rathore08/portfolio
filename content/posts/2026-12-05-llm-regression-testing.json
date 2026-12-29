@@ -160,6 +160,15 @@
         "When a model behaves differently across calls, a single pass on a critical case can conceal instability. Choose a small repeated-run subset before testing. For each case, record the number of attempts, valid responses, behavior failures and incomplete runs. Keep the same repeat budget for the baseline and candidate, and avoid changing the scoring rule after seeing the outputs.",
         "Suppose a fictional baseline completes a case correctly in four of five attempts while the candidate completes three of five. That is a useful warning about the observed sample, not proof of a population-level decline. Investigate the failed attempts, check whether retrieval or tool availability changed, and retain the raw case-level outcomes alongside any aggregate.",
         "If an LLM judge scores answer quality, give it human-reviewed examples of correct, incomplete and unsupported answers. Test its agreement with those examples and examine cases where it disagrees. A grader that is unavailable should produce an incomplete evaluation; it must not silently grant a pass. This complements deterministic release blockers for permissions and external writes."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "llm-as-a-judge",
+          "before": "For the rubric design, human agreement and bias checks, see",
+          "anchor": "how to use an LLM as a judge",
+          "after": "before relying on the evaluator as a release gate."
+        }
       ]
     }
   ],
@@ -197,5 +206,5 @@
       "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-29"
 }

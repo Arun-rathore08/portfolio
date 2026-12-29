@@ -72,6 +72,15 @@
       "paragraphs": [
         "A support assistant can delegate a case to a logistics agent over A2A. The logistics agent can then call its own MCP tools for order and carrier data. Keep the boundary visible: A2A carries the request, progress and findings between agents; MCP connects the logistics agent to the capabilities it uses along the way. Neither protocol requires the other.",
         "Pass the order identifier and the facts needed for the investigation rather than the full customer transcript. The receiving system still needs to authorize that request and enforce its own data-access rules. An Agent Card helps you find a capability, but it does not grant permission. Keep a request identifier across the workflow for diagnostics and save the remote task ID when one is returned."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-contextvars",
+          "before": "For Python agents, the",
+          "anchor": "request-scoped logging with Python ContextVars",
+          "after": "guide explains how to isolate IDs within concurrent tasks and carry them explicitly across process boundaries."
+        }
       ]
     },
     {
@@ -174,5 +183,5 @@
       "url": "https://docs.cloud.google.com/agent-registry/a2a-protocol"
     }
   ],
-  "modified": "2026-12-10"
+  "modified": "2026-12-29"
 }

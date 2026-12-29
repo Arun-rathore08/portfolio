@@ -121,6 +121,15 @@
         "XAUTOCLAIM transfers idle pending entries to a consumer. The idle threshold is not a proof that the old worker has stopped. A healthy worker might still be processing a long report when the threshold expires. After a claim, the old worker might continue, and the new worker might begin the same work. Choose a recovery threshold using measured processing durations and the required recovery time rather than an arbitrary small timeout.",
         "For example, if a particular synthetic job normally takes 12 seconds, a five-second claim timeout is clearly too short. A threshold such as 60 seconds might be reasonable for an initial test of that workload, but it must be revisited with actual duration distributions. For expensive or highly variable jobs, track progress in a durable job state and use conditional ownership or fencing at the resource being updated.",
         "Use bounded batches and a separate recovery loop so new entries can flow while stale entries are inspected. Monitor pending count, oldest idle time, delivery attempts, group lag when available, failure reasons and successful completions. These metrics distinguish an empty stream from a worker that repeatedly receives entries without finishing them. If the same entry keeps failing, move its payload and diagnostic context to a controlled failure record before acknowledging it. The failure record must exist durably first. Make the failure transfer itself replay-safe and avoid retaining sensitive fields in diagnostic logs."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "postgres-advisory-lock",
+          "before": "For database-local work, see the",
+          "anchor": "Postgres advisory lock guide",
+          "after": "for coordinating cooperating workers while retaining a durable completion record. A lock does not replace idempotent processing."
+        }
       ]
     },
     {

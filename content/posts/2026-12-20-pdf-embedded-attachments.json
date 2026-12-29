@@ -78,6 +78,15 @@
         "Imagine a conference organiser has approved a two-page schedule for public sharing. The source bundle also carries speakers-contacts.csv containing internal coordinator details. The PDF preview looks correct on both pages. In this example the attachment list contains speakers-contacts.csv, which changes the decision: the schedule is not ready to go out, even though the page layout cleared review.",
         "The organiser returns to the source settings, turns off the unwanted file attachment and generates a fresh public copy. The reviewer inventories the new export rather than trusting a note that says the attachment was removed. If the second pass succeeds and finds nothing in the reviewed scope, record that result for the new file. If the old file was signed, follow the appropriate release and signing workflow for the replacement instead of assuming the existing signature applies to the edited copy.",
         "The opposite case also matters. If the release is supposed to include an approved registration template, a missing attachment is a release error, not an automatic pass. An allowlist can state the expected name and purpose. A familiar name is not proof the correct file was attached, so check the actual approved version through your organisation’s safe review process."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-signature-validation",
+          "before": "For signed PDFs, use the",
+          "anchor": "PDF signature validation guide",
+          "after": "to distinguish cryptographic integrity, certificate trust and later document changes when reviewing the replacement copy."
+        }
       ]
     },
     {
@@ -133,5 +142,6 @@
       "title": "Defense Logistics Agency: Guide to embedded PDF attachments",
       "url": "https://quicksearch.dla.mil/qsPdfs/PDF_Embedded_Attachments_Guide.pdf"
     }
-  ]
+  ],
+  "modified": "2026-12-29"
 }
