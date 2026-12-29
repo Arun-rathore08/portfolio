@@ -86,7 +86,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
     "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
@@ -1947,7 +1947,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "AI financial research assistant",
     "projectStatus": "Early research application workspace",
     "evidence": {
@@ -2033,7 +2033,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Polygon DEX price comparison Python Rust",
     "projectStatus": "Read-only Python and Rust research prototypes",
     "evidence": {
@@ -2108,7 +2108,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "OpenCV MediaPipe virtual signature",
     "projectStatus": "Computer vision drawing prototype",
     "evidence": {
@@ -2192,7 +2192,7 @@
         ]
       }
     ],
-    "modified": "2026-12-24",
+    "modified": "2026-12-26",
     "searchQuery": "hand gesture recognition using OpenCV and MediaPipe",
     "projectStatus": "Desktop gesture recognition prototype",
     "evidence": {
@@ -2266,7 +2266,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Django REST Framework contact form API",
     "projectStatus": "Historical Django API project",
     "evidence": {
@@ -2327,7 +2327,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Django user task assignment project",
     "projectStatus": "Historical Django backend project",
     "evidence": {
@@ -2449,7 +2449,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Netflix homepage clone HTML CSS JavaScript",
     "projectStatus": "Frontend learning project",
     "evidence": {
@@ -2510,7 +2510,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "JavaScript to do list app",
     "projectStatus": "Browser-based learning project",
     "evidence": {
@@ -2571,7 +2571,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "HTML CSS landing page design project",
     "projectStatus": "Static frontend learning project",
     "evidence": {
@@ -2633,7 +2633,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Python projects for beginners",
     "projectStatus": "Collection of internship exercises",
     "evidence": {
@@ -2694,7 +2694,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "JavaScript weather app OpenWeatherMap",
     "projectStatus": "Historical browser API integration"
   },
@@ -2744,7 +2744,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "Django to do app with user authentication",
     "projectStatus": "Historical Django learning project",
     "evidence": {
@@ -2866,7 +2866,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "food website HTML CSS JavaScript",
     "projectStatus": "Frontend menu learning project",
     "evidence": {
@@ -2927,7 +2927,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-26",
     "searchQuery": "personal portfolio website HTML CSS",
     "projectStatus": "Historical portfolio and learning notes",
     "evidence": {
@@ -2972,7 +2972,7 @@
     "seoDescription": "Discover an AI-powered HMO property CRM with buyer and seller management, investor portals, automated email classification and property sales workflows.",
     "searchQuery": "HMO property sales CRM",
     "projectStatus": "Professional CRM platform; documented production implementation",
-    "modified": "2026-12-11",
+    "modified": "2026-12-28",
     "detailSections": [
       {
         "heading": "HMO property sales CRM and investor management",
