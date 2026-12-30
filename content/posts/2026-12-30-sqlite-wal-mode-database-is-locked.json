@@ -1,0 +1,163 @@
+{
+  "slug": "sqlite-wal-mode-database-is-locked",
+  "title": "SQLite WAL Mode: Why Database Is Locked Still Happens",
+  "seoTitle": "SQLite WAL Mode: Why Database Is Locked Still Happens",
+  "description": "Diagnose SQLite database is locked errors in WAL mode with a tested Python example. Learn busy timeouts, BEGIN IMMEDIATE, stale snapshots and checkpoints.",
+  "date": "2026-12-30",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why WAL does not eliminate database locking",
+      "paragraphs": [
+        "When a Python service encounters sqlite3.OperationalError: database is locked, switching to write-ahead logging (WAL) can help with reader and writer interference. It does not permit several simultaneous writer transactions against the same database. A second writer can still fail while another connection is writing, and an earlier reader can still be unable to become a writer.",
+        "These are different problems. A busy timeout can wait for a writer to finish, but it cannot make an outdated read snapshot current. Diagnose the actual SQLite error code and transaction state before increasing a timeout or adding retries."
+      ]
+    },
+    {
+      "heading": "How SQLite WAL mode changes reads and writes",
+      "paragraphs": [
+        "In WAL mode, new page versions go into a separate log instead of immediately overwriting the main database file. Committing a transaction makes its changes visible to subsequently started readers. A reader that already began a transaction can continue to use its earlier snapshot. A checkpoint later copies eligible committed pages into the main database.",
+        "SQLite still serializes writers. A transaction using BEGIN IMMEDIATE tries to acquire the write transaction at the beginning. A deferred transaction using BEGIN can first acquire a read snapshot, then fail when it later attempts to write. The snapshot belongs to the transaction, not to the Python variable holding the connection."
+      ]
+    },
+    {
+      "heading": "Distinguish SQLITE_BUSY, SQLITE_BUSY_SNAPSHOT and SQLITE_LOCKED",
+      "paragraphs": [
+        "On Python 3.11 and newer, inspect sqlite_errorcode and sqlite_errorname on supported sqlite3 exceptions. Record which statement or phase failed, whether the connection is in a transaction, and the journal mode. The human-readable database is locked message alone does not distinguish ordinary contention from an outdated snapshot.",
+        "The extended code 517 has the same primary result code as SQLITE_BUSY (5). Preserve the full error code in diagnostics rather than treating all BUSY results as identical. SQLITE_LOCKED (6) generally identifies a conflict within a connection or between shared-cache connections; investigate retained cursors or shared-cache behavior rather than assuming it is a competing independent writer."
+      ],
+      "table": {
+        "caption": "Choose a diagnostic action from the result and transaction phase",
+        "columns": [
+          "Error",
+          "Example cause",
+          "Action"
+        ],
+        "rows": [
+          [
+            "SQLITE_BUSY (5)",
+            "Another connection owns the writer transaction",
+            "Bound the wait; retry a safe operation after contention clears."
+          ],
+          [
+            "SQLITE_BUSY_SNAPSHOT (517)",
+            "An earlier WAL read cannot upgrade after a newer commit",
+            "Roll back and restart the whole transaction; recompute from fresh reads."
+          ],
+          [
+            "SQLITE_LOCKED (6)",
+            "Conflict within the connection or shared cache",
+            "Inspect active statements and transaction ownership."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Reproduce writer contention and a stale snapshot with Python",
+      "paragraphs": [
+        "The following complete example creates a disposable on-disk database and uses two independent connections. It explicitly sets isolation_level=None so that BEGIN, COMMIT and ROLLBACK in the code define the transaction boundaries. The 0.10-second connection timeout is a deliberately short teaching value. It is not a production recommendation.",
+        "Save the example as wal_demo.py and run python wal_demo.py. The assertions verify both the returned error codes and the actual committed counter values. It requires a Python version that exposes SQLite extended error attributes, and a local file system and linked SQLite version that support WAL. No live data or external services are used."
+      ],
+      "code": "\"\"\"Synthetic local-only SQLite transaction demonstration, no live databases.\"\"\"\nfrom pathlib import Path\nimport sqlite3\nimport tempfile\nimport time\n\n\ndef connect(path):\n    return sqlite3.connect(path, timeout=0.10, isolation_level=None)\n\n\ndef busy(connection, sql):\n    start = time.monotonic()\n    try:\n        connection.execute(sql)\n    except sqlite3.OperationalError as exc:\n        return exc.sqlite_errorcode, exc.sqlite_errorname, round((time.monotonic()-start)*1000, 1)\n    raise AssertionError('Expected SQLite to reject this conflicting transaction')\n\n\nwith tempfile.TemporaryDirectory() as tmp:\n    p=Path(tmp)/'demo.db'\n    a,b=connect(p),connect(p)\n    print('SQLite',sqlite3.sqlite_version)\n    try:\n        assert a.execute('PRAGMA journal_mode=WAL').fetchone()[0]=='wal'\n        a.execute('CREATE TABLE counters(id INTEGER PRIMARY KEY, value INTEGER NOT NULL)')\n        a.execute('INSERT INTO counters VALUES(1,0)')\n        # Uncommitted writer is invisible to a different connection.\n        a.execute('BEGIN IMMEDIATE');a.execute('UPDATE counters SET value=1 WHERE id=1')\n        assert b.execute('SELECT value FROM counters').fetchone()[0]==0\n        e=busy(b,'BEGIN IMMEDIATE'); assert e[0]==sqlite3.SQLITE_BUSY\n        print('WAL read during uncommitted write: 0; second writer:',e)\n        a.execute('COMMIT');b.execute('BEGIN IMMEDIATE');b.execute('UPDATE counters SET value=2 WHERE id=1');b.execute('COMMIT')\n        assert a.execute('SELECT value FROM counters').fetchone()[0]==2\n        print('Writer retries after earlier commit: 2')\n        # A read snapshot cannot become a writer after a newer commit.\n        a.execute('BEGIN');assert a.execute('SELECT value FROM counters').fetchone()[0]==2\n        b.execute('BEGIN IMMEDIATE');b.execute('UPDATE counters SET value=3 WHERE id=1');b.execute('COMMIT')\n        assert a.execute('SELECT value FROM counters').fetchone()[0]==2\n        e=busy(a,'UPDATE counters SET value=4 WHERE id=1');assert e[0]==sqlite3.SQLITE_BUSY_SNAPSHOT\n        print('Stale snapshot sees 2 while later commit=3; update:',e)\n        a.execute('ROLLBACK');a.execute('BEGIN IMMEDIATE');assert a.execute('SELECT value FROM counters').fetchone()[0]==3\n        a.execute('UPDATE counters SET value=4 WHERE id=1');a.execute('COMMIT')\n        assert b.execute('SELECT value FROM counters').fetchone()[0]==4\n        print('Rollback and fresh transaction sees 3, commits 4')\n    finally:\n        a.close();b.close()\nprint('PASS four observations. Timing is one local sample, not a benchmark.')\n"
+    },
+    {
+      "heading": "What the four observed transaction outcomes show",
+      "paragraphs": [
+        "I ran this fixture with Python 3.12.16 and SQLite 3.55.0. The first reader still saw 0 while the writer had changed the value to 1 without committing. A second writer returned SQLITE_BUSY after about 100 milliseconds, then successfully wrote 2 once the first transaction ended.",
+        "The next reader held a snapshot at 2 while the other connection committed 3. Its attempted update returned SQLITE_BUSY_SNAPSHOT immediately in the observed run, despite the configured timeout. Rolling back and beginning a fresh write transaction let it read 3 and commit 4.",
+        "These are observed state transitions and error codes from a synthetic single-file fixture, not measurements of production throughput. Elapsed time will vary with the system; the test does not require an exact timing."
+      ],
+      "table": {
+        "caption": "Observed outcomes in the local SQLite fixture",
+        "columns": [
+          "Scenario",
+          "Observed result"
+        ],
+        "rows": [
+          [
+            "Read during uncommitted write",
+            "Reader sees 0; second writer returns SQLITE_BUSY (5)."
+          ],
+          [
+            "Write after earlier commit",
+            "Second writer commits 2."
+          ],
+          [
+            "Promote an outdated read",
+            "Reader sees 2 despite later committed 3; update returns SQLITE_BUSY_SNAPSHOT (517)."
+          ],
+          [
+            "Roll back and acquire fresh writer",
+            "Read 3 and commit 4."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Use BEGIN IMMEDIATE and bounded retries intentionally",
+      "paragraphs": [
+        "If an operation will read a value and then write a result based on that value, consider acquiring the writer transaction with BEGIN IMMEDIATE before reading. It prevents a competing writer from slipping between that read and write on the same database. It can itself return BUSY if another writer is active, so set a bounded acquisition policy.",
+        "Keep transactions short: prepare independent data before acquiring the writer, avoid remote API calls or long user interactions during a transaction, close cursors and release the connection when finished. Queue writes through a single worker where appropriate. A larger connection pool cannot remove SQLite's one-writer restriction.",
+        "A busy_timeout is connection-specific. Choose it as part of the application's end-to-end deadline; do not install several uncoordinated handlers that exceed the intended budget. On a stale snapshot, roll back the read transaction and retry the entire business operation with fresh reads, not just its final UPDATE. If the operation includes an external effect such as a payment or outgoing message, do not blindly retry it. Use durable operation identity and a documented idempotency strategy."
+      ]
+    },
+    {
+      "heading": "Check WAL health, runtime versions and safe backups",
+      "paragraphs": [
+        "Query PRAGMA journal_mode on the connection you are diagnosing, and verify that switching a database to WAL actually returned wal. WAL is a persistent database setting, while individual connections may have different busy timeouts. Configure the mode deliberately rather than trying to change it during every request.",
+        "Monitor the size and growth of the WAL file and inspect the duration of read and write transactions. A long-lived reader can prevent checkpoint completion and WAL reuse. PRAGMA wal_checkpoint(PASSIVE) can report progress while attempting to copy eligible frames; it does not wait for active transactions to finish. Use this on an appropriate maintenance connection and account for its work. Do not force a blocking checkpoint on every API request.",
+        "Use WAL on a suitable local file system shared by processes on the same host, not a general multi-host network share. Do not remove the -wal or -shm files to fix a lock, or copy only the main database file while it is open and receiving writes. Use SQLite's supported backup procedure and test restoration.",
+        "Before enabling WAL, check the SQLite library actually linked by your application with sqlite3.sqlite_version. The official SQLite documentation records a rare WAL-reset corruption defect fixed in SQLite 3.51.3 and later, with fixes also backported to 3.44.6 and 3.50.7. Check the package vendor's patch status before deploying an older runtime. This article's example used 3.55.0 and did not attempt to reproduce that corruption defect.",
+        "When expected write concurrency is persistently greater than a single local writer can handle, evaluate a server database rather than continuing to raise timeout values."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "http-idempotency-key-python-sqlite",
+          "before": "For a retryable API mutation, see",
+          "anchor": "HTTP idempotency keys with Python and SQLite",
+          "after": "for making repeated POST requests safe."
+        },
+        {
+          "kind": "article",
+          "slug": "sqlalchemy-connection-pool",
+          "before": "For a separate resource bottleneck, read",
+          "anchor": "SQLAlchemy connection pool timeouts",
+          "after": "to distinguish pool acquisition from database writer contention."
+        },
+        {
+          "kind": "article",
+          "slug": "postgres-advisory-lock",
+          "before": "For coordination between PostgreSQL workers, see",
+          "anchor": "Postgres advisory locks",
+          "after": "and their separate lock ownership model."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "SQLite: Write-Ahead Logging, including WAL-reset bug",
+      "url": "https://www.sqlite.org/wal.html"
+    },
+    {
+      "title": "SQLite: Isolation in SQLite",
+      "url": "https://www.sqlite.org/isolation.html"
+    },
+    {
+      "title": "SQLite: Result and error codes",
+      "url": "https://www.sqlite.org/rescode.html"
+    },
+    {
+      "title": "SQLite: PRAGMA statements and WAL checkpoint modes",
+      "url": "https://www.sqlite.org/pragma.html#pragma_wal_checkpoint"
+    },
+    {
+      "title": "Python 3.12: sqlite3, transaction control and exceptions",
+      "url": "https://docs.python.org/3.12/library/sqlite3.html"
+    }
+  ]
+}
