@@ -1,0 +1,170 @@
+{
+  "slug": "python-asyncio-semaphore-rate-limiting",
+  "title": "Python asyncio Semaphore: Concurrency vs Rate Limiting",
+  "seoTitle": "Python asyncio Semaphore: Concurrency vs Rate Limiting",
+  "description": "Learn why Python asyncio Semaphore limits concurrent tasks, not requests per second. Compare start pacing with a tested local example and practical safeguards.",
+  "date": "2026-12-30",
+  "category": "AI engineering",
+  "services": [
+    "python-backend-development"
+  ],
+  "sections": [
+    {
+      "heading": "Why an asyncio semaphore does not enforce requests per second",
+      "paragraphs": [
+        "When several asynchronous API calls run together, an asyncio.Semaphore is a convenient way to bound the number of operations in flight. It does not measure elapsed time or count starts during a rate-limit window. If each operation finishes quickly, a small pool of permits can turn over many times within a second.",
+        "This distinction matters for backend jobs, AI agent tools and batch integrations that call a shared upstream service. A concurrency cap protects simultaneous resource usage, while a rate limiter protects a time-based budget. Depending on the provider, you may need both. Start by identifying the actual documented limit rather than assuming that lowering concurrency fixes every HTTP 429 response."
+      ]
+    },
+    {
+      "heading": "What Python asyncio Semaphore actually controls",
+      "paragraphs": [
+        "A semaphore starts with a counter. Acquiring a permit decrements that counter, releasing a permit increments it, and a task attempting to acquire when the counter is zero waits. Use async with semaphore around the resource-consuming operation so the context manager releases its permit when the body finishes or raises an exception.",
+        "For example, a semaphore initialized to 2 allows at most two cooperating tasks to hold permits at a time. If both complete after about 20 milliseconds, another pair can start almost immediately. Ignoring overhead, this could allow roughly 100 starts in one second, even though there are never more than two permit holders. That arithmetic illustrates the distinction, not a measured service capacity.",
+        "All cooperating tasks must use the same instance for the intended scope. Creating a new semaphore in every request handler creates separate counters. An asyncio semaphore is not a thread-safe or distributed coordination primitive."
+      ]
+    },
+    {
+      "heading": "Concurrency, start rate and queue capacity are separate controls",
+      "paragraphs": [
+        "A request-start limiter schedules when work may begin. Some implementations allow an initial burst and replenish capacity over time; others deliberately space consecutive starts. A bounded queue controls how much waiting work can accumulate before producers must wait or reject additional work.",
+        "A provider might permit a maximum of five simultaneous requests and 60 starts per minute. A client can respect the first limit while violating the second. Conversely, a client sending one request per second can accumulate many in-flight requests if each request lasts tens of seconds. Choose separate controls for separate constraints."
+      ],
+      "table": {
+        "caption": "Select the mechanism according to the resource limit",
+        "columns": [
+          "Control",
+          "Measures",
+          "Does not guarantee"
+        ],
+        "rows": [
+          [
+            "Semaphore",
+            "Simultaneous permit holders",
+            "Requests per time window"
+          ],
+          [
+            "Start pacer",
+            "Minimum interval between locally admitted starts",
+            "Global or provider-side usage"
+          ],
+          [
+            "Bounded queue",
+            "Waiting items stored in the queue",
+            "In-flight work or provider quota"
+          ],
+          [
+            "Token/leaky bucket limiter",
+            "Capacity over time, according to its burst policy",
+            "No bursts unless configured accordingly"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Test semaphore-only behavior against start pacing",
+      "paragraphs": [
+        "The following complete standard-library example sends no network traffic. Ten synthetic tasks sleep for 20 milliseconds to represent I/O. A shared semaphore has two permits. The paced case adds one shared monotonic-clock scheduler that admits starts at least 210 milliseconds apart.",
+        "The measurement counts local work starts in a half-open rolling one-second window, not requests completed or a fixed calendar-second bucket. Save the code as semaphore_vs_pacing.py and run python semaphore_vs_pacing.py. The assertions check that the concurrency bound is respected in both cases and that the paced run stays at or below five local starts per rolling second. The unpaced assertion illustrates the expected behavior on a normally scheduled test machine; an unusually stalled event loop may invalidate that particular observation."
+      ],
+      "code": "\"\"\"Synthetic local-only start pacing example. No network/API calls.\"\"\"\nimport asyncio\nfrom collections import deque\n\nclass StartPacer:\n    def __init__(self, interval):\n        if interval<=0: raise ValueError('interval must be positive')\n        self.interval=interval\n        self.next_start=0.0\n        self.lock=asyncio.Lock()\n    async def wait(self):\n        loop=asyncio.get_running_loop()\n        async with self.lock:\n            while (delay:=self.next_start-loop.time())>0:\n                await asyncio.sleep(delay)\n            now=loop.time()\n            self.next_start=now+self.interval\n            return now\n\n\ndef max_starts_in_second(starts):\n    q=deque();peak=0\n    for t in sorted(starts):\n        q.append(t)\n        while q and t-q[0]>=1.0:q.popleft()\n        peak=max(peak,len(q))\n    return peak\n\nasync def simulate(paced):\n    sem=asyncio.Semaphore(2)\n    pacer=StartPacer(0.21) if paced else None\n    loop=asyncio.get_running_loop()\n    starts=[]; current=peak=0\n    async def work():\n        nonlocal current,peak\n        async with sem:\n            if pacer: await pacer.wait()\n            starts.append(loop.time())\n            current+=1;peak=max(peak,current)\n            try: await asyncio.sleep(.02) # fake I/O, no actual request\n            finally: current-=1\n    await asyncio.gather(*(work() for _ in range(10)))\n    assert peak<=2 and current==0 and len(starts)==10\n    result={'max_in_flight':peak,'max_starts_in_rolling_second':max_starts_in_second(starts),'elapsed_ms':round((max(starts)-min(starts))*1000,1)}\n    if paced: assert result['max_starts_in_rolling_second']<=5\n    else: assert result['max_starts_in_rolling_second']>5\n    return result\n\nasync def main():\n    print('semaphore only',await simulate(False))\n    print('semaphore and start pacing',await simulate(True))\n    print('PASS synthetic local sample; timing varies, no provider quota claim')\nasyncio.run(main())\n"
+    },
+    {
+      "heading": "Read the measured result without confusing it with an API guarantee",
+      "paragraphs": [
+        "I ran the fixture locally using Python 3.12.16. In the semaphore-only case, two tasks were in flight at once but all ten started in a rolling second. In the paced case, no more than five started in a rolling second. Only one task was active at once in the paced run because the synthetic 20-millisecond duration was shorter than the spacing interval.",
+        "The work uses the semaphore before waiting for the pacing slot. This intentionally counts a task waiting for admission as a permit holder. It prevents queued tasks from collecting pacing slots and then bunching up when concurrency becomes available, but it can leave some permits occupied by waiting work. For larger systems, consider a scheduler that admits work only when both constraints are satisfied.",
+        "The event loop's monotonic clock is appropriate for elapsed-time calculations because wall-clock adjustments do not define the pacing interval. The lock serializes access to the next allowable start. It is held during the wait to avoid several callers waking together and claiming the same slot. No guarantee is made about the instant the remote server receives a request: networking, client buffering and upstream scheduling are outside this synthetic example."
+      ],
+      "table": {
+        "caption": "Observed local fixture results; durations are illustrative",
+        "columns": [
+          "Scenario",
+          "Maximum active work",
+          "Maximum local starts in a rolling second"
+        ],
+        "rows": [
+          [
+            "Semaphore only",
+            "2",
+            "10"
+          ],
+          [
+            "Semaphore and start pacing",
+            "1",
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Choose a production rate limiting policy",
+      "paragraphs": [
+        "Read the provider documentation before implementing a limiter. Requests per second, requests per minute, concurrent calls, tokens per minute, endpoint-specific limits and per-account quotas are different budgets. An API may allow bursts, use fixed windows, count retries or charge a different amount of capacity for different requests. Use a margin rather than relying on exact clock synchronization with a remote service.",
+        "For a no-burst local pacing policy, maintain a minimum interval between admissions and use a monotonic clock. For a budget that permits bursts, a limiter with an explicit bucket capacity may make better use of the allowed throughput. The aiolimiter documentation explains its leaky bucket and burst configuration; aiometer exposes separate maximum concurrent jobs and start-rate settings. Select a library based on the required policy and test its behavior under cancellation, event-loop delays and mixed request durations.",
+        "An HTTP client connection pool is another independent resource limit. A smaller pool does not necessarily limit request starts per second, and multiplexed protocols complicate any assumption that one connection always means one request. Measure the operation boundary that consumes the relevant upstream capacity."
+      ]
+    },
+    {
+      "heading": "Handle 429 responses and retries with care",
+      "paragraphs": [
+        "HTTP 429 indicates that the server is rejecting a request because of rate limiting. When the server provides Retry-After, honor its documented semantics and include the wait in the end-to-end deadline. Apply backoff and jitter when appropriate, cap retry attempts and distinguish retryable responses from permanent failures. A retry should acquire the same capacity as an original request unless the provider explicitly documents otherwise.",
+        "Do not automatically retry mutations just because the network failed. If the server processed the earlier request but the response was lost, repeating it can duplicate an effect. Use a durable idempotency mechanism where applicable. Cancellation while waiting for a permit should not leave an unbounded queue, and cancellation during work should release resources using a context manager.",
+        "Instrument both waiting and execution: active operations, queued work, acquisition latency, starts per rolling window, response status and retry counts. Test with a local stub before making real traffic. For multiple workers or processes sharing one account-level quota, process-local counters are insufficient. Use coordination appropriate to the actual deployment, or allocate conservatively partitioned budgets with explicit accounting."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "python-asyncio-taskgroup-vs-gather",
+          "before": "For independent task failure behavior, read",
+          "anchor": "Python asyncio TaskGroup versus gather",
+          "after": "before selecting a task orchestration strategy."
+        },
+        {
+          "kind": "article",
+          "slug": "python-asyncio-timeout",
+          "before": "For deadlines and cancellation, see",
+          "anchor": "Python asyncio timeout handling",
+          "after": "to keep waits within a bounded operation budget."
+        },
+        {
+          "kind": "article",
+          "slug": "http-idempotency-key-python-sqlite",
+          "before": "For retryable mutations, read",
+          "anchor": "HTTP idempotency keys with Python and SQLite",
+          "after": "to understand durable request identity."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 3.12: asyncio synchronization primitives",
+      "url": "https://docs.python.org/3.12/library/asyncio-sync.html"
+    },
+    {
+      "title": "Python 3.12: event loop, monotonic time",
+      "url": "https://docs.python.org/3.12/library/asyncio-eventloop.html"
+    },
+    {
+      "title": "Python 3.12: coroutines, tasks and sleep",
+      "url": "https://docs.python.org/3.12/library/asyncio-task.html"
+    },
+    {
+      "title": "aiolimiter: leaky bucket rate limiting",
+      "url": "https://aiolimiter.readthedocs.io/en/stable/"
+    },
+    {
+      "title": "aiometer: concurrency and start-rate flow control",
+      "url": "https://github.com/florimondmanca/aiometer"
+    },
+    {
+      "title": "RFC 6585: 429 Too Many Requests",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.html#section-4"
+    },
+    {
+      "title": "RFC 9110: Retry-After",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3"
+    }
+  ]
+}
