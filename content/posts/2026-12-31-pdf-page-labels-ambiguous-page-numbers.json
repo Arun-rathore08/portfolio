@@ -1,0 +1,158 @@
+{
+  "slug": "pdf-page-labels-ambiguous-page-numbers",
+  "title": "PDF Page Labels: Detect Ambiguous Page Numbers",
+  "seoTitle": "PDF Page Labels: Detect Ambiguous Page Numbers",
+  "description": "Check PDF page labels with Python, map viewer labels to physical page positions, detect duplicates, and verify navigation before trusting an audit report.",
+  "date": "2026-12-31",
+  "category": "Document engineering & privacy",
+  "projects": [
+    "pdf-proof"
+  ],
+  "sections": [
+    {
+      "heading": "Why a PDF page number can point to the wrong page",
+      "paragraphs": [
+        "A reviewer reports an error on page 1 of a PDF. The file starts with two introductory pages, numbered i and ii, followed by a chapter and an annex that each restart at 1. When a script treats the reported page number as an array index, it silently selects the wrong physical page. Even a lookup against the labels can be ambiguous: the same label may legitimately appear on more than one page.",
+        "PDF page labels are navigation metadata, not printed text. An audit report should distinguish three identifiers: the zero-based index used by a library, the one-based physical position within the document, and the navigation label chosen by the PDF author. A visible footer may represent a fourth observation if it disagrees with the navigation label. Do not infer that the physical order is wrong just because the label differs from the position."
+      ]
+    },
+    {
+      "heading": "How PDF page labels describe numbering ranges",
+      "paragraphs": [
+        "The optional /PageLabels entry in the document catalog describes ranges using a number tree keyed by the zero-based index at which a new labeling scheme starts. A range can include a numbering style, starting value and prefix. This supports a cover, Roman-numeral introductions, ordinary decimal page numbering and appendix labels such as A-1. A label does not move a page or change its contents.",
+        "A reader may show a navigation label, a physical position, or both. Adobe documents changes to page labels separately from adding visible page numbers. W3C technique PDF17 recommends checking the correspondence between the labels shown by a viewer or accessibility interface and the numbering printed on the pages. The presence of a label is not by itself an accessibility verdict.",
+        "For reporting, keep the original navigation label exactly, including case and prefixes. The string ii is not the integer two, and a decimal string such as 1 does not necessarily refer to the first page in the file. Let a PDF parser handle supported numbering rules rather than attempting to implement every number tree case manually."
+      ]
+    },
+    {
+      "heading": "Test ordinary labels, restarted numbering and missing metadata",
+      "paragraphs": [
+        "The following experiment creates an unsigned, six-page synthetic PDF with distinct text markers. It clones the document, sets three label ranges, then reads the resulting bytes again. The annex deliberately restarts its numbering without a prefix, so labels 1 and 2 each occur twice. The source PDF has no explicit /PageLabels entry, which provides a separate default-label control.",
+        "The result is a mapping from exact labels to lists of physical indices. Resolve a label to a single page only when the list has exactly one member. If the request is ambiguous or absent, stop and ask for a physical position or enough document context to identify the intended page."
+      ],
+      "table": {
+        "caption": "Observed six-page synthetic fixture, using zero-based indices and one-based physical positions",
+        "columns": [
+          "Index",
+          "Position",
+          "Navigation label",
+          "Extracted marker"
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "i",
+            "Intro i"
+          ],
+          [
+            "1",
+            "2",
+            "ii",
+            "Intro ii"
+          ],
+          [
+            "2",
+            "3",
+            "1",
+            "Chapter 1"
+          ],
+          [
+            "3",
+            "4",
+            "2",
+            "Chapter 2"
+          ],
+          [
+            "4",
+            "5",
+            "1",
+            "Annex 1"
+          ],
+          [
+            "5",
+            "6",
+            "2",
+            "Annex 2"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Reproduce the page-label ambiguity with Python",
+      "paragraphs": [
+        "The example uses pypdf 6.21.4 and ReportLab, with the file held in memory. It does not edit real documents or depend on online services. Install those libraries in a private environment before running the example. The audit returns rows, an index of labels, a flag for explicit metadata and a hash of the exact input."
+      ],
+      "code": "from collections import defaultdict\nfrom io import BytesIO\nfrom hashlib import sha256\nfrom pypdf import PdfReader, PdfWriter\nfrom reportlab.pdfgen import canvas\n\ndef fixture():\n    raw = BytesIO()\n    c = canvas.Canvas(raw)\n    for marker in ('Intro i', 'Intro ii', 'Chapter 1', 'Chapter 2', 'Annex 1', 'Annex 2'):\n        c.drawString(72, 700, marker)\n        c.showPage()\n    c.save()\n    payload = raw.getvalue()\n    w = PdfWriter(clone_from=PdfReader(BytesIO(payload)))\n    w.set_page_label(0, 1, style='/r', start=1)\n    w.set_page_label(2, 3, style='/D', start=1)\n    w.set_page_label(4, 5, style='/D', start=1)\n    out = BytesIO()\n    w.write(out)\n    return payload, out.getvalue()\n\ndef audit(payload):\n    reader = PdfReader(BytesIO(payload))\n    by_label = defaultdict(list)\n    rows = []\n    for index, (page, label) in enumerate(zip(reader.pages, reader.page_labels, strict=True)):\n        by_label[label].append(index)\n        rows.append((index, index+1, label, page.extract_text().strip()))\n    return rows, dict(by_label), '/PageLabels' in reader.trailer['/Root'], sha256(payload).hexdigest()\n\ndef resolve(label, by_label):\n    indices = by_label.get(label, [])\n    if len(indices) != 1:\n        raise ValueError(f'{label!r}: {len(indices)} matches')\n    return indices[0]\n\nif __name__ == '__main__':\n    raw, labeled = fixture()\n    rows, labels, explicit, digest = audit(labeled)\n    assert [r[2] for r in rows] == ['i','ii','1','2','1','2'] and explicit\n    assert resolve('ii', labels) == 1\n    assert labels['1'] == [2,4] and labels['2'] == [3,5]\n    for label in ('1','99'):\n        try: resolve(label, labels)\n        except ValueError: pass\n        else: raise AssertionError('Expected refusal')\n    default_rows, fallback, explicit_default, _ = audit(raw)\n    assert not explicit_default and list(fallback) == ['1','2','3','4','5','6']\n    assert [r[3] for r in default_rows] == [r[3] for r in rows]\n    for row in rows: print(row)\n    print('PASS explicit labels, unique search, duplicate and absent refusal, fallback and preserved extracted text')"
+    },
+    {
+      "heading": "What the test establishes, and what it does not",
+      "paragraphs": [
+        "The synthetic checks establish that one uniquely labeled page can be resolved, two restarted label values are ambiguous, an absent label is rejected, and the no-metadata source produces sequential default labels in the tested pypdf version. Both variants have the same number of pages and extracted text markers. The code compares the actual extracted strings; it does not claim that every visible pixel, bookmark or form field is unchanged.",
+        "A label collision is not proof that a PDF is invalid. Depending on its purpose, restarted numbering may be intentional. An audit should still surface the collision because a label-only reference is unsafe to resolve. The fallback test also matters: a parser returning sequential labels does not establish that an author explicitly defined those labels. Check the catalog separately if the distinction affects your report.",
+        "The fixture has no encryption, malformed number tree, inaccessible content, signatures, or reader-specific navigation behavior. For restricted or signed PDFs use an authorized inspection workflow; do not alter the original just to make a report easier to interpret. This example does not establish overall PDF conformance or accessibility."
+      ]
+    },
+    {
+      "heading": "Use stable document and page references in a PDF audit",
+      "paragraphs": [
+        "I would record the SHA-256 of the document bytes inspected, the index and physical position, the navigation label, whether the catalog explicitly contains /PageLabels, and the evidence collected for each page. A position is meaningful within a particular document revision: inserting a cover or combining another document shifts indices. The hash associates the report with one byte representation, not with a visually equivalent edition.",
+        "If the requested label has multiple matches, present each candidate with its physical position and available context. Prefer a validated index over a guessed label when calling an OCR engine, rendering tool or text extractor. A page selector that expects one-based positions must receive the converted position, not the viewer label. Confirm the exact tool conventions first, particularly when passing a range.",
+        "For a human review, inspect the first and last pages of each numbering range, plus every transition where the visible numbering changes. Compare the label shown by a label-aware viewer with the printed footer or header. If the underlying text is scanned or illegible, record the observation as uncertain instead of inventing a sequence. A programmatic page-label check cannot verify what a reader sees on a rasterized page.",
+        "If corrections are authorized, work on a copy and verify it again. Changing navigation metadata will not insert visible page numbers or restore missing pages. Retest the relevant navigation, text extraction and accessibility behavior, and assess signatures separately. The important output is a reproducible reference to the intended page, not a cosmetically tidy sequence."
+      ],
+      "reading": [
+        {
+          "kind": "article",
+          "slug": "pdf-reading-order",
+          "before": "For reading order across columns and tagged content, see the",
+          "anchor": "PDF reading order guide",
+          "after": "instead of treating navigation labels as text order."
+        },
+        {
+          "kind": "article",
+          "slug": "check-pdf-accessibility",
+          "before": "For broader accessibility checks, read the",
+          "anchor": "PDF accessibility checklist",
+          "after": "which covers additional structural evidence."
+        },
+        {
+          "kind": "article",
+          "slug": "pdf-ocr-stale-rendered-page-verification",
+          "before": "When rendering pages for OCR, review",
+          "anchor": "the stale-rendered-page verification guide",
+          "after": "to avoid mistaking a previous raster for the requested page."
+        },
+        {
+          "kind": "project",
+          "slug": "pdf-proof",
+          "before": "See",
+          "anchor": "PDF Proof",
+          "after": "for the local document inspection project's documented scope; this standalone fixture does not claim a shipped page-label feature."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "W3C WAI: PDF17, Specifying consistent page numbering",
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF17"
+    },
+    {
+      "title": "Adobe Acrobat: Renumber pages in PDFs",
+      "url": "https://helpx.adobe.com/uk/acrobat/desktop/edit-documents/organize-pages/renumber-pages.html"
+    },
+    {
+      "title": "PDF Association: PDF-UX, Page Labels",
+      "url": "https://pdfa.org/pdf-ux-page-labels/"
+    },
+    {
+      "title": "pypdf: PdfWriter and page label ranges",
+      "url": "https://pypdf.readthedocs.io/en/stable/modules/PdfWriter.html"
+    },
+    {
+      "title": "PyMuPDF: document page labels",
+      "url": "https://pymupdf.readthedocs.io/en/latest/classes/document/pages.html"
+    }
+  ]
+}
