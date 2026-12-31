@@ -3389,7 +3389,7 @@
     "heading": "Three puzzle mechanics in one offline mobile app",
     "description": "Rainprint Puzzles is an independent Android game with Classic, Slide & Rain and Rain Run, offering 50 levels in each mode. It combines a Java WebView, a JavaScript puzzle engine and local state persistence, with automated checks for valid and assisted puzzle solutions.",
     "seoTitle": "Rainprint Puzzles | Offline Android Puzzle Game Case Study",
-    "seoDescription": "Rainprint Puzzles is an offline Android puzzle game with 150 levels, three modes, Java WebView, local progress and tested solutions. Explore the closed beta.",
+    "seoDescription": "Rainprint Puzzles is an offline Android puzzle game with 150 levels, three modes, Java WebView and local progress. Try the browser preview or closed beta.",
     "detailSections": [
       {
         "heading": "Three modes, 150 levels",
@@ -3452,6 +3452,11 @@
       "url": "https://rainprint-puzzles-beta.arunlabs-9161.chatgpt.site",
       "label": "Join the free Android closed test",
       "description": "Testing is voluntary and unpaid. Request access to the tester group first, then opt in using the same Google account on Google Play."
+    },
+    "webPreview": {
+      "url": "https://rainprint.arunlabs.co.in/",
+      "label": "Play Rainprint Puzzles in your browser",
+      "description": "Try 15 free browser puzzle levels, five per mode, on a phone or desktop without an account. The browser preview saves progress locally in your browser and device; its progress is separate from the 150-level Android closed test."
     }
   }
 ]

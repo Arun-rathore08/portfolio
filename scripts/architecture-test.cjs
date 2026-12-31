@@ -7,6 +7,17 @@ const cloned=x=>JSON.parse(JSON.stringify(x));
 const generate=(items,settings=assets)=>render(cloned(projects),cloned(items),cloned(services),settings,cloned(seo));
 const normal=generate(posts),repeat=generate(posts);
 assert.deepEqual(normal,repeat,"Rendering must be deterministic");
+const rainprintFile="projects/rainprint-puzzles/index.html",rainprint=projects.find(p=>p.slug==="rainprint-puzzles"),rainprintHtml=normal[rainprintFile];
+assert.ok(rainprintHtml.includes('<h2>Play the browser preview</h2>')&&rainprintHtml.includes('href="https://rainprint.arunlabs.co.in/">Play Rainprint Puzzles in your browser</a>'),"Rainprint web preview CTA missing");
+assert.ok(rainprintHtml.includes('href="'+rainprint.publicBeta.url+'">'+rainprint.publicBeta.label+'</a>')&&rainprintHtml.includes('href="/rainprint-privacy.html"'),"Android beta and privacy links must remain");
+assert.ok(rainprintHtml.includes('15 free browser puzzle levels, five per mode')&&rainprintHtml.includes('separate from the 150-level Android closed test'),"Web and Android scope must remain distinct");
+for(const [file,html] of Object.entries(normal))if(file.endsWith(".html")&&file!==rainprintFile)assert.ok(!html.includes('href="https://rainprint.arunlabs.co.in/"'),"Web preview must be restricted to the Rainprint case study");
+const withoutPreview=cloned(projects);delete withoutPreview.find(p=>p.slug==="rainprint-puzzles").webPreview;
+const optional=render(withoutPreview,cloned(posts),cloned(services),assets,cloned(seo));
+assert.ok(!optional[rainprintFile].includes('Play the browser preview')&&optional[rainprintFile].includes(rainprint.publicBeta.url),"Web preview field must be optional");
+for(const [file,html] of Object.entries(normal))if(file.endsWith(".html")&&file!==rainprintFile)assert.equal(html,optional[file],"Optional web preview must not change unrelated HTML: "+file);
+const invalidPreview=cloned(projects);invalidPreview.find(p=>p.slug==="rainprint-puzzles").webPreview.url="http://rainprint.arunlabs.co.in/";
+assert.throws(()=>render(invalidPreview,cloned(posts),cloned(services),assets,cloned(seo)),/Invalid project web preview CTA/);
 const verifyDirectory=output=>{
  for(const [file,html] of Object.entries(output)){if(!file.endsWith(".html"))continue;assert.ok(!html.includes("data-push-key="),"VAPID keys must not be embedded in generated HTML");assert.ok(html.includes("data-push-opt-in hidden"),"Push opt-in must be hidden by default");}
   const html=output["index.html"],section=html.split('<section id="portfolio-directory"')[1]?.split("</section>")[0];
