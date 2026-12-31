@@ -29,3 +29,20 @@
  }catch{sync();status.textContent=Notification.permission==="denied"?"Notifications were not allowed.":"Could not change notification settings. Please try again later."}finally{busy=false;button.disabled=!current&&Notification.permission==="denied"}});
  init();
 })();
+
+// Temporary homepage-only greeting. The absolute UTC+05:30 boundaries are
+// independent of the visitor's time zone. No storage, analytics or network use.
+(()=>{"use strict";
+ const start=Date.parse("2027-01-01T00:00:00+05:30"),end=Date.parse("2027-01-03T00:00:00+05:30");
+ if(location.pathname!=="/"||Date.now()<start||Date.now()>=end)return;
+ const hero=document.querySelector(".home-hero");if(!hero||hero.querySelector(".new-year-greeting"))return;
+ const greeting=document.createElement("span");greeting.className="new-year-greeting";greeting.textContent="Hello, 2027!";
+ hero.classList.add("new-year-active");hero.append(greeting);
+ const clear=()=>{greeting.remove();hero.classList.remove("new-year-active");document.removeEventListener("visibilitychange",expire);window.removeEventListener("pageshow",expire);};
+ const expire=()=>{if(Date.now()>=end)clear()};
+ window.setTimeout(clear,Math.max(0,end-Date.now()));document.addEventListener("visibilitychange",expire);window.addEventListener("pageshow",expire);
+ if(!window.matchMedia||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const confetti=document.createElement("span");confetti.className="new-year-confetti";confetti.setAttribute("aria-hidden","true");
+ for(let i=0;i<8;i++)confetti.append(document.createElement("i"));
+ greeting.append(confetti);window.setTimeout(()=>confetti.remove(),1800);
+})();
