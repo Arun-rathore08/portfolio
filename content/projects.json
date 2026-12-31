@@ -47,7 +47,8 @@
         "paragraphs": [
           "For example, a job description may ask for REST API development while a resume describes building Django REST endpoints. Semantic similarity can help surface that passage even without an exact phrase match. Fuzzy matching addresses spelling differences; exact checks establish whether quoted evidence actually appears. The validation stage is intended to detect unsupported claims, not prove a candidate's competence. Recruiters still need to consider relevant experience, context and fairness.",
           "The inspected public source accepts an evidence match when any of the three checks passes. Its initial unsupported-evidence rate is calculated over candidate skill matches; the job-description check in that initial calculation is commented out. The correction function checks both CV and job-description evidence, removes unverifiable skill matches and adjusts selected dimension scores. It then recomputes totals. These controls are narrower than a guarantee that every generated statement is verified.",
-          "A semantic match indicates similarity, not a confirmed verbatim quotation or proof that an applicant has a required skill. A reviewer should distinguish exact source text from a paraphrase and inspect any important unsupported requirement. The public code's correction and score-adjustment logic is evidence of an engineering safeguard, not a measured hallucination-elimination rate."
+          "A semantic match indicates similarity, not a confirmed verbatim quotation or proof that an applicant has a required skill. A reviewer should distinguish exact source text from a paraphrase and inspect any important unsupported requirement. The public code's correction and score-adjustment logic is evidence of an engineering safeguard, not a measured hallucination-elimination rate.",
+          "Consider two fictional lines from a CV. “No experience with Kubernetes” and “Deployed on Kubernetes” both contain the same exact keyword. A literal search finds two matches, yet only the second describes work the applicant performed. In the review screen I would show the full sentence alongside the requirement. A reviewer can then distinguish a denial from a missing reference or a claim that needs verification."
         ]
       },
       {
@@ -86,7 +87,7 @@
         ]
       }
     ],
-    "modified": "2026-12-26",
+    "modified": "2026-12-31",
     "searchQuery": "AI resume screening system with RAG",
     "projectStatus": "Recruitment workflow implementation",
     "achievement": "The ranking engine produces structured, requirement-level resume assessments using semantic retrieval and evidence validation, so the scoring rationale can be inspected.",
@@ -169,6 +170,11 @@
           "title": "Reviewed weighted scoring schema",
           "url": "https://github.com/Arun-rathore08/-AI-POWERED-CV-RANKING-SYSTEM/blob/2b9c00bdb7c74d24a9d43963715b612ec8442e2a/schema.py",
           "description": "Bounded behavioral anchors and deterministic recomputation of weighted dimension and pillar scores."
+        },
+        {
+          "title": "Reproduce the case study checks in Node.js",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/bd426439da3b4c804093249aea0891d482aa04e9/scripts/check-case-evidence.cjs",
+          "description": "From the repository root, run node scripts/check-case-evidence.cjs. It checks the published examples locally without accessing customer records or calling external services."
         }
       ],
       "note": "Source inspection establishes the presence of these functions, not the accuracy or fairness of candidate rankings. No client resumes or candidate information are reproduced."
@@ -585,7 +591,8 @@
         "paragraphs": [
           "A fictional dataset with columns month, region and revenue illustrates the application's intended workflow. A request for total revenue by region requires selecting the right source, validating the numeric column and grouping rows. The resulting table is the evidence from which the chart should be drawn, rather than a separate model-generated estimate.",
           "A robust evaluation would retain the question, operation, source schema and result shape, then compare the returned totals with a deterministic aggregation. A wrong column, an empty dataset or an unsupported operation should be distinguishable from a genuine zero result. The public project description establishes the supported sources and output modes; a runnable public demonstration and isolated execution benchmark are not available.",
-          "I ran a standalone reference fixture on four fictional revenue rows. North totals 200 and South totals 120, giving a combined total of 320. The fixture checks these values deterministically. It provides expected outputs for a future SuperGPT acceptance test; it does not invoke SuperGPT, an LLM or a database. The repository includes the standalone fixture linked in the project research register."
+          "I ran a standalone reference fixture on four fictional revenue rows. North totals 200 and South totals 120, giving a combined total of 320. The fixture checks these values deterministically. It provides expected outputs for a future SuperGPT acceptance test; it does not invoke SuperGPT, an LLM or a database. The repository includes the standalone fixture linked in the project research register.",
+          "A total of 320 can hide two mistakes. In a second check I moved 20 from North to South. The combined revenue stayed at 320, but the regional totals changed from 200 and 120 to 180 and 140. A check on the grand total alone would accept both answers. For this question I would compare each region by name, so a different row order still passes. The same reference calculation rejects a missing revenue value instead of silently treating it as zero."
         ]
       },
       {
@@ -603,7 +610,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-31",
     "searchQuery": "AI data analysis with Python",
     "projectStatus": "Documented analytics application",
     "achievement": "The application translates natural-language questions into analysis operations across supported databases and files, returning text, tables or charts.",
@@ -720,7 +727,8 @@
         "paragraphs": [
           "The reported rim, gender, material and eyewear type results use different evaluation counts. This matters because a missing or uncertain label for one attribute does not necessarily make the entire image unusable for another classifier. Comparing the results as if they came from exactly the same labeled subset would obscure this distinction.",
           "A representative review record would contain a product identifier, an attribute name, the human label, the predicted label and an uncertainty flag. A disagreement on a mixed-material frame should be examined against the labeling policy before it is treated as a model error. The existing numerical results remain attributed to the historical evaluation; this example adds methodology context rather than a new measured accuracy claim.",
-          "The four recorded accuracy figures range from 89.18% to 99.42%. The rim result uses 2,826 evaluated images, while the eyewear-type result uses 5,000. Treat each metric as specific to its recorded subset. Do not average the percentages into a single model accuracy. Without class distributions, exact split identifiers and model versions, a direct comparison with an external benchmark would be misleading."
+          "The four recorded accuracy figures range from 89.18% to 99.42%. The rim result uses 2,826 evaluated images, while the eyewear-type result uses 5,000. Treat each metric as specific to its recorded subset. Do not average the percentages into a single model accuracy. Without class distributions, exact split identifiers and model versions, a direct comparison with an external benchmark would be misleading.",
+          "The eyewear-type evaluation has 2,174 more observations than the rim evaluation. That difference does not tell me which products appear in both sets. To compare performance on the same frames, I would join the predictions by product and image identifier, keep the images with both labels, then report each error count against that shared denominator. The historical summary alone cannot recover those counts."
         ]
       },
       {
@@ -738,7 +746,7 @@
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2026-12-31",
     "searchQuery": "eyewear image classification with PyTorch",
     "projectStatus": "Computer vision model development and evaluation",
     "metrics": [
@@ -1112,7 +1120,8 @@
         "paragraphs": [
           "The existing repository sample distinguishes native-text completion from skipped OCR and accessibility checks. A document with a passing native-text policy may still contain sensitive content in a scanned image. The result therefore belongs to the specified inspection scope, not the entire range of possible PDF content.",
           "A release workflow can use the report as one input: inspect the final file, verify the requested stages completed, investigate findings and retain a separate human approval decision. The sample report and corpus comparison are real repository artifacts; the release scenario is illustrative. No claim of complete redaction certification is made.",
-          "The restricted native-text gate has three outcomes. Exit code 0 means the requested native-text scope completed without a blocking finding; 1 means it completed with a blocking finding; 2 means required coverage was incomplete or failed. Incomplete coverage takes priority, even when a finding has already been detected. This makes it possible to stop a narrowly defined release check without presenting an incomplete inspection as a pass."
+          "The restricted native-text gate has three outcomes. Exit code 0 means the requested native-text scope completed without a blocking finding; 1 means it completed with a blocking finding; 2 means required coverage was incomplete or failed. Incomplete coverage takes priority, even when a finding has already been detected. This makes it possible to stop a narrowly defined release check without presenting an incomplete inspection as a pass.",
+          "The example report answers one narrow question. Native text completed, but the object fields, OCR and accessibility entries all say skipped. If a reviewer also needs to inspect text inside an image, this file still lacks the OCR result. I would keep the native-text result and ask for that missing check separately. Counting the three skipped entries as three clean findings would misrepresent the report."
         ]
       },
       {
@@ -1138,7 +1147,7 @@
         ]
       }
     ],
-    "modified": "2026-12-24",
+    "modified": "2026-12-31",
     "searchQuery": "PDF privacy checker",
     "projectStatus": "Early local CLI and browser preview",
     "evidence": {
@@ -1235,6 +1244,11 @@
           "title": "English and Hindi OCR integration evidence across three platforms",
           "url": "https://github.com/08arunrathore-debug/pdf-proof/blob/2a1cc05de213ecd74e9705227dbb7edbce98bd4a/docs/pilot-os-ocr-results.json",
           "description": "Recorded synthetic OCR integration tests on Linux, Windows and Intel macOS; not a real-world recognition accuracy benchmark."
+        },
+        {
+          "title": "Reproduce the case study checks in Node.js",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/bd426439da3b4c804093249aea0891d482aa04e9/scripts/check-case-evidence.cjs",
+          "description": "From the repository root, run node scripts/check-case-evidence.cjs. It checks the published examples locally without accessing customer records or calling external services."
         }
       ],
       "note": "The sample preserves its original native-text scope: OCR and accessibility did not run in that sample. The larger corpus audit is evidence about robustness, not proof of complete redaction, accessibility conformance or detection accuracy. The corpus measurements describe the recorded audit, not independent customer validation or a general detection rate.",
@@ -1461,7 +1475,8 @@
         "heading": "Revision-aware agent handoffs and artifact exchange",
         "paragraphs": [
           "A compatible host can publish a project context entry and then publish an updated version. If a handoff refers only to the context key, a receiving host may read a later revision than the one the sender used. The documented prototype addresses this by associating handoffs with explicit revision references.",
-          "A representative integration test creates two revisions of a fictional requirement and checks which revision the handoff points to. Local identity and project membership still constrain access. The repository's local tests and individual host smoke checks are evidence of a local foundation, not proof of remote multi-tenant security or independent applications sharing the same context in production."
+          "A representative integration test creates two revisions of a fictional requirement and checks which revision the handoff points to. Local identity and project membership still constrain access. The repository's local tests and individual host smoke checks are evidence of a local foundation, not proof of remote multi-tenant security or independent applications sharing the same context in production.",
+          "Suppose revision 1 says “Review only” and revision 2 says “Review and export”. I used a two-entry example to compare reading the latest value with reading the revision named in the handoff. The first lookup returns the broader instruction. The second preserves the review-only scope. A handoff should retain that reference even when the shared record changes. Any export still needs its own authorization. This example tests the lookup rule in isolation."
         ]
       },
       {
@@ -1499,7 +1514,7 @@
         ]
       }
     ],
-    "modified": "2026-12-23",
+    "modified": "2026-12-31",
     "searchQuery": "MCP shared context platform",
     "projectStatus": "Local MCP prototype with optional semantic memory and experimental authenticated HTTP integration",
     "achievement": "Trusted local MCP hosts can exchange project context and artifacts and create handoffs tied to exact context revisions.",
@@ -1617,6 +1632,11 @@
           "title": "Native external-effect recovery and reconciliation",
           "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/9577afc7a9af8a1b71fa8b06ff28261ce1fffa76/docs/phase3-native-action-recovery.md",
           "description": "Consent-bound recovery, unverified operator findings, disabled redispatch and supervised fixture verification."
+        },
+        {
+          "title": "Reproduce the case study checks in Node.js",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/bd426439da3b4c804093249aea0891d482aa04e9/scripts/check-case-evidence.cjs",
+          "description": "From the repository root, run node scripts/check-case-evidence.cjs. It checks the published examples locally without accessing customer records or calling external services."
         }
       ],
       "note": "The original separate Claude Code and Codex smoke checks do not prove shared context exchange across independent hosts. The later native PostgreSQL fixture verifies pinned exchange in disposable infrastructure, not independently deployed AI products. The original stdio prototype is local and trusted; production remote authorization, broad retrieval quality and tamper-evident audit are outside its verified scope. Optional local semantic retrieval and experimental authenticated task execution are documented separately from the original stdio foundation."
@@ -1662,7 +1682,8 @@
         "heading": "Rolling forecast results on retail transaction data",
         "paragraphs": [
           "The published validation uses weekly observations and an eight-week rolling holdout. A forecast should be compared with a baseline under the same cost assumptions and information cutoff. The documented August window is useful because TabICL did not beat the cost-aware average; the model's advantage is not uniform across the three retail windows.",
-          "A reader evaluating the experiment should keep forecast quality, quantile calibration and simulated inventory cost separate. Observed sales may be constrained by stock availability, and the simulation does not establish the cost of a real purchasing policy. The recorded values remain useful as reproducible experimental evidence within those boundaries."
+          "A reader evaluating the experiment should keep forecast quality, quantile calibration and simulated inventory cost separate. Observed sales may be constrained by stock availability, and the simulation does not establish the cost of a real purchasing policy. The recorded values remain useful as reproducible experimental evidence within those boundaries.",
+          "What would a buyer miss by looking only at the total? Subtracting the TabICL cost from the cost-aware average in each window gives £2,851.23 in June, −£310.60 in August and £4,046.31 in October. Across the three simulations TabICL costs £6,586.94 less, yet a buyer using it in August alone would have paid more under the same assumptions. The August result is the first window I would inspect before changing a replenishment rule."
         ]
       },
       {
@@ -1704,7 +1725,7 @@
         ]
       }
     ],
-    "modified": "2026-12-24",
+    "modified": "2026-12-31",
     "searchQuery": "inventory replenishment software",
     "projectStatus": "Local replenishment planner; customer validation pending",
     "evidence": {
@@ -1811,6 +1832,11 @@
           "title": "Combined release evidence ledger and acceptance gates",
           "url": "https://github.com/08arunrathore-debug/stockzero/blob/14126de91b96fa67cc8920d104f983520c185425/STOCKZERO_FINAL_COMPLETION_REPORT.md",
           "description": "Pinned combined release evidence records the 390-test clean-environment suite, phase checks and unresolved customer acceptance gates."
+        },
+        {
+          "title": "Reproduce the case study checks in Node.js",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/bd426439da3b4c804093249aea0891d482aa04e9/scripts/check-case-evidence.cjs",
+          "description": "From the repository root, run node scripts/check-case-evidence.cjs. It checks the published examples locally without accessing customer records or calling external services."
         }
       ],
       "note": "TabICL performed worse than the cost-aware baseline in the August retail window. Retail data records observed sales, not uncensored demand or verified stock levels; costs are simulated. Synthetic quantiles over-covered, and the runtime and memory figures are specific to the recorded experiment. No general 8 GB guarantee or validated business savings are implied. The later Phase 2 validation records a separate experimental planner and does not retroactively validate earlier forecast-only costs."
