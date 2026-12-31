@@ -123,6 +123,14 @@
       }
     },
     {
+      "heading": "Which regressions can still pass the release check?",
+      "paragraphs": [
+        "Suppose the candidate fixes missing-date but breaks known-date. The score stays at three out of five. The ambiguous listing still triggers a clarification, so the release check passes even though the application now mishandles a date the customer supplied.",
+        "I kept the baseline fixed and gave each of the five candidate cases two possible results, correct or incorrect. Running python examples/llm_regression_gate.py from the repository root checks all 32 combinations. The rule accepts 11. Seven of those lose at least one previously correct result. These counts describe the rule itself. They do not estimate how often a model will fail.",
+        "If losing a confirmed date could create a wrong booking, add known-date to the critical set. If every previously correct case must keep passing, reject any candidate with a nonempty regressions list. Those policies answer different questions, so choose one before looking at the candidate score."
+      ]
+    },
+    {
       "heading": "Keep the release check small enough to run",
       "paragraphs": [
         "Run cheap checks and a small set of high-risk examples on changes to prompts, models or workflow logic. Reserve wider coverage and repeated trials for release candidates or scheduled runs. After deployment, review a small sample of real results to discover inputs the test set missed. Turn confirmed failures into sanitized new cases and give the updated set a new version.",
@@ -199,12 +207,12 @@
     },
     {
       "title": "Runnable paired regression and release-gate example (portfolio repository)",
-      "url": "https://github.com/Arun-rathore08/portfolio/blob/c3459904843a25ab9be9f2cb2d9ff900aff917be/examples/llm_regression_gate.py"
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/c5e78aadad988030de6680562dc4505b38aa1a8c/examples/llm_regression_gate.py"
     },
     {
       "title": "Unified AI Platform: versioned injection evaluation and local run",
       "url": "https://github.com/08arunrathore-debug/universal-ai-interoperability-platform/blob/bd7c227e29c3bc8dd919a369f6523786b8e0c988/docs/phase3-injection-evaluation.md"
     }
   ],
-  "modified": "2026-12-29"
+  "modified": "2026-12-31"
 }
