@@ -345,6 +345,16 @@
     ]
   },
   "articleRelated": {
+    "transactional-outbox-pattern": [
+      "http-idempotency-key-python-sqlite",
+      "sqlite-wal-mode-database-is-locked",
+      "redis-streams-consumer-groups"
+    ],
+    "http-idempotency-key-python-sqlite": [
+      "sqlite-wal-mode-database-is-locked",
+      "etag-if-match-optimistic-concurrency",
+      "redis-streams-consumer-groups"
+    ],
     "python-asyncio-semaphore-rate-limiting": [
       "python-asyncio-taskgroup-vs-gather",
       "python-asyncio-timeout",
