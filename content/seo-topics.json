@@ -196,6 +196,16 @@
       "articles": []
     },
     {
+      "id": "mobile-development",
+      "title": "Android mobile game development",
+      "intro": "Offline puzzle mechanics, local progression and mobile application testing.",
+      "projects": [
+        "rainprint-puzzles",
+        "python-quiz-android"
+      ],
+      "articles": []
+    },
+    {
       "id": "learning",
       "title": "Earlier programming and mobile development",
       "intro": "Historical Python and Android learning projects.",
@@ -558,6 +568,10 @@
     ]
   },
   "projectRelated": {
+    "rainprint-puzzles": [
+      "python-quiz-android",
+      "javascript-todo"
+    ],
     "multi-agent-learning": [
       "unified-ai-system",
       "agent-workflow-qa",
@@ -680,7 +694,8 @@
       "python-internship-exercises"
     ],
     "python-quiz-android": [
-      "python-internship-exercises"
+      "python-internship-exercises",
+      "rainprint-puzzles"
     ],
     "fast-food-web": [
       "frontend-car-team-pages",

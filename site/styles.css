@@ -605,3 +605,6 @@ main>section#blog-featured{padding-block:20px 24px}
 
 /* Contact portrait is identical in light and dark themes. */
 .contact-portrait{display:block;width:100%;height:auto;aspect-ratio:760/711;object-fit:cover;border-radius:12px;filter:none;opacity:1;mix-blend-mode:normal;margin:0 0 16px}.contact-layout .contact-person-name{margin:0 0 4px}.contact-person-role{margin:0 0 16px;color:var(--muted)}.contact-collaboration{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.contact-collaboration h2{margin:0 0 12px}.contact-collaboration>div{min-width:0;overflow-wrap:anywhere}@media(max-width:767px){.contact-collaboration{grid-template-columns:1fr}.contact-portrait{max-width:480px}}
+
+/* Responsive gallery for genuine screenshots in multi-figure project case studies. */
+.project-hero-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}.project-hero-gallery .project-evidence-visual{margin:0;min-width:0}.project-hero-gallery .project-evidence-visual img{object-fit:contain}.project-hero-gallery .project-evidence-visual figcaption{font-size:13px}@media(max-width:640px){.project-hero-gallery{grid-template-columns:minmax(0,1fr)}.project-hero-gallery .project-evidence-visual img{max-width:460px;margin:auto}}

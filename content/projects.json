@@ -3363,5 +3363,95 @@
         "caption": "NEXUS system architecture: specialized AI analysis services, structured reporting and searchable session knowledge."
       }
     ]
+  },
+  {
+    "slug": "rainprint-puzzles",
+    "title": "Rainprint Puzzles: Offline Android Puzzle Game",
+    "category": "Independent mobile project",
+    "summary": "An offline Android puzzle game with three modes, 150 levels, on-device progress and automated puzzle-solvability checks. Closed testing is underway.",
+    "stack": "Java · Android WebView · JavaScript · HTML5 · CSS3 · SharedPreferences · Python · Node.js",
+    "problem": "A casual puzzle game should offer short, replayable challenges without requiring a network connection or account. I wanted three distinct puzzle mechanics under one app, with fair progression and a way to recover from a difficult level without bypassing the puzzle. App updates also needed to preserve earned progress.",
+    "contribution": "I designed and developed Rainprint Puzzles as an independent mobile game, combining three distinct puzzle mechanics, 150 levels, persistent progression and optional solution assistance. I built the browser-based game interface and packaged it inside an Android Java WebView, with local progression stored in SharedPreferences. I verified the level catalogue with automated solvability checks before preparing the closed-test release.",
+    "approach": "The game runs entirely on the device. HTML5, CSS3 and vanilla JavaScript implement the interface and puzzle rules inside an Android WebView. The Java Android wrapper stores progression, points and best results in SharedPreferences, so the game does not need an online account or backend. Python supports puzzle generation and verification, while Node.js tests exercise game behavior and progression.",
+    "decisions": [
+      "Keep all three modes in one app with a shared home screen and a consistent points system.",
+      "Open the first five levels, then unlock the next five when the preceding group is completed. After level 40, unlock levels one at a time.",
+      "Charge 50 in-game Raindrop Points once to reveal a solution; the player must still solve the level manually. Assisted clears do not earn completion rewards.",
+      "Persist game progress locally and test reload, replay and migration behavior to reduce the risk of losing cleared levels after an update."
+    ],
+    "limitations": "The Android build is in Google Play closed testing, not public production. Wider device compatibility, difficulty tuning and real-player feedback are still being evaluated. Automated solvability is not evidence of player retention, downloads or commercial performance. There are no ads or real-money purchases in this build; no revenue claims are made.",
+    "flow": [
+      "Choose a game mode and level",
+      "Apply a local puzzle rule",
+      "Validate the board against the target",
+      "Record clears, rewards and unlocked levels locally"
+    ],
+    "heading": "Three puzzle mechanics in one offline mobile app",
+    "description": "Rainprint Puzzles is an independent Android game with Classic, Slide & Rain and Rain Run, offering 50 levels in each mode. It combines a Java WebView, a JavaScript puzzle engine and local state persistence, with automated checks for valid and assisted puzzle solutions.",
+    "seoTitle": "Rainprint Puzzles | Offline Android Puzzle Game Case Study",
+    "seoDescription": "Rainprint Puzzles is an offline Android puzzle game with 150 levels, three modes, Java WebView, local progress and tested solutions. Explore the closed beta.",
+    "detailSections": [
+      {
+        "heading": "Three modes, 150 levels",
+        "paragraphs": [
+          "Classic uses cloud controls to reproduce a target rain pattern within a limited number of drops. Slide & Rain adds row and column shifts to the same logic. Rain Run uses direction controls to glide until a rock or board edge stops the raindrop, with the objective of watering every flower. Each mode has 50 designed levels."
+        ]
+      },
+      {
+        "heading": "Persistent progression and solution assistance",
+        "paragraphs": [
+          "New unassisted clears earn 10 Raindrop Points, with two more for a clear without undo or restart. Points can unlock an optional 50-point solution reveal rather than skip a level. A revealed solution remains available, and the assisted clear does not award points. This keeps the assistance system separate from the actual gameplay rules.",
+          "Progress and point balances are restored when the app is reopened. Migration checks cover the intended upgrade path."
+        ]
+      },
+      {
+        "heading": "Android packaging and offline storage",
+        "paragraphs": [
+          "The Java Android wrapper packages the game assets inside a WebView and records saved state in SharedPreferences. The release targets Android 8 or later, does not request network access, and does not include advertising, analytics or payment SDKs. Progress is device-local, not synchronized to another device."
+        ]
+      },
+      {
+        "heading": "Automated verification of puzzle rules",
+        "paragraphs": [
+          "For the v0.5.1 release, automated checks independently verified all 150 ordinary solution routes and all 150 assisted solution routes. Additional checks covered reward eligibility, low-balance handling, cancellation, duplicate or stale confirmations, undo, replay, saved progress restoration and migration. These are software-level checks, not a substitute for human playtesting on Android devices."
+        ]
+      }
+    ],
+    "modified": "2026-12-31",
+    "searchQuery": "offline Android puzzle game Java WebView",
+    "projectStatus": "v0.5.1 (8), Google Play closed alpha since December 30, 2026",
+    "privateRepository": true,
+    "socialCard": true,
+    "figures": [
+      {
+        "file": "rainprint-classic.webp",
+        "width": 480,
+        "height": 421,
+        "placement": "hero",
+        "alt": "Classic puzzle with three cloud buttons and a three-by-three grid.",
+        "caption": "Classic: choose clouds to match a target rain pattern. Cropped from an actual Android beta screenshot."
+      },
+      {
+        "file": "rainprint-slide.webp",
+        "width": 480,
+        "height": 534,
+        "placement": "hero",
+        "alt": "Slide and Rain puzzle with cloud buttons and directional row and column controls.",
+        "caption": "Slide and Rain: shift rows or columns while matching the target. Cropped from an actual Android beta screenshot."
+      },
+      {
+        "file": "rainprint-run.webp",
+        "width": 480,
+        "height": 581,
+        "placement": "hero",
+        "alt": "Rain Run grid with flowers, rocks and a raindrop, plus direction controls.",
+        "caption": "Rain Run: navigate around rocks and water the flowers. Cropped from an actual Android beta screenshot."
+      }
+    ],
+    "publicBeta": {
+      "url": "https://rainprint-puzzles-beta.arunlabs-9161.chatgpt.site",
+      "label": "Join the free Android closed test",
+      "description": "Testing is voluntary and unpaid. Request access to the tester group first, then opt in using the same Google account on Google Play."
+    }
   }
 ]
