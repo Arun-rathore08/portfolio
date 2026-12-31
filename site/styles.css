@@ -608,3 +608,22 @@ main>section#blog-featured{padding-block:20px 24px}
 
 /* Responsive gallery for genuine screenshots in multi-figure project case studies. */
 .project-hero-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}.project-hero-gallery .project-evidence-visual{margin:0;min-width:0}.project-hero-gallery .project-evidence-visual img{object-fit:contain}.project-hero-gallery .project-evidence-visual figcaption{font-size:13px}@media(max-width:640px){.project-hero-gallery{grid-template-columns:minmax(0,1fr)}.project-hero-gallery .project-evidence-visual img{max-width:460px;margin:auto}}
+
+/* Temporary Jan 1–2 IST enhancement. Fits within existing hero top padding. */
+.home-hero.new-year-active{position:relative}
+.new-year-greeting{position:absolute;z-index:1;inset-block-start:0;inset-inline-start:50%;transform:translateX(-50%);font-size:12px;font-weight:650;line-height:15px;white-space:nowrap;color:#76531c;pointer-events:none;letter-spacing:.025em}
+:root[data-theme=dark] .new-year-greeting{color:#e9c77d}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .new-year-greeting{color:#e9c77d}}
+.new-year-confetti{position:absolute;inset:0;pointer-events:none}
+.new-year-confetti i{position:absolute;width:3px;height:3px;border-radius:1px;background:#d1a550;opacity:0;animation:new-year-sparkle 1.6s ease-out 1 both}
+.new-year-confetti i:nth-child(1){left:-14px;top:4px;--spark-x:-13px;--spark-y:-4px}
+.new-year-confetti i:nth-child(2){left:-9px;top:8px;--spark-x:-18px;--spark-y:4px;animation-delay:.08s}
+.new-year-confetti i:nth-child(3){left:-17px;top:9px;--spark-x:-10px;--spark-y:4px;animation-delay:.12s}
+.new-year-confetti i:nth-child(4){left:-8px;top:3px;--spark-x:-21px;--spark-y:-3px;animation-delay:.15s}
+.new-year-confetti i:nth-child(5){right:-14px;top:4px;--spark-x:13px;--spark-y:-4px}
+.new-year-confetti i:nth-child(6){right:-9px;top:8px;--spark-x:18px;--spark-y:4px;animation-delay:.08s}
+.new-year-confetti i:nth-child(7){right:-17px;top:9px;--spark-x:10px;--spark-y:4px;animation-delay:.12s}
+.new-year-confetti i:nth-child(8){right:-8px;top:3px;--spark-x:21px;--spark-y:-3px;animation-delay:.15s}
+@keyframes new-year-sparkle{0%{opacity:0;transform:translate(0,0) rotate(0)}20%{opacity:.8}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) rotate(75deg)}}
+@media(prefers-reduced-motion:reduce){.new-year-confetti{display:none!important}.new-year-confetti i{animation:none!important}}
+@media print{.new-year-greeting{display:none!important}}

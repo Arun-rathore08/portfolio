@@ -39,6 +39,28 @@ try{
  assert.ok(!indexableRoutes.includes("/projects/crm-automation/"),"Withdrawn project must not be indexable");
  assert.equal((await fetch(origin+"/projects/crm-automation/",{redirect:"manual"})).status,404,"Withdrawn project must be a real 404");
  browser=await browserType.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ // Temporary New Year homepage: exercise the rendered entry point with a
+ // deliberately different browser timezone and explicit IST boundary instants.
+ for(const [width,reducedMotion] of [[1440,"no-preference"],[390,"reduce"]]){
+  const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion,timezoneId:"America/Los_Angeles"});
+  await ctx.addInitScript(({key})=>{window.__newYearTestNow=Date.parse(sessionStorage.getItem("newYearTestInstant")||"2026-12-31T18:29:59Z");Date.now=()=>window.__newYearTestNow;localStorage.setItem(key,JSON.stringify({choice:"denied",expires:Date.now()+86400000}));},{key});
+  await ctx.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
+  const page=await ctx.newPage();await page.goto(origin+"/",{waitUntil:"load"});
+  const greeting=page.locator(".new-year-greeting"),hero=page.locator(".home-hero"),title=hero.locator("h1");
+  assert.equal(await greeting.count(),0,"No greeting before Jan 1 IST");
+  await page.evaluate(()=>document.fonts.ready);const baseline=await title.boundingBox();
+  for(const instant of ["2026-12-31T18:30:00Z","2027-01-02T18:29:50Z"]){
+   await page.evaluate(value=>sessionStorage.setItem("newYearTestInstant",value),instant);await page.reload({waitUntil:"load"});
+   await page.evaluate(()=>document.fonts.ready);assert.equal(await greeting.textContent(),"Hello, 2027!");assert.deepEqual(await title.boundingBox(),baseline,"Greeting must not shift the title");
+   const bounds=await greeting.boundingBox(),heroBounds=await hero.boundingBox();assert.ok(bounds.x>=heroBounds.x&&bounds.x+bounds.width<=heroBounds.x+heroBounds.width&&bounds.y>=heroBounds.y&&bounds.y+bounds.height<=(await hero.locator(".eyebrow").first().boundingBox()).y,"Greeting is constrained to reserved hero padding");
+   assert.equal(await greeting.evaluate(e=>getComputedStyle(e).pointerEvents),"none");
+   if(reducedMotion==="reduce")assert.equal(await greeting.locator(".new-year-confetti").count(),0,"Reduced motion must be static");
+   else{assert.equal(await greeting.locator(".new-year-confetti i").count(),8);await greeting.locator(".new-year-confetti").waitFor({state:"detached",timeout:3000});}
+  }
+  await page.evaluate(()=>{window.__newYearTestNow=Date.parse("2027-01-02T18:30:00Z");document.dispatchEvent(new Event("visibilitychange"));});assert.equal(await greeting.count(),0,"Open tab expires at Jan 3 IST");
+  await page.evaluate(()=>sessionStorage.setItem("newYearTestInstant","2027-01-02T18:30:00Z"));await page.reload({waitUntil:"load"});assert.equal(await greeting.count(),0,"Jan 3 IST must no-op");
+  await page.evaluate(()=>sessionStorage.setItem("newYearTestInstant","2027-01-01T00:00:00Z"));await page.goto(origin+"/projects/",{waitUntil:"load"});assert.equal(await greeting.count(),0,"Other routes must no-op");await ctx.close();
+ }
  let count=0,axeCount=0;
  for(const colorScheme of ["light","dark"]){
   const ctx=await browser.newContext({viewport:{width:390,height:900},colorScheme});
