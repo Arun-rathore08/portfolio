@@ -407,7 +407,8 @@
     ],
     "how-to-redact-a-pdf-permanently": [
       "how-to-check-pdf-metadata",
-      "pdf-reading-order"
+      "pdf-reading-order",
+      "pdf-signature-validation"
     ],
     "langgraph-multi-agent-architecture": [
       "ai-agent-testing",
@@ -436,7 +437,8 @@
     ],
     "pdf-reading-order": [
       "how-to-redact-a-pdf-permanently",
-      "how-to-check-pdf-metadata"
+      "how-to-check-pdf-metadata",
+      "pdf-page-labels-ambiguous-page-numbers"
     ],
     "fastapi-ai-api": [
       "n8n-vs-python",
@@ -464,7 +466,8 @@
     ],
     "how-to-check-pdf-metadata": [
       "how-to-redact-a-pdf-permanently",
-      "pdf-reading-order"
+      "pdf-reading-order",
+      "pdf-embedded-attachments"
     ],
     "ai-agent-approval-testing": [
       "ai-agent-testing",
@@ -544,6 +547,16 @@
       "python-ocr-libraries",
       "check-pdf-accessibility",
       "python-data-cleaning"
+    ],
+    "pdf-ocr-stale-rendered-page-verification": [
+      "pdf-page-labels-ambiguous-page-numbers",
+      "make-scanned-pdf-searchable",
+      "check-pdf-accessibility"
+    ],
+    "pdf-page-labels-ambiguous-page-numbers": [
+      "pdf-ocr-stale-rendered-page-verification",
+      "pdf-reading-order",
+      "pdf-data-extraction-python"
     ]
   },
   "homepage": {
