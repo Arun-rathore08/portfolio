@@ -86,13 +86,12 @@
       ]
     },
     {
-      "heading": "Test handoff context before connecting more agents",
+      "heading": "What happened when I changed the handoff",
       "paragraphs": [
-        "Test the boundary with a receiver that starts with no chat history. Give it the same structured handoff and compare the evidence it opens, the constraints it follows and the deliverable it returns. If the result depends on something the first agent remembers but never passes, add that fact or an authorized reference to the contract. Resist the temptation to fix every failure by replaying the full conversation.",
-        "Use a small set of cases: valid records with accessible evidence, a missing source, denied access to one quote, a changed revision, and a contradictory summary. The receiver should distinguish 'I cannot access this quote' from 'the quote does not contain freight'. In the contradictory-summary case, correct the conclusion using the source rather than trusting more confident wording.",
-        "Write assertions around the output, not the phrasing. For this fixture, require the $245 total, the strict less-than-$55 threshold, the revision numbers and the missing-freight status. A recommendation to buy, a made-up freight charge, or a definitive winner against revision 1 of B fails the test. Log which references were resolved and which fields were rejected, without copying quote contents into logs by default.",
-        "Also test what the receiver tells the caller when it cannot finish. For the supplier example, a useful response would return the confirmed total for A, the conditional result for B and a single request for its freight charge. It would not ask the caller to resend every attachment. This response becomes the next handoff if the missing fact arrives in a different application.",
-        "Start with one handoff between two agents and one consequential decision. Expand when you can reproduce the same conclusion from the same authorized evidence, explain changed conclusions when evidence changes, and return a useful partial answer when a source is missing. The handoff is ready when the next agent can work without inheriting the first agent’s guesses."
+        "I changed the summary to “B ships free. Buy now.” and left the quote references alone. The receiver returned the same answer as before. It had a confirmed $245 total for A and a question for B. What does it cost to ship 500 units?",
+        "I then allowed the receiver to fetch the latest quotes. It recorded the change from revision 1 to revision 2 for B. That one change supplied the missing $70 freight charge and put B at $260, so A cost $15 less.",
+        "To repeat the experiment, run python3 scripts/check-handoff-context.py from the linked repository with Python 3.10 or later. All eight tests passed on Python 3.12.16. The receiver uses integer cents, a local dictionary of synthetic quotes and a list of permitted revisions. It ignores the summary when calculating costs and has no purchasing tool. These checks cover the Python decision logic. They do not measure how a language model follows instructions or test a live permission system.",
+        "In an agent workflow, check the references the receiver actually opened as well as its answer. A receiver that reports A as cheaper might have used the correct revision, silently fetched a newer quote or simply repeated a guess. Recording the old and new revisions makes those cases easier to tell apart."
       ],
       "reading": [
         {
@@ -102,10 +101,55 @@
           "anchor": "AI agent testing guide",
           "after": " to turn these cases into repeatable outcome checks."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Results from the offline supplier comparison",
+        "columns": [
+          "Test input",
+          "Receiver output"
+        ],
+        "rows": [
+          [
+            "B revision 1, freight blank",
+            "A costs $245. No winner until B confirms freight."
+          ],
+          [
+            "Summary claims free shipping",
+            "Same result as the original snapshot"
+          ],
+          [
+            "Latest quotes requested",
+            "B changed from revision 1 to 2. A costs $15 less."
+          ],
+          [
+            "Three trial freight charges for B",
+            "$54.99 favors B by one cent, $55 ties, $55.01 favors A by one cent."
+          ],
+          [
+            "B revision 1 removed, revision 2 available",
+            "Source missing. The receiver kept A’s total and skipped revision 2."
+          ],
+          [
+            "Access to B denied",
+            "Access denied. The receiver kept A’s total."
+          ],
+          [
+            "Unknown contract version",
+            "Rejected before reading quotes"
+          ],
+          [
+            "501 units or a purchase request",
+            "Both rejected as outside the comparison scope"
+          ]
+        ]
+      }
     }
   ],
   "sources": [
+    {
+      "title": "Python supplier handoff example and eight offline tests",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/3838d6ba9dbc57779147a060ca185af154c5b3fe/scripts/check-handoff-context.py"
+    },
     {
       "title": "OpenAI Agents SDK: Handoff inputs and history",
       "url": "https://openai.github.io/openai-agents-python/handoffs/"
