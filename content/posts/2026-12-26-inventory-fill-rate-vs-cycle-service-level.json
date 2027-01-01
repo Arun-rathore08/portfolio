@@ -51,7 +51,8 @@
             "5 / 10 (50%)"
           ]
         ]
-      }
+      },
+      "utility": "inventory-service"
     },
     {
       "heading": "Unit fill rate is not order or order-line fill rate",
