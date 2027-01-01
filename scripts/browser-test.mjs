@@ -360,6 +360,21 @@ try{
  for(const [slug,id,expected,field,value,next] of [["evaluate-rag-before-changing-models","rag-retrieval","Recall: 50.0%; precision: 33.3%.","matches","2","Recall: 100.0%; precision: 66.7%."],["real-time-ai-voice-agent","voice-latency","Sequential estimate: 1.100 seconds.","model","950","Sequential estimate: 1.600 seconds."],["inventory-forecasting-stockouts","reorder-point","Illustrative reorder point: 170 units.","lead","10","Illustrative reorder point: 230 units."]]){
   await evidencePage.setViewportSize({width:390,height:900});await evidencePage.goto(origin+"/blog/"+slug+"/");const box=evidencePage.locator('[data-article-utility="'+id+'"]');await box.locator("..").locator("summary").click();await box.waitFor({state:"visible"});const output=box.locator("[data-utility-result]");assert.equal(await output.textContent(),expected);await box.locator('[data-utility-field="'+field+'"]').fill(value);assert.equal(await output.textContent(),next);await box.locator('[data-utility-field="'+field+'"]').fill("-1");assert.match(await output.textContent(),/Enter whole numbers/);if(id==="rag-retrieval"){await box.locator('[data-utility-field="matches"]').fill("4");assert.match(await output.textContent(),/cannot exceed/);await box.locator('[data-utility-field="matches"]').fill("0");await box.locator('[data-utility-field="relevant"]').fill("0");assert.match(await output.textContent(),/Recall: undefined/);}assert.ok(await box.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
  }
+ await evidencePage.goto(origin+"/blog/moq-vs-case-pack/");
+ const calculator=evidencePage.locator('[data-article-utility="case-pack"]');
+ await calculator.locator("..").locator("summary").click();
+ const checkOrder=async(field,value,expected)=>{
+  if(field)await calculator.locator('[data-utility-field="'+field+'"]').fill(value);
+  assert.match(await calculator.locator("output").textContent(),expected);
+ };
+ await checkOrder(null,null,/Review required.*by 10 units.*120 units .*5 cartons.*Minimum adds 30, carton rounding adds 20/);
+ await checkOrder("capacity","120",/Within.*120 units/);
+ await checkOrder("need","120",/Within.*5 cartons.*Minimum adds 0, carton rounding adds 0/);
+ await checkOrder("need","121",/Review required.*by 24 units.*144 units .*6 cartons/);
+ await checkOrder("need","0",/No order needed/);
+ for(const value of ["0","-1","1.5",""])await checkOrder("pack",value,/Enter whole numbers/);
+ await checkOrder("pack","24",/No order needed/);
+ assert.ok(await calculator.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
  await evidenceCtx.close();
  // The compact navigation must initialize before the deferred enhancement bundle.
  // Block that bundle to verify the header remains usable, without an initial expanded row.
