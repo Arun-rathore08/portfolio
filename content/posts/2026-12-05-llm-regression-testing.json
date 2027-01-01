@@ -84,7 +84,7 @@
       "paragraphs": [
         "The accompanying llm_regression_gate.py file demonstrates the comparison logic independently of any language model. Each expected result is a tuple containing the enquiry route, property reference and viewing date. The baseline and candidate are hand-authored fixture outputs, not responses collected from real models.",
         "Run python llm_regression_gate.py using Python 3.9 or later. The script checks that both runs contain exactly the expected case IDs, compares their fields, reports newly failed and newly passing cases, and refuses release if the critical ambiguous-listing case fails. The aggregate pass count must also be at least as high as the baseline.",
-        "In the local run, the baseline passed three of five cases and the candidate passed four. The candidate improved two cases but broke the critical ambiguous-listing case, so the gate returned release_allowed=False. The script also verified that a fully correct candidate passes and an incomplete run is rejected. This is a reproducible test of the release rule, not evidence of LLM performance."
+        "In this AI-assisted local demonstration with synthetic results, the baseline passed three of five cases and the candidate passed four. The candidate improved two cases but broke the critical ambiguous-listing case, so the gate returned release_allowed=False. The script also verified that a fully correct candidate passes and an incomplete run is rejected. This is a reproducible test of the release rule, not evidence of LLM performance."
       ],
       "table": {
         "caption": "Results from the deterministic paired regression fixture",
@@ -126,7 +126,7 @@
       "heading": "Which regressions can still pass the release check?",
       "paragraphs": [
         "Suppose the candidate fixes missing-date but breaks known-date. The score stays at three out of five. The ambiguous listing still triggers a clarification, so the release check passes even though the application now mishandles a date the customer supplied.",
-        "I kept the baseline fixed and gave each of the five candidate cases two possible results, correct or incorrect. Running python examples/llm_regression_gate.py from the repository root checks all 32 combinations. The rule accepts 11. Seven of those lose at least one previously correct result. These counts describe the rule itself. They do not estimate how often a model will fail.",
+        "The script holds the baseline fixed and gives each of the five candidate cases two possible results, correct or incorrect. Running python examples/llm_regression_gate.py from the repository root checks all 32 combinations. The rule accepts 11. Seven of those lose at least one previously correct result. These counts describe the rule itself. They do not estimate how often a model will fail.",
         "If losing a confirmed date could create a wrong booking, add known-date to the critical set. If every previously correct case must keep passing, reject any candidate with a nonempty regressions list. Those policies answer different questions, so choose one before looking at the candidate score."
       ]
     },
