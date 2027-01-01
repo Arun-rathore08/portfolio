@@ -2383,7 +2383,7 @@
     "url": "https://github.com/Arun-rathore08/ChatBot",
     "description": "Early chatbot combining Django web application components and OpenAI.",
     "seoTitle": "Django OpenAI Chatbot with User-Specific Chat History",
-    "seoDescription": "Explore a historical Django OpenAI chatbot prototype with account authentication, user-specific chat records, JSON responses and SDK compatibility limits.",
+    "seoDescription": "Trace a Django chatbot request from filtered history to a mocked OpenAI reply and see why a timestamp error stops the database write and JSON response.",
     "heading": "Django OpenAI Chatbot with Python",
     "detailSections": [
       {
@@ -2402,19 +2402,27 @@
       {
         "heading": "Historical OpenAI integration and failure handling",
         "paragraphs": [
-          "The helper uses a historical mixture of SDK call conventions. Current compatibility is not verified. It catches provider exceptions and converts them to response text, rather than returning a distinct error status. The chat view also imports timezone from Python's datetime module while attempting to call timezone.now. This needs review before the persistence path can be considered functional.",
+          "The historical helper mixes SDK call conventions and converts provider exceptions to response text. I isolated a separate failure by replacing the helper with a successful reply. That let me test the code after the model call without sending a prompt to a provider.",
           "A modernized implementation should load credentials from a protected environment, validate message inputs, separate provider errors from successful answers and check the current supported SDK interface. Keep user messages private and avoid exposing raw provider errors. These are proposed improvements, not changes made to the chatbot itself."
+        ]
+      },
+      {
+        "heading": "Where the reply disappears before the database write",
+        "paragraphs": [
+          "I ran the original chat function with a fictional user and mocked Django dependencies. A GET passed the user to the history filter and sent the filtered result to chat.html. The model helper received no calls.",
+          "Next I posted “hello”. The helper returned “fixture reply” once. Python then raised AttributeError while evaluating created_at=timezone.now(). The view imports timezone from datetime, whose timezone class has no now method. The Chat constructor, save() and JsonResponse each recorded zero calls.",
+          "I would first change the import to use django.utils.timezone, then rerun the same request against a test database. The next check is whether exactly one row contains the same answer shown in the JSON response. Retrying the model call alone would repeat work before the same failure."
         ]
       },
       {
         "heading": "Chatbot acceptance checks and development boundaries",
         "paragraphs": [
-          "Use a mocked model response to check the request and database record without making a paid provider call. Include a signed-out request, two fictional users, an empty message and a provider failure. Test that one user cannot retrieve another user's saved conversation. A separate integration test would establish current provider compatibility.",
+          "The isolated test bypassed the login decorator. It checks which filter the view requests. Verifying account isolation still needs signed-out requests and two separate users with real test records. I would also cover empty input and a simulated provider failure.",
           "This is an early 2024 Django chatbot prototype. No model request, credential validation, deployment or end-to-end execution was performed for this case-study update."
         ]
       }
     ],
-    "modified": "2026-12-11",
+    "modified": "2027-01-01",
     "searchQuery": "Django OpenAI chatbot Python",
     "projectStatus": "Historical Django chatbot prototype",
     "evidence": {
@@ -2425,9 +2433,14 @@
           "title": "Django chat views",
           "url": "https://github.com/Arun-rathore08/ChatBot/blob/8ad308dbf982ab9a9d0749d931800f197f293f19/myAI/views.py",
           "description": "Historical authentication and model-response view functions."
+        },
+        {
+          "title": "Reproduce the offline prototype checks",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/a60fe7f85ed6c243ea0d3a6ead2879dbb0443b72/scripts/check-prototype-evidence.cjs",
+          "description": "The script lists the three source files and revisions, verifies their hashes and runs the mocked Python view and Chromium layout checks."
         }
       ],
-      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+      "note": "I tested the view in isolation with a mocked reply. The original repository, database and provider configuration were unchanged."
     }
   },
   {
@@ -2585,19 +2598,27 @@
       {
         "heading": "Historical countdown and responsive layout",
         "paragraphs": [
-          "The car page has a JavaScript countdown with a historical target of June 1, 2024, at 13:00. An offline test executed the pinned timer script with a fictional clock and simulated countdown element. Across three viewer timezones, six checks per timezone verified the days, hours, minutes and seconds, the exact zero display, expiry on the first negative interval and cancellation of the timer. The date has no explicit timezone, so the target instant differs between UTC, India and New York; the initial display is not updated until the first scheduled callback. No live launch or browser test was performed.",
+          "The car page has a JavaScript countdown with a historical target of June 1, 2024, at 13:00. An offline test executed the pinned timer script with a fictional clock and simulated countdown element. Across three viewer timezones, six checks per timezone verified the days, hours, minutes and seconds, the exact zero display, expiry on the first negative interval and cancellation of the timer. The date has no explicit timezone, so the target instant differs between UTC, India and New York; the initial display is not updated until the first scheduled callback. I tested the countdown separately from the team layout.",
           "Bootstrap column classes and wrapping team cards are source-level layout features. They do not prove usability at every screen width. The car hero has a fixed height, while team cards use a fixed width. The external Bootstrap scripts also need to load for the navigation toggle to work."
+        ]
+      },
+      {
+        "heading": "How 17 profile cards wrap at four viewport widths",
+        "paragraphs": [
+          "I loaded the team HTML and its stylesheet offline in Chromium 158. I grouped the cards by their top position within each department. At 320 and 390 CSS pixels, every card occupied its own row. At 768 pixels, the two five-person groups each split into rows of four and one. Sales and Marketing split into four and three.",
+          "At 1280 pixels, each five-person group fit on one row. The seven-person group still left one card on a second row. Seven 150-pixel cards and six 32-pixel gaps need 1,242 pixels. The outer section alone uses 64 pixels of horizontal padding, leaving at most 1,216 pixels.",
+          "The document had zero horizontal overflow at all four widths. A check that only compares document width with viewport width would miss that last card sitting alone. I would review the row balance before changing the gap or the card width."
         ]
       },
       {
         "heading": "Frontend validation and accessibility boundaries",
         "paragraphs": [
           "Useful browser checks include resizing both pages, using the navigation with a keyboard and checking long profile names. Review meaningful image descriptions, the visibility of focus indicators and the contact form's feedback. The car specifications and profile placeholders are sample content, not independently verified commercial information.",
-          "The reviewed files demonstrate HTML structure, CSS layout and a basic timer. No live site, form submission, browser rendering or accessibility certification was verified in this update."
+          "I disabled external requests for the layout check, so image loading and real profile photos remain untested. I did not submit the car form or test a live deployment."
         ]
       }
     ],
-    "modified": "2026-12-26",
+    "modified": "2027-01-01",
     "searchQuery": "HTML CSS landing page design project",
     "projectStatus": "Static frontend learning project",
     "evidence": {
@@ -2608,9 +2629,19 @@
           "title": "Static team page",
           "url": "https://github.com/Arun-rathore08/web_page/blob/4fb672794652693094bef998ead996776a62a748/team_page.html",
           "description": "Source shows organizational headings and content hierarchy."
+        },
+        {
+          "title": "Team card widths, spacing and wrapping",
+          "url": "https://github.com/Arun-rathore08/web_page/blob/4fb672794652693094bef998ead996776a62a748/style.css",
+          "description": "The .team, .team-members and .team-member rules determine how much space a row needs."
+        },
+        {
+          "title": "Reproduce the offline prototype checks",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/a60fe7f85ed6c243ea0d3a6ead2879dbb0443b72/scripts/check-prototype-evidence.cjs",
+          "description": "The script lists the three source files and revisions, verifies their hashes and runs the mocked Python view and Chromium layout checks."
         }
       ],
-      "note": "Source inspection only. Current runtime compatibility and end-to-end behavior were not independently tested in this update."
+      "note": "I measured the team layout with local HTML and CSS. The countdown used a simulated clock. Neither check establishes keyboard or screen-reader accessibility."
     }
   },
   {
