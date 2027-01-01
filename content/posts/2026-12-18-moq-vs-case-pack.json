@@ -86,7 +86,8 @@
         "Write down what the cap actually means. A limit of 110 sleeves on one purchase order is not the same as space for 110 additional sleeves at delivery. For capacity, account for usable shelves and the stock expected to remain when the delivery arrives. A buyer may be able to agree to split receipts or a different pack size, but those terms must come from the supplier. The workbook should not assume them.",
         "If the cap is a preference rather than a hard limit, show the excess and its cost without changing the calculation. For the 70-sleeve requirement, ordering 120 brings in 50 extra sleeves. A buyer can weigh shelf space, cash tied up and likely demand before approving. A valid quantity is the smallest order that meets the stated rules, not proof that it is the best commercial purchase.",
         "The opposite case is also worth checking. If the requirement is 121 and the cap is 130, then five cartons are valid for the supplier and fit the cap, but they leave one sleeve of demand uncovered. That is a partial fill, not a valid result for the original request. A buyer might accept it and record the residual shortage or source the last sleeve elsewhere. Keep that exception visible rather than rewriting the demand input to 120."
-      ]
+      ],
+      "utility": "case-pack"
     },
     {
       "heading": "What to show the buyer before export",
