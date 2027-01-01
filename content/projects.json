@@ -1251,7 +1251,7 @@
         },
         {
           "title": "Reproduce the case study checks in Node.js",
-          "url": "https://github.com/Arun-rathore08/portfolio/blob/bd426439da3b4c804093249aea0891d482aa04e9/scripts/check-case-evidence.cjs",
+          "url": "https://github.com/Arun-rathore08/portfolio/blob/ae6a38fb9a318fdb021ab97c44383535b788e47a/scripts/check-case-evidence.cjs",
           "description": "From the repository root, run node scripts/check-case-evidence.cjs. It checks the published examples locally without accessing customer records or calling external services."
         }
       ],
