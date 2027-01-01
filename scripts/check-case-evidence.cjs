@@ -37,8 +37,8 @@ assert.deepEqual(mentions,[false,true,true]);
 // The released native-text sample documents separate scope and policy outcomes.
 const pdf = Object.fromEntries(rows("pdf-proof"));
 assert.equal(pdf["Native text"],"Completed");
-const omitted = ["Object fields","OCR","Accessibility"].filter(k=>pdf[k].startsWith("Skipped"));
-assert.equal(omitted.length,3);
+const omitted = ["Object fields","OCR","Overlay assessment","Accessibility"].filter(k=>pdf[k].startsWith("Skipped"));
+assert.equal(omitted.length,4);
 
 // This is a model of a revision pointer, not an integration test.
 const revisions = new Map([[1,"Review only"],[2,"Review and export"]]);
