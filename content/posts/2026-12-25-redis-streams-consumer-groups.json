@@ -2,7 +2,7 @@
   "slug": "redis-streams-consumer-groups",
   "title": "Redis Streams: Reliable Consumer Groups and Recovery",
   "seoTitle": "Redis Streams: Reliable Consumer Groups and Recovery",
-  "description": "Learn how Redis Streams consumer groups deliver jobs, acknowledge work, recover crashed workers and prevent duplicate side effects with durable event IDs.",
+  "description": "Follow a Redis Streams job through XAUTOCLAIM and XACK. A Redis 7.4.2 and SQLite test shows how three processing attempts produced one database row.",
   "date": "2026-12-25",
   "category": "AI engineering",
   "services": [
@@ -52,20 +52,58 @@
       ]
     },
     {
-      "heading": "Try a small crash-recovery exercise",
+      "heading": "Recover a pending entry with XAUTOCLAIM",
       "paragraphs": [
         "Use an isolated local Redis 7 or later instance with no production data. The exercise below uses a fresh stream name and a fixed synthetic entry ID to make it easier to observe the transitions. Run the commands in order in an interactive redis-cli session. The first consumer receives the request but deliberately does not acknowledge it. After the first XPENDING command, wait at least five seconds before entering XAUTOCLAIM.",
-        "The expected result after XREADGROUP is one delivered entry, followed by a pending count of one. XAUTOCLAIM should transfer the eligible entry to worker-b. XACK should then return one and the final XPENDING summary should show zero pending. XRANGE should still return the original entry. This is a reproducible command exercise with expected outcomes from the documented semantics; it was not run against a Redis server for this article.",
+        "I ran this sequence against Redis 7.4.2. After XREADGROUP, XPENDING showed one entry for worker-a. I left it unacknowledged for 5.1 seconds. XAUTOCLAIM returned entry 1-0 to worker-b and the delivery count rose from one to two. XACK returned 1. Repeating that acknowledgment returned 0. The group had no pending work, yet XRANGE still returned the entry.",
         "For an actual worker, repeat the claim scan from its returned cursor until the scan completes, and revisit pending work periodically. An empty batch does not always mean there is nothing more to scan. In Redis 7 and later the reply also includes IDs that were cleared from the pending list because the underlying stream entries no longer exist. Treat those IDs as reconciliation evidence, not successful processing."
       ],
       "code": "XGROUP CREATE demo:reports:20261225 workers 0 MKSTREAM\nXADD demo:reports:20261225 1-0 event_id evt-101 tenant tenant-a\nXREADGROUP GROUP workers worker-a COUNT 1 STREAMS demo:reports:20261225 >\nXPENDING demo:reports:20261225 workers\nXAUTOCLAIM demo:reports:20261225 workers worker-b 5000 0-0 COUNT 10\nXACK demo:reports:20261225 workers 1-0\nXPENDING demo:reports:20261225 workers\nXRANGE demo:reports:20261225 - +"
+    },
+    {
+      "heading": "Three attempts, two stream IDs and one report",
+      "paragraphs": [
+        "What if worker-a already wrote the report? I used an in-memory SQLite table with a primary key on (tenant, event). The first worker committed a row for tenant-a and evt-101. I skipped the acknowledgment to simulate the gap between the database commit and XACK.",
+        "After worker-b claimed the entry, I tried the same insert again. Then I appended the same event as a new stream entry, 2-0, to simulate a producer retry. Both repeats hit the same database key. The insert used ON CONFLICT(tenant, event) DO NOTHING, with event holding the event_id field.",
+        "A check based only on the stream ID would catch the second attempt and miss the third. The table key worked because the producer reused evt-101 for the same request. If it generates a fresh event ID on every retry, the database needs a different business key.",
+        "To repeat the test, run python3 scripts/check-redis-recovery.py from the linked repository with Python 3.10 or later, redis-server and redis-cli on your path. The script starts a temporary Redis instance on loopback. It keeps the SQLite connection open throughout, so this tests duplicate delivery within one run. It does not test restart durability or external side effects."
+      ],
+      "table": {
+        "caption": "Observed writes for tenant-a and event evt-101",
+        "columns": [
+          "Attempt",
+          "Stream ID",
+          "Rows inserted",
+          "Total rows"
+        ],
+        "rows": [
+          [
+            "Initial delivery to worker-a",
+            "1-0",
+            "1",
+            "1"
+          ],
+          [
+            "Claim by worker-b",
+            "1-0",
+            "0",
+            "1"
+          ],
+          [
+            "Producer retry delivered to worker-a",
+            "2-0",
+            "0",
+            "1"
+          ]
+        ]
+      }
     },
     {
       "heading": "Commit business results before acknowledging work",
       "paragraphs": [
         "Use the logical event identifier in the destination database, not a temporary worker name or only the Redis stream entry ID. For a database-local effect, store a processed-event record under a unique constraint in the same transaction as the business mutation. If the identifier already exists with the expected payload identity, skip the duplicate mutation. If the same identifier arrives with conflicting business data, quarantine or reconcile it rather than treating it as an ordinary successful replay.",
         "The order is important: begin the database transaction, attempt insertion into the processed-event table, apply the report update only if the insertion succeeded, then commit. Acknowledge the Redis message only after the transaction commits. If the entire transaction fails, the completion record and report update roll back together and the message remains eligible for recovery.",
-        "In a small synthetic Python and SQLite exercise for this article, the processed-event table had a primary key on event_id and the report table had one counter. Processing evt-101 incremented the counter once. Replaying the same event did not increment it. Processing evt-102 raised a deliberate exception before commit; both changes rolled back. Retrying evt-102 succeeded. The final counter was two, with two distinct processed-event rows. This validates the local transaction example, not Redis delivery, multi-worker concurrency, deployment performance or external services.",
+        "In a separate SQLite rollback test, the processed-event table had a primary key on event_id and the report table had one counter. Processing evt-101 incremented the counter once. Replaying the same event did not increment it. Processing evt-102 raised a deliberate exception before commit; both changes rolled back. Retrying evt-102 succeeded. The final counter was two, with two distinct processed-event rows. This validates the local transaction example, not Redis delivery, multi-worker concurrency, deployment performance or external services.",
         "Do not apply the same guarantee to a call to an email provider, payment service or another external API. A database transaction cannot roll back an external action. Use a stable idempotency key that the recipient actually honors, or a reconciliation workflow that can establish whether an earlier call succeeded. In some cases the correct response is to stop for review rather than retry blindly."
       ],
       "table": {
@@ -166,6 +204,10 @@
   ],
   "sources": [
     {
+      "title": "Python reproduction script for Redis Streams and SQLite",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/13d2ea39aa6b50ce162750ca2d98dfea4bea6a60/scripts/check-redis-recovery.py"
+    },
+    {
       "title": "Redis Streams data type and consumer groups",
       "url": "https://redis.io/docs/latest/develop/data-types/streams/"
     },
@@ -197,5 +239,6 @@
       "title": "Redis streaming with redis-py",
       "url": "https://redis.io/docs/latest/develop/use-cases/streaming/redis-py/"
     }
-  ]
+  ],
+  "modified": "2027-01-01"
 }
