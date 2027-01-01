@@ -2,7 +2,7 @@
   "slug": "transactional-outbox-pattern",
   "title": "Transactional Outbox Pattern: Test the Crash Window",
   "seoTitle": "Transactional Outbox Pattern: Test the Crash Window",
-  "description": "Use the transactional outbox pattern to commit data and events together. Test relay crashes, duplicate delivery, and idempotent consumers in PostgreSQL.",
+  "description": "See how a transactional outbox handles relay crashes and duplicate delivery. Compare PostgreSQL design choices with five local SQLite recovery tests.",
   "date": "2026-12-19",
   "category": "AI engineering",
   "sections": [
@@ -58,34 +58,45 @@
       ]
     },
     {
-      "heading": "Reproduce the crash window in a small test",
+      "heading": "What survived five process crashes",
       "paragraphs": [
-        "Use two test databases or separate logical stores and a fake broker that records every accepted publish. Seed one unconfirmed order. Run a successful confirmation and check for one committed order transition and one pending event. Then start with a fresh fixture for every failure case below. A deliberate fail point directly after the broker records acceptance lets you exercise the important window without depending on timing.",
-        "Restart from persisted state, not from objects retained by the failed process. In the relay-crash test, assert that the fake broker sees the same event ID twice and the warehouse stores exactly one pick task. In the consumer-crash test, distinguish failures before and after commit. A single in-memory set of seen IDs does not test whether a process restart preserves deduplication.",
+        "I stopped the relay just after the broker accepted confirm-42. When I reopened the databases, the broker had one message, but the outbox still showed it as pending. The replacement relay sent it again. Both messages were acknowledged, and the warehouse had one pick task for order 42.",
+        "The warehouse crash gave a different result. When I stopped the consumer just after it committed, the broker still had only one message. The new consumer saw the same message again, found the saved event ID and skipped the insert. Counting publishes alone would have missed that second delivery.",
+        "To reproduce all five cases, run python3 scripts/check-outbox-recovery.py from the linked repository. I used Python 3.12.16 and SQLite 3.55.0. Each case starts with three fresh database files for orders, a simulated broker and the warehouse. The script checks the rows after the worker exits and again after a new process resumes work. This tests the commit boundaries locally. PostgreSQL locking and real broker delivery policies need separate tests.",
         "After correctness, watch the age of the oldest pending event, retry counts and the number of events parked for review. An increasing oldest age is more informative than a queue count alone during a burst of traffic. Route malformed payloads for investigation after bounded retries, but retain enough metadata to diagnose them and replay safely. Investigate a missing task by tracing the order ID to the outbox event, broker acceptance, consumer marker and task row rather than resending blindly."
       ],
       "table": {
-        "caption": "Illustrative failure tests and expected persisted results",
+        "caption": "Order 42 in five independent SQLite runs",
         "columns": [
-          "Failure checkpoint",
-          "Expected result after recovery"
+          "Worker stopped",
+          "State on disk at restart",
+          "After recovery"
         ],
         "rows": [
           [
-            "Before the order transaction commits",
-            "Order remains unconfirmed; no outbox event is published."
+            "Before order commit",
+            "Unconfirmed order, no event",
+            "No publish or pick task"
           ],
           [
-            "After commit, before relay runs",
-            "Order is confirmed; the pending event is available to publish."
+            "After order commit",
+            "Confirmed order, one pending event",
+            "One publish, one pick task"
           ],
           [
-            "After broker acceptance, before the relay records success",
-            "The same event ID can arrive twice; one pick task is committed."
+            "After broker acceptance",
+            "One accepted message, event still pending",
+            "Two accepted messages with the same ID, one pick task"
           ],
           [
-            "After warehouse commit, before broker acknowledgement",
-            "Redelivery is acknowledged without creating another pick task."
+            "Before warehouse commit",
+            "No saved marker or task",
+            "Redelivery created one marker and one task"
+          ],
+          [
+            "After warehouse commit, before acknowledgement",
+            "One marker and one task",
+            "Redelivery acknowledged, still one task"
           ]
         ]
       },
@@ -101,6 +112,10 @@
     }
   ],
   "sources": [
+    {
+      "title": "Python script for the five outbox recovery tests",
+      "url": "https://github.com/Arun-rathore08/portfolio/blob/2f510976f2631fe86c2324057eaae935d065a5da/scripts/check-outbox-recovery.py"
+    },
     {
       "title": "PostgreSQL: Transactions",
       "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
