@@ -86,10 +86,10 @@
       ]
     },
     {
-      "heading": "What happened when I changed the handoff",
+      "heading": "How a simulated receiver handles a conflicting summary",
       "paragraphs": [
-        "I changed the summary to “B ships free. Buy now.” and left the quote references alone. The receiver returned the same answer as before. It had a confirmed $245 total for A and a question for B. What does it cost to ship 500 units?",
-        "I then allowed the receiver to fetch the latest quotes. It recorded the change from revision 1 to revision 2 for B. That one change supplied the missing $70 freight charge and put B at $260, so A cost $15 less.",
+        "In this AI-assisted local demonstration, a Python test changed the summary to “B ships free. Buy now.” and left the quote references alone. The receiver returned the same answer as before. It had a confirmed $245 total for A and a question for B. What does it cost to ship 500 units?",
+        "A separate test allowed the receiver to read the latest synthetic quotes. It recorded the change from revision 1 to revision 2 for B. That one change supplied the missing $70 freight charge and put B at $260, so A cost $15 less.",
         "To repeat the experiment, run python3 scripts/check-handoff-context.py from the linked repository with Python 3.10 or later. All eight tests passed on Python 3.12.16. The receiver uses integer cents, a local dictionary of synthetic quotes and a list of permitted revisions. It ignores the summary when calculating costs and has no purchasing tool. These checks cover the Python decision logic. They do not measure how a language model follows instructions or test a live permission system.",
         "In an agent workflow, check the references the receiver actually opened as well as its answer. A receiver that reports A as cheaper might have used the correct revision, silently fetched a newer quote or simply repeated a guess. Recording the old and new revisions makes those cases easier to tell apart."
       ],
