@@ -99,10 +99,13 @@ if(previousOrigin){
 }
 
 const updatedProjects=cloned(projects);
-updatedProjects[0].modified="2027-01-01";
+// Keep the simulated edit newer than every published page, including new posts.
+const latestDate=[...normal["sitemap.xml"].matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map(match=>match[1]).sort().at(-1);
+const editDate=new Date(Date.parse(latestDate)+86400000).toISOString().slice(0,10);
+updatedProjects[0].modified=editDate;
 const updated=render(updatedProjects,cloned(posts),cloned(services),assets,cloned(seo));
 for(const route of ["/","/projects/","/projects/"+updatedProjects[0].slug+"/"]){
-  assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+route+"</loc><lastmod>2027-01-01</lastmod>"),"Sitemap did not pick up the changed project date for "+route);
+  assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+route+"</loc><lastmod>"+editDate+"</lastmod>"),"Sitemap did not pick up the changed project date for "+route);
 }
 assert.ok(updated["sitemap.xml"].includes("<loc>"+assets.siteOrigin+"/about/</loc></url>"),"About should omit an unknown lastmod");
 assert.throws(()=>generate(posts.concat([cloned(posts[0])])),/duplicate slug/i);
