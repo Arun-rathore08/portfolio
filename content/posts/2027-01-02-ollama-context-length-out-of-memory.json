@@ -1,0 +1,72 @@
+{
+  "slug": "ollama-context-length-out-of-memory",
+  "title": "How to Set Ollama Context Length When Memory Runs Out",
+  "seoTitle": "How to Set Ollama Context Length When Memory Runs Out",
+  "description": "Check Ollama context length with ollama ps, adjust num_ctx and work out whether a memory error comes from the context window, model size or parallel requests.",
+  "date": "2027-01-02",
+  "category": "AI engineering",
+  "services": ["rag-application-development"],
+  "sections": [
+    {
+      "heading": "Why does the same model work in chat but fail in an editor?",
+      "paragraphs": [
+        "A local model answers a question in chat. You select the same model in a code editor, ask about one function and get an out-of-memory error. Before downloading a smaller model, check the Ollama context length each client requests. An editor can ask for a large window even when you type only a sentence.",
+        "For a quick comparison, try the same short question with a 4,096-token window and one request at a time. If it works, increase the window in steps until the task fits. If the model already runs at 4,096 or less, check available memory before increasing anything.",
+        "The context window is the amount of text the model can work with at once, measured in tokens. Conversation history, tool definitions, files and the answer all need space. A larger window can require more memory for the cache that stores information about earlier tokens."
+      ]
+    },
+    {
+      "heading": "Check the active context window with ollama ps",
+      "paragraphs": [
+        "While the chat model is loaded, run ollama ps in a second terminal. Record the exact model tag, the CONTEXT value and the PROCESSOR split. Repeat after the editor sends its request. CONTEXT shows the allocated window. A value of 32768 does not mean the editor sent 32,768 tokens.",
+        "PROCESSOR shows how the model is split between the central processor (CPU) and graphics processor (GPU). A mixed split can explain a slowdown. It does not tell you how much graphics memory is free. Check system memory (RAM) and dedicated graphics memory (VRAM) separately where applicable.",
+        "If loading fails, the model may never appear in the list. Save the error and inspect the failing client's settings. A row left over from a successful chat cannot tell you what the failed request asked for."
+      ]
+    },
+    {
+      "heading": "Where to change num_ctx",
+      "paragraphs": [
+        "In the Ollama app, open Settings and adjust the context length slider. In an interactive ollama run session, enter /set parameter num_ctx 4096 before the next prompt. For a client using Ollama's native API, set num_ctx inside the request's options object. Changing the terminal session alone will leave a separate editor's request unchanged.",
+        "If you manage the server, OLLAMA_CONTEXT_LENGTH sets its default at startup. Check for a client override before changing a shared default. Send a fresh request and verify the active allocation again."
+      ]
+    },
+    {
+      "heading": "What to try after a memory error",
+      "paragraphs": [
+        "Keep the model tag and prompt fixed while you change one setting. The cases below are diagnostic examples based on Ollama's documentation. They are not measurements from a particular computer."
+      ],
+      "table": {
+        "caption": "How to narrow down a failed local request",
+        "columns": ["What happens", "Next check"],
+        "rows": [
+          ["A short prompt works at 4,096 but fails at 32,768.", "Try 8,192 with the same prompt. Check that the allocation changed before drawing a conclusion."],
+          ["Ollama reports more system memory required than available even at a small window.", "Check free RAM and other loaded models. Unload an idle model you control, then retry before choosing smaller weights."],
+          ["A CUDA out-of-memory error appears.", "Check free VRAM and other GPU workloads. Extra free system RAM alone may not resolve a GPU allocation failure."],
+          ["One request works but simultaneous requests fail.", "Check OLLAMA_NUM_PARALLEL. Compare with one parallel slot on a test server and record how long requests queue."],
+          ["The answer arrives but omits a file.", "Check which files the editor actually sent and whether the input was truncated before reducing the window again."]
+        ]
+      }
+    },
+    {
+      "heading": "How much context does the task need?",
+      "paragraphs": [
+        "Suppose an editor sends 900 tokens of instructions and tool definitions, 2,600 tokens of code and 500 tokens of conversation. That leaves just 96 tokens in a 4,096-token window. Allowing 800 tokens for the reply brings the estimate to 4,800. An 8,192-token window is a reasonable next test. If memory is tight, removing 1,000 tokens of unrelated code brings the estimate down to 3,800.",
+        "Parallel work changes the calculation. Four parallel slots of 8,192 tokens each give 32,768 tokens of combined capacity. Each request still has an 8,192-token window. This arithmetic estimates context capacity only. The model architecture and cache format determine how many bytes it takes.",
+        "Finish by asking a question that depends on a specific line near the start of the file and another near the end. Check both answers against the source. A smaller window that drops the definition needed to explain a bug is a poor trade even if the request completes."
+      ],
+      "reading": [
+        {
+          "before": "If the model still fails with one short request, see",
+          "anchor": "how to choose a local model for a CPU-only laptop",
+          "after": "for a comparison of model sizes and quantization.",
+          "slug": "run-local-llm-without-gpu"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {"title": "Ollama context length, app settings and processor placement", "url": "https://docs.ollama.com/context-length"},
+    {"title": "Ollama FAQ on context settings, parallel requests and cache memory", "url": "https://docs.ollama.com/faq"},
+    {"title": "Ollama API reference for running models", "url": "https://docs.ollama.com/api/ps"}
+  ]
+}
