@@ -9,7 +9,22 @@
 (()=>{"use strict";const mobile=matchMedia("(max-width: 767px)");const sync=()=>{for(const detail of document.querySelectorAll(".skill-disclosure")){if(mobile.matches&&detail.contains(document.activeElement))detail.querySelector("summary").focus();detail.open=!mobile.matches}};if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);sync()})();
 
 // Optional article calculators: browser-only, no network, storage or analytics.
-(()=>{"use strict";for(const box of document.querySelectorAll("[data-article-utility]")){const fields=[...box.querySelectorAll("[data-utility-field]")],result=box.querySelector("[data-utility-result]");if(!result||!fields.length)continue;const update=()=>{const numbers=Object.fromEntries(fields.map(f=>[f.dataset.utilityField,f.valueAsNumber]));if(fields.some(f=>!Number.isSafeInteger(f.valueAsNumber)||!f.validity.valid||f.valueAsNumber<0)){result.textContent="Enter whole numbers within the displayed limits.";return;}switch(box.dataset.articleUtility){case "rag-retrieval":{const {relevant,returned,matches}=numbers;if(matches>Math.min(relevant,returned)){result.textContent="Matches cannot exceed either passage count.";return;}const rate=(n,d)=>d===0?"undefined":(100*n/d).toFixed(1)+"%";result.textContent="Recall: "+rate(matches,relevant)+"; precision: "+rate(matches,returned)+".";break;}case "voice-latency":result.textContent="Sequential estimate: "+((numbers.speech+numbers.model+numbers.audio+numbers.transport)/1000).toFixed(3)+" seconds.";break;case "case-pack":{
+(()=>{"use strict";for(const box of document.querySelectorAll("[data-article-utility]")){const fields=[...box.querySelectorAll("[data-utility-field]")],result=box.querySelector("[data-utility-result]");if(!result||!fields.length)continue;const update=()=>{const numbers=Object.fromEntries(fields.map(f=>[f.dataset.utilityField,f.valueAsNumber]));if(fields.some(f=>!Number.isSafeInteger(f.valueAsNumber)||!f.validity.valid||f.valueAsNumber<0)){result.textContent="Enter whole numbers within the displayed limits.";return;}switch(box.dataset.articleUtility){case "rag-retrieval":{const {relevant,returned,matches}=numbers;if(matches>Math.min(relevant,returned)){result.textContent="Matches cannot exceed either passage count.";return;}const rate=(n,d)=>d===0?"undefined":(100*n/d).toFixed(1)+"%";result.textContent="Recall: "+rate(matches,relevant)+"; precision: "+rate(matches,returned)+".";break;}case "voice-latency":result.textContent="Sequential estimate: "+((numbers.speech+numbers.model+numbers.audio+numbers.transport)/1000).toFixed(3)+" seconds.";break;case "inventory-service":{
+ const {demand,filled,cycles,short}=numbers;
+ const missing=demand-filled, complete=cycles-short;
+ if(filled>demand)result.textContent="Units filled cannot exceed demand.";
+ else if(short>cycles)result.textContent="Cycles with shortages cannot exceed completed cycles.";
+ else if(cycles>demand)result.textContent="Each cycle needs at least one unit of demand.";
+ else if(missing && !short)result.textContent="Count at least one cycle with a shortage for the unfilled units.";
+ else if(short>missing)result.textContent="Each cycle with a shortage needs at least one unfilled unit.";
+ else if(complete>filled)result.textContent="Each shortage-free cycle needs at least one filled unit.";
+ else {
+  const percent=(count,total)=>(100*count/total).toFixed(2)+"%";
+  result.textContent="Unit fill rate: "+percent(filled,demand)+". Cycle service level: "+percent(complete,cycles)+". Unfilled units: "+missing+". Shortage-free cycles: "+complete+" of "+cycles+".";
+ }
+ break;
+}
+case "case-pack":{
  const {need,minimum,pack,capacity}=numbers;
  if(!need){result.textContent="No order needed.";break;}
  const base=Math.max(need,minimum);

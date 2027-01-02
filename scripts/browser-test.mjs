@@ -375,6 +375,26 @@ try{
  for(const value of ["0","-1","1.5",""])await checkOrder("pack",value,/Enter whole numbers/);
  await checkOrder("pack","24",/No order needed/);
  assert.ok(await calculator.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
+ await evidencePage.goto(origin+"/blog/inventory-fill-rate-vs-cycle-service-level/");
+ const serviceBox=evidencePage.locator('[data-article-utility="inventory-service"]');
+ await serviceBox.locator("..").locator("summary").click();
+ const checkService=async(field,value,expected)=>{
+  if(field)await serviceBox.locator('[data-utility-field="'+field+'"]').fill(value);
+  assert.match(await serviceBox.locator("output").textContent(),expected);
+ };
+ await checkService(null,null,/98[.]00%.*90[.]00%.*20.*9 of 10/);
+ await checkService("short","5",/98[.]00%.*50[.]00%.*5 of 10/);
+ await checkService("short","11",/cannot exceed completed/);
+ await checkService("short","0",/at least one cycle/);
+ await checkService("filled","1000",/100[.]00%.*100[.]00%/);
+ await checkService("filled","1001",/cannot exceed demand/);
+ await checkService("filled","999",/at least one cycle/);
+ await checkService("short","2",/unfilled unit/);
+ await checkService("filled","0",/filled unit/);
+ await checkService("short","10",/rate: 0[.]00%.*level: 0[.]00%/);
+ await checkService("demand","9",/unit of demand/);
+ for(const value of ["0","-1","1.5",""])await checkService("demand",value,/Enter whole numbers/);
+ assert.ok(await serviceBox.evaluate(el=>el.getBoundingClientRect().right<=document.documentElement.clientWidth));
  await evidenceCtx.close();
  // The compact navigation must initialize before the deferred enhancement bundle.
  // Block that bundle to verify the header remains usable, without an initial expanded row.
